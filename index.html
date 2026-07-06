@@ -65,7 +65,7 @@
   html,body{height:100%;}
   body{
     font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg);
-    -webkit-font-smoothing:antialiased;overflow:hidden;
+    -webkit-font-smoothing:antialiased;
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
   button{font-family:inherit;}
@@ -178,8 +178,8 @@
   .hint{text-align:center;font-size:.69rem;color:var(--text-3);padding:7px 0 9px;flex:none;font-family:var(--mono);}
 
   /* ── READER (slides up within the column) ── */
-  .reader{position:absolute;inset:0;z-index:60;background:var(--bg);transform:translateY(100%);transition:transform .4s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden;}
-  .reader.open{transform:none;}
+  .reader{position:absolute;inset:0;z-index:60;background:var(--bg);transform:translateY(100%);visibility:hidden;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s linear .4s;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden;}
+  .reader.open{transform:none;visibility:visible;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s;}
   .reader-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;flex:none;border-bottom:1px solid var(--border-soft);background:var(--bg);}
   .reader-bar .rb-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--bg-subtle);color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
   .reader-bar .rb-btn:hover{background:var(--border-soft);}
@@ -299,10 +299,41 @@
   #full-site:hover{color:#fff;filter:brightness(1.08);}
   #full-site svg{fill:#fff;}
   @keyframes linkflow{from{background-position:0% 50%;}to{background-position:100% 50%;}}
-  /* SEO: crawlable headlines block injected into "/" by functions/_middleware.js.
-     Kept off-screen — the swipe app is the real experience; this only feeds
-     crawlers so the swipe deck (the site root) ranks as the brand homepage. */
-  #ssr-home{position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden;}
+  /* Below-the-fold: today's headlines (server-rendered by functions/_middleware.js)
+     + site nav. VISIBLE to users and crawlers alike — no hidden-text risk. The
+     deck fills the first viewport; scrolling down reveals this. */
+  #below-fold{width:min(100%,460px);margin:0 auto;padding:26px 18px calc(30px + env(safe-area-inset-bottom));}
+  #below-fold h2{font-family:var(--serif);font-size:1.05rem;font-weight:600;letter-spacing:-.2px;margin:22px 0 8px;color:var(--text);}
+  #below-fold .ssr-summary{background:color-mix(in srgb,var(--accent) 6%,var(--card));border:1px solid var(--accent-subtle);border-radius:14px;padding:14px 16px;margin-bottom:6px;}
+  #below-fold .ssr-summary h2{margin:0 0 8px;font-size:.98rem;}
+  #below-fold .ssr-summary ul{list-style:none;}
+  #below-fold .ssr-summary li{font-size:.85rem;line-height:1.5;color:var(--text);padding:4px 0 4px 16px;position:relative;}
+  #below-fold .ssr-summary li::before{content:'';position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--accent);}
+  #below-fold .ssr-headlines{list-style:none;}
+  #below-fold .ssr-headlines li{padding:8px 0;border-bottom:1px solid var(--border-soft);font-size:.88rem;line-height:1.4;}
+  #below-fold .ssr-headlines li:last-child{border-bottom:none;}
+  #below-fold .ssr-headlines a{color:var(--text);text-decoration:none;font-weight:500;}
+  #below-fold .ssr-headlines a:hover{color:var(--accent);}
+  #below-fold .ssr-headlines span{font-family:var(--mono);font-size:.68rem;color:var(--text-3);}
+  #below-fold .ssr-more{font-size:.82rem;color:var(--text-2);margin-top:12px;}
+  #below-fold .ssr-more a{color:var(--accent);text-decoration:none;font-weight:600;}
+  .below-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border);}
+  .below-nav a{font-size:.78rem;font-weight:600;color:var(--text-2);text-decoration:none;border:1px solid var(--border-soft);background:var(--card);border-radius:16px;padding:6px 13px;}
+  .below-nav a:hover{border-color:var(--accent);color:var(--accent);}
+  .below-tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin:4px 0 2px;}
+  /* in-deck subscribe card */
+  .sub-card-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:26px 22px;text-align:center;}
+  .sub-card-body .sc-k{font-family:var(--mono);font-size:.64rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+  .sub-card-body h2{font-family:var(--serif);font-size:1.34rem;line-height:1.25;font-weight:600;letter-spacing:-.3px;margin-bottom:9px;}
+  .sub-card-body p{font-size:.88rem;line-height:1.55;color:var(--text-2);margin-bottom:18px;}
+  .sub-form{display:flex;flex-direction:column;gap:10px;}
+  .sub-form input[type=email]{height:48px;border-radius:12px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:.92rem;padding:0 15px;font-family:inherit;}
+  .sub-form input[type=email]:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);}
+  .sub-form button{height:48px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-weight:600;font-size:.92rem;cursor:pointer;}
+  .sub-form button:hover{background:var(--accent-2);}
+  .sub-form button:disabled{opacity:.6;cursor:default;}
+  :root[data-theme="dark"] .sub-form button{color:#17181c;}
+  .sub-note{font-size:.72rem;color:var(--text-3);margin-top:12px;}
 </style>
 </head>
 <body>
@@ -383,6 +414,7 @@
       <button class="btn-ghost" id="done-close">Back to deck</button>
       <button class="btn-primary" id="load-more">Load more cards</button>
       <button class="btn-ghost" id="restart">Start over</button>
+      <a class="btn-ghost" href="home.html" title="Saved stories live on this device — sign in on the full site to sync them across devices">Sign in to sync saves</a>
       <a class="btn-ghost" href="home.html">Browse full site
         <svg viewBox="0 0 24 24" width="15" height="15" style="fill:currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
       </a>
@@ -401,9 +433,23 @@
   </div>
 </div>
 
-<!-- SEO: server-rendered AI headlines for crawlers at the site root "/".
-     Replaced by functions/_middleware.js; hidden off-screen so users only
-     ever see the swipe deck above. --><aside id="ssr-home" aria-hidden="true"><!--SSR:HOME--></aside>
+<!-- Below the fold: today's headlines (server-rendered by functions/_middleware.js
+     into the placeholder) + site navigation. Visible to users AND crawlers —
+     replaces the old off-screen #ssr-home block. -->
+<section id="below-fold" aria-label="More from PromptAI">
+  <p class="below-tag">Scroll for today's headlines</p>
+  <!--SSR:HOME-->
+  <nav class="below-nav" aria-label="PromptAI sections">
+    <a href="home.html">Full site</a>
+    <a href="prompts.html">Prompt library</a>
+    <a href="education.html">Learn AI</a>
+    <a href="glossary.html">Glossary</a>
+    <a href="archive.html">Archive</a>
+    <a href="/issues">Issues</a>
+    <a href="methodology.html">Editorial standards</a>
+    <a href="privacy.html">Privacy</a>
+  </nav>
+</section>
 
 <div id="toast"></div>
 
@@ -495,7 +541,11 @@
   function fetchArticle(url){
     if(fullCache[url])return Promise.resolve(fullCache[url]);
     if(!url||/^#/.test(url)||/#sample-/.test(url))return Promise.resolve(null);
-    var proxies=['https://api.allorigins.win/raw?url='+encodeURIComponent(url),'https://corsproxy.io/?'+encodeURIComponent(url)];
+    // Fetch through our OWN allow-listed proxy only (functions/rss-proxy.js).
+    // Third-party proxies (allorigins/corsproxy) removed: they saw users'
+    // reading, could tamper with content, and were a reliability + legal risk.
+    // Non-allow-listed domains 403 → graceful fallback to "Read full article".
+    var proxies=['/rss-proxy?url='+encodeURIComponent(url)];
     function tryP(i){
       if(i>=proxies.length)return Promise.resolve(null);
       var ctrl=new AbortController();var to=setTimeout(function(){ctrl.abort();},7000);
@@ -506,6 +556,7 @@
     return tryP(0);
   }
   function ensureFull(a,cardEl){
+    if(!a||a._sub)return;
     if(a._full||a.full||a._nofull||a._loading)return;
     a._loading=true;
     fetchArticle(a.url).then(function(ps){
@@ -520,7 +571,7 @@
   }
   function capWords(ps,max){var out=[],used=0;for(var i=0;i<ps.length;i++){var w=(ps[i]||'').split(/\s+/).filter(Boolean);if(!w.length)continue;if(used+w.length<=max){out.push('<p>'+esc(ps[i])+'</p>');used+=w.length;}else{var rem=max-used;if(rem>12)out.push('<p>'+esc(w.slice(0,rem).join(' '))+'…</p>');break;}}return out.join('');}
   function expandCard(cardEl,a){
-    if(!cardEl||!a||cardEl.dataset.expanded)return;
+    if(!cardEl||!a||a._sub||cardEl.dataset.expanded)return;
     var sc=cardEl.querySelector('.card-scroll'),btn=null;
     function fill(ps){
       cardEl.dataset.expanded='1';
@@ -575,8 +626,27 @@
   function isSaved(url){return saved.some(function(x){return x.url===url;});}
   function ev(name){try{if(window.PAI&&PAI.event)PAI.event(name);}catch(e){}}
 
+  /* ── in-deck subscribe card (inserted around position 7) ── */
+  var SUBCARD={_sub:true,title:'Get this briefing in your inbox',url:'#subscribe',desc:'PromptAI daily briefing',topic:'PromptAI'};
+  function subCardHTML(){
+    return ''+
+      '<div class="tint read"></div><div class="tint skip"></div>'+
+      '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
+      '<div class="sub-card-body">'+
+        '<div class="sc-k">PromptAI briefing</div>'+
+        '<h2>Like this so far? Get it in your inbox</h2>'+
+        '<p>The day\u2019s AI stories, triaged for you \u2014 every morning, free. Unsubscribe anytime.</p>'+
+        '<form class="sub-form" novalidate>'+
+          '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" required/>'+
+          '<button type="submit">Subscribe free</button>'+
+        '</form>'+
+        '<div class="sub-note">Daily by default \u00b7 double opt-in \u00b7 no spam. Or swipe to keep reading.</div>'+
+      '</div>';
+  }
+
   /* ── card markup ── */
   function cardHTML(a){
+    if(a._sub)return subCardHTML();
     var tc=srcColorOf(a);
     var tagrow='<div class="card-tags">'+
           '<span class="topic-chip2" style="color:'+tc+';background:color-mix(in srgb,'+tc+' 12%, transparent)">'+esc(topicOf(a))+'</span>'+
@@ -595,6 +665,11 @@
   }
 
   function buildProgress(){
+    progressEl.setAttribute('role','progressbar');
+    progressEl.setAttribute('aria-valuemin','0');
+    progressEl.setAttribute('aria-valuemax',String(ARTICLES.length));
+    progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
+    progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
     progressEl.innerHTML='';
     for(var i=0;i<ARTICLES.length;i++){
       var b=document.createElement('i');
@@ -630,10 +705,10 @@
     var top=deck.querySelector('.pos-0'),a=ARTICLES[state.index];
     if(!a)return;
     state.history.push({index:state.index,dir:dir,wasSaved:isSaved(a.url)});
-    if(dir==='read'){
+    if(dir==='read'&&!a._sub){
       if(!isSaved(a.url)){saved.unshift(a);persistSaved();}
       ev('swipe_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
-    }else{ev('swipe_skip');}
+    }else if(!a._sub){ev('swipe_skip');}
     state.index++;persist();
     if(reduce||!top){render();return;}
     var dx=dir==='read'?560:-560;
@@ -655,6 +730,7 @@
     if(scroll){scroll.addEventListener('scroll',updFade);setTimeout(updFade,40);}
     card.addEventListener('pointerdown',function(e){
       if(e.button&&e.button!==0)return;
+      if(e.target&&e.target.closest&&e.target.closest('.sub-form'))return; // typing an email ≠ dragging
       active=true;axis=null;sx=e.clientX;sy=e.clientY;card.style.transition='none';
     });
     card.addEventListener('pointermove',function(e){
@@ -676,7 +752,7 @@
     function end(e){
       deck.classList.remove('dragging');
       if(axis==='y'){active=false;return;}
-      if(axis===null){if(active){active=false;if(e.target&&e.target.closest&&e.target.closest('[data-fulllink]'))return;expandCard(card,ARTICLES[state.index]);}return;}
+      if(axis===null){if(active){active=false;if(e.target&&e.target.closest&&(e.target.closest('[data-fulllink]')||e.target.closest('.sub-form')))return;var _a=ARTICLES[state.index];if(_a&&_a._sub)return;expandCard(card,_a);}return;}
       active=false;
       var dx=e.clientX-sx;
       if(Math.abs(dx)>105){decide(dx>0?'read':'skip');return;}
@@ -738,9 +814,30 @@
     persist();render();
   });
   document.getElementById('restart').addEventListener('click',function(){
+    if(!confirm('Start today\u2019s deck over? Your progress for today will be reset (saved stories are kept).'))return;
     state={day:todayKey,index:0,history:[]};persist();ovDone.classList.remove('show','browse');render();
   });
   document.getElementById('retry-btn').addEventListener('click',function(){ovError.classList.remove('show');boot();});
+  /* in-deck subscribe form */
+  deck.addEventListener('submit',function(e){
+    var f=e.target&&e.target.closest?e.target.closest('.sub-form'):null;if(!f)return;
+    e.preventDefault();
+    var inp=f.querySelector('input[type=email]'),btn=f.querySelector('button');
+    var em=(inp.value||'').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Please enter a valid email');inp.focus();return;}
+    btn.disabled=true;btn.textContent='Subscribing\u2026';ev('subscribe_click');
+    fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,frequency:'daily'})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.success){
+          ev('subscribe_success');
+          try{localStorage.setItem('pai_subscribed','1');}catch(_){}
+          toast(j.message||'Check your inbox to confirm!');
+          setTimeout(function(){decide('skip');},700);
+        }else{btn.disabled=false;btn.textContent='Subscribe free';toast((j&&j.error)||'Something went wrong \u2014 try again');}
+      })
+      .catch(function(){btn.disabled=false;btn.textContent='Subscribe free';toast('Network error \u2014 try again');});
+  });
   /* ── in-app reader: opens a saved story inside the swipe site (not the
      source site). The parent/source article opens only when the reader's
      “Read full article” button is clicked. ── */
@@ -801,7 +898,11 @@
     return out;
   }
   function startWith(list){
-    POOL=list;shown=Math.min(10,POOL.length);ARTICLES=POOL.slice(0,shown);
+    POOL=list;
+    // one subscribe card mid-deck (highest-engagement moment) — skip for confirmed subscribers
+    var isSub=false;try{isSub=!!localStorage.getItem('pai_subscribed');}catch(e){}
+    if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
+    shown=Math.min(10,POOL.length);ARTICLES=POOL.slice(0,shown);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
     if(state.index>ARTICLES.length)state.index=ARTICLES.length;
     render();
