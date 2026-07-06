@@ -51,6 +51,28 @@ export async function onRequest(context) {
   // Everything below is wrapped so a feed/Resend hiccup returns readable JSON
   // instead of an opaque Cloudflare 502.
   try {
+  // ── IDEMPOTENCY GUARD (2026-07-06 fix: users got 5 identical briefings) ──
+  // This function is slow (feed fetch + batch send), so cron services time
+  // out and RETRY — each retry re-sent the digest to everyone. Two guards:
+  //   1. sent-marker: one bulk send per day per frequency (?force=1 overrides)
+  //   2. running-lock: 15-min KV lock kills rapid-fire retries even same-day
+  // Single ?to= sends (new-subscriber welcome) are exempt.
+  const guardFreq = (url.searchParams.get('freq') || 'all').trim().toLowerCase();
+  const guardSingle = (url.searchParams.get('to') || '').trim();
+  const force = url.searchParams.get('force') === '1';
+  if (!guardSingle && env.SUBSCRIBERS) {
+    const day = new Date().toISOString().slice(0, 10);
+    const sentKey = 'meta:digestSent:' + guardFreq + ':' + day;
+    const lockKey = 'meta:digestLock:' + guardFreq;
+    if (!force) {
+      const already = await env.SUBSCRIBERS.get(sentKey);
+      if (already) return json({ skipped: true, reason: 'Already sent today (' + already + '). Add &force=1 to resend.', day });
+    }
+    const lock = await env.SUBSCRIBERS.get(lockKey);
+    if (lock) return json({ skipped: true, reason: 'A send started ' + lock + ' and is still within the 15-min lock window (cron retry?).' });
+    await env.SUBSCRIBERS.put(lockKey, new Date().toISOString(), { expirationTtl: 900 });
+  }
+
   // ── content: 5 news + 5 blogs + 1 paper ──
   const content = await fetchDigestContent();
   if (content.news.length + content.blogs.length === 0 && !content.paper) {
@@ -162,6 +184,12 @@ export async function onRequest(context) {
   // Surfaces silent failures: dead feeds (0 items), Resend errors, send counts.
   if (env.SUBSCRIBERS) {
     try {
+      // Mark today's bulk send done so cron retries can't double-send (24h TTL).
+      if (!guardSingle && sent > 0) {
+        const day = new Date().toISOString().slice(0, 10);
+        await env.SUBSCRIBERS.put('meta:digestSent:' + guardFreq + ':' + day,
+          new Date().toISOString(), { expirationTtl: 60 * 60 * 24 });
+      }
       await env.SUBSCRIBERS.put('meta:lastRun', JSON.stringify({
         at: new Date().toISOString(),
         recipients: emails.length, sent, subject, lastResendError,

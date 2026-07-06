@@ -12,6 +12,15 @@ Copy these files to the repo root of `pradeepsarathe/Prompt-AI-Git` and push:
   and blogs to ≤90 days, and drops undated items. Takes effect on the next
   /api/refresh-feeds cron run (≤30 min); old items also age out of the archive's
   hot window naturally.
+- `functions/send-digest.js` — **duplicate-email fix** (5× identical Monday
+  digests): the send is slow, so cron services time out and RETRY, and every
+  retry re-sent to all subscribers. Two guards added:
+  1. per-day sent-marker in KV (`meta:digestSent:<freq>:<date>`, 24h TTL) —
+     second call the same day returns `{skipped:true}`; override with `&force=1`
+  2. 15-min running-lock (`meta:digestLock:<freq>`) — kills rapid-fire retries
+     even before the first send finishes. Single `?to=` welcome sends exempt.
+  ALSO: in cron-job.org, open the digest job → disable auto-retry and raise the
+  timeout to max — the guards make retries harmless but the setting is the cause.
 (`pai-feed-engine.js`, `pai-account.js`, `home.html`, `pai-chrome.js/.css` in this
 folder are UNCHANGED repo copies, included only so the preview runs — no need to push.)
 **Then bump `sw.js` VERSION (pai-v10 → pai-v11)** — pai-google-ui.js is a cached
