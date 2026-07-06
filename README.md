@@ -1,9 +1,15 @@
 # Fixes — 2026-07-06 (from the July 6 Platform Review, issues #1–#10)
 
 ## Push to deploy
-Copy `index.html` from this folder to the repo root of `pradeepsarathe/Prompt-AI-Git`
-and push. **Then bump `sw.js` VERSION (pai-v10 → pai-v11)** — index.html is
-network-first so it ships immediately, but do the bump anyway for consistency.
+Copy these files to the repo root of `pradeepsarathe/Prompt-AI-Git` and push:
+- `index.html` — all deck changes (see below)
+- `pai-google-ui.js` — theme default fix: homepage booted with `auto` while every
+  other page defaulted to `slate`, so the homepage sometimes looked different.
+  Now `slate` everywhere; a user's theme choice (`pai_theme`) already applies site-wide.
+(`pai-feed-engine.js`, `pai-account.js`, `home.html`, `pai-chrome.js/.css` in this
+folder are UNCHANGED repo copies, included only so the preview runs — no need to push.)
+**Then bump `sw.js` VERSION (pai-v10 → pai-v11)** — pai-google-ui.js is a cached
+static asset, so the bump is REQUIRED for returning users to get the theme fix.
 
 ## What changed in index.html
 1. **SSR headlines now VISIBLE below the deck** (review #1 + SEO cloaking risk).
@@ -27,6 +33,12 @@ network-first so it ships immediately, but do the bump anyway for consistency.
 5. **"Start over" now confirms** before wiping the day's progress (UX papercut).
 6. **Progress bar a11y**: `role=progressbar` + `aria-valuenow` + "Card X of N"
    label (review #10-a11y). Keyboard bindings (←/→/Enter/Z) already existed.
+7. **Account in the deck app bar**: signed out → person icon; signed in → avatar
+   with your initial. Clicking opens the REAL account sheet in-page (sign in /
+   create account / reset / saved-data lists) via `pai-account.js` + the sheet
+   markup/styles now included in index.html — no more bouncing to the full site.
+8. **Default 90% zoom** on the deck (`zoom:.9` on body) — denser layout, app
+   still fills the viewport (dvh is unaffected by zoom).
 
 ## Already fixed in the repo (no change needed)
 - `/metrics` already accepts `Authorization: Bearer <CRON_SECRET>` — stop using

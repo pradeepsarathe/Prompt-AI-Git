@@ -1048,7 +1048,7 @@
   };
   try {
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      let s = 'auto'; try { s = localStorage.getItem('pai_theme') || 'auto'; } catch (e) {}
+      let s = 'slate'; try { s = localStorage.getItem('pai_theme') || 'slate'; } catch (e) {}
       if (s === 'auto') applyTheme('auto');
     });
   } catch (e) {}
@@ -1193,8 +1193,8 @@
 
   // ── BOOT ──────────────────────────────────────────────
   function boot() {
-    let saved = 'auto';
-    try { saved = localStorage.getItem('pai_theme') || 'auto'; } catch (e) {}
+    let saved = 'slate'; // unified site-wide default — matches pai-chrome.js + the swipe deck (was 'auto', which made the homepage differ from every other page)
+    try { saved = localStorage.getItem('pai_theme') || 'slate'; } catch (e) {}
     applyPaiTheme(saved);
     markActiveLang();
     // hide search suggestions when the box loses focus
