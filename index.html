@@ -66,6 +66,7 @@
   body{
     font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg);
     -webkit-font-smoothing:antialiased;
+    zoom:.9; /* default 90% — slightly denser deck; dvh heights are unaffected by zoom so the app still fills the viewport */
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
   button{font-family:inherit;}
@@ -90,6 +91,10 @@
   .ab-btn.saved svg{fill:var(--accent);}
   .ab-icon{width:34px;height:34px;border-radius:50%;padding:0;justify-content:center;}
   .ab-icon svg{width:18px;height:18px;}
+  #acct-btn.avatar{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:.85rem;font-family:var(--mono);}
+  #acct-btn.avatar:hover{color:#fff;filter:brightness(1.08);}
+  :root[data-theme="dark"] #acct-btn.avatar{color:#17181c;}
+  :root[data-theme="dark"] #acct-btn.avatar:hover{color:#17181c;}
 
   .title-row{padding:4px 18px 9px;display:flex;align-items:baseline;gap:9px;flex:none;}
   .title-row .k{font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap;}
@@ -345,6 +350,7 @@
       <b>Prompt<i>AI</i></b>
     </a>
     <span class="sp"></span>
+    <a class="ab-btn ab-icon" id="acct-btn" href="home.html" aria-label="Sign in" title="Sign in"></a>
     <button class="ab-btn ab-icon" id="theme-btn" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.41 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button class="ab-btn saved" id="saved-btn" aria-label="Saved stories"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span id="saved-count">0</span></button>
     <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site">Full site
@@ -414,7 +420,7 @@
       <button class="btn-ghost" id="done-close">Back to deck</button>
       <button class="btn-primary" id="load-more">Load more cards</button>
       <button class="btn-ghost" id="restart">Start over</button>
-      <a class="btn-ghost" href="home.html" title="Saved stories live on this device — sign in on the full site to sync them across devices">Sign in to sync saves</a>
+      <a class="btn-ghost" href="home.html" id="sync-saves-link" title="Saved stories live on this device — sign in on the full site to sync them across devices">Sign in to sync saves</a>
       <a class="btn-ghost" href="home.html">Browse full site
         <svg viewBox="0 0 24 24" width="15" height="15" style="fill:currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
       </a>
@@ -972,6 +978,31 @@
     });
     var sub=document.querySelector('#coach .sub'); if(sub) sub.textContent='Three ways to move through the deck \u2014 drag, click, or arrow keys:';
   }catch(e){}
+})();
+</script>
+
+<script>
+(function(){
+  // Account presence on the deck: reads the same session pai-account.js writes
+  // (pai_session_db, legacy pai_user). Signed in → avatar with your initial;
+  // signed out → person icon. Both open the full site, where the account sheet lives.
+  function session(){
+    try{var s=JSON.parse(localStorage.getItem('pai_session_db')||'null');if(s&&s.email)return s;}catch(e){}
+    try{var u=JSON.parse(localStorage.getItem('pai_user')||'null');if(u&&u.email)return u;}catch(e){}
+    return null;
+  }
+  var b=document.getElementById('acct-btn');if(!b)return;
+  var s=session();
+  if(s){
+    b.classList.add('avatar');
+    b.textContent=((s.name||s.email||'?').trim().charAt(0)||'?').toUpperCase();
+    b.title='Signed in as '+(s.name||s.email)+' \u2014 open your account';
+    b.setAttribute('aria-label','Your account ('+(s.name||s.email)+')');
+    var sync=document.getElementById('sync-saves-link');
+    if(sync){sync.textContent='Your account';sync.title='Signed in \u2014 saves sync via your account on the full site';}
+  }else{
+    b.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg>';
+  }
 })();
 </script>
 
