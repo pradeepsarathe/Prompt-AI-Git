@@ -322,6 +322,13 @@ export async function aiStorySummary(env, title, text) {
 export const FEEDS_KEY = 'feeds:v1';
 export const FEEDS_TTL_MS = 35 * 60 * 1000; // refresh cadence ≈ 30 min cron
 
+// Freshness caps (2026-07-06 fix): each feed contributes its latest N items
+// REGARDLESS of date, so a dormant source could push months-old posts into
+// the payload (users saw "170 days ago" stories). Drop anything older than
+// these windows; undated items (ts 0) are dropped from news/blogs too.
+const NEWS_MAX_AGE_MS  = 30 * 24 * 60 * 60 * 1000;  // 30 days
+const BLOGS_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;  // 90 days (explainers age slower)
+
 export async function buildFeedPayload(env, opts) {
   opts = opts || {};
   const [hn, news, blogs, papers] = await Promise.all([
@@ -330,11 +337,14 @@ export async function buildFeedPayload(env, opts) {
     withTimeout(fetchKindStories(WEB_BLOG_FEEDS, 6, false), 12000, []),
     withTimeout(fetchPapers('all', 30), 12000, []),
   ]);
-  const allNews = [...hn, ...news].sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const now = Date.now();
+  const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
+  const allNews = fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  const freshBlogs = fresh(blogs, BLOGS_MAX_AGE_MS);
   const payload = {
     generatedAt: new Date().toISOString(),
     news: allNews.slice(0, 80),
-    blogs: blogs.slice(0, 40),
+    blogs: freshBlogs.slice(0, 40),
     papers,
     sources: SRC_META,
     summary: null,

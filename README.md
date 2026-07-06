@@ -6,6 +6,12 @@ Copy these files to the repo root of `pradeepsarathe/Prompt-AI-Git` and push:
 - `pai-google-ui.js` — theme default fix: homepage booted with `auto` while every
   other page defaulted to `slate`, so the homepage sometimes looked different.
   Now `slate` everywhere; a user's theme choice (`pai_theme`) already applies site-wide.
+- `functions/lib/feedlib.js` — **stale-content fix**: the server aggregator took
+  each feed's latest N items regardless of date, so dormant sources pushed
+  months-old posts ("170 days ago") into the site. Now filters news to ≤30 days
+  and blogs to ≤90 days, and drops undated items. Takes effect on the next
+  /api/refresh-feeds cron run (≤30 min); old items also age out of the archive's
+  hot window naturally.
 (`pai-feed-engine.js`, `pai-account.js`, `home.html`, `pai-chrome.js/.css` in this
 folder are UNCHANGED repo copies, included only so the preview runs — no need to push.)
 **Then bump `sw.js` VERSION (pai-v10 → pai-v11)** — pai-google-ui.js is a cached
