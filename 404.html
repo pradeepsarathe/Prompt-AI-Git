@@ -7,10 +7,12 @@
 <meta name="robots" content="noindex"/>
 <meta name="color-scheme" content="light dark"/>
 <meta name="theme-color" content="#ffffff"/>
-<script>/* pre-paint theme — same logic as the rest of the site */
-(function(){try{var t=localStorage.getItem('pai_theme')||'auto';
+<script>/* pre-paint theme — same logic as the rest of the site (slate default) */
+(function(){try{var t=localStorage.getItem('pai_theme')||'slate';
 if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';
-if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+if(t!=='default')document.documentElement.setAttribute('data-theme',t);
+var bg={'default':'#ffffff','promptai':'#f3f6fc','slate':'#f7f5f1','dark':'#17181c'}[t]||'#ffffff';
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',bg);}catch(e){}})();</script>
 <style>
   :root {
     --accent:#1a73e8; --accent-2:#1967d2; --accent-subtle:#e8f0fe;

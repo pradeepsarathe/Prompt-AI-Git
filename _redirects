@@ -8,3 +8,11 @@
 
 # www → apex redirect
 https://www.promptai.in/* https://promptai.in/:splat 301
+
+# One homepage (July 6 review #1): the old duplicate homepages are gone.
+# NOTE: these only fire because swipe.html / promptai_google.html are DELETED
+# from the repo — Cloudflare serves a static asset over a redirect if both exist.
+/swipe.html / 301
+/swipe / 301
+/promptai_google.html /home.html 301
+/index_classic_backup.html / 301
