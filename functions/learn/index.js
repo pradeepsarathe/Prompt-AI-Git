@@ -12,7 +12,7 @@ export async function onRequest() {
   const description = 'Three curated, free learning paths in AI: use AI productively, build AI applications, or research AI systems. Step-by-step, beginner to advanced.';
 
   const cards = LEARN_PATHS.map((p) => `
-    <article class="story">
+    <article class="story" data-learn-path="${p.slug}" data-total="${p.plan.length}">
       <div class="src">${esc(p.level)} · ${esc(p.time)} · ${esc(p.steps)} steps</div>
       <h3><a href="/learn/${p.slug}">${esc(p.title)}</a></h3>
       <p>${esc(p.tagline)} ${esc(p.audience)}</p>
@@ -45,6 +45,7 @@ export async function onRequest() {
       })),
     },
     body,
+    scripts: ['/pai-account.js', '/pai-learn.js'],
   });
   return htmlResponse(html, 86400);
 }

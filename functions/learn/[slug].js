@@ -19,7 +19,7 @@ export async function onRequest(context) {
   const description = `${p.level} AI learning path: ${p.tagline} A free, curated ${p.steps}-step sequence (~${p.time}).`.slice(0, 158);
 
   const steps = p.plan.map((s, i) => `
-    <article class="story">
+    <article class="story learn-step" data-step="${i}">
       <div class="src">Step ${i + 1}</div>
       <h3 style="font-weight:600">${esc(s.t)}</h3>
       <p>${esc(s.d)}</p>
@@ -46,6 +46,7 @@ export async function onRequest(context) {
       </ul>
     </section>
     <p style="font-size:.96rem;color:var(--text-2);margin:18px 0 6px">${esc(p.intro)}</p>
+    <div id="learn-progress" data-learn-slug="${p.slug}" data-total="${p.plan.length}" data-level="${esc(p.level)}" data-title="${esc(p.title)}"></div>
     <h2>The path</h2>
     <div class="h2-sub">${p.steps} steps · all resources free to start</div>
     ${steps}
@@ -76,6 +77,7 @@ export async function onRequest(context) {
       ],
     },
     body,
+    scripts: ['/pai-account.js', '/pai-learn.js'],
   });
   return htmlResponse(html, 86400);
 }

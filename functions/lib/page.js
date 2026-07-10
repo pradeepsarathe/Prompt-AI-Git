@@ -6,7 +6,7 @@
 
 import { esc } from './feedlib.js';
 
-export function pageShell({ title, description, canonical, body, breadcrumbs, jsonLd }) {
+export function pageShell({ title, description, canonical, body, breadcrumbs, jsonLd, scripts }) {
   const crumbs = (breadcrumbs || []).map((c, i) =>
     c.href ? `<a href="${esc(c.href)}">${esc(c.label)}</a>` : `<span aria-current="page">${esc(c.label)}</span>`
   ).join('<span class="sep">›</span>');
@@ -123,6 +123,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/unsubscribe">Unsubscribe</a>
 </footer>
 <script src="/pai-metrics.js" defer></script>
+${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;
 }
