@@ -451,6 +451,7 @@
     <h2>You're all caught up</h2>
     <p id="done-sub">You went through today's briefing.</p>
     <div class="reading-list" id="reading-list"></div>
+    <div class="reading-list" id="mostread-list" hidden></div>
     <div class="ov-actions">
       <button class="btn-ghost" id="done-close">Back to deck</button>
       <button class="btn-primary" id="load-more">Load more cards</button>
@@ -834,6 +835,7 @@
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     controlsEl.style.visibility='hidden';hintEl.style.visibility='hidden';buildProgress();
     buildList(false);
+    buildMostRead();
     var lm=document.getElementById('load-more');
     var canMore=(shown<POOL.length)||!!(window.PAI&&PAI.fetchBlogs);
     lm.style.display=canMore?'inline-flex':'none';lm.disabled=false;lm.textContent='Load more cards';
@@ -918,6 +920,29 @@
     }
   }
   document.getElementById('reader-close').addEventListener('click',closeReader);
+  // Most-read today (task #8): what readers opened site-wide, from the same
+  // bumpReadCount data /stats exposes. Only shows with 3+ matches in today's pool.
+  var mostReadItems=[];
+  function buildMostRead(){
+    var box=document.getElementById('mostread-list');if(!box)return;
+    fetch('/stats').then(function(r){return r.json();}).then(function(d){
+      var pop=(d&&d.popular)||{};
+      mostReadItems=POOL.map(function(a){return [pop[a.url]||0,a];})
+        .filter(function(x){return x[0]>0;})
+        .sort(function(a,b){return b[0]-a[0];})
+        .slice(0,4).map(function(x){return x[1];});
+      if(mostReadItems.length<3){box.hidden=true;return;}
+      var html='<div class="rl-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>Most read today</div>';
+      mostReadItems.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-mr-idx="'+i+'"><div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+' · '+readTime(a.desc)+'</span></div></a>';});
+      box.innerHTML=html;box.hidden=false;
+    }).catch(function(){box.hidden=true;});
+  }
+  document.getElementById('mostread-list').addEventListener('click',function(e){
+    var it=e.target.closest('.rl-item');if(!it)return;
+    e.preventDefault();
+    var i=parseInt(it.getAttribute('data-mr-idx'),10);
+    if(!isNaN(i)&&mostReadItems[i])openReader(mostReadItems[i]);
+  });
   document.getElementById('reading-list').addEventListener('click',function(e){
     var it=e.target.closest('.rl-item');if(!it)return;
     e.preventDefault();

@@ -852,6 +852,10 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <div class="panel-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg> Trending now</div>
         <div class="panel-b" id="trend-panel"><div class="empty" style="padding:20px">Loading…</div></div>
       </div>
+      <div class="panel" id="mostread-panel" hidden>
+        <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg> Most read today</div>
+        <div class="panel-b" id="mostread-list"></div>
+      </div>
       <div class="panel" id="foryou-panel" hidden>
         <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> For you<button class="fy-refresh" id="fy-refresh" onclick="paiRefreshForYou()" aria-label="Refresh suggestions" title="Show different picks">↻</button></div>
         <div class="panel-b"><p class="foryou-note" id="foryou-topics"></p><div id="foryou-list"></div></div>

@@ -339,7 +339,7 @@
     _news = P.rankStories(stories, _popular);
     _loaded.news = true;
     archiveStories(_news, 'news');
-    renderNews(); renderHome(); renderTrending(); renderForYou(); renderContinue();
+    renderNews(); renderHome(); renderTrending(); renderMostRead(); renderForYou(); renderContinue();
     if (_query) renderSearch();
   }
   function newsTopics() {
@@ -574,6 +574,67 @@
     });
   }
 
+  // ── MOST-READ TODAY (task #8, 2026-07-09) — what readers actually opened,
+  //    from bumpReadCount data (/stats popular map). Falls back to hidden
+  //    panel when there's no overlap between counts and the current feed.
+  function renderMostRead() {
+    const panel = $('#mostread-panel'), box = $('#mostread-list');
+    if (!panel || !box) return;
+    const all = _news.concat(_blogs, _papers);
+    const hits = all
+      .map(s => [_popular[s.url] || 0, s])
+      .filter(x => x[0] > 0)
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 5);
+    if (hits.length < 3) { panel.hidden = true; return; }
+    panel.hidden = false;
+    box.innerHTML = '';
+    hits.forEach(([n, s], i) => {
+      const d = el('div', 'trend-item');
+      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(P.srcLabel(s.src))} · ${n} read${n === 1 ? '' : 's'}</span></div>`;
+      actionable(d, () => openModal(s), s.title);
+      box.appendChild(d);
+    });
+  }
+
+  // ── SITE INDEX (task #1, 2026-07-09) — static pages search never saw:
+  //    prompt library (50), glossary (16), learn paths (3), key pages.
+  //    Keeps search truly site-wide without a server round-trip.
+  const SITE_INDEX = [
+    { u: 'prompts.html', t: 'Prompt library — 50 battle-tested prompts', d: 'Copy-paste prompts for writing, coding, learning, marketing and planning.', k: 'Page' },
+    { u: 'glossary.html', t: 'AI glossary — plain-English definitions', d: 'LLM, RAG, tokens, fine-tuning and more, explained without jargon.', k: 'Page' },
+    { u: 'education.html', t: 'Learn AI — curated learning paths', d: 'Three structured paths from beginner to research level.', k: 'Page' },
+    { u: 'archive.html', t: 'Archive — every story we\u2019ve covered', d: 'Browse past news, papers and explainers by day and topic.', k: 'Page' },
+    { u: 'methodology.html', t: 'Methodology — how we pick sources', d: 'Source list and editorial rules behind the feed.', k: 'Page' },
+    { u: 'learn/use-ai-productively', t: 'Use AI productively (Beginner path)', d: 'Integrate AI into your daily work — no coding required. ~20 hrs, free.', k: 'Learn path' },
+    { u: 'learn/build-ai-applications', t: 'Build AI applications (Intermediate path)', d: 'Ship products on AI APIs, fine-tuning and RAG. Python, ~60 hrs.', k: 'Learn path' },
+    { u: 'learn/research-ai-systems', t: 'Research AI systems (Advanced path)', d: 'Read papers fluently, build GPT from scratch, follow the frontier. ~120 hrs.', k: 'Learn path' },
+    ...[['llm','LLM (large language model)'],['transformer','Transformer'],['token','Token'],['embedding','Embedding'],['rag','RAG (retrieval-augmented generation)'],['fine-tuning','Fine-tuning'],['prompt-engineering','Prompt engineering'],['hallucination','Hallucination'],['context-window','Context window'],['temperature','Temperature'],['parameters','Parameters'],['inference','Inference'],['multimodal','Multimodal'],['agi','AGI'],['ai-agent','AI agent'],['chain-of-thought','Chain of thought']].map(g => ({ u: 'glossary/' + g[0], t: g[1], d: 'Plain-English definition in the AI glossary.', k: 'Glossary' })),
+    ...[['assumption-auditor','Assumption auditor'],['code-review-like-a-senior-engineer','Code review like a senior engineer'],['compare-anything-honestly','Compare anything, honestly'],['explain-it-three-ways','Explain it three ways'],['explain-unfamiliar-code','Explain unfamiliar code'],['feynman-technique-automated','Feynman technique, automated'],['first-draft-from-bullet-points','First draft from bullet points'],['inbox-triage-assistant','Inbox triage assistant'],['landing-page-copy-from-features','Landing page copy from features'],['learning-roadmap-for-any-topic','Learning roadmap for any topic'],['meeting-notes-decisions-actions','Meeting notes → decisions & actions'],['name-generator-with-filters','Name generator with filters'],['objection-mining','Objection mining'],['one-idea-five-channels','One idea, five channels'],['paper-deconstruction','Paper deconstruction'],['prerequisite-tree','Prerequisite tree'],['regex-with-receipts','Regex with receipts'],['rubber-duck-a-bug','Rubber-duck a bug'],['ruthless-editor','Ruthless editor'],['socratic-tutor-mode','Socratic tutor mode'],['spaced-repetition-card-writer','Spaced-repetition card writer'],['steelman-both-sides','Steelman both sides'],['subject-line-generator-with-a-twist','Subject line generator with a twist'],['weekly-review-interrogator','Weekly review interrogator'],['write-tests-first','Write tests first'],['resume-bullets-that-prove-impact','Resume bullets that prove impact'],['say-no-without-burning-the-bridge','Say no without burning the bridge'],['tone-transplant','Tone transplant'],['executive-summary-in-150-words','Executive summary in 150 words'],['commit-message-and-pr-description','Commit message and PR description'],['sql-from-plain-english','SQL from plain English'],['refactor-but-prove-nothing-broke','Refactor, but prove nothing broke'],['decode-this-error','Decode this error'],['honest-summarizer','Honest summarizer'],['pre-mortem','Pre-mortem'],['question-bank-for-an-expert-interview','Question bank for an expert interview'],['statistics-sanity-check','Statistics sanity check'],['customer-interview-script-that-wont-lie-to-you','Customer interview script that won\u2019t lie to you'],['seo-content-brief','SEO content brief'],['case-study-from-a-messy-customer-call','Case study from a messy customer call'],['ad-angles-matrix','Ad angles matrix'],['misconception-sweep','Misconception sweep'],['practice-problems-with-a-rubric','Practice problems with a rubric'],['book-gutting-read-it-smarter','Book gutting (read it smarter)'],['language-sparring-partner','Language sparring partner'],['brain-dump-action-plan','Brain dump → action plan'],['calendar-autopsy','Calendar autopsy'],['plan-today-like-a-realist','Plan today like a realist'],['delegation-brief','Delegation brief'],['right-size-this-decision','Right-size this decision']].map(p => ({ u: 'prompt/' + p[0], t: p[1], d: 'Copy-paste prompt with usage notes in the prompt library.', k: 'Prompt' })),
+  ];
+  function siteHits(f) {
+    if (f.source || f.topic || !f.words.length) return [];
+    return SITE_INDEX.map(it => {
+      const title = it.t.toLowerCase(), desc = (it.d + ' ' + it.k).toLowerCase();
+      let score = 1;
+      for (const w of f.words) {
+        if (title.includes(w)) score += 3;
+        else if (desc.includes(w)) score += 1;
+        else return null;
+      }
+      return [score, it];
+    }).filter(Boolean).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  }
+  function siteCard(it) {
+    const a = el('a', 'site-hit');
+    a.href = it.u;
+    a.style.cssText = 'display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--border-soft);border-radius:12px;margin-bottom:8px;text-decoration:none;background:var(--card)';
+    a.innerHTML = '<span style="flex:none;font-size:0.68rem;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-subtle);border-radius:6px;padding:3px 8px">' + esc(it.k) + '</span>'
+      + '<span style="min-width:0"><span style="display:block;font-size:0.92rem;font-weight:500;color:var(--text)">' + esc(it.t) + '</span>'
+      + '<span style="display:block;font-size:0.78rem;color:var(--text-3)">' + esc(it.d) + '</span></span>';
+    return a;
+  }
+
   // ── SEARCH v2 (review #4) — source:/topic: operators, ranked results
   //    (title > excerpt, boosted by recency and what readers actually open),
   //    plus lightweight suggestions under the search box. ─
@@ -624,8 +685,15 @@
     Object.entries(srcs).filter(([, v]) => (v || '').toLowerCase().includes(q)).slice(0, 2)
       .forEach(([k, v]) => sugg.push({ label: 'source: ' + v, q: 'source:' + k }));
     const f = parseQuery(q);
-    const titles = rankHits(_news.concat(_papers, _blogs), f).slice(0, 4);
+    const titles = rankHits(_news.concat(_papers, _blogs), f).slice(0, 3);
+    const site = siteHits(f).slice(0, 2);
     box.innerHTML = '';
+    site.forEach(it => {
+      const b = el('button', 'sg-item'); b.type = 'button';
+      b.innerHTML = '<span style="flex:none;font-size:0.65rem;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--accent)">' + esc(it.k) + '</span><span>' + esc(it.t) + '</span>';
+      b.onmousedown = (ev) => { ev.preventDefault(); location.href = it.u; };
+      box.appendChild(b);
+    });
     sugg.forEach(g => {
       const b = el('button', 'sg-op'); b.type = 'button'; b.textContent = g.label;
       b.onmousedown = (ev) => { ev.preventDefault(); const si = $('#pai-search'); if (si) si.value = g.q; onSearch(g.q); };
@@ -637,7 +705,7 @@
       b.onmousedown = (ev) => { ev.preventDefault(); box.classList.remove('open'); openModal(s); };
       box.appendChild(b);
     });
-    box.classList.toggle('open', !!(sugg.length || titles.length));
+    box.classList.toggle('open', !!(sugg.length || titles.length || site.length));
   }
   window.onSearch = function (q) {
     _query = (q || '').trim().toLowerCase();
@@ -672,6 +740,7 @@
     const frag = document.createDocumentFragment();
     let total = 0;
     const f = parseQuery(_query);
+    total += searchGroup('On PromptAI — prompts, glossary & guides', siteHits(f), siteCard, frag);
     total += searchGroup('News', rankHits(_news, f), s => storyCard(s), frag);
     total += searchGroup('Research papers', rankHits(_papers, f), paperCard, frag);
     total += searchGroup('Deep dives & explainers', rankHits(_blogs, f), s => storyCard(s, { noThumb: true }), frag);
@@ -693,7 +762,7 @@
     if (!total) {
       box.innerHTML = loading
         ? '<div class="empty">Searching the live feeds…</div>'
-        : '<div class="empty">No matches for “' + esc(_query) + '”. Try a shorter keyword, or narrow with <code>topic:agents</code> / <code>source:techcrunch</code> — search covers news, papers, blogs and tools currently in the feed.</div>';
+        : '<div class="empty">No matches for “' + esc(_query) + '”. Try a shorter keyword, or narrow with <code>topic:agents</code> / <code>source:techcrunch</code> — search covers news, papers, blogs, tools, plus our prompts, glossary and learning paths.</div>';
     }
   }
   window.clearSearch = function () {

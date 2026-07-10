@@ -100,15 +100,37 @@ export async function onRequest(context) {
         .sort((a, b) => b[1] - a[1]).slice(0, 10);
     } catch (e) { /* fine */ }
 
-    // ── subscribers + last send health ──
+    // ── subscribers + funnel breakdown (task #7) + last send health ──
+    // One pass over the list also classifies each record:
+    //   pending:  double-opt-in not yet confirmed
+    //   newThisWeek: confirmedAt within the report window
+    //   engaged:  has opened at least one briefing (e/open.js bumps rec.opens)
     let subCount = 0, lastRun = null;
+    let pendingCount = 0, newThisWeek = 0, engaged = 0;
+    const weekStartMs = Date.now() - 7 * 86400000;
     if (env.SUBSCRIBERS) {
       let cursor;
+      const emailKeys = [];
       do {
         const page = await env.SUBSCRIBERS.list({ cursor, limit: 1000 });
-        subCount += page.keys.filter((k) => k.name.includes('@')).length;
+        page.keys.forEach((k) => {
+          if (k.name.startsWith('pending:')) pendingCount++;
+          else if (k.name.includes('@')) emailKeys.push(k.name);
+        });
         cursor = page.list_complete ? null : page.cursor;
       } while (cursor);
+      subCount = emailKeys.length;
+      // read records in chunks of 50 to stay well inside subrequest limits
+      for (let i = 0; i < emailKeys.length; i += 50) {
+        const recs = await Promise.all(emailKeys.slice(i, i + 50).map((k) => env.SUBSCRIBERS.get(k)));
+        recs.forEach((raw) => {
+          try {
+            const r = JSON.parse(raw || '{}');
+            if (r.opens > 0) engaged++;
+            if (r.confirmedAt && Date.parse(r.confirmedAt) >= weekStartMs) newThisWeek++;
+          } catch (e) {}
+        });
+      }
       try { lastRun = JSON.parse(await env.SUBSCRIBERS.get('meta:lastRun') || 'null'); } catch (e) {}
     }
 
@@ -151,10 +173,11 @@ export async function onRequest(context) {
     </tr></table>
   </td></tr>
   <tr><td style="padding:10px 28px;">
-    <div style="font-size:14px;font-weight:bold;color:#202124;padding-bottom:6px;">Subscribe funnel (this week)</div>
+    <div style="font-size:14px;font-weight:bold;color:#202124;padding-bottom:6px;">Growth funnel (this week)</div>
     <div style="font-size:13px;color:#3c4043;line-height:1.8;">
-      Modal opens: <b>${modalOpen}</b> → submits: <b>${subSubmit}</b> → confirmed: <b>${subSuccess}</b>
-      ${subSubmit ? `· conversion ${Math.round((subSuccess / subSubmit) * 100)}%` : ''}<br/>
+      Visitors: <b>${visits.total}</b> → subscribe modal opens: <b>${modalOpen}</b>${visits.total ? ` (${Math.round((modalOpen / visits.total) * 100)}%)` : ''}
+      → submits: <b>${subSubmit}</b> → confirmed this week: <b>${newThisWeek}</b>${subSubmit ? ` (${Math.round((newThisWeek / subSubmit) * 100)}% of submits)` : ''}<br/>
+      List: <b>${subCount}</b> active · <b>${pendingCount}</b> awaiting confirmation · <b>${engaged}</b> have opened a briefing (${subCount ? Math.round((engaged / subCount) * 100) : 0}% retained)<br/>
       Site search used: <b>${searchUsed}</b> times
     </div>
   </td></tr>
@@ -188,7 +211,7 @@ export async function onRequest(context) {
     });
     if (!r.ok) return json({ error: 'Resend failed: ' + (await r.text()).slice(0, 300) }, 502);
 
-    return json({ success: true, to, subject, visitors: visits.total, reads: reads.total, subscribers: subCount });
+    return json({ success: true, to, subject, visitors: visits.total, reads: reads.total, subscribers: subCount, pending: pendingCount, newThisWeek, engaged });
   } catch (err) {
     return json({ error: err.message }, 500);
   }
