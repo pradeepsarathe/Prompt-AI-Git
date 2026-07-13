@@ -46,10 +46,10 @@
     const menu = document.getElementById('theme-menu');
     if (!menu || menu.querySelector('[data-theme="dark"]')) return;
     menu.insertAdjacentHTML('beforeend',
-      '<button class="theme-opt" data-theme="dark" onclick="setTheme(\'dark\')">' +
+      '<button class="theme-opt" data-theme="dark" data-act="setTheme" data-arg="dark">' +
         '<span class="sw"><i style="background:#8ab4f8"></i><i style="background:#17181c"></i><i style="background:#2d2f33"></i></span>' +
         'Dark<span class="chk">\u2713</span></button>' +
-      '<button class="theme-opt" data-theme="auto" onclick="setTheme(\'auto\')">' +
+      '<button class="theme-opt" data-theme="auto" data-act="setTheme" data-arg="auto">' +
         '<span class="sw"><i style="background:#ffffff"></i><i style="background:#9aa0a6"></i><i style="background:#17181c"></i></span>' +
         'Follow system<span class="chk">\u2713</span></button>');
   }
@@ -64,7 +64,7 @@
   const SUB_MENU_HTML =
     '<h5>Get the briefing</h5>' +
     '<p class="sub-lead">The one story that matters, 5 headlines and the paper everyone\u2019s citing \u2014 daily or weekly, your call.</p>' +
-    '<form onsubmit="return doTopSubscribe(event)">' +
+    '<form data-act-submit="doTopSubscribe">' +
       '<input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>' +
       '<div class="freq-row" role="radiogroup" aria-label="How often">' +
         '<label><input type="radio" name="sub-freq" value="daily" checked="checked"/> Daily</label>' +
@@ -172,7 +172,7 @@
 
   // ── global close handlers ──────────────────────────────
   document.addEventListener('click', e => {
-    if (!e.target.closest('#theme-menu') && !e.target.closest('[onclick*="toggleThemeMenu"]')) $('#theme-menu') && $('#theme-menu').classList.remove('open');
+    if (!e.target.closest('#theme-menu') && !e.target.closest('[data-act="toggleThemeMenu"]')) $('#theme-menu') && $('#theme-menu').classList.remove('open');
     if (!e.target.closest('#sub-menu') && !e.target.closest('#subscribe-btn')) $('#sub-menu') && $('#sub-menu').classList.remove('open');
     if (!e.target.closest('#lang-menu') && !e.target.closest('#lang-btn')) $('#lang-menu') && $('#lang-menu').classList.remove('open');
   });

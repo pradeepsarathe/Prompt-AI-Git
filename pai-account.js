@@ -190,8 +190,8 @@
         '<div id="acct-history">' + rows.history(d) + '</div>' +
         '<h4 class="acct-h">⚙️ Your data</h4>' +
         '<p class="acct-empty">Saves, likes and history sync to every device you sign in on. Your saves also power the “For you” picks on the homepage.</p>' +
-        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:14px" onclick="paiExportData()">Download my data (JSON)</button>' +
-        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:10px" onclick="signOut()">Sign out</button>';
+        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:14px" data-act="paiExportData">Download my data (JSON)</button>' +
+        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:10px" data-act="signOut">Sign out</button>';
       // refresh from the backend, then re-render the lists in place
       pullData().then(fresh => {
         [['#acct-saved', 'saved'], ['#acct-liked', 'liked'], ['#acct-learning', 'learning'], ['#acct-history', 'history']].forEach(([sel, k]) => {
@@ -202,17 +202,17 @@
       $('#sheet-title').textContent = 'Sign in to PromptAI';
       body.innerHTML =
         '<div class="acct-tabs">' +
-          '<button class="acct-tab active" id="acct-tab-login" onclick="acctMode(\'login\')">Sign in</button>' +
-          '<button class="acct-tab" id="acct-tab-signup" onclick="acctMode(\'signup\')">Create account</button>' +
+          '<button class="acct-tab active" id="acct-tab-login" data-act="acctMode" data-arg="login">Sign in</button>' +
+          '<button class="acct-tab" id="acct-tab-signup" data-act="acctMode" data-arg="signup">Create account</button>' +
         '</div>' +
         '<p class="lead-copy" id="acct-copy">Welcome back — your saved learning and reading history sync to every device.</p>' +
-        '<form onsubmit="return doSignIn(event)">' +
+        '<form data-act-submit="doSignIn">' +
           '<div class="field" id="f-name" style="display:none"><label>Name</label><input id="si-name" type="text" placeholder="Your name" autocomplete="name"/></div>' +
           '<div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com" required autocomplete="email"/></div>' +
           '<div class="field"><label>Password</label><input id="si-pass" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="current-password"/></div>' +
           '<div class="acct-err" id="acct-err"></div>' +
           '<button class="sheet-btn" type="submit" id="si-submit">Sign in</button>' +
-          '<p class="acct-forgot" id="acct-forgot" style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" onclick="return acctForgot()" style="color:var(--accent)">Forgot password?</a></p>' +
+          '<p class="acct-forgot" id="acct-forgot" style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" data-act="acctForgot" data-prevent="1" style="color:var(--accent)">Forgot password?</a></p>' +
         '</form>';
     }
     $('#sheet').classList.add('open'); $('#sheet-overlay').classList.add('open');
@@ -311,11 +311,11 @@
     const known = ($('#si-email') && $('#si-email').value || '').trim();
     openSheetShell('Reset your password',
       '<p class="lead-copy">Enter your account email and we’ll send a reset link. It works once and expires in 30 minutes.</p>' +
-      '<form onsubmit="return doResetRequest(event)">' +
+      '<form data-act-submit="doResetRequest">' +
         '<div class="field"><label>Email</label><input id="rs-email" type="email" placeholder="you@example.com" required autocomplete="email" value="' + esc(known) + '"/></div>' +
         '<div class="acct-err" id="acct-err"></div>' +
         '<button class="sheet-btn" type="submit" id="rs-submit">Email me a reset link</button>' +
-        '<p style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" onclick="openSheet();return false;" style="color:var(--accent)">← Back to sign in</a></p>' +
+        '<p style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" data-act="openSheet" data-prevent="1" style="color:var(--accent)">← Back to sign in</a></p>' +
       '</form>');
     return false;
   };
@@ -330,7 +330,7 @@
         openSheetShell('Check your inbox',
           '<p class="lead-copy">If an account exists for <b>' + esc(email) + '</b>, a reset link is on its way. ' +
           'It expires in 30 minutes — check spam if you don’t see it.</p>' +
-          '<button class="sheet-btn" onclick="closeSheet()">Done</button>');
+          '<button class="sheet-btn" data-act="closeSheet">Done</button>');
       })
       .catch(() => {
         const err = $('#acct-err'); if (err) err.textContent = 'Couldn’t reach the server — try again in a minute.';
@@ -345,7 +345,7 @@
     if (!token) return;
     openSheetShell('Choose a new password',
       '<p class="lead-copy">Set a new password for your PromptAI account. You’ll be signed in right away.</p>' +
-      '<form onsubmit="return doResetConfirm(event)">' +
+      '<form data-act-submit="doResetConfirm">' +
         '<div class="field"><label>New password</label><input id="rc-pass" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="new-password"/></div>' +
         '<div class="acct-err" id="acct-err"></div>' +
         '<button class="sheet-btn" type="submit" id="rc-submit">Save new password</button>' +

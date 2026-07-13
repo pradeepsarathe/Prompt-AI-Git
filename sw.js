@@ -9,11 +9,11 @@
 // late — a stale cached stylesheet/script used to make those changes appear
 // missing until a hard refresh.
 // Bump VERSION whenever cached assets change shape (purges old caches on activate).
-const VERSION = 'pai-v24';
+const VERSION = 'pai-v25';
 const STATIC = [
   '/', '/index.html',
   '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-metrics.js', '/pai-learn.js',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js',
   '/archive.html', '/education.html', '/prompts.html', '/glossary.html', '/methodology.html',
   '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
 ];

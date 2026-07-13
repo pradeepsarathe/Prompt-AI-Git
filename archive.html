@@ -52,7 +52,7 @@
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" media="print" data-media-swap="1"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/></noscript>
 <link rel="stylesheet" href="pai-chrome.css"/>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -133,33 +133,33 @@
   </a>
   <div class="search-wrap">
     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" onkeydown="onChromeSearch(event)"/>
+    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" data-act-key="onChromeSearch"/>
   </div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
     <a class="swipe-return" href="index.html" aria-label="Back to the Swipe deck" title="Back to the daily Swipe deck"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe</a>
-    <button class="icon-btn" id="search-toggle" onclick="toggleMobileSearch(event)" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg></button>
-    <button class="icon-btn" onclick="toggleThemeMenu(event)" aria-label="Theme" title="Appearance"><svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 0 1 0-20c5.51 0 10 4.04 10 9 0 3.31-2.69 6-6 6h-1.77c-.28 0-.5.22-.5.5 0 .12.05.23.13.33.41.47.64 1.06.64 1.67A2.5 2.5 0 0 1 12 22zm0-18a8 8 0 0 0 0 16c.28 0 .5-.22.5-.5a.54.54 0 0 0-.14-.35c-.41-.46-.63-1.05-.63-1.65a2.5 2.5 0 0 1 2.5-2.5H16a4 4 0 0 0 4-4c0-3.86-3.59-7-8-7zm-5.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></button>
-    <button class="icon-btn" id="lang-btn" onclick="toggleLangMenu(event)" aria-label="Language" title="Language"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></button>
-    <button class="subscribe-cta" id="subscribe-btn" onclick="toggleSubscribe(event)">Subscribe</button>
-    <button class="signin-btn" id="signin-btn" onclick="openSheet()"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg><span>Sign in</span></button>
-    <button class="avatar-btn" id="avatar-btn" onclick="openSheet()"></button>
+    <button class="icon-btn" id="search-toggle" data-act="toggleMobileSearch" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg></button>
+    <button class="icon-btn" data-act="toggleThemeMenu" aria-label="Theme" title="Appearance"><svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 0 1 0-20c5.51 0 10 4.04 10 9 0 3.31-2.69 6-6 6h-1.77c-.28 0-.5.22-.5.5 0 .12.05.23.13.33.41.47.64 1.06.64 1.67A2.5 2.5 0 0 1 12 22zm0-18a8 8 0 0 0 0 16c.28 0 .5-.22.5-.5a.54.54 0 0 0-.14-.35c-.41-.46-.63-1.05-.63-1.65a2.5 2.5 0 0 1 2.5-2.5H16a4 4 0 0 0 4-4c0-3.86-3.59-7-8-7zm-5.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></button>
+    <button class="icon-btn" id="lang-btn" data-act="toggleLangMenu" aria-label="Language" title="Language"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></button>
+    <button class="subscribe-cta" id="subscribe-btn" data-act="toggleSubscribe">Subscribe</button>
+    <button class="signin-btn" id="signin-btn" data-act="openSheet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg><span>Sign in</span></button>
+    <button class="avatar-btn" id="avatar-btn" data-act="openSheet"></button>
   </div>
 </header>
 
 <!-- theme menu -->
 <div class="theme-menu" id="theme-menu">
   <h5>Appearance</h5>
-  <button class="theme-opt" data-theme="default" onclick="setTheme('default')"><span class="sw"><i style="background:#1a73e8"></i><i style="background:#ffffff"></i><i style="background:#202124"></i></span> Briefing (clean white)<span class="chk">✓</span></button>
-  <button class="theme-opt" data-theme="promptai" onclick="setTheme('promptai')"><span class="sw"><i style="background:#2563eb"></i><i style="background:#f3f6fc"></i><i style="background:#0a1628"></i></span> PromptAI blue<span class="chk">✓</span></button>
-  <button class="theme-opt" data-theme="slate" onclick="setTheme('slate')"><span class="sw"><i style="background:#0f766e"></i><i style="background:#f7f5f1"></i><i style="background:#1c1917"></i></span> Slate &amp; teal<span class="chk">✓</span></button>
+  <button class="theme-opt" data-theme="default" data-act="setTheme" data-arg="default"><span class="sw"><i style="background:#1a73e8"></i><i style="background:#ffffff"></i><i style="background:#202124"></i></span> Briefing (clean white)<span class="chk">✓</span></button>
+  <button class="theme-opt" data-theme="promptai" data-act="setTheme" data-arg="promptai"><span class="sw"><i style="background:#2563eb"></i><i style="background:#f3f6fc"></i><i style="background:#0a1628"></i></span> PromptAI blue<span class="chk">✓</span></button>
+  <button class="theme-opt" data-theme="slate" data-act="setTheme" data-arg="slate"><span class="sw"><i style="background:#0f766e"></i><i style="background:#f7f5f1"></i><i style="background:#1c1917"></i></span> Slate &amp; teal<span class="chk">✓</span></button>
 </div>
 
 <!-- subscribe popover -->
 <div class="sub-menu" id="sub-menu">
   <h5>Get the briefing</h5>
   <p class="sub-lead">The one story that matters, 5 headlines and the paper everyone's citing — daily or weekly, your call.</p>
-  <form onsubmit="return doTopSubscribe(event)">
+  <form data-act-submit="doTopSubscribe">
     <input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>
     <div class="freq-row" role="radiogroup" aria-label="How often">
       <label><input type="radio" name="sub-freq" value="daily" checked="checked"/> Daily</label>
@@ -173,16 +173,16 @@
 <!-- language popover -->
 <div class="lang-menu" id="lang-menu" data-no-translate>
   <h5>Language</h5>
-  <button class="lang-opt" data-lang="en" onclick="setLang('en')"><span class="flag">🇬🇧</span> English<span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="zh-CN" onclick="setLang('zh-CN')"><span class="flag">🇨🇳</span> Chinese <span class="native">中文</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="hi" onclick="setLang('hi')"><span class="flag">🇮🇳</span> Hindi <span class="native">हिन्दी</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="es" onclick="setLang('es')"><span class="flag">🇪🇸</span> Spanish <span class="native">Español</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ar" onclick="setLang('ar')"><span class="flag">🇸🇦</span> Arabic <span class="native">العربية</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="fr" onclick="setLang('fr')"><span class="flag">🇫🇷</span> French <span class="native">Français</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="pt" onclick="setLang('pt')"><span class="flag">🇵🇹</span> Portuguese <span class="native">Português</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ru" onclick="setLang('ru')"><span class="flag">🇷🇺</span> Russian <span class="native">Русский</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="bn" onclick="setLang('bn')"><span class="flag">🇧🇩</span> Bengali <span class="native">বাংলা</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ja" onclick="setLang('ja')"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="en" data-act="setLang" data-arg="en"><span class="flag">🇬🇧</span> English<span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="zh-CN" data-act="setLang" data-arg="zh-CN"><span class="flag">🇨🇳</span> Chinese <span class="native">中文</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="hi" data-act="setLang" data-arg="hi"><span class="flag">🇮🇳</span> Hindi <span class="native">हिन्दी</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="es" data-act="setLang" data-arg="es"><span class="flag">🇪🇸</span> Spanish <span class="native">Español</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ar" data-act="setLang" data-arg="ar"><span class="flag">🇸🇦</span> Arabic <span class="native">العربية</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="fr" data-act="setLang" data-arg="fr"><span class="flag">🇫🇷</span> French <span class="native">Français</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="pt" data-act="setLang" data-arg="pt"><span class="flag">🇵🇹</span> Portuguese <span class="native">Português</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ru" data-act="setLang" data-arg="ru"><span class="flag">🇷🇺</span> Russian <span class="native">Русский</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="bn" data-act="setLang" data-arg="bn"><span class="flag">🇧🇩</span> Bengali <span class="native">বাংলা</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ja" data-act="setLang" data-arg="ja"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
 </div>
 
 <!-- ════ TAB BAR ════ -->
@@ -204,23 +204,23 @@
     <p class="sec-sub">Every article, paper and blog post seen on PromptAI — searchable, filterable, browsable by date.</p>
 
     <div class="chips" id="type-filters">
-      <button class="chip active" onclick="setType('all',this)">All types</button>
-      <button class="chip" onclick="setType('news',this)">📰 News</button>
-      <button class="chip" onclick="setType('paper',this)">📄 Papers</button>
-      <button class="chip" onclick="setType('blog',this)">✍️ Blogs</button>
+      <button class="chip active" data-act="setType" data-arg="all">All types</button>
+      <button class="chip" data-act="setType" data-arg="news">📰 News</button>
+      <button class="chip" data-act="setType" data-arg="paper">📄 Papers</button>
+      <button class="chip" data-act="setType" data-arg="blog">✍️ Blogs</button>
     </div>
 
     <div class="controls">
       <div class="arch-search">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-        <input type="text" id="search-input" placeholder="Search the archive…" oninput="applyFilters()"/>
+        <input type="text" id="search-input" placeholder="Search the archive…" data-act-input="applyFilters"/>
       </div>
-      <select class="sort-select" id="sort-select" onchange="applyFilters()">
+      <select class="sort-select" id="sort-select" data-act-change="applyFilters">
         <option value="newest">Newest first</option>
         <option value="oldest">Oldest first</option>
         <option value="source">By source</option>
       </select>
-      <select class="sort-select" id="jump-select" onchange="jumpToDate(this.value)" title="Jump to a date">
+      <select class="sort-select" id="jump-select" data-act-change="jumpToDate" data-val="1" title="Jump to a date">
         <option value="">⤓ Jump to date…</option>
       </select>
     </div>
@@ -231,7 +231,7 @@
 
     <div id="archive-content"></div>
     <div class="load-more-wrap">
-      <button class="load-more" id="load-more-archive" style="display:none" onclick="showMoreArchive()">Load more <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
+      <button class="load-more" id="load-more-archive" style="display:none" data-act="showMoreArchive">Load more <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
     </div>
   </main>
 
@@ -240,7 +240,7 @@
     <div class="panel news-promo">
       <h4>The Briefing</h4>
       <p>The one story that matters, 5 headlines and the paper everyone's citing — daily or weekly, your call.</p>
-      <form onsubmit="return doRailSubscribe(event)">
+      <form data-act-submit="doRailSubscribe">
         <input type="email" id="rail-email" placeholder="you@example.com" required/>
         <div class="freq-row" role="radiogroup" aria-label="How often">
           <label><input type="radio" name="rail-freq" value="daily" checked="checked"/> Daily</label>
@@ -437,7 +437,7 @@ function updateArchStatus(query) {
   el.hidden = false;
   el.innerHTML = '<span><b>' + n + '</b> ' + (n === 1 ? 'result' : 'results') +
     (query ? ' for “' + query.replace(/</g,'&lt;') + '”' : '') + '</span>' +
-    '<button class="clear" type="button" onclick="clearArchFilters()">✕ Clear filters</button>';
+    '<button class="clear" type="button" data-act="clearArchFilters">✕ Clear filters</button>';
 }
 function clearArchFilters() {
   const s = document.getElementById('search-input'); if (s) s.value = '';
@@ -532,7 +532,7 @@ buildSourceFilters();
   if (type && ['news','paper','blog'].includes(type)) {
     currentType = type;
     document.querySelectorAll('#type-filters .chip').forEach(b => {
-      b.classList.toggle('active', (b.getAttribute('onclick')||'').includes("'" + type + "'"));
+      b.classList.toggle('active', (b.getAttribute('data-arg')||'') === type);
     });
   }
   const s = document.getElementById('search-input');
@@ -569,12 +569,13 @@ async function fetchServerArchive() {
 </script>
 
 <!-- ════ SIGN-IN SHEET + TOAST (shared chrome) ════ -->
-<div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+<div class="sheet-overlay" id="sheet-overlay" data-act="closeSheet"></div>
 <aside class="sheet" id="sheet">
-  <div class="sheet-h"><h3 id="sheet-title">Sign in to PromptAI</h3><button class="modal-x" onclick="closeSheet()">✕</button></div>
+  <div class="sheet-h"><h3 id="sheet-title">Sign in to PromptAI</h3><button class="modal-x" data-act="closeSheet">✕</button></div>
   <div class="sheet-b" id="sheet-body"></div>
 </aside>
 <div id="toast"></div>
+<script src="pai-actions.js"></script>
 <script src="pai-translate.js"></script>
 <script src="pai-chrome.js"></script>
 <script src="pai-account.js"></script>

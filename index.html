@@ -385,8 +385,8 @@
       <b>Prompt<i>AI</i></b>
     </a>
     <span class="sp"></span>
-    <button class="ab-btn ab-icon" id="signin-btn" aria-label="Sign in" title="Sign in" onclick="window.openSheet&&openSheet()"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg></button>
-    <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" onclick="window.openSheet&&openSheet()"></button>
+    <button class="ab-btn ab-icon" id="signin-btn" aria-label="Sign in" title="Sign in" data-act="openSheet"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg></button>
+    <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" data-act="openSheet"></button>
     <button class="ab-btn ab-icon" id="theme-btn" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.41 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button class="ab-btn saved" id="saved-btn" aria-label="Saved stories"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span id="saved-count">0</span></button>
     <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site">Full site
@@ -457,7 +457,7 @@
       <button class="btn-ghost" id="done-close">Back to deck</button>
       <button class="btn-primary" id="load-more">Load more cards</button>
       <button class="btn-ghost" id="restart">Start over</button>
-      <a class="btn-ghost" href="home.html" id="sync-saves-link" onclick="if(window.openSheet){openSheet();return false;}" title="Sign in to sync your saved stories across devices">Sign in to sync saves</a>
+      <a class="btn-ghost" href="home.html" id="sync-saves-link" data-act="openSheet" data-prevent="found" title="Sign in to sync your saved stories across devices">Sign in to sync saves</a>
       <a class="btn-ghost" href="home.html">Browse full site
         <svg viewBox="0 0 24 24" width="15" height="15" style="fill:currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
       </a>
@@ -499,12 +499,13 @@
 <div id="toast"></div>
 
 <!-- account sheet (rendered into by pai-account.js — same UI as the full site) -->
-<div class="sheet-overlay" id="sheet-overlay" onclick="window.closeSheet&&closeSheet()"></div>
+<div class="sheet-overlay" id="sheet-overlay" data-act="closeSheet"></div>
 <aside class="sheet" id="sheet" aria-label="Account">
-  <div class="sheet-h"><h3 id="sheet-title">Sign in</h3><button class="modal-x" onclick="window.closeSheet&&closeSheet()" aria-label="Close">×</button></div>
+  <div class="sheet-h"><h3 id="sheet-title">Sign in</h3><button class="modal-x" data-act="closeSheet" aria-label="Close">×</button></div>
   <div class="sheet-b" id="sheet-body"></div>
 </aside>
 
+<script src="pai-actions.js"></script>
 <script src="pai-feed-engine.js"></script>
 <script>
 (function(){
@@ -555,7 +556,7 @@
   }
   function favHTML(a,cls){
     var ico='';try{ico=window.PAI&&PAI.srcFavicon?PAI.srcFavicon(a.src,a.url):'';}catch(e){}
-    if(ico)return '<img class="'+cls+'" src="'+ico+'" alt="" onerror="this.style.display=\'none\'"/>';
+    if(ico)return '<img class="'+cls+'" src="'+ico+'" alt="" data-onerror="hidedisp"/>';
     var color='#0f766e';try{color=window.PAI&&PAI.srcColor?PAI.srcColor(a.src):'#0f766e';}catch(e){}
     var letters=(srcName(a).replace(/[^A-Za-z0-9]/g,'').slice(0,2)||'AI').toUpperCase();
     return '<span class="'+cls.replace('fav','favtx')+'" style="background:'+color+'">'+letters+'</span>';
@@ -942,7 +943,7 @@
       '<div class="r-meta"><span>'+esc(srcName(a))+'</span><span>'+esc(timeOf(a))+'</span><span>'+readTime(joined)+' read</span></div>'+
       keysHTML+
       '<div class="r-text" id="reader-text">'+capWords(full,500)+'</div>'+
-      '<a class="r-open" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="try{window.PAI&&PAI.event&&PAI.event(\'reader_open_source\')}catch(e){}">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a>';
+      '<a class="r-open" href="'+esc(a.url)+'" target="_blank" rel="noopener" data-act="track" data-arg="reader_open_source">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a>';
     readerEl.classList.add('open');readerEl.setAttribute('aria-hidden','false');
     _readerArt=a;paintReaderSave();
     ev('reader_open');

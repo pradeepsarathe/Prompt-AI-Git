@@ -149,13 +149,13 @@
     opts = opts || {};
     const c = el('article', 'card');
     const img = (s.image && !opts.noThumb)
-      ? `<img class="card-thumb" src="${thumb(s.image)}" alt="" width="128" height="96" loading="lazy" decoding="async" onerror="this.remove()"/>` : '';
+      ? `<img class="card-thumb" src="${thumb(s.image)}" alt="" width="128" height="96" loading="lazy" decoding="async" data-onerror="remove"/>` : '';
     const topic = (s.topic && s.topic !== 'General')
       ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : '';
     const time = P.timeAgo(P.storyMs(s));
     c.innerHTML =
       `<div class="card-src">
-         <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
+         <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
          <span class="name">${esc(P.srcLabel(s.src))}</span>${topic}
        </div>
        <div class="card-row">
@@ -177,10 +177,10 @@
     const c = el('article', 'vis-card');
     const time = P.timeAgo(P.storyMs(s));
     c.innerHTML =
-      `<img class="vis-img" src="${thumb(s.image, 520, 290)}" alt="" width="520" height="290" loading="lazy" decoding="async" data-direct="${esc(s.image)}" onerror="paiImgFallback(this)"/>
+      `<img class="vis-img" src="${thumb(s.image, 520, 290)}" alt="" width="520" height="290" loading="lazy" decoding="async" data-direct="${esc(s.image)}" data-onerror="fallback"/>
        <div class="vis-body">
          <div class="card-src">
-           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
+           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
            <span class="name">${esc(P.srcLabel(s.src))}</span>
            ${s.topic && s.topic !== 'General' ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : ''}
          </div>
@@ -195,13 +195,13 @@
   function leadCard(s) {
     const c = el('article', 'lead');
     const media = s.image
-      ? `<img class="lead-img" src="${thumb(s.image, 760, 360)}" alt="" width="760" height="360" fetchpriority="high" decoding="async" data-direct="${esc(s.image)}" onerror="paiImgFallback(this)"/>`
+      ? `<img class="lead-img" src="${thumb(s.image, 760, 360)}" alt="" width="760" height="360" fetchpriority="high" decoding="async" data-direct="${esc(s.image)}" data-onerror="fallback"/>`
       : GRAD();
     c.innerHTML =
       media +
       `<div class="lead-body">
          <div class="card-src">
-           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
+           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
            <span class="name">${esc(P.srcLabel(s.src))}</span>
            ${s.topic && s.topic !== 'General' ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : ''}
          </div>
@@ -256,7 +256,7 @@
     const ac = ACCESS[t.access];
     a.innerHTML =
       `<div class="tool-head">
-         <img class="tool-logo" src="${favicon(t.dom)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"/>
+         <img class="tool-logo" src="${favicon(t.dom)}" alt="" loading="lazy" data-onerror="hide"/>
          <span class="access ${ac.c}">${ac.t}</span>
        </div>
        <h3>${esc(t.name)}</h3>
@@ -883,7 +883,7 @@
     rel.forEach(s => {
       const d = el('div', 'm-next-item');
       const topic = (s.topic && s.topic !== 'General') ? ' · ' + esc(s.topic) : (s.cat ? ' · ' + esc(s.cat) : '');
-      d.innerHTML = '<img src="' + P.srcFavicon(s.src, s.url) + '" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'"/>' +
+      d.innerHTML = '<img src="' + P.srcFavicon(s.src, s.url) + '" alt="" loading="lazy" data-onerror="hide"/>' +
         '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + topic + '</span></div>';
       actionable(d, () => { P.event && P.event('next_story'); openModal(s); }, s.title);
       list.appendChild(d);
@@ -897,7 +897,7 @@
     P.bumpReadCount(s.url);
     P.event && P.event('modal_open');
     if (window.paiAccount) window.paiAccount.record('history', { url: s.url, title: s.title, src: P.srcLabel(s.src) });
-    $('#m-src').innerHTML = `<img src="${P.srcFavicon(s.src, s.url)}" alt="" onerror="this.style.visibility='hidden'"/> ${esc(P.srcLabel(s.src))}`;
+    $('#m-src').innerHTML = `<img src="${P.srcFavicon(s.src, s.url)}" alt="" data-onerror="hide"/> ${esc(P.srcLabel(s.src))}`;
     const pill = $('#m-pill');
     if (s.topic && s.topic !== 'General') { pill.style.display = 'inline-block'; pill.className = 'pill cat-ai'; pill.textContent = s.topic; }
     else pill.style.display = 'none';
@@ -1073,7 +1073,7 @@
   }
 
   window.toggleThemeMenu = function (e) { e.stopPropagation(); $('#theme-menu').classList.toggle('open'); $('#sub-menu').classList.remove('open'); $('#lang-menu').classList.remove('open'); };
-  document.addEventListener('click', e => { if (!e.target.closest('#theme-menu') && !e.target.closest('[onclick*="toggleThemeMenu"]')) $('#theme-menu').classList.remove('open'); });
+  document.addEventListener('click', e => { if (!e.target.closest('#theme-menu') && !e.target.closest('[data-act="toggleThemeMenu"]')) $('#theme-menu').classList.remove('open'); });
 
   // ── SUBSCRIBE POPOVER (top bar) ────────────────────
   window.toggleSubscribe = function (e) {
@@ -1276,7 +1276,7 @@
     if (railSrc) [['tc','techcrunch.com'],['openai','openai.com'],['hf','huggingface.co'],['google','research.google'],['arxiv','arxiv.org'],['hn','ycombinator.com']]
       .forEach(([src, dom]) => {
         const d = el('div', 'rail-src');
-        d.innerHTML = `<img src="${favicon(dom)}" alt="" onerror="this.style.visibility='hidden'"/> ${P.srcLabel(src)}`;
+        d.innerHTML = `<img src="${favicon(dom)}" alt="" data-onerror="hide"/> ${P.srcLabel(src)}`;
         railSrc.appendChild(d);
       });
     renderTools();

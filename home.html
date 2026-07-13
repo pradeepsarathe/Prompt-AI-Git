@@ -35,7 +35,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" media="print" onload="this.media='all'"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" media="print" data-media-swap="1"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/></noscript>
 <link rel="preconnect" href="https://images.weserv.nl"/>
 <link rel="preconnect" href="https://api.rss2json.com"/>
 <link rel="preconnect" href="https://hacker-news.firebaseio.com"/>
@@ -638,7 +638,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 
 <!-- ════ TOP BAR ════ -->
 <header class="topbar">
-  <a class="brand" href="#" onclick="go('home');return false;" aria-label="PromptAI home" data-no-translate>
+  <a class="brand" href="#" data-act="go" data-arg="home" data-prevent="1" aria-label="PromptAI home" data-no-translate>
     <span class="brand-mark">
       <svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
     </span>
@@ -646,50 +646,50 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   </a>
   <div class="search-wrap">
     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" oninput="onSearch(this.value)" onkeydown="if(event.key==='Enter')this.blur()"/>
+    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" data-act-input="onSearch" data-val="1" data-act-key="blurOnEnter"/>
     <div class="search-suggest" id="search-suggest"></div>
   </div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
     <a class="swipe-return" href="index.html" aria-label="Back to the Swipe deck" title="Back to the daily Swipe deck"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe</a>
-    <button class="icon-btn" id="search-toggle" onclick="toggleMobileSearch(event)" aria-label="Search" title="Search">
+    <button class="icon-btn" id="search-toggle" data-act="toggleMobileSearch" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
     </button>
-    <button class="icon-btn" onclick="toggleThemeMenu(event)" aria-label="Theme" title="Appearance">
+    <button class="icon-btn" data-act="toggleThemeMenu" aria-label="Theme" title="Appearance">
       <svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 0 1 0-20c5.51 0 10 4.04 10 9 0 3.31-2.69 6-6 6h-1.77c-.28 0-.5.22-.5.5 0 .12.05.23.13.33.41.47.64 1.06.64 1.67A2.5 2.5 0 0 1 12 22zm0-18a8 8 0 0 0 0 16c.28 0 .5-.22.5-.5a.54.54 0 0 0-.14-.35c-.41-.46-.63-1.05-.63-1.65a2.5 2.5 0 0 1 2.5-2.5H16a4 4 0 0 0 4-4c0-3.86-3.59-7-8-7zm-5.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
     </button>
-    <button class="icon-btn" id="lang-btn" onclick="toggleLangMenu(event)" aria-label="Language" title="Language">
+    <button class="icon-btn" id="lang-btn" data-act="toggleLangMenu" aria-label="Language" title="Language">
       <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
     </button>
-    <button class="subscribe-cta" id="subscribe-btn" onclick="toggleSubscribe(event)">Subscribe</button>
-    <button class="signin-btn" id="signin-btn" onclick="openSheet()">
+    <button class="subscribe-cta" id="subscribe-btn" data-act="toggleSubscribe">Subscribe</button>
+    <button class="signin-btn" id="signin-btn" data-act="openSheet">
       <svg viewBox="0 0 24 24" width="18" height="18" style="fill:currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg>
       <span>Sign in</span>
     </button>
-    <button class="avatar-btn" id="avatar-btn" onclick="openSheet()"></button>
+    <button class="avatar-btn" id="avatar-btn" data-act="openSheet"></button>
   </div>
 </header>
 
 <!-- theme menu -->
 <div class="theme-menu" id="theme-menu">
   <h5>Appearance</h5>
-  <button class="theme-opt" data-theme="default" onclick="setTheme('default')">
+  <button class="theme-opt" data-theme="default" data-act="setTheme" data-arg="default">
     <span class="sw"><i style="background:#1a73e8"></i><i style="background:#ffffff"></i><i style="background:#202124"></i></span>
     Briefing (clean white)<span class="chk">✓</span>
   </button>
-  <button class="theme-opt" data-theme="promptai" onclick="setTheme('promptai')">
+  <button class="theme-opt" data-theme="promptai" data-act="setTheme" data-arg="promptai">
     <span class="sw"><i style="background:#2563eb"></i><i style="background:#f3f6fc"></i><i style="background:#0a1628"></i></span>
     PromptAI blue<span class="chk">✓</span>
   </button>
-  <button class="theme-opt" data-theme="slate" onclick="setTheme('slate')">
+  <button class="theme-opt" data-theme="slate" data-act="setTheme" data-arg="slate">
     <span class="sw"><i style="background:#0f766e"></i><i style="background:#f7f5f1"></i><i style="background:#1c1917"></i></span>
     Slate &amp; teal<span class="chk">✓</span>
   </button>
-  <button class="theme-opt" data-theme="dark" onclick="setTheme('dark')">
+  <button class="theme-opt" data-theme="dark" data-act="setTheme" data-arg="dark">
     <span class="sw"><i style="background:#8ab4f8"></i><i style="background:#17181c"></i><i style="background:#2d2f33"></i></span>
     Dark<span class="chk">✓</span>
   </button>
-  <button class="theme-opt" data-theme="auto" onclick="setTheme('auto')">
+  <button class="theme-opt" data-theme="auto" data-act="setTheme" data-arg="auto">
     <span class="sw"><i style="background:#ffffff"></i><i style="background:#9aa0a6"></i><i style="background:#17181c"></i></span>
     Follow system<span class="chk">✓</span>
   </button>
@@ -699,7 +699,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 <div class="sub-menu" id="sub-menu">
   <h5>Get the briefing</h5>
   <p class="sub-lead">The one story that matters, 5 headlines and the paper everyone's citing — daily or weekly, your call.</p>
-  <form onsubmit="return doTopSubscribe(event)">
+  <form data-act-submit="doTopSubscribe">
     <input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>
     <div class="freq-row" role="radiogroup" aria-label="How often">
       <label><input type="radio" name="sub-freq" value="daily" checked="checked"/> Daily</label>
@@ -707,34 +707,34 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     </div>
     <button type="submit">Subscribe free</button>
   </form>
-  <p class="sub-note">No spam. Unsubscribe anytime. · <a href="/issues" style="color:var(--accent)" onclick="window.PAI&&PAI.event&&PAI.event('sample_issue_click')">Read a sample briefing →</a></p>
+  <p class="sub-note">No spam. Unsubscribe anytime. · <a href="/issues" style="color:var(--accent)" data-act="track" data-arg="sample_issue_click">Read a sample briefing →</a></p>
 </div>
 
 <!-- language popover -->
 <div class="lang-menu" id="lang-menu" data-no-translate>
   <h5>Language</h5>
-  <button class="lang-opt" data-lang="en" onclick="setLang('en')"><span class="flag">🇬🇧</span> English<span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="zh-CN" onclick="setLang('zh-CN')"><span class="flag">🇨🇳</span> Chinese <span class="native">中文</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="hi" onclick="setLang('hi')"><span class="flag">🇮🇳</span> Hindi <span class="native">हिन्दी</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="es" onclick="setLang('es')"><span class="flag">🇪🇸</span> Spanish <span class="native">Español</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ar" onclick="setLang('ar')"><span class="flag">🇸🇦</span> Arabic <span class="native">العربية</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="fr" onclick="setLang('fr')"><span class="flag">🇫🇷</span> French <span class="native">Français</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="pt" onclick="setLang('pt')"><span class="flag">🇵🇹</span> Portuguese <span class="native">Português</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ru" onclick="setLang('ru')"><span class="flag">🇷🇺</span> Russian <span class="native">Русский</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="bn" onclick="setLang('bn')"><span class="flag">🇧🇩</span> Bengali <span class="native">বাংলা</span><span class="chk">✓</span></button>
-  <button class="lang-opt" data-lang="ja" onclick="setLang('ja')"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="en" data-act="setLang" data-arg="en"><span class="flag">🇬🇧</span> English<span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="zh-CN" data-act="setLang" data-arg="zh-CN"><span class="flag">🇨🇳</span> Chinese <span class="native">中文</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="hi" data-act="setLang" data-arg="hi"><span class="flag">🇮🇳</span> Hindi <span class="native">हिन्दी</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="es" data-act="setLang" data-arg="es"><span class="flag">🇪🇸</span> Spanish <span class="native">Español</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ar" data-act="setLang" data-arg="ar"><span class="flag">🇸🇦</span> Arabic <span class="native">العربية</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="fr" data-act="setLang" data-arg="fr"><span class="flag">🇫🇷</span> French <span class="native">Français</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="pt" data-act="setLang" data-arg="pt"><span class="flag">🇵🇹</span> Portuguese <span class="native">Português</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ru" data-act="setLang" data-arg="ru"><span class="flag">🇷🇺</span> Russian <span class="native">Русский</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="bn" data-act="setLang" data-arg="bn"><span class="flag">🇧🇩</span> Bengali <span class="native">বাংলা</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ja" data-act="setLang" data-arg="ja"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
 </div>
 
 <!-- Self-contained translator (see pai-translate.js) -->
 
 <!-- ════ TAB BAR ════ -->
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <button class="tab active" data-nav="home" onclick="go('home')">Home</button>
-  <button class="tab" data-nav="news" onclick="go('news')">News</button>
-  <button class="tab" data-nav="deepdives" onclick="go('deepdives')">Deep dives</button>
-  <button class="tab" data-nav="research" onclick="go('research')">Research</button>
+  <button class="tab active" data-nav="home" data-act="go" data-arg="home">Home</button>
+  <button class="tab" data-nav="news" data-act="go" data-arg="news">News</button>
+  <button class="tab" data-nav="deepdives" data-act="go" data-arg="deepdives">Deep dives</button>
+  <button class="tab" data-nav="research" data-act="go" data-arg="research">Research</button>
   <a class="tab" href="education.html">Learn AI</a>
-  <button class="tab" data-nav="tools" onclick="go('tools')">Tools</button>
+  <button class="tab" data-nav="tools" data-act="go" data-arg="tools">Tools</button>
   <a class="tab" href="prompts.html">Prompts</a>
   <a class="tab" href="archive.html">Archive</a>
 </nav>
@@ -751,13 +751,13 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <div id="home-summary"></div>
         <!--SSR:HOME-->
         <div id="home-lead"></div>
-        <div class="sec-divider"><div class="sec-kick">News</div><div class="sec-row"><h2>Top stories</h2><div class="line"></div><a href="#" onclick="go('news');return false;">Full feed →</a></div></div>
+        <div class="sec-divider"><div class="sec-kick">News</div><div class="sec-row"><h2>Top stories</h2><div class="line"></div><a href="#" data-act="go" data-arg="news" data-prevent="1">Full feed →</a></div></div>
         <div class="stack" id="home-top"></div>
-        <div class="sec-divider"><div class="sec-kick">Papers</div><div class="sec-row"><h2>Fresh from research</h2><div class="line"></div><a href="#" onclick="go('research');return false;">All papers →</a></div></div>
+        <div class="sec-divider"><div class="sec-kick">Papers</div><div class="sec-row"><h2>Fresh from research</h2><div class="line"></div><a href="#" data-act="go" data-arg="research" data-prevent="1">All papers →</a></div></div>
         <div class="stack" id="home-research"></div>
-        <div class="sec-divider"><div class="sec-kick">Deep dives</div><div class="sec-row"><h2>Worth learning</h2><div class="line"></div><a href="#" onclick="go('deepdives');return false;">All explainers →</a></div></div>
+        <div class="sec-divider"><div class="sec-kick">Deep dives</div><div class="sec-row"><h2>Worth learning</h2><div class="line"></div><a href="#" data-act="go" data-arg="deepdives" data-prevent="1">All explainers →</a></div></div>
         <div class="stack" id="home-learn"></div>
-        <div class="sec-divider"><div class="sec-kick">Tools</div><div class="sec-row"><h2>Tools to try</h2><div class="line"></div><a href="#" onclick="go('tools');return false;">All tools →</a></div></div>
+        <div class="sec-divider"><div class="sec-kick">Tools</div><div class="sec-row"><h2>Tools to try</h2><div class="line"></div><a href="#" data-act="go" data-arg="tools" data-prevent="1">All tools →</a></div></div>
         <div class="tools-grid" id="home-tools"></div>
         <div class="sec-divider"><div class="sec-kick">Learn AI</div><div class="sec-row"><h2>Start learning</h2><div class="line"></div><a href="education.html">Open Learn AI →</a></div></div>
         <div class="stack" id="home-edu">
@@ -805,12 +805,12 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <h1 class="sec-title"><span class="bar"></span> AI tools directory</h1>
         <p class="sec-sub">Curated, hands-on picks across every domain of AI. Tags show whether a tool is free, paid, or both.</p>
         <div class="chips" id="tools-filter">
-          <button class="chip active" onclick="filterTools('all',this)">All tools</button>
-          <button class="chip" onclick="filterTools('llm',this)">LLMs &amp; chat</button>
-          <button class="chip" onclick="filterTools('code',this)">Coding</button>
-          <button class="chip" onclick="filterTools('image',this)">Image &amp; video</button>
-          <button class="chip" onclick="filterTools('data',this)">Data &amp; models</button>
-          <button class="chip" onclick="filterTools('productivity',this)">Productivity</button>
+          <button class="chip active" data-act="filterTools" data-arg="all">All tools</button>
+          <button class="chip" data-act="filterTools" data-arg="llm">LLMs &amp; chat</button>
+          <button class="chip" data-act="filterTools" data-arg="code">Coding</button>
+          <button class="chip" data-act="filterTools" data-arg="image">Image &amp; video</button>
+          <button class="chip" data-act="filterTools" data-arg="data">Data &amp; models</button>
+          <button class="chip" data-act="filterTools" data-arg="productivity">Productivity</button>
         </div>
         <div class="tools-grid" id="tools-grid"></div>
       </section>
@@ -818,7 +818,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
       <!-- SEARCH RESULTS -->
       <section class="view" id="view-search">
         <h1 class="sec-title"><span class="bar"></span> Search results</h1>
-        <p class="sec-sub">Matches for “<span id="search-q"></span>” across news, research papers, blogs and tools. Refine with <code>topic:agents</code> or <code>source:techcrunch</code>. <a href="#" onclick="clearSearch();return false;" style="color:var(--accent);font-weight:500">Clear search</a></p>
+        <p class="sec-sub">Matches for “<span id="search-q"></span>” across news, research papers, blogs and tools. Refine with <code>topic:agents</code> or <code>source:techcrunch</code>. <a href="#" data-act="clearSearch" data-prevent="1" style="color:var(--accent);font-weight:500">Clear search</a></p>
         <div id="search-list"></div>
       </section>
     </main>
@@ -828,7 +828,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
       <div class="panel news-promo">
         <h4>The Briefing</h4>
         <p>The one story that matters, 5 headlines and the paper everyone's citing — daily or weekly, your call.</p>
-        <form onsubmit="return doSubscribe(event)">
+        <form data-act-submit="doSubscribe">
           <input type="email" id="promo-email" placeholder="you@example.com" required/>
           <div class="freq-row" role="radiogroup" aria-label="How often">
             <label><input type="radio" name="promo-freq" value="daily" checked="checked"/> Daily</label>
@@ -836,7 +836,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
           </div>
           <button type="submit">Subscribe free</button>
           <span class="note" data-social-proof>No spam. Unsubscribe anytime.</span>
-          <span class="note"><a href="/issues" style="color:var(--accent)" onclick="window.PAI&&PAI.event&&PAI.event('sample_issue_click')">Read a sample issue →</a></span>
+          <span class="note"><a href="/issues" style="color:var(--accent)" data-act="track" data-arg="sample_issue_click">Read a sample issue →</a></span>
         </form>
       </div>
       <!-- Sponsorship slot (R42) — stays hidden until a sponsor exists.
@@ -857,7 +857,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <div class="panel-b" id="mostread-list"></div>
       </div>
       <div class="panel" id="foryou-panel" hidden>
-        <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> For you<button class="fy-refresh" id="fy-refresh" onclick="paiRefreshForYou()" aria-label="Refresh suggestions" title="Show different picks">↻</button></div>
+        <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> For you<button class="fy-refresh" id="fy-refresh" data-act="paiRefreshForYou" aria-label="Refresh suggestions" title="Show different picks">↻</button></div>
         <div class="panel-b"><p class="foryou-note" id="foryou-topics"></p><div id="foryou-list"></div></div>
       </div>
       <div class="panel" id="continue-panel" hidden>
@@ -915,19 +915,19 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     <p>Pick the topics you care about and we’ll tune your <strong>For&nbsp;you</strong> feed. Change these anytime — it’s optional.</p>
     <div class="onb-topics" id="onb-topics"></div>
     <div class="onb-actions">
-      <button class="onb-skip" type="button" onclick="paiSkipOnboard()">Skip for now</button>
-      <button class="onb-save" type="button" id="onb-save" onclick="paiSaveOnboard()">Show my feed</button>
+      <button class="onb-skip" type="button" data-act="paiSkipOnboard">Skip for now</button>
+      <button class="onb-save" type="button" id="onb-save" data-act="paiSaveOnboard">Show my feed</button>
     </div>
   </div>
 </div>
 
 <!-- ════ MODAL ════ -->
-<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-overlay" id="modal" data-act="selfClose" data-arg="closeModal">
   <div class="m-progress" id="m-progress" aria-hidden="true"><i></i></div>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
     <div class="modal-top">
       <div class="src" id="m-src"></div>
-      <button class="modal-x" onclick="closeModal()" aria-label="Close">✕</button>
+      <button class="modal-x" data-act="closeModal" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
       <span class="pill" id="m-pill"></span>
@@ -943,7 +943,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <button id="m-listen" type="button" aria-label="Listen to the summary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg><span class="lbl">Listen</span></button>
         <button id="m-save" aria-label="Save this story" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="lbl">Save</span></button>
         <button id="m-like" aria-label="Like this story" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.64-10-9.3C.62 8.45 2 5 5.3 5c2 0 3.31 1.12 4.2 2.4l.5.72.5-.72C11.39 6.12 12.7 5 14.7 5 18 5 19.38 8.45 22 11.7 19.5 16.36 12 21 12 21z"/></svg><span class="lbl">Like</span></button>
-        <button onclick="copyLink()" id="m-copy" aria-label="Copy or share link to this story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span class="lbl">Copy</span></button>
+        <button data-act="copyLink" id="m-copy" aria-label="Copy or share link to this story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span class="lbl">Copy</span></button>
       </div>
       <div class="modal-social" aria-label="Share this story">
         <span class="ms-lbl">Share</span>
@@ -958,9 +958,9 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 </div>
 
 <!-- ════ SIGN-IN SHEET ════ -->
-<div class="sheet-overlay" id="sheet-overlay" onclick="closeSheet()"></div>
+<div class="sheet-overlay" id="sheet-overlay" data-act="closeSheet"></div>
 <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-  <div class="sheet-h"><h3 id="sheet-title">Sign in to PromptAI</h3><button class="modal-x" onclick="closeSheet()" aria-label="Close">✕</button></div>
+  <div class="sheet-h"><h3 id="sheet-title">Sign in to PromptAI</h3><button class="modal-x" data-act="closeSheet" aria-label="Close">✕</button></div>
   <div class="sheet-b" id="sheet-body"></div>
 </aside>
 
@@ -968,6 +968,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 
 <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
 
+<script src="pai-actions.js"></script>
 <script src="pai-translate.js"></script>
 <script src="pai-feed-engine.js"></script>
 <script src="pai-google-ui.js"></script>
