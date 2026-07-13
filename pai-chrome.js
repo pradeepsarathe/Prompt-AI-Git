@@ -218,10 +218,16 @@
   // ── KEYBOARD HELP (press ? for shortcuts) ─────────────
   function buildKbd() {
     var ex = document.getElementById('kbd-help'); if (ex) return ex;
+    var isPrompt = /\/prompt\//.test(location.pathname);
+    var extra = isPrompt
+      ? '<div><dt><kbd>c</kbd></dt><dd>Copy the prompt</dd></div>' +
+        '<div><dt><kbd>f</kbd></dt><dd>Save / unsave this prompt</dd></div>'
+      : '';
     var o = document.createElement('div');
     o.id = 'kbd-help'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'Keyboard shortcuts');
     o.innerHTML = '<div class="kbd-card"><h3>Keyboard shortcuts</h3><dl>' +
       '<div><dt><kbd>/</kbd></dt><dd>Focus search</dd></div>' +
+      extra +
       '<div><dt><kbd>?</kbd></dt><dd>Show / hide this help</dd></div>' +
       '<div><dt><kbd>Esc</kbd></dt><dd>Close dialogs &amp; menus</dd></div>' +
       '</dl><button type="button" class="kbd-close">Got it</button></div>';
@@ -301,7 +307,10 @@
       '.save-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:18px;border:1px solid var(--border-soft);background:var(--card);color:var(--text-2);font-weight:600;font-size:0.84rem;font-family:inherit;cursor:pointer;}' +
       '.save-btn:hover{color:#c08a00;border-color:#e0b84d;}' +
       '.save-btn.on{color:#e0a700;border-color:#e0b84d;background:#fef9e8;}' +
-      ':root[data-theme="dark"] .save-btn.on{background:rgba(224,167,0,.14);}';
+      ':root[data-theme="dark"] .save-btn.on{background:rgba(224,167,0,.14);}' +
+      '.learn-next{display:block;margin:6px 0 26px;padding:14px 18px;border:1px solid var(--border-soft);border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:0.88rem;line-height:1.55;color:var(--text-2);transition:box-shadow .15s;}' +
+      '.learn-next b{color:var(--accent);font-weight:600;}' +
+      '.learn-next:hover{box-shadow:var(--shadow-hover);}';
     var s = document.createElement('style'); s.id = 'pai-enh-styles'; s.textContent = css; document.head.appendChild(s);
   }
 
@@ -374,6 +383,25 @@
           if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
           e.preventDefault(); doToggle();
         });
+      }
+    } catch (e) {}
+    // (6) Learn AI cross-link — routes prompt readers into the matching free
+    // learning path (funnel: prompt → learn). Coding prompts → the builder
+    // path; everything else → the productivity path.
+    try {
+      var relGrid = document.querySelector('.rel-grid');
+      var mainEl = document.querySelector('main');
+      if (mainEl && !document.querySelector('.learn-next')) {
+        var pill = document.querySelector('.cat-pill');
+        var pcat = pill ? pill.textContent.trim() : '';
+        var lslug = pcat === 'Coding' ? 'build-ai-applications' : 'use-ai-productively';
+        var ltitle = pcat === 'Coding' ? 'Build AI applications' : 'Use AI productively';
+        var ln = document.createElement('a');
+        ln.className = 'learn-next';
+        ln.href = '../learn/' + lslug;
+        ln.innerHTML = 'Want more than one good prompt? Take the free <b>' + ltitle + '</b> learning path \u2014 5 steps, self-paced \u2192';
+        if (relGrid && relGrid.parentNode === mainEl) mainEl.insertBefore(ln, relGrid.nextSibling);
+        else mainEl.appendChild(ln);
       }
     } catch (e) {}
   }

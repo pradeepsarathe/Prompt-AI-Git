@@ -227,6 +227,7 @@
   .reader-bar .rb-src .fav{width:18px;height:18px;border-radius:5px;}
   .reader-bar .rb-src .favtx{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:.56rem;font-weight:700;color:#fff;font-family:var(--mono);}
   .reader-bar .sp{flex:1;}
+  .reader-bar .rb-btn.on{background:var(--accent-subtle);color:var(--accent);}
   .reader-body{flex:1;overflow-y:auto;padding:18px 20px;-webkit-overflow-scrolling:touch;}
   .reader-body .r-media{height:168px;border-radius:14px;margin-bottom:17px;background-color:var(--bg-subtle);background-size:cover;background-position:center;position:relative;display:flex;align-items:flex-end;padding:12px;}
   .reader-body .r-media.ph{background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.05) 0 2px,transparent 2px 11px);}
@@ -470,6 +471,8 @@
       <button class="rb-btn" id="reader-close" aria-label="Back to deck"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></svg></button>
       <div class="rb-src" id="reader-src"></div>
       <span class="sp"></span>
+      <button class="rb-btn" id="reader-share" aria-label="Share this story" title="Share"><svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 1 0 0 6c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg></button>
+      <button class="rb-btn" id="reader-save" aria-label="Save to reading list" aria-pressed="false" title="Save to reading list"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button>
     </div>
     <div class="reader-body" id="reader-body"></div>
   </div>
@@ -894,7 +897,37 @@
      “Read full article” button is clicked. ── */
   var readerEl=document.getElementById('reader'),
       readerBody=document.getElementById('reader-body'),
-      readerSrc=document.getElementById('reader-src');
+      readerSrc=document.getElementById('reader-src'),
+      readerSave=document.getElementById('reader-save'),
+      readerShare=document.getElementById('reader-share'),
+      _readerArt=null;
+  function paintReaderSave(){
+    if(!readerSave)return;
+    var ok=_readerArt&&!_readerArt._sub;
+    readerSave.style.display=ok?'':'none';
+    if(!ok)return;
+    var on=isSaved(_readerArt.url);
+    readerSave.classList.toggle('on',on);
+    readerSave.setAttribute('aria-pressed',on?'true':'false');
+    readerSave.title=on?'Remove from reading list':'Save to reading list';
+    readerSave.setAttribute('aria-label',readerSave.title);
+  }
+  if(readerSave)readerSave.addEventListener('click',function(){
+    if(!_readerArt||_readerArt._sub)return;
+    var i=saved.findIndex(function(x){return x.url===_readerArt.url;});
+    if(i>=0){saved.splice(i,1);toast('Removed from your reading list');}
+    else{saved.unshift(_readerArt);toast('Saved to your reading list');ev('swipe_save');}
+    persistSaved();paintReaderSave();
+    savedCountEl.textContent=saved.length;
+    if(ovDone.classList.contains('show'))buildList(ovDone.classList.contains('browse'));
+  });
+  if(readerShare)readerShare.addEventListener('click',function(){
+    if(!_readerArt)return;
+    var u=_readerArt.url,t=_readerArt.title;
+    ev('reader_share');
+    if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied \u2014 share it anywhere');},function(){toast('Copy failed \u2014 copy the address bar URL');});
+  });
   function closeReader(){readerEl.classList.remove('open');readerEl.setAttribute('aria-hidden','true');}
   function openReader(a){
     if(!a)return;
@@ -911,6 +944,7 @@
       '<div class="r-text" id="reader-text">'+capWords(full,500)+'</div>'+
       '<a class="r-open" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="try{window.PAI&&PAI.event&&PAI.event(\'reader_open_source\')}catch(e){}">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a>';
     readerEl.classList.add('open');readerEl.setAttribute('aria-hidden','false');
+    _readerArt=a;paintReaderSave();
     ev('reader_open');
     if(!a._full&&!a._nofull&&!/#sample-/.test(a.url)){
       fetchArticle(a.url).then(function(ps){

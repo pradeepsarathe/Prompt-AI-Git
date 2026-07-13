@@ -1001,6 +1001,8 @@
     const t = e.target, tag = t && t.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
     if (e.key === 'n' || e.key === 'ArrowRight') { const first = document.querySelector('#m-next .m-next-item'); if (first) { e.preventDefault(); first.click(); } }
+    else if (e.key === 's') { const b = $('#m-save'); if (b) { e.preventDefault(); b.click(); } }
+    else if (e.key === 'l') { const b = $('#m-like'); if (b) { e.preventDefault(); b.click(); } }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeModal(); window.closeSheet && window.closeSheet(); $('#theme-menu').classList.remove('open'); $('#sub-menu').classList.remove('open'); $('#lang-menu').classList.remove('open'); const sg = $('#search-suggest'); if (sg) sg.classList.remove('open'); } });
   // "/" focuses the search box from anywhere (power-user shortcut). Ignored
