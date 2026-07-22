@@ -112,6 +112,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 </main>
 <footer>
   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+  <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
   <a href="/privacy.html">Privacy</a>
   <a href="/terms.html">Terms</a>
   <a href="/methodology.html">Editorial standards</a>
