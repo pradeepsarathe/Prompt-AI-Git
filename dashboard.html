@@ -356,14 +356,19 @@
     var t=d.totals||{};
     $('#asof').textContent='Updated '+new Date(d.generatedAt).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 
-    // KPIs
-    var subLbl = t.subscribers + (t.subscribersApprox?'+':'');
+    // KPIs — some metrics are all-time (visitors, subscribers, reads totals),
+    // some are range-scoped (in-range sums from the series). Labels make the
+    // difference explicit so the range toggle never looks "stuck".
+    var series=d.series||[];
+    var dd=d.rangeDays||state.days;
+    var rangeVisits=series.reduce(function(s,x){return s+(x.visits||0);},0);
+    var rangeReads=series.reduce(function(s,x){return s+(x.reads||0);},0);
     var kpis=[
-      {hero:true,k:'Total visitors',ic:'M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z',v:fmt(t.visitors),d:'+'+full(t.visitorsToday)+' today',pos:true},
-      {k:'Subscribers',ic:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',v:fmt(t.subscribers)+(t.subscribersApprox?'+':''),d:'email list'},
-      {k:'Articles read',ic:'M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',v:fmt(t.readsTotal),d:'+'+full(t.readsToday)+' today',pos:true},
-      {k:'Reads / visitor',ic:'m3.5 18.5 6-6 4 4L22 6.9 20.6 5.5l-7.1 8-4-4L2 16z',v:(t.readsPerVisitor||0).toFixed(2),d:'engagement'},
-      {k:'Days live',ic:'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14z',v:full(t.activeDays),d:'active in range'},
+      {hero:true,k:'Total visitors',ic:'M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z',v:fmt(t.visitors),d:'+'+full(rangeVisits)+' in '+dd+'d',pos:true},
+      {k:'Subscribers',ic:'M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z',v:fmt(t.subscribers)+(t.subscribersApprox?'+':''),d:'all-time total'},
+      {k:'Articles read',ic:'M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',v:fmt(t.readsTotal),d:'+'+full(rangeReads)+' in '+dd+'d',pos:true},
+      {k:'Reads / visitor',ic:'m3.5 18.5 6-6 4 4L22 6.9 20.6 5.5l-7.1 8-4-4L2 16z',v:(t.readsPerVisitor||0).toFixed(2),d:'all-time avg'},
+      {k:'Active days',ic:'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14z',v:full(t.activeDays),d:'with traffic · '+dd+'d'},
       {k:'Visitors today',ic:'M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 5l-1.5 1.4A9 9 0 1 0 13 3z',v:full(t.visitorsToday),d:'so far'}
     ];
     $('#kpis').innerHTML=kpis.map(function(c){
