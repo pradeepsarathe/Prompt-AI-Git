@@ -286,7 +286,7 @@
         readsTotal:readsTotal, readsToday:series[series.length-1].reads,
         subscribers:342, subscribersApprox:false, activeDays:days,
         readsPerVisitor:Math.round(readsTotal/visitorsTotal*100)/100 },
-      series:series, eSeries:eSeries,
+      series:series, eSeries:eSeries, eventWindowDays:days,
       eventTotals:{ modal_open:opens, subscribe_submit:subClicks, subscribe_success:subDone, sample_issue_click:Math.round(opens*0.05), explain_click:Math.round(opens*0.08), search_used:Math.round(opens*0.14) },
       beaconTotals:{ story_open:opens, paper_explain:Math.round(opens*0.09), subscribe_click:subClicks, subscribe_success:subDone, prompt_copy:Math.round(opens*0.19), share_click:Math.round(opens*0.06), sample_click:Math.round(opens*0.05), push_click:Math.round(opens*0.03) },
       funnel:{ opens:opens, subClicks:subClicks, subDone:subDone },
@@ -443,7 +443,7 @@
   // ── FUNNEL ──
   function renderFunnel(f){
     var opens=f.opens||0, clicks=f.subClicks||0, done=f.subDone||0;
-    $('#funnel-sub').textContent='last '+state.days+' days';
+    $('#funnel-sub').textContent='last '+((state.data&&state.data.eventWindowDays)||state.days)+' days';
     var maxW=opens||1;
     function rate(a,b){ return b>0?(Math.round(a/b*1000)/10)+'%':'—'; }
     var stages=[
@@ -461,7 +461,7 @@
 
   // ── EVENTS ──
   function renderEvents(d){
-    $('#ev-sub').textContent='last '+state.days+' days';
+    $('#ev-sub').textContent='last '+((state.data&&state.data.eventWindowDays)||state.days)+' days';
     var ev=d.beaconTotals||{}, e=d.eventTotals||{};
     var rows=[
       {name:'Story opens',v:Math.max(ev.story_open||0,e.modal_open||0)},
