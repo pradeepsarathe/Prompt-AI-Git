@@ -68,21 +68,24 @@ export async function onRequest(context) {
       return { date: d, visits, reads };
     }));
 
-    // ── per-day funnel events (e: set) ──
-    const eSeries = await Promise.all(dates.map(async (d) => {
-      const row = { date: d };
-      await Promise.all(E_EVENTS.map(async (n) => { row[n] = await get('e:' + d + ':' + n); }));
-      return row;
-    }));
+    // ── event aggregation window — capped to bound the number of KV reads per
+    //    invocation. Workers allow ~1000 subrequests; 90 days × 14 event keys
+    //    would blow that ("Too many API requests"). The growth chart still
+    //    spans the full range; event/funnel totals use at most the last 30 days.
+    const eventWindowDays = Math.min(days, 30);
+    const eventDates = dates.slice(dates.length - eventWindowDays);
 
-    // ── window totals for both event families ──
     const eTotals = {};
-    E_EVENTS.forEach((n) => { eTotals[n] = eSeries.reduce((s, r) => s + (r[n] || 0), 0); });
+    await Promise.all(E_EVENTS.map(async (n) => {
+      let sum = 0;
+      await Promise.all(eventDates.map(async (d) => { sum += await get('e:' + d + ':' + n); }));
+      eTotals[n] = sum;
+    }));
 
     const evTotals = {};
     await Promise.all(EV_EVENTS.map(async (n) => {
       let sum = 0;
-      await Promise.all(dates.map(async (d) => { sum += await get('ev:' + d + ':' + n); }));
+      await Promise.all(eventDates.map(async (d) => { sum += await get('ev:' + d + ':' + n); }));
       evTotals[n] = sum;
     }));
 
@@ -139,7 +142,7 @@ export async function onRequest(context) {
         readsPerVisitor: visitorsTotal > 0 ? Math.round((readsTotal / visitorsTotal) * 100) / 100 : 0,
       },
       series,
-      eSeries,
+      eventWindowDays,
       eventTotals: eTotals,
       beaconTotals: evTotals,
       funnel: { opens, subClicks, subDone },
