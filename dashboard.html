@@ -53,6 +53,11 @@
   .brand .t{font-family:var(--serif);font-size:1.25rem;font-weight:600;letter-spacing:-.3px;}
   .brand .t b{color:var(--accent);}
   .brand .tag{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-subtle);padding:4px 10px;border-radius:20px;margin-left:2px;}
+  .lvpill{display:none;align-items:center;gap:6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:4px 10px;border-radius:20px;margin-left:2px;}
+  .lvpill.on{display:inline-flex;}
+  .lvpill.live{background:var(--pos-bg);color:var(--pos);}
+  .lvpill.sample{background:var(--warn-bg);color:var(--warn);}
+  .lvpill i{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;}
   .topbar .sp{flex:1;}
   .asof{font-size:.78rem;color:var(--ink-3);}
   .range{display:flex;gap:2px;background:var(--card);border:1px solid var(--border-soft);border-radius:11px;padding:3px;box-shadow:var(--shadow);}
@@ -180,6 +185,7 @@
       <span class="mark"><svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#2563eb"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
       <span class="t">Prompt<b>AI</b></span>
       <span class="tag">Founder</span>
+      <span class="lvpill" id="lvpill"></span>
     </div>
     <span class="sp"></span>
     <span class="asof" id="asof"></span>
@@ -297,22 +303,49 @@
     };
   }
 
+  // ── STATUS PILL ──
+  function setStatus(s){
+    var p=$('#lvpill'); if(!p) return;
+    if(s==='loading'){ p.className='lvpill'; p.innerHTML=''; return; }
+    p.className='lvpill on '+(s==='live'?'live':'sample');
+    p.innerHTML='<i></i>'+(s==='live'?'Live data':'Sample data');
+  }
+  function hintFor(status){
+    if(status===404) return 'The <code>/dashboard-data</code> function isn\u2019t deployed yet — wait for the Cloudflare Pages build to finish, then retry.';
+    if(status===503) return 'The <code>STATS</code> KV binding is missing on this environment (Pages → Settings → Functions → KV bindings).';
+    if(status===500) return 'The endpoint hit a server error — check the Cloudflare Functions logs.';
+    return 'Unexpected response.';
+  }
+
   // ── FETCH ──
   function fetchData(){
-    if(state.demo){ render(sampleData(state.days)); return Promise.resolve(); }
-    return fetch('/dashboard-data?key='+encodeURIComponent(state.key)+'&days='+state.days,{cache:'no-store'})
+    if(state.demo){ setStatus('sample'); render(sampleData(state.days)); return Promise.resolve(); }
+    setStatus('loading');
+    var api='/dashboard-data?key='+encodeURIComponent(state.key)+'&days='+state.days;
+    return fetch(api,{cache:'no-store'})
       .then(function(r){
-        if(r.status===401) throw {code:401};
-        if(!r.ok) throw {code:r.status};
-        return r.json();
+        return r.json().catch(function(){return null;}).then(function(body){ return {r:r,body:body}; });
       })
-      .then(function(d){ if(d.error) throw {code:0,msg:d.error}; render(d); })
-      .catch(function(e){
-        if(e && e.code===401){ lock('That key was rejected. Check CRON_SECRET.'); return; }
-        // network / offline → fall back to sample so the screen is never blank
-        showDemoBanner('Couldn\u2019t reach the live endpoint — showing sample data.');
-        render(sampleData(state.days));
+      .then(function(res){
+        var r=res.r, body=res.body;
+        if(r.status===401){ lock('That key was rejected — check <b>CRON_SECRET</b> in your Cloudflare <b>Production</b> environment (copy it from any working cron URL).'); return; }
+        if(!r.ok || (body && body.error)){
+          var msg=(body && body.error) ? body.error : ('HTTP '+r.status);
+          gateError('Endpoint reached but returned an error: <b>'+esc(msg)+'</b>.<br>'+hintFor(r.status)+'<br><a href="'+api+'" target="_blank" rel="noopener">Open the raw endpoint \u2197</a>');
+          return;
+        }
+        setStatus('live'); render(body);
+      })
+      .catch(function(){
+        gateError('Could not reach <code>/dashboard-data</code> (network error). Is the deploy finished and the domain correct?<br><a href="'+api+'" target="_blank" rel="noopener">Open the raw endpoint \u2197</a>');
       });
+  }
+  // Show the gate again with an explanation, but keep the typed key for a quick retry.
+  function gateError(html){
+    state.data=null;
+    dash.classList.add('hidden'); gate.classList.remove('hidden');
+    $('#gate-err').innerHTML=html;
+    if(state.key) $('#key-in').value=state.key;
   }
 
   // ── RENDER ──
@@ -495,7 +528,7 @@
     $('#gate-err').textContent=''; unlock(k);
   });
   $('#key-in').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#unlock').click(); });
-  $('#demo-btn').addEventListener('click',function(){ state.demo=true; state.key=null; fetchData(); });
+  $('#demo-btn').addEventListener('click',function(){ state.demo=true; state.key=null; $('#gate-err').textContent=''; fetchData(); });
   $('#signout').addEventListener('click',function(){ lock(''); });
   $('#refresh').addEventListener('click',function(){ fetchData(); });
   Array.prototype.forEach.call(document.querySelectorAll('#range button'),function(b){
