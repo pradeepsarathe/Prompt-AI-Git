@@ -470,3 +470,18 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+
+/* ── prompt-page playground loader (R44) ────────────────────────────
+   The 50 prompt pages all load this file; none of them know about the
+   playground. Pull it in only where there is a prompt to run, resolving
+   the path from our own <script src> so ../ pages work unchanged. */
+(function () {
+  if (!document.getElementById('prompt-text')) return;
+  var me = document.querySelector('script[src$="pai-chrome.js"]');
+  var src = me ? me.getAttribute('src').replace('pai-chrome.js', 'pai-playground.js') : '/pai-playground.js';
+  var s = document.createElement('script');
+  s.src = src;
+  s.defer = true;
+  document.body.appendChild(s);
+})();

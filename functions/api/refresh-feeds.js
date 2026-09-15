@@ -17,7 +17,7 @@
 //   5. Snapshots today's briefing → /issue/<YYYY-MM-DD> pages (R21/R39)
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary } from '../lib/feedlib.js';
+import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary, attachWhy } from '../lib/feedlib.js';
 
 // Same cache key derivation as /api/summarize — pre-warmed entries are hits there.
 async function urlHash(u) {
@@ -69,6 +69,10 @@ export async function onRequest(context) {
       } catch (e) { /* non-fatal */ }
     }
 
+    // "Why it matters" for the top stories — generated HERE, not per reader,
+    // so it costs nothing at read time (8 fresh per tick, then cached 30 days).
+    const why = await attachWhy(env, env.STATS, payload, 8);
+
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
     const arch = await mergeIntoArchive(env.STATS, payload);
 
@@ -106,15 +110,15 @@ export async function onRequest(context) {
     // Health breadcrumb for /health (R9/R41).
     await env.STATS.put('meta:feedsLastRun', JSON.stringify({
       at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
-      summary: !!payload.summary, archive: arch, preSummaries,
+      summary: !!payload.summary, archive: arch, preSummaries, why,
     }));
 
-    return json({ success: true, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, preSummaries });
+    return json({ success: true, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, preSummaries, why });
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }
 }
 
 function pickIssueFields(s) {
-  return { title: s.title, url: s.url, desc: (s.desc || '').slice(0, 240), src: s.src, topic: s.topic || s.cat || '' };
+  return { title: s.title, url: s.url, desc: (s.desc || '').slice(0, 240), src: s.src, topic: s.topic || s.cat || '', why: s.why || '' };
 }

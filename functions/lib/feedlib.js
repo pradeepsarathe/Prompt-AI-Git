@@ -265,7 +265,13 @@ export async function fetchPapers(cat, max) {
 }
 
 // ── Workers AI (R30) — graceful no-op when the AI binding is absent ─
-const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+export const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+
+// Shared cache-key derivation (same hash /api/summarize uses).
+export async function urlHash(u) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u));
+  return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
 
 export async function aiSummary(env, stories, papers) {
   if (!env.AI || !stories || !stories.length) return null;
@@ -318,6 +324,95 @@ export async function aiStorySummary(env, title, text) {
   } catch (e) { return null; }
 }
 
+// One flat sentence per story: the consequence, not a restatement. Generated
+// at cron time (see attachWhy) so readers never wait and the quota is bounded.
+export async function aiWhyItMatters(env, title, text) {
+  if (!env.AI) return null;
+  try {
+    const r = await withTimeout(env.AI.run(AI_MODEL, {
+      messages: [
+        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Flat, factual, jargon-light. No hype, no words like groundbreaking or revolutionary. Never claim anything the material does not say.' },
+        { role: 'user', content: `Headline: ${title}\nMaterial: ${(text || '').slice(0, 1200)}\n\nWrite ONE sentence of at most 28 words on why this matters to someone who follows AI professionally — the consequence or the stake, not a restatement of the headline. No preamble, no "This matters because". If the material is too thin to say anything specific, reply with exactly: SKIP` },
+      ],
+      max_tokens: 90,
+    }), 14000, null);
+    let out = r && (r.response || '').trim();
+    if (!out) return null;
+    out = out.split('\n')[0].replace(/^["'\u201c]|["'\u201d]$/g, '').trim();
+    if (/^skip\b/i.test(out)) return null;
+    const words = out.split(/\s+/).filter(Boolean);
+    if (words.length < 6 || words.length > 42) return null;
+    return out;
+  } catch (e) { return null; }
+}
+
+// Attach "why it matters" to the top stories. Cached whys are free (KV reads);
+// at most `cap` fresh generations per run so a cron tick can't drain the quota.
+export async function attachWhy(env, kv, payload, cap) {
+  const list = (payload.news || []).slice(0, 14);
+  let made = 0, reused = 0;
+  for (const s of list) {
+    if (!s.url) continue;
+    const key = 'why:' + await urlHash(s.url);
+    try {
+      const hit = await kv.get(key);
+      if (hit) { s.why = hit; reused++; continue; }
+    } catch (e) {}
+    if (!env.AI || made >= (cap || 0)) continue;
+    if ((s.desc || '').length < 120) continue;
+    const why = await aiWhyItMatters(env, s.title, s.desc);
+    if (!why) continue;
+    s.why = why;
+    made++;
+    try { await kv.put(key, why, { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  }
+  return { made, reused };
+}
+
+// ── story clustering (R44) ──────────────────────────────────────────
+// The same story reaches us from five sources; the deck showed it five
+// times. Group near-identical headlines, keep the freshest as the lead and
+// hang the rest off it as `also` so the UI can say "also covered by".
+const CLUSTER_STOP = new Set(['about','after','again','against','among','because','before','being','between','could','during','first','from','into','more','most','other','over','said','says','should','than','that','their','them','then','there','these','they','this','those','through','under','until','what','when','where','which','while','with','would','your','have','been','will','were','also','just','make','makes','made','using','used','uses','’s']);
+
+function clusterTokens(title) {
+  return new Set((title || '').toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(w => w.length > 3 && !CLUSTER_STOP.has(w)));
+}
+
+function overlap(a, b) {
+  if (a.size < 4 || b.size < 4) return 0;
+  let hit = 0;
+  a.forEach(w => { if (b.has(w)) hit++; });
+  return hit / Math.min(a.size, b.size);
+}
+
+export function clusterStories(list) {
+  const leads = [];
+  const toks = [];
+  for (const s of list || []) {
+    const t = clusterTokens(s.title);
+    let merged = false;
+    for (let i = 0; i < leads.length; i++) {
+      if (overlap(t, toks[i]) < 0.62) continue;
+      const lead = leads[i];
+      lead.also = lead.also || [];
+      if (lead.also.length < 6 && lead.src !== s.src && !lead.also.some(x => x.src === s.src)) {
+        lead.also.push({ src: s.src, url: s.url, title: s.title });
+      }
+      // Take the better assets from whichever copy has them.
+      if (!lead.image && s.image) lead.image = s.image;
+      if ((s.desc || '').length > (lead.desc || '').length + 80) lead.desc = s.desc;
+      merged = true;
+      break;
+    }
+    if (!merged) { leads.push(s); toks.push(t); }
+  }
+  return leads;
+}
+
 // ── aggregated payload (R1) ─────────────────────────────────────────
 export const FEEDS_KEY = 'feeds:v1';
 export const FEEDS_TTL_MS = 35 * 60 * 1000; // refresh cadence ≈ 30 min cron
@@ -339,8 +434,8 @@ export async function buildFeedPayload(env, opts) {
   ]);
   const now = Date.now();
   const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
-  const allNews = fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0));
-  const freshBlogs = fresh(blogs, BLOGS_MAX_AGE_MS);
+  const allNews = clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+  const freshBlogs = clusterStories(fresh(blogs, BLOGS_MAX_AGE_MS));
   const payload = {
     generatedAt: new Date().toISOString(),
     news: allNews.slice(0, 80),
