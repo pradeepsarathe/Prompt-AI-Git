@@ -63,7 +63,7 @@
   // control is missing, so up-to-date pages are left untouched.
   const SUB_MENU_HTML =
     '<h5>Get the briefing</h5>' +
-    '<p class="sub-lead">The one story that matters, 5 headlines and the paper everyone\u2019s citing \u2014 daily or weekly, your call.</p>' +
+    '<p class="sub-lead">Today\u2019s top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try \u2014 daily or weekly, your call.</p>' +
     '<form data-act-submit="doTopSubscribe">' +
       '<input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>' +
       '<div class="freq-row" role="radiogroup" aria-label="How often">' +

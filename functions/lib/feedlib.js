@@ -103,6 +103,47 @@ function passesQuality(title, desc) {
   return true;
 }
 
+// ── editorial pick rules (Dec 2026 content review) ──────────────────
+// A story has to be news a professional would want: a release, a research
+// result, a rule or court decision, a security/safety incident, or a business
+// move that changes the market. These rules drop what isn't.
+const NOT_NEWS = [
+  /^(ask|tell) hn\b/i,                                        // reader questions / chat posts
+  /\b(stock|shares)\b.{0,40}\b(falls?|drops?|rises?|jumps?|slides?|soars?|tumbles?|plunges?|sinks?|surges?|gives? back|rall(y|ies))\b/i,
+  /\b(stock price|share price|market cap)\b/i,                // share-price stories
+  /^(investing in|honou?ring|celebrating|congratulations)\b/i, // company notices
+  /^(additional |updated )?privacy (information|notice|policy)\b/i,
+  /\b(we['’]re hiring|join our team|webinar|event recap)\b/i,
+];
+export function isNotNews(title, desc) {
+  const t = (title || '').trim();
+  if (NOT_NEWS.some(re => re.test(t))) return true;
+  // Old documents resurfacing, e.g. "Something (2001)".
+  const yr = t.match(/\((19\d\d|20\d\d)\)\s*$/);
+  if (yr && +yr[1] < new Date().getUTCFullYear()) return true;
+  return false;
+}
+// A blurb that is only a web address tells the reader nothing.
+export function cleanBlurb(desc) {
+  const d = (desc || '').trim();
+  return /^(https?:\/\/|www\.)\S*(…)?$/i.test(d) ? '' : d;
+}
+const HN_MIN_POINTS = 100;      // Hacker News stories need real traction
+const TOP_N = 10;               // the "top stories" window readers see first
+const MAX_PER_SOURCE_TOP = 2;   // no single source owns the top 10
+
+// Keep the top 10 varied: at most MAX_PER_SOURCE_TOP stories from one source.
+// Overflow isn't dropped, it moves down below the top 10 in its original order.
+export function balanceTop(list) {
+  const top = [], rest = [], per = {};
+  for (const s of list || []) {
+    if (top.length < TOP_N && (per[s.src] || 0) < MAX_PER_SOURCE_TOP) {
+      top.push(s); per[s.src] = (per[s.src] || 0) + 1;
+    } else rest.push(s);
+  }
+  return [...top, ...rest];
+}
+
 // ── RSS/Atom fetch + parse ──────────────────────────────────────────
 export function parseFeed(xml, take) {
   const isRss = /<item[\s>]/i.test(xml);
@@ -201,13 +242,14 @@ export async function fetchHNStories(max) {
         .then(r => r.json()).catch(() => null)));
     return items
       .filter(i => i && i.title && (AI_RELEVANCE.test(i.title) || AI_RELEVANCE.test(i.text || '')))
+      .filter(i => (i.score || 0) >= HN_MIN_POINTS && !isNotNews(i.title, i.text))
       .slice(0, max || 8)
       .map(i => ({
         src: 'hn', title: i.title,
         url: i.url || `https://news.ycombinator.com/item?id=${i.id}`,
         ts: (i.time || 0) * 1000, date: i.time ? new Date(i.time * 1000).toUTCString().slice(0, 16) : '',
         score: i.score || 0, image: '',
-        desc: i.text ? truncate(decodeEntities(i.text), 200) : '',
+        desc: cleanBlurb(i.text ? truncate(decodeEntities(i.text), 200) : '') || 'Discussion on Hacker News',
         topic: classifyTopic(i.title, i.text || ''),
       }));
   } catch (e) { return []; }
@@ -221,7 +263,7 @@ function toStory(i, src) {
     url: i.link,
     date: i.date && +i.date ? i.date.toUTCString().slice(0, 16) : '',
     ts: i.date ? +i.date : 0,
-    desc: i.desc || '',
+    desc: cleanBlurb(i.desc),
     image: i.img || '',
     topic: classifyTopic(i.title, i.desc),
   };
@@ -235,6 +277,7 @@ async function fetchKindStories(feeds, perFeed, requireRelevance) {
     const src = feeds[idx].src;
     s.value.forEach(i => {
       if (!passesQuality(i.title, i.desc)) return;
+      if (isNotNews(i.title, i.desc)) return;
       if (requireRelevance && !AI_RELEVANCE.test(i.title) && !AI_RELEVANCE.test(i.desc || '')) return;
       out.push(toStory(i, src));
     });
@@ -434,7 +477,7 @@ export async function buildFeedPayload(env, opts) {
   ]);
   const now = Date.now();
   const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
-  const allNews = clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+  const allNews = balanceTop(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0))));
   const freshBlogs = clusterStories(fresh(blogs, BLOGS_MAX_AGE_MS));
   const payload = {
     generatedAt: new Date().toISOString(),

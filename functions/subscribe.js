@@ -159,8 +159,8 @@ export async function onRequest(context) {
             from: env.FROM_EMAIL,
             to: [email],
             subject: 'Confirm your PromptAI subscription',
-            html: confirmHtml(confirmUrl),
-            text: confirmText(confirmUrl),
+            html: confirmHtml(confirmUrl, frequency),
+            text: confirmText(confirmUrl, frequency),
           }),
         });
         if (resp.ok) emailSent = true;
@@ -210,7 +210,11 @@ async function sendFirstBriefing(env, email) {
 }
 
 // ── confirmation email (light briefing brand) ────────────────────────
-function confirmHtml(confirmUrl) {
+// "Then every morning" for daily subscribers, "then every Tuesday" for weekly.
+function cadenceLine(frequency) {
+  return frequency === 'daily' ? 'every morning after that' : 'every Tuesday after that';
+}
+function confirmHtml(confirmUrl, frequency) {
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#eef2f7;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f7;"><tr><td align="center" style="padding:32px 16px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#fff;border-radius:16px;overflow:hidden;">
@@ -220,7 +224,7 @@ function confirmHtml(confirmUrl) {
       <div style="font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#2563eb;">One last step</div>
       <h1 style="margin:12px 0 0;font-family:Georgia,serif;font-size:30px;line-height:1.2;color:#0a1628;font-weight:normal;">Confirm your subscription</h1></td></tr>
     <tr><td style="padding:18px 40px 6px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#475569;">
-      <p style="margin:0 0 14px;">Tap the button below and your first PromptAI briefing — the one story that matters, 5 headlines and the paper everyone's citing — lands right away. Then every Tuesday after that.</p></td></tr>
+      <p style="margin:0 0 14px;">Tap the button below and your first PromptAI briefing — today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — lands right away. Then ${cadenceLine(frequency)}.</p></td></tr>
     <tr><td align="center" style="padding:16px 40px 32px;">
       <a href="${confirmUrl}" style="display:inline-block;padding:15px 36px;background:#2563eb;border-radius:10px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;">Confirm &amp; get my first briefing →</a></td></tr>
     <tr><td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:24px 40px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#94a3b8;text-align:center;">
@@ -229,13 +233,13 @@ function confirmHtml(confirmUrl) {
   </table></td></tr></table></body></html>`;
 }
 
-function confirmText(confirmUrl) {
+function confirmText(confirmUrl, frequency) {
   return [
     'PROMPTAI — CONFIRM YOUR SUBSCRIPTION',
     '====================================',
     '',
     'One last step: confirm your email and your first PromptAI briefing',
-    'lands right away — then every Tuesday after that.',
+    'lands right away — then ' + cadenceLine(frequency) + '.',
     '',
     'Confirm: ' + confirmUrl,
     '',

@@ -27,7 +27,7 @@ export async function onRequest(context) {
 
   const body = `
     <h1>Briefing issues</h1>
-    <p class="lede">Every PromptAI daily briefing, archived. The same thing subscribers get by email — the one story that matters, the headlines, and the paper everyone's citing.</p>
+    <p class="lede">Every PromptAI daily briefing, archived. The same thing subscribers get by email — the top story, the headlines, and one new paper.</p>
     <div class="topics">
       ${['LLMs', 'Agents', 'Vision', 'Robotics', 'Policy', 'Research', 'Tools'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
     </div>

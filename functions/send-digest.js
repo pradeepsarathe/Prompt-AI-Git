@@ -25,8 +25,8 @@
 //   Secret       CRON_SECRET        any long random string
 
 // ── feed sources — single shared module (R2) ────────────────────────
-import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS } from './lib/sources.js';
-import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl } from './lib/feedlib.js';
+import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS, SRC_META } from './lib/sources.js';
+import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb } from './lib/feedlib.js';
 import { promptOfTheWeek } from './lib/promptpicks.js';
 
 export async function onRequest(context) {
@@ -83,7 +83,7 @@ export async function onRequest(context) {
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   });
   const headline = content.news[0]?.title || content.blogs[0]?.title || 'Latest in AI';
-  const subject = `🧠 Your PromptAI briefing · ${headline.slice(0, 48)}`;
+  const subject = briefingSubject(headline, content.news.length + content.blogs.length);
 
   // ── recipients: either one ?to= address, or every subscriber ──
   const single = (url.searchParams.get('to') || '').trim().toLowerCase();
@@ -205,15 +205,37 @@ export async function onRequest(context) {
   }
 }
 
+// Subject line: "PromptAI, Dec 11: <top headline>, plus 9 more".
+// The headline is cut at a word boundary, never mid-word.
+export function briefingSubject(headline, storyCount) {
+  const day = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'Asia/Kolkata' });
+  let h = (headline || 'Latest in AI').replace(/\s+/g, ' ').trim();
+  if (h.length > 70) {
+    h = h.slice(0, 70);
+    const cut = h.lastIndexOf(' ');
+    h = (cut > 40 ? h.slice(0, cut) : h).replace(/[\s,;:—–-]+$/, '') + '…';
+  }
+  const more = (storyCount || 0) - 1;
+  return `PromptAI, ${day}: ${h}${more > 0 ? `, plus ${more} more` : ''}`;
+}
+
 // ── feed fetch — shared machinery lives in lib/feedlib.js (R2) ──────
+// Readable source name for the email ("TechCrunch", not the feed's long title).
+function sourceLabel(feed, feedTitle) {
+  const d = domainOf(feed);
+  const hit = Object.values(SRC_META).find(m => d === m.domain || d.endsWith('.' + m.domain) || m.domain.endsWith('.' + d));
+  return hit ? hit.label : (feedTitle || d);
+}
+
 async function fetchFeedItems(feed, take) {
   const items = await libFetchFeedItems(feed, take);
   // The digest templates expect { title, link, desc, img, src, date }.
-  return items.map(i => ({
+  // Same pick rules as the site: no share-price stories, company notices or link-only blurbs.
+  return items.filter(i => !isNotNews(i.title, i.desc)).map(i => ({
     title: i.title, link: i.link,
-    desc: truncate(i.desc || '', 160),
+    desc: truncate(cleanBlurb(i.desc), 160),
     img: i.img || '', date: i.date,
-    src: (i.feedTitle || domainOf(feed)),
+    src: sourceLabel(feed, i.feedTitle),
   }));
 }
 
@@ -315,8 +337,7 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
       <a href="${esc(hero.link)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:26px;line-height:1.22;color:#202124;margin:14px 0 8px;font-weight:bold;">${esc(hero.title)}</div></a>
       <div style="font-size:13.5px;line-height:1.6;color:#5f6368;">${esc(hero.desc)}</div>
       <div style="margin-top:16px;">
-        <a href="${esc(hero.link)}" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;background:#1a73e8;padding:11px 20px;border-radius:8px;display:inline-block;">Read the breakdown →</a>
-        <span style="font-size:11px;color:#80868b;margin-left:12px;">${esc(hero.src)}</span>
+        <a href="${esc(hero.link)}" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;background:#1a73e8;padding:11px 20px;border-radius:8px;display:inline-block;">Read it on ${esc(hero.src || 'the source')} →</a>
       </div>
     </td></tr>` : '';
 
@@ -338,7 +359,7 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="x-apple-disable-message-reformatting"/><!--[if mso]><style>* { font-family: Helvetica, Arial, sans-serif !important; }</style><![endif]--></head>
   <body style="margin:0;padding:0;background:#f1f3f4;-webkit-text-size-adjust:100%;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0;">Today in AI — the one story that matters, 5 headlines, 5 reads and the paper everyone's citing.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0;">Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f4;"><tr><td align="center" style="padding:28px 14px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e8eaed;">
 
@@ -369,7 +390,7 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
       <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#1a73e8;border-radius:10px;">
         <a href="https://promptai.in" style="display:inline-block;padding:15px 32px;font-family:Helvetica,Arial,sans-serif;font-size:14px;font-weight:bold;color:#ffffff;text-decoration:none;">Open the live feed →</a>
       </td></tr></table></td></tr>
-    <tr><td align="center" style="padding:12px 36px 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;">The site updates daily. This briefing lands every Tuesday.</td></tr>
+    <tr><td align="center" style="padding:12px 36px 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;">The live site updates through the day, between briefings.</td></tr>
 
     <tr><td align="center" style="padding:18px 36px 0;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.7;color:#5f6368;">
       📨 <strong>Forwarded this email?</strong> <a href="https://promptai.in/#newsletter" style="color:#1a73e8;text-decoration:none;font-weight:bold;">Get your own copy free →</a><br/>

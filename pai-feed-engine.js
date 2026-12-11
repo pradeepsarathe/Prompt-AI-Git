@@ -506,11 +506,20 @@
   }
   function rankStories(stories, popular) {
     const pop = popular || {};
-    return stories.slice().sort((a, b) => {
+    const sorted = stories.slice().sort((a, b) => {
       const pa = pop[a.url] || 0, pb = pop[b.url] || 0;
       if (pb !== pa) return pb - pa;
       return storyMs(b) - storyMs(a);
     });
+    // Editorial pick rule (Dec 2026): no single source gets more than 2 of the
+    // top 10. Overflow moves just below the top 10, in the same order.
+    const top = [], rest = [], per = {};
+    sorted.forEach(s => {
+      const k = s.src || '';
+      if (top.length < 10 && (per[k] || 0) < 2) { top.push(s); per[k] = (per[k] || 0) + 1; }
+      else rest.push(s);
+    });
+    return top.concat(rest);
   }
 
   // ── COUNTERS (/stats Cloudflare KV) ───────────────────

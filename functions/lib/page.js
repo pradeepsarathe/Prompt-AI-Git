@@ -106,7 +106,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   ${body}
   <div class="cta">
     <h4>Get the briefing</h4>
-    <p>The one story that matters, 5 headlines and the paper everyone's citing — every Tuesday, free.</p>
+    <p>Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, free.</p>
     <a class="btn" href="/home.html#newsletter">Subscribe free</a>
   </div>
 </main>
