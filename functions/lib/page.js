@@ -112,7 +112,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 </main>
 <footer>
   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
-  <a href="/contact.html">Contact</a>
+  <a href="/contact.html">Contact us</a>
   <a href="/privacy.html">Privacy</a>
   <a href="/terms.html">Terms</a>
   <a href="/methodology.html">Editorial standards</a>
