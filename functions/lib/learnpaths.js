@@ -56,7 +56,7 @@ export const LEARN_PATHS = [
       { t: 'Take a frontier course', d: 'Stanford CS224N (NLP) or CS231N (vision) — full lectures and assignments are public.', label: 'Stanford CS224N', url: 'https://web.stanford.edu/class/cs224n/' },
       { t: 'Build GPT from scratch', d: 'Karpathy\u2019s Zero to Hero series demystifies backprop through to a working language model.', label: 'Neural Networks: Zero to Hero', url: 'https://karpathy.ai/zero-to-hero.html' },
       { t: 'Read papers daily', d: 'Make the arXiv flow a habit — our Research feed surfaces and explains the day\u2019s papers.', label: 'PromptAI Research', url: 'https://promptai.in/#research' },
-      { t: 'Follow the discourse', d: 'The Gradient and Distill.pub keep you close to how the field thinks, not just what it ships.', label: 'The Gradient', url: 'https://thegradient.pub/' },
+      { t: 'Follow the research labs', d: 'The Google Research and Berkeley AI Research blogs explain new work in plain terms, and the Distill.pub archive is still the best visual explainer set, though it no longer publishes.', label: 'Google Research blog', url: 'https://research.google/blog/' },
     ],
   },
 ];
