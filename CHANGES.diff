@@ -1,0 +1,328 @@
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/404.html site2/404.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/404.html	2026-12-11 15:49:12.105144712 +0530
++++ site2/404.html	2026-12-11 18:58:20.395635022 +0530
+@@ -84,5 +84,6 @@
+     <a href="/unsubscribe">Unsubscribe</a>
+   </div>
+ </footer>
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/_headers site2/_headers
+--- /home/claude/pradeepsarathe/prompt-ai-git/_headers	2026-12-11 15:49:12.105144712 +0530
++++ site2/_headers	2026-12-11 18:58:20.396131928 +0530
+@@ -15,7 +15,7 @@
+   X-Frame-Options: DENY
+   Referrer-Policy: strict-origin-when-cross-origin
+   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+-  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.gstatic.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://api.rss2json.com https://rss.arxiv.org https://export.arxiv.org https://api.allorigins.win https://corsproxy.io https://hacker-news.firebaseio.com https://hn.algolia.com https://cloudflareinsights.com; frame-src 'self' https://translate.google.com; form-action 'self' https://promptai.in https://www.promptai.in; report-uri /api/csp-report
++  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.gstatic.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://translate.googleapis.com https://api.rss2json.com https://rss.arxiv.org https://export.arxiv.org https://api.allorigins.win https://corsproxy.io https://hacker-news.firebaseio.com https://hn.algolia.com https://cloudflareinsights.com; frame-src 'self' https://translate.google.com; form-action 'self' https://promptai.in https://www.promptai.in; report-uri /api/csp-report
+ 
+ # Service worker: must revalidate on every load so deploys roll out fast
+ /sw.js
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js site2/functions/lib/page.js
+--- /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js	2026-12-11 15:49:12.108575927 +0530
++++ site2/functions/lib/page.js	2026-12-11 18:58:20.395976178 +0530
+@@ -124,6 +124,7 @@
+   <a href="/unsubscribe">Unsubscribe</a>
+ </footer>
+ <script src="/pai-metrics.js" defer></script>
++<script src="/pai-lang.js" defer></script>
+ ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
+ </body>
+ </html>`;
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/home.html site2/home.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/home.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/home.html	2026-12-11 18:58:20.395015210 +0530
+@@ -1081,5 +1081,6 @@
+ })();
+ </script>
+ <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "102dac2624114f988e2e82ab7b7c4045"}'></script>
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/index.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/index.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/index.html	2026-12-11 18:58:20.393575681 +0530
+@@ -388,9 +388,59 @@
+   .sub-form button:disabled{opacity:.6;cursor:default;}
+   :root[data-theme="dark"] .sub-form button{color:#17181c;}
+   .sub-note{font-size:.72rem;color:var(--text-3);margin-top:12px;}
++
++  /* ══════════════════════════════════════════════════════════════════
++     LAPTOP CAROUSEL (2026-12-11)
++     html.desk is set by the inline script at the top of <body> when the
++     screen is ≥1024px wide AND has a mouse/trackpad. Phones and tablets
++     never get it, so the mobile swipe deck is untouched.
++     Laptop: one story card in the centre, the usual Skip / Undo / Read /
++     Save buttons below it, and ‹ Previous / Next › arrows that appear
++     beside the card on hover for moving back and ahead through stories.
++     ══════════════════════════════════════════════════════════════════ */
++  .deck-wrap{flex:1;min-height:0;display:flex;position:relative;}
++  .deck-wrap .deck{flex:1;}
++  .title-row .count{margin-left:auto;font-family:var(--mono);font-size:.68rem;color:var(--text-2);white-space:nowrap;}
++  .title-row .count:empty{display:none;}
++  .title-row .count:not(:empty) ~ .date{margin-left:10px;}
++  .hover-btns{display:none;}
++
++  html.desk{--cw:min(460px,38%);}
++  html.desk .app{width:min(100% - 32px,1240px);}
++  html.desk .title-row,html.desk .progress{width:min(100%,560px);margin-left:auto;margin-right:auto;}
++  html.desk .hint{width:100%;text-align:center;}
++  html.desk .deck{margin:0 0 6px;}
++  html.desk .swipe-card{left:50%;right:auto;width:var(--cw);margin-left:calc(var(--cw) / -2);transform-origin:center center;}
++  /* only the centre card shows on laptops; the next cards wait hidden behind it */
++  html.desk .swipe-card.pos-1,html.desk .swipe-card.pos-2{opacity:0;transform:scale(.96);pointer-events:none;}
++
++  /* hover buttons on the edges of the centre card */
++  html.desk .hover-btns{display:block;position:absolute;inset:0;pointer-events:none;z-index:50;}
++  .hbtn{position:absolute;top:50%;width:62px;height:62px;margin-top:-31px;border-radius:50%;border:1px solid var(--border-soft);background:var(--card);box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;opacity:0;transition:opacity .2s,transform .2s,background .15s,color .15s;}
++  .hbtn svg{width:26px;height:26px;fill:currentColor;}
++  .hbtn.prev{left:calc(50% - var(--cw) / 2 - 62px - 22px);color:var(--accent);transform:translateX(12px);}
++  .hbtn.next{left:calc(50% + var(--cw) / 2 + 22px);color:var(--accent);transform:translateX(-12px);}
++  .hbtn svg{width:30px;height:30px;}
++  .hbtn .tip{color:var(--text-3);}
++  .hbtn .tip{position:absolute;top:70px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;}
++  html.desk .deck-wrap:hover .hbtn,html.desk .hbtn:focus-visible{opacity:1;transform:none;}
++  .hbtn:hover{background:var(--accent);color:#fff;transform:scale(1.06);}
++  :root[data-theme="dark"] .hbtn:hover{color:#17181c;}
++  html.desk .deck-wrap:hover .hbtn:disabled{opacity:.3;cursor:default;transform:none;background:var(--card);color:var(--text-3);}
++  /* gentle slide when moving with the arrows */
++  @keyframes inR{from{opacity:0;transform:translateX(40px);}to{opacity:1;transform:none;}}
++  @keyframes inL{from{opacity:0;transform:translateX(-40px);}to{opacity:1;transform:none;}}
++  .swipe-card.pos-0.in-r{animation:inR .3s cubic-bezier(.22,1,.36,1);}
++  .swipe-card.pos-0.in-l{animation:inL .3s cubic-bezier(.22,1,.36,1);}
++  .hbtn:active{transform:scale(.94);}
++  html.desk .deck-wrap.done .hover-btns{display:none;}
+ </style>
+ </head>
+ <body>
++<script>
++/* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
++(function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
++</script>
+ 
+ <div class="app" id="app">
+   <div class="appbar">
+@@ -408,10 +458,11 @@
+     </a>
+   </div>
+ 
+-  <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="date" id="date"></span></div>
++  <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="count" id="deck-count" aria-live="polite"></span><span class="date" id="date"></span></div>
+ 
+   <div class="progress" id="progress"></div>
+ 
++  <div class="deck-wrap" id="deck-wrap">
+   <div class="deck" id="deck">
+     <!-- skeleton while the live feed loads -->
+     <div class="sk-card s2"></div>
+@@ -421,6 +472,11 @@
+       <div class="sk-line sh"></div><div class="sk-line"></div><div class="sk-line" style="width:90%"></div><div class="sk-line" style="width:60%"></div>
+     </div>
+   </div>
++  <div class="hover-btns">
++    <button class="hbtn prev" id="hb-prev" aria-label="Previous story" title="Previous story  K"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg><span class="tip">Previous</span></button>
++    <button class="hbtn next" id="hb-next" aria-label="Next story" title="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg><span class="tip">Next</span></button>
++  </div>
++  </div>
+ 
+   <div class="controls" id="controls" style="visibility:hidden">
+     <div class="ctl-col"><button class="ctl skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
+@@ -759,6 +815,7 @@
+     progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
+     progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
+     progressEl.innerHTML='';
++    var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(state.index+1)+' of '+ARTICLES.length):'';
+     for(var i=0;i<ARTICLES.length;i++){
+       var b=document.createElement('i');
+       if(i<state.index)b.className='done';else if(i===state.index)b.className='cur';
+@@ -768,6 +825,7 @@
+ 
+   function render(){
+     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
++    var dw=document.getElementById('deck-wrap');if(dw)dw.classList.toggle('done',state.index>=ARTICLES.length);
+     if(state.index>=ARTICLES.length){showDone();return;}
+     ovDone.classList.remove('show');controlsEl.style.visibility='';hintEl.style.visibility='';
+     for(var off=2;off>=0;off--){
+@@ -786,6 +844,7 @@
+     }
+     buildProgress();
+     btnUndo.disabled=state.history.length===0;
++    if(window.PAI_arrows)PAI_arrows();
+     savedCountEl.textContent=saved.length;
+   }
+ 
+@@ -1022,6 +1081,7 @@
+   });
+ 
+   document.addEventListener('keydown',function(e){
++    var _t=e.target;if(_t&&(_t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(_t.tagName)))return;
+     if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}ovDone.classList.remove('show','browse');return;}
+     if(ovDone.classList.contains('browse'))return;
+     if(state.index>=ARTICLES.length)return;
+@@ -1086,6 +1146,82 @@
+     }).catch(function(){if(done)return;done=true;clearTimeout(timeout);startWith(normalize(SAMPLE));});
+   }
+ 
++
++  /* ══════════════════════════════════════════════════════════════════
++     LAPTOP CAROUSEL (2026-12-11) — see the matching block in <style>.
++     Hover arrows = previous / next story · two-finger trackpad swipe ·
++     J skip · S save · K back.
++     Phones never get html.desk, so none of this changes the mobile deck.
++     ══════════════════════════════════════════════════════════════════ */
++  var root=document.documentElement,deckWrap=document.getElementById('deck-wrap');
++  var DESK_MQ=matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)');
++  function isDesk(){return root.classList.contains('desk');}
++
++  // ‹ Previous / Next › arrows: move through stories without saving or skipping.
++  // Back returns to the story before (a save made there stays saved).
++  var hbPrev=document.getElementById('hb-prev'),hbNext=document.getElementById('hb-next');
++  function slide(cls){var t=deck.querySelector('.pos-0');if(t&&!reduce){t.classList.add(cls);setTimeout(function(){t.classList.remove(cls);},320);}}
++  function goNext(){
++    if(state.index>=ARTICLES.length)return;
++    state.history.push({index:state.index,dir:'next',wasSaved:isSaved((ARTICLES[state.index]||{}).url)});
++    state.index++;persist();render();slide('in-r');
++  }
++  function goBack(){
++    if(!state.history.length)return;
++    var last=state.history.pop();state.index=last.index;persist();render();slide('in-l');
++  }
++  hbPrev.addEventListener('click',goBack);
++  hbNext.addEventListener('click',goNext);
++  window.PAI_arrows=function(){hbPrev.disabled=!state.history.length;hbNext.disabled=state.index>=ARTICLES.length;};
++
++  // two-finger trackpad swipe on the deck (one gesture = one card)
++  var wAcc=0,wIdle=0,wBlocked=false,wUnblock=0;
++  function wheelReset(top){
++    wAcc=0;if(!top)return;
++    top.style.transition='transform .3s cubic-bezier(.22,1,.36,1)';top.style.transform='';
++    top.querySelectorAll('.stamp,.tint').forEach(function(n){n.style.opacity=0;});
++  }
++  if(deckWrap)deckWrap.addEventListener('wheel',function(e){
++    if(!isDesk())return;
++    if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return; // vertical: let the card text scroll
++    e.preventDefault(); // also stops the browser's back/forward swipe
++    if(wBlocked){clearTimeout(wUnblock);wUnblock=setTimeout(function(){wBlocked=false;},260);return;} // ignore momentum
++    if(state.index>=ARTICLES.length)return;
++    var top=deck.querySelector('.pos-0');
++    clearTimeout(wIdle);wAcc+=e.deltaX;
++    var dx=Math.max(-150,Math.min(150,-wAcc*1.1));
++    if(top){
++      top.style.transition='none';top.style.transform='translate('+dx+'px,0) rotate('+(dx*0.045)+'deg)';
++      var k=Math.min(1,Math.abs(dx)/105);
++      var rd=top.querySelector('.stamp.read'),sk=top.querySelector('.stamp.skip'),tr=top.querySelector('.tint.read'),tk=top.querySelector('.tint.skip');
++      if(rd&&sk&&tr&&tk){if(dx>0){rd.style.opacity=k;tr.style.opacity=k*.9;sk.style.opacity=0;tk.style.opacity=0;}else{sk.style.opacity=k;tk.style.opacity=k*.9;rd.style.opacity=0;tr.style.opacity=0;}}
++    }
++    if(Math.abs(wAcc)>105){
++      var dir=wAcc>0?'skip':'read';wAcc=0;wBlocked=true;
++      clearTimeout(wUnblock);wUnblock=setTimeout(function(){wBlocked=false;},260);
++      decide(dir);return;
++    }
++    wIdle=setTimeout(function(){wheelReset(deck.querySelector('.pos-0'));},170);
++  },{passive:false});
++
++  // extra laptop keys: J skip · S save · K back (arrows, Enter, Z already work)
++  document.addEventListener('keydown',function(e){
++    if(!isDesk()||e.metaKey||e.ctrlKey||e.altKey)return;
++    var tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
++    if(document.getElementById('sheet').classList.contains('open'))return;
++    if(readerEl.classList.contains('open')||ovDone.classList.contains('show')||state.index>=ARTICLES.length)return;
++    var k=e.key;
++    if(k==='j'||k==='J')decide('skip');
++    else if(k==='s'||k==='S')decide('read');
++    else if(k==='k'||k==='K'){goBack();}
++    else return;
++    e.preventDefault();
++  });
++
++  function setDesk(on){root.classList.toggle('desk',on);if(ARTICLES.length)render();}
++  if(DESK_MQ.addEventListener)DESK_MQ.addEventListener('change',function(m){setDesk(m.matches);});
++  root.classList.toggle('desk',DESK_MQ.matches);
++
+   boot();
+ })();
+ </script>
+@@ -1109,9 +1245,9 @@
+   try{
+     if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
+     var h=document.getElementById('hint');
+-    if(h) h.innerHTML='Drag a card \u00b7 or press \u2190 / \u2192 to skip \u2215 save \u00b7 click to read \u00b7 Z to undo';
+-    [['.coach-row.skip b','Drag left or press \u2190 \u2014 Skip'],
+-     ['.coach-row.save b','Drag right or press \u2192 \u2014 Save'],
++    if(h) h.innerHTML='Hover the card for \u2039 \u203a to move back / ahead \u00b7 \u2190 \u2192 keys or two-finger swipe to skip / save \u00b7 click to read';
++    [['.coach-row.skip b','Swipe left on the trackpad, or press \u2190 \u2014 Skip'],
++     ['.coach-row.save b','Swipe right on the trackpad, or press \u2192 \u2014 Save'],
+      ['.coach-row.read b','Click a card \u2014 Read']].forEach(function(m){
+       var el=document.querySelector(m[0]); if(el) el.textContent=m[1];
+     });
+@@ -1139,5 +1275,6 @@
+ <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
+ </template>
+ 
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/methodology.html site2/methodology.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/methodology.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/methodology.html	2026-12-11 18:58:20.395224874 +0530
+@@ -149,5 +149,6 @@
+ <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
+ <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
+ <script src="pai-actions.js"></script>
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.js site2/pai-chrome.js
+--- /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.js	2026-12-11 15:49:12.128912574 +0530
++++ site2/pai-chrome.js	2026-12-11 18:58:20.395842319 +0530
+@@ -485,3 +485,15 @@
+   s.defer = true;
+   document.body.appendChild(s);
+ })();
++
++/* ── language switch loader (2026-12-11) ────────────────────────────
++   One EN | हिं | 🌐 switch on every page: pai-lang.js draws it and loads
++   the translator only when a non-English language is chosen. */
++(function () {
++  if (window.__paiLang || document.querySelector('script[src*="pai-lang.js"]')) return;
++  var me = document.querySelector('script[src$="pai-chrome.js"]');
++  var s = document.createElement('script');
++  s.src = me ? me.getAttribute('src').replace('pai-chrome.js', 'pai-lang.js') : '/pai-lang.js';
++  s.defer = true;
++  document.body.appendChild(s);
++})();
+Only in site2: pai-lang.js
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/privacy.html site2/privacy.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/privacy.html	2026-12-11 15:49:12.128912574 +0530
++++ site2/privacy.html	2026-12-11 18:58:20.395366178 +0530
+@@ -124,5 +124,6 @@
+ <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
+ <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
+ <script src="pai-actions.js"></script>
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/sw.js site2/sw.js
+--- /home/claude/pradeepsarathe/prompt-ai-git/sw.js	2026-12-11 15:49:12.138359315 +0530
++++ site2/sw.js	2026-12-11 18:38:19.998671222 +0530
+@@ -9,7 +9,7 @@
+ // late — a stale cached stylesheet/script used to make those changes appear
+ // missing until a hard refresh.
+ // Bump VERSION whenever cached assets change shape (purges old caches on activate).
+-const VERSION = 'pai-v26';
++const VERSION = 'pai-v27';
+ const STATIC = [
+   '/', '/index.html',
+   '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js', '/pai-playground.js',
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/terms.html site2/terms.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/terms.html	2026-12-11 15:49:12.138359315 +0530
++++ site2/terms.html	2026-12-11 18:58:20.395511186 +0530
+@@ -102,5 +102,6 @@
+ <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
+ <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
+ <script src="pai-actions.js"></script>
++<script src="/pai-lang.js" defer></script>
+ </body>
+ </html>

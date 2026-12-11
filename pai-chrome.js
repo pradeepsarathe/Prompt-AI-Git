@@ -485,3 +485,15 @@
   s.defer = true;
   document.body.appendChild(s);
 })();
+
+/* ── language switch loader (2026-12-11) ────────────────────────────
+   One EN | हिं | 🌐 switch on every page: pai-lang.js draws it and loads
+   the translator only when a non-English language is chosen. */
+(function () {
+  if (window.__paiLang || document.querySelector('script[src*="pai-lang.js"]')) return;
+  var me = document.querySelector('script[src$="pai-chrome.js"]');
+  var s = document.createElement('script');
+  s.src = me ? me.getAttribute('src').replace('pai-chrome.js', 'pai-lang.js') : '/pai-lang.js';
+  s.defer = true;
+  document.body.appendChild(s);
+})();

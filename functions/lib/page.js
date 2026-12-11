@@ -124,6 +124,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/unsubscribe">Unsubscribe</a>
 </footer>
 <script src="/pai-metrics.js" defer></script>
+<script src="/pai-lang.js" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;
