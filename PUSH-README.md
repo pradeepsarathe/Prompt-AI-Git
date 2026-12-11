@@ -1,34 +1,39 @@
-# PromptAI — 2026-12-11 · Laptop homepage + language switch on every page
+# PromptAI — 2026-12-11 · Laptop homepage + language switch + Contact page + About on phones
 
-Copy these files into the root of `pradeepsarathe/Prompt-AI-Git` at the SAME paths,
-commit, push to `main`. Cloudflare Pages auto-deploys. Built on git commit `1ad8d09`.
+Copy everything in this folder (except PUSH-README.md, CHANGES.diff, FILES.txt) into the root of
+`pradeepsarathe/Prompt-AI-Git` at the SAME paths, commit, push to `main`. 87 files; the full list is in FILES.txt.
+Built on git commit `1ad8d09`. Includes everything from the earlier 2026-12-11 bundles.
 
+## About PromptAI everywhere
 | File | Change |
 |---|---|
-| `pai-lang.js` | **NEW.** The language switch (draws it, remembers the choice, loads the translator when needed) |
-| `pai-chrome.js` | Loads `pai-lang.js`, so prompts, glossary, archive, education + all 50 prompt and 16 glossary pages get the switch with no HTML edits |
-| `index.html` | Laptop homepage (one card, ‹ › arrows on hover) + language switch |
-| `home.html`, `methodology.html`, `privacy.html`, `terms.html`, `404.html` | One `<script src="/pai-lang.js">` line each |
-| `functions/lib/page.js` | Same line for the server-made pages (`/issue`, `/issues`, `/topic`, `/learn`) |
-| `_headers` | Security policy now allows `translate.googleapis.com` (needed before you switch it to enforce) |
-| `sw.js` | `pai-v26` → `pai-v27` so browsers pick up the changed scripts |
+| `index.html` | About PromptAI card under the swipe deck (all devices), above the links. Links now match the full-site footer (+ Contact, Terms, RSS, Unsubscribe). Label: "Scroll for headlines, About & Contact" |
+| `home.html`, `archive.html`, `education.html` | About PromptAI gains "Feedback or suggestions? Write to hello@promptai.in or send us a message"; the same About block now also shows above the footer on phones/tablets (the side column is hidden below 1120px) |
+| `pai-chrome.css` | Styles for that phone/tablet About block (archive, education) |
+
+## Contact
+| File | Change |
+|---|---|
+| `contact.html` | **NEW.** hello@promptai.in (Copy / Open email app) + message box with topics |
+| `functions/api/contact.js` | **NEW.** Saves each message in STATS KV (180 days), emails it to hello@promptai.in via Resend, Reply-To = sender; 5/hour per visitor; spam trap |
+| 77 pages + `functions/lib/page.js` | Footer "Contact" opens `/contact.html` (all other footer links unchanged) |
+| `functions/sitemap.js`, `functions/stats.js` | `/contact.html` in the sitemap; `contact_sent` funnel count |
 
 ## Language switch
-- Laptop/tablet: **EN | हिं | 🌐** in the top bar. One tap for English or Hindi; 🌐 opens all languages.
-- Phone: a single 🌐 icon (a small badge like "हिं" shows when not English) opening a bottom sheet
-  with English / हिन्दी first. On full top bars the "Swipe" shortcut becomes icon-only on phones to make room.
-- Order: English, हिन्दी, then मराठी, বাংলা, தமிழ், తెలుగు, ગુજરાતી, ಕನ್ನಡ, മലയാളം, ਪੰਜਾਬੀ, اردو,
-  then Español, Français, Português, العربية, 中文, 日本語, Русский. Native script, no flags.
-- One pick applies on every page (same saved key `pai_lang` as before). "PromptAI" is never translated.
-- Replaces the old 🌐 menu on home / archive / education.
+`pai-lang.js` (**NEW**), `pai-chrome.js`, one script line in `home.html`, `methodology.html`, `privacy.html`,
+`terms.html`, `404.html`, `functions/lib/page.js`; `_headers` allows `translate.googleapis.com`.
 
-## Laptop homepage (unchanged from the earlier bundle)
-One card, Skip / Undo / Read / Save below, ‹ Previous / Next › on hover, trackpad swipe, J/S/K keys.
+## Laptop homepage
+`index.html`: one card, Skip / Undo / Read / Save below, ‹ Previous / Next › on hover, trackpad swipe, J/S/K keys.
+`sw.js`: `pai-v26` → `pai-v27`.
+
+No new secrets. Optional: `CONTACT_EMAIL` env var to send messages to another inbox.
 
 ## Verify after deploy
-1. promptai.in on a laptop → EN | हिं | 🌐 in the top bar; tap हिं → page turns Hindi.
-2. Open /prompts.html → still Hindi; tap EN → back to English.
-3. Phone: 🌐 opens a bottom sheet; no sideways scrolling on any page.
+1. Phone: promptai.in → scroll below the card → About PromptAI card + all links; Contact opens the contact page.
+2. Phone: full site / archive → scroll to the bottom → About PromptAI above the footer.
+3. promptai.in/contact.html → send a test message → arrives at hello@promptai.in.
+4. Laptop: one card with ‹ › arrows; EN / हिं / 🌐 in the top bar.
 
 ## Roll back
-Revert this commit. No data or server changes.
+Revert this commit.

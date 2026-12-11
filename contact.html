@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<script>/* pre-paint theme + theme-color (parity with the rest of the site) */(function(){try{var t=localStorage.getItem('pai_theme')||'slate';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';if(t&&t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="color-scheme" content="light dark"/>
+<title>Contact PromptAI — feedback, suggestions &amp; questions</title>
+<meta name="description" content="Send PromptAI feedback, suggestions or questions. Write to hello@promptai.in or use the message box — we read every message."/>
+<link rel="canonical" href="https://promptai.in/contact.html"/>
+<meta name="robots" content="index, follow"/>
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://promptai.in/contact.html"/>
+<meta property="og:site_name" content="PromptAI"/>
+<meta property="og:title" content="Contact PromptAI"/>
+<meta property="og:description" content="Feedback, suggestions or questions — write to hello@promptai.in or send us a message."/>
+<meta property="og:image" content="https://promptai.in/og-image.jpg"/>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"ContactPage","name":"Contact PromptAI","url":"https://promptai.in/contact.html","mainEntity":{"@type":"Organization","name":"PromptAI","url":"https://promptai.in/","email":"hello@promptai.in"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;family=Roboto+Serif:opsz,wght@8..144,400;8..144,600&amp;display=swap"/>
+<style>
+  :root { --accent:#1a73e8; --accent-2:#1967d2; --text:#202124; --text-2:#5f6368; --text-3:#6b7177; --border:#e8eaed; --bg:#ffffff; --bg-subtle:#f1f3f4; --card:#ffffff; --ok:#137333; --err:#c5221f; }
+  :root[data-theme="promptai"] { --accent:#2563eb; --accent-2:#1d4ed8; --text:#0a1628; --text-2:#44546e; --text-3:#5b6b84; --border:#dde6f3; --bg:#f3f6fc; --bg-subtle:#e7edf8; --card:#ffffff; }
+  :root[data-theme="slate"] { --accent:#0f766e; --accent-2:#0d5d57; --text:#1c1917; --text-2:#57534e; --text-3:#6f6a64; --border:#e5e1d8; --bg:#f7f5f1; --bg-subtle:#edeae3; --card:#fffdf9; }
+  :root[data-theme="dark"] { --accent:#8ab4f8; --accent-2:#aecbfa; --text:#e8eaed; --text-2:#9aa0a6; --text-3:#969ba2; --border:#2d2f33; --bg:#17181c; --bg-subtle:#222327; --card:#1e1f23; --ok:#81c995; --err:#f28b82; color-scheme:dark; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Roboto',system-ui,sans-serif; color:var(--text); background:var(--bg); line-height:1.6; font-size:15.5px; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .topbar { height:64px; display:flex; align-items:center; padding:0 24px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:10; }
+  .brand { display:flex; align-items:center; gap:9px; font-family:'Roboto Serif',Georgia,serif; font-size:1.35rem; font-weight:600; color:var(--text); }
+  .brand b { color:var(--accent); font-weight:600; }
+  .brand:hover { text-decoration:none; }
+  .brand-dot { width:11px; height:11px; border-radius:50%; background:var(--accent); }
+  .topbar-spacer { flex:1; }
+  .topbar-actions { display:flex; align-items:center; gap:8px; }
+  .wrap { max-width:640px; margin:0 auto; padding:40px 20px 80px; }
+  .crumbs { font-size:0.8rem; color:var(--text-3); margin-bottom:16px; }
+  h1 { font-family:'Roboto Serif',Georgia,serif; font-size:2rem; font-weight:600; letter-spacing:-0.4px; margin-bottom:8px; }
+  .lede { color:var(--text-2); margin-bottom:26px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:22px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  .card h2 { font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:10px; }
+  .mail-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .mail { font-family:'Roboto Serif',Georgia,serif; font-size:1.3rem; font-weight:600; color:var(--text); overflow-wrap:anywhere; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; height:40px; padding:0 16px; border-radius:20px; border:1px solid var(--border); background:var(--bg); color:var(--text-2); font:inherit; font-size:0.86rem; font-weight:600; cursor:pointer; text-decoration:none; }
+  .btn:hover { border-color:var(--accent); color:var(--accent); text-decoration:none; }
+  .btn svg { width:16px; height:16px; fill:currentColor; }
+  .mail-note { font-size:0.84rem; color:var(--text-3); margin-top:10px; }
+  .topics { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; border:none; }
+  .topics legend { font-size:0.84rem; font-weight:600; color:var(--text-2); margin-bottom:8px; width:100%; }
+  .topics label { position:relative; }
+  .topics input { position:absolute; opacity:0; pointer-events:none; }
+  .topics span { display:inline-flex; align-items:center; height:36px; padding:0 14px; border-radius:18px; border:1px solid var(--border); background:var(--bg); color:var(--text-2); font-size:0.86rem; font-weight:600; cursor:pointer; }
+  .topics input:checked + span { background:var(--accent); border-color:var(--accent); color:#fff; }
+  :root[data-theme="dark"] .topics input:checked + span { color:#17181c; }
+  .topics input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:0.84rem; font-weight:600; color:var(--text-2); margin-bottom:6px; }
+  .field .opt { font-weight:400; color:var(--text-3); }
+  .field input, .field textarea { width:100%; font:inherit; font-size:16px; color:var(--text); background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:11px 13px; }
+  .field textarea { min-height:150px; resize:vertical; line-height:1.5; }
+  .field input:focus, .field textarea:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 18%,transparent); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .count { font-size:0.75rem; color:var(--text-3); text-align:right; margin-top:4px; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .send { width:100%; height:48px; border-radius:24px; border:none; background:var(--accent); color:#fff; font:inherit; font-size:0.95rem; font-weight:700; cursor:pointer; }
+  .send:hover { background:var(--accent-2); }
+  .send:disabled { opacity:.6; cursor:default; }
+  :root[data-theme="dark"] .send { color:#17181c; }
+  .msg { font-size:0.88rem; margin-top:12px; min-height:1.2em; }
+  .msg.err { color:var(--err); }
+  .done { text-align:center; padding:18px 6px 6px; }
+  .done .tick { width:56px; height:56px; border-radius:50%; margin:0 auto 12px; background:color-mix(in srgb,var(--ok) 14%,transparent); color:var(--ok); display:flex; align-items:center; justify-content:center; }
+  .done .tick svg { width:28px; height:28px; fill:currentColor; }
+  .done h3 { font-family:'Roboto Serif',Georgia,serif; font-size:1.3rem; margin-bottom:6px; }
+  .done p { color:var(--text-2); margin-bottom:14px; }
+  .privacy { font-size:0.8rem; color:var(--text-3); margin-top:12px; }
+  footer { border-top:1px solid var(--border); margin-top:40px; padding-top:18px; font-size:0.84rem; color:var(--text-2); display:flex; gap:18px; flex-wrap:wrap; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+  @media (max-width:560px) { .two { grid-template-columns:1fr; } h1 { font-size:1.65rem; } .topbar { padding:0 16px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/home.html"><span class="brand-dot"></span><span>Prompt<b>AI</b></span></a>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions"></div>
+</header>
+
+<main class="wrap" id="main">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/home.html">Home</a> › <span aria-current="page">Contact</span></nav>
+  <h1>Contact us</h1>
+  <p class="lede">Feedback, a suggestion, a question, or a story we missed — we read every message.</p>
+
+  <section class="card" aria-labelledby="h-mail">
+    <h2 id="h-mail">Email</h2>
+    <div class="mail-row">
+      <span class="mail" id="mail" data-no-translate>hello@promptai.in</span>
+      <button class="btn" type="button" id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg><span>Copy</span></button>
+      <a class="btn" href="mailto:hello@promptai.in?subject=PromptAI%20feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg>Open email app</a>
+    </div>
+    <p class="mail-note">For privacy requests: <span data-no-translate>privacy@promptai.in</span></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-form">
+    <h2 id="h-form">Send us a message</h2>
+    <form id="cf" novalidate>
+      <fieldset class="topics">
+        <legend>What's it about?</legend>
+        <label><input type="radio" name="topic" value="Feedback" checked/><span>Feedback</span></label>
+        <label><input type="radio" name="topic" value="Suggestion"/><span>Suggestion</span></label>
+        <label><input type="radio" name="topic" value="Question"/><span>Question</span></label>
+        <label><input type="radio" name="topic" value="Partnership"/><span>Partnership</span></label>
+        <label><input type="radio" name="topic" value="Other"/><span>Other</span></label>
+      </fieldset>
+      <div class="field">
+        <label for="cf-msg">Your message</label>
+        <textarea id="cf-msg" name="message" maxlength="4000" required placeholder="Tell us what you think, what to add, or what went wrong…"></textarea>
+        <div class="count" id="cf-count">0 / 4000</div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="cf-name">Name <span class="opt">(optional)</span></label><input id="cf-name" name="name" maxlength="80" autocomplete="name"/></div>
+        <div class="field"><label for="cf-email">Email <span class="opt">(optional, so we can reply)</span></label><input id="cf-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email"/></div>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Leave empty <input name="website" tabindex="-1" autocomplete="off"/></label></div>
+      <button class="send" type="submit" id="cf-send">Send message</button>
+      <p class="msg" id="cf-msg-out" role="status" aria-live="polite"></p>
+      <p class="privacy">We only use your email to reply. See our <a href="/privacy.html">Privacy Policy</a>.</p>
+    </form>
+    <div class="done" id="cf-done" hidden>
+      <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
+      <h3>Thanks — message sent</h3>
+      <p id="cf-done-sub">We read every message.</p>
+      <button class="btn" type="button" id="cf-again">Send another</button>
+    </div>
+  </section>
+
+  <footer>
+    <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+    <a href="/home.html">Full site</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/methodology.html">Editorial standards</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var f = document.getElementById('cf'), msg = document.getElementById('cf-msg'), out = document.getElementById('cf-msg-out'),
+      send = document.getElementById('cf-send'), done = document.getElementById('cf-done'), count = document.getElementById('cf-count');
+  var MAIL = 'hello@promptai.in';
+
+  // copy email
+  document.getElementById('copy').addEventListener('click', function () {
+    var b = this, lbl = b.querySelector('span');
+    function ok() { lbl.textContent = 'Copied'; setTimeout(function () { lbl.textContent = 'Copy'; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(MAIL).then(ok, function () { lbl.textContent = MAIL; });
+    else lbl.textContent = MAIL;
+  });
+
+  // pre-pick a topic from ?topic=suggestion etc.
+  try {
+    var t = new URLSearchParams(location.search).get('topic');
+    if (t) { var r = f.querySelector('input[name=topic][value="' + t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() + '"]'); if (r) r.checked = true; }
+  } catch (e) {}
+
+  msg.addEventListener('input', function () { count.textContent = msg.value.length + ' / 4000'; });
+
+  function fail(text) { out.className = 'msg err'; out.innerHTML = text; send.disabled = false; send.textContent = 'Send message'; }
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = msg.value.trim(), em = f.elements.email.value.trim();
+    if (text.length < 5) { fail('Please write a little more (at least a few words).'); msg.focus(); return; }
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { fail('That email address doesn’t look right — fix it or leave it empty.'); f.elements.email.focus(); return; }
+    out.className = 'msg'; out.textContent = ''; send.disabled = true; send.textContent = 'Sending…';
+    var body = { topic: (f.querySelector('input[name=topic]:checked') || {}).value || 'Feedback', message: text,
+                 name: f.elements.name.value.trim(), email: em, website: f.elements.website.value, page: document.referrer || '' };
+    fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (res.ok && res.j && res.j.ok) {
+          f.hidden = true; done.hidden = false;
+          document.getElementById('cf-done-sub').textContent = em ? 'We read every message and will reply to ' + em + '.' : 'We read every message.';
+          try { if (window.PAI && PAI.event) PAI.event('contact_sent'); } catch (x) {}
+        } else {
+          fail(((res.j && res.j.error) || 'Couldn’t send right now.') + ' You can also email <a href="mailto:' + MAIL + '">' + MAIL + '</a>.');
+        }
+      })
+      .catch(function () { fail('Network problem — please try again, or email <a href="mailto:' + MAIL + '">' + MAIL + '</a>.'); });
+  });
+
+  document.getElementById('cf-again').addEventListener('click', function () {
+    f.reset(); count.textContent = '0 / 4000'; f.hidden = false; done.hidden = true; send.disabled = false; send.textContent = 'Send message'; msg.focus();
+  });
+})();
+</script>
+<script src="/pai-lang.js" defer></script>
+</body>
+</html>

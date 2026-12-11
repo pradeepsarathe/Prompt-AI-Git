@@ -1,6 +1,15 @@
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/404.html site2/404.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/404.html	2026-12-11 15:49:12.105144712 +0530
-+++ site2/404.html	2026-12-11 18:58:20.395635022 +0530
++++ site2/404.html	2026-12-11 19:31:21.857065812 +0530
+@@ -71,7 +71,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
 @@ -84,5 +84,6 @@
      <a href="/unsubscribe">Unsubscribe</a>
    </div>
@@ -20,9 +29,76 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/_headers site2/_heade
  
  # Service worker: must revalidate on every load so deploys roll out fast
  /sw.js
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/archive.html site2/archive.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/archive.html	2026-12-11 15:49:12.105144712 +0530
++++ site2/archive.html	2026-12-11 19:42:22.323632677 +0530
+@@ -267,6 +267,7 @@
+           <li>Curated paper summaries — no PhD required</li>
+           <li>Honest, hands-on tool reviews</li>
+           <li>Free and open — no paywalls, ever</li>
++          <li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li>
+         </ul>
+       </div>
+     </div>
+@@ -274,10 +275,15 @@
+ </div>
+ 
+ <!-- FOOTER -->
++<section class="about-mobile" aria-label="About PromptAI">
++  <h2>About PromptAI</h2>
++  <p>An independent hub making AI research accessible, understandable and actionable.</p>
++  <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li><li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li></ul>
++</section>
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+Only in site2: contact.html
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/education.html site2/education.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/education.html	2026-12-11 15:49:12.105144712 +0530
++++ site2/education.html	2026-12-11 19:42:22.324001519 +0530
+@@ -544,6 +544,7 @@
+           <li>Curated paper summaries — no PhD required</li>
+           <li>Honest, hands-on tool reviews</li>
+           <li>Free and open — no paywalls, ever</li>
++          <li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li>
+         </ul>
+       </div>
+     </div>
+@@ -551,10 +552,15 @@
+ </div>
+ 
+ <!-- FOOTER -->
++<section class="about-mobile" aria-label="About PromptAI">
++  <h2>About PromptAI</h2>
++  <p>An independent hub making AI research accessible, understandable and actionable.</p>
++  <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li><li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li></ul>
++</section>
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+Only in site2/functions/api: contact.js
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js site2/functions/lib/page.js
 --- /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js	2026-12-11 15:49:12.108575927 +0530
-+++ site2/functions/lib/page.js	2026-12-11 18:58:20.395976178 +0530
++++ site2/functions/lib/page.js	2026-12-11 19:31:21.879718952 +0530
+@@ -112,7 +112,7 @@
+ </main>
+ <footer>
+   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-  <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++  <a href="/contact.html">Contact</a>
+   <a href="/privacy.html">Privacy</a>
+   <a href="/terms.html">Terms</a>
+   <a href="/methodology.html">Editorial standards</a>
 @@ -124,6 +124,7 @@
    <a href="/unsubscribe">Unsubscribe</a>
  </footer>
@@ -31,10 +107,281 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js
  ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
  </body>
  </html>`;
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/sitemap.js site2/functions/sitemap.js
+--- /home/claude/pradeepsarathe/prompt-ai-git/functions/sitemap.js	2026-12-11 15:49:12.108575927 +0530
++++ site2/functions/sitemap.js	2026-12-11 19:31:21.886325834 +0530
+@@ -39,6 +39,7 @@
+     { loc: 'https://promptai.in/privacy.html',   lastmod: LEGAL_LASTMOD,   changefreq: 'yearly',  priority: '0.2' },
+     { loc: 'https://promptai.in/terms.html',     lastmod: LEGAL_LASTMOD,   changefreq: 'yearly',  priority: '0.2' },
+     { loc: 'https://promptai.in/methodology.html', lastmod: '2026-06-15',  changefreq: 'monthly', priority: '0.4' },
++    { loc: 'https://promptai.in/contact.html',     lastmod: '2026-12-11',  changefreq: 'yearly',  priority: '0.3' },
+   ];
+ 
+   // Per-term glossary pages (/glossary/<slug>) — generated from the list above
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/stats.js site2/functions/stats.js
+--- /home/claude/pradeepsarathe/prompt-ai-git/functions/stats.js	2026-12-11 15:49:12.108575927 +0530
++++ site2/functions/stats.js	2026-12-11 19:31:21.886628780 +0530
+@@ -39,7 +39,7 @@
+ // Per-URL read counts — powers honest "Trending" + search ranking (review #5).
+ const POPULAR_KEY = 'popular';
+ // Funnel events (review #10) — named daily counters, e:YYYY-MM-DD:<name>.
+-const EVENTS = ['modal_open', 'subscribe_submit', 'subscribe_success', 'sample_issue_click', 'explain_click', 'search_used'];
++const EVENTS = ['modal_open', 'subscribe_submit', 'subscribe_success', 'sample_issue_click', 'explain_click', 'search_used', 'contact_sent'];
+ 
+ async function readNum(kv, key) {
+   const raw = await kv.get(key);
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/agi.html site2/glossary/agi.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/agi.html	2026-12-11 15:49:12.108575927 +0530
++++ site2/glossary/agi.html	2026-12-11 19:31:21.861786380 +0530
+@@ -132,7 +132,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/ai-agent.html site2/glossary/ai-agent.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/ai-agent.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/ai-agent.html	2026-12-11 19:31:21.861021420 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/chain-of-thought.html site2/glossary/chain-of-thought.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/chain-of-thought.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/chain-of-thought.html	2026-12-11 19:31:21.863394814 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/context-window.html site2/glossary/context-window.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/context-window.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/context-window.html	2026-12-11 19:31:21.862619014 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/embedding.html site2/glossary/embedding.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/embedding.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/embedding.html	2026-12-11 19:31:21.862771057 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/fine-tuning.html site2/glossary/fine-tuning.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/fine-tuning.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/fine-tuning.html	2026-12-11 19:31:21.861934037 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/hallucination.html site2/glossary/hallucination.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/hallucination.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/hallucination.html	2026-12-11 19:31:21.863098206 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/inference.html site2/glossary/inference.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/inference.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/inference.html	2026-12-11 19:31:21.861224626 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/llm.html site2/glossary/llm.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/llm.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/llm.html	2026-12-11 19:31:21.863573815 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/multimodal.html site2/glossary/multimodal.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/multimodal.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/multimodal.html	2026-12-11 19:31:21.862420300 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/parameters.html site2/glossary/parameters.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/parameters.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/parameters.html	2026-12-11 19:31:21.862925340 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/prompt-engineering.html site2/glossary/prompt-engineering.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/prompt-engineering.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/prompt-engineering.html	2026-12-11 19:31:21.862249836 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/rag.html site2/glossary/rag.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/rag.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/rag.html	2026-12-11 19:31:21.861605385 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/temperature.html site2/glossary/temperature.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/temperature.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/temperature.html	2026-12-11 19:31:21.861389946 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/token.html site2/glossary/token.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/token.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/token.html	2026-12-11 19:31:21.862085692 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary/transformer.html site2/glossary/transformer.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary/transformer.html	2026-12-11 15:49:12.109382849 +0530
++++ site2/glossary/transformer.html	2026-12-11 19:31:21.863244759 +0530
+@@ -133,7 +133,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/glossary.html site2/glossary.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/glossary.html	2026-12-11 15:49:12.108575927 +0530
++++ site2/glossary.html	2026-12-11 19:31:21.857498057 +0530
+@@ -141,7 +141,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/home.html site2/home.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/home.html	2026-12-11 15:49:12.109382849 +0530
-+++ site2/home.html	2026-12-11 18:58:20.395015210 +0530
-@@ -1081,5 +1081,6 @@
++++ site2/home.html	2026-12-11 19:43:38.773278223 +0530
+@@ -393,6 +393,18 @@
+ 
+   /* footer */
+   .site-footer { border-top:1px solid var(--border); margin-top:46px; padding:26px 24px 34px; }
++  /* About PromptAI for phones/tablets (the side column is hidden below 1120px) */
++  .about-mobile { display:none; }
++  @media (max-width:1120px){
++    .about-mobile { display:block; max-width:760px; margin:40px auto 0; padding:18px 20px; border:1px solid var(--border-soft,var(--border)); border-radius:16px; background:var(--card,var(--bg)); }
++    .about-mobile h2 { font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin:0 0 8px; }
++    .about-mobile p { font-size:0.9rem; color:var(--text-2); line-height:1.6; margin:0 0 10px; }
++    .about-mobile ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
++    .about-mobile li { display:flex; gap:8px; font-size:0.88rem; color:var(--text-2); line-height:1.5; }
++    .about-mobile li::before { content:"→"; color:var(--accent); font-weight:700; flex:none; } .about-mobile a { color:var(--accent); text-decoration:underline; }
++  }
++  @media (max-width:820px){ .about-mobile { margin:32px 16px 0; } }
++
+   .site-footer .foot-in { max-width:1440px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; gap:8px 22px; font-size:0.8rem; color:var(--text-3); }
+   .site-footer a { color:var(--text-2); text-decoration:none; }
+   .site-footer a:hover { color:var(--accent); text-decoration:underline; }
+@@ -884,6 +896,7 @@
+             <li>Curated paper summaries — no PhD required</li>
+             <li>Honest, hands-on tool reviews</li>
+             <li>Free and open — no paywalls, ever</li>
++            <li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li>
+           </ul>
+         </div>
+       </div>
+@@ -892,10 +905,15 @@
+ </div>
+ 
+ <!-- ════ FOOTER ════ -->
++<section class="about-mobile" aria-label="About PromptAI">
++  <h2>About PromptAI</h2>
++  <p>An independent hub making AI research accessible, understandable and actionable.</p>
++  <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li><li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li></ul>
++</section>
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+@@ -1081,5 +1099,6 @@
  })();
  </script>
  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "102dac2624114f988e2e82ab7b7c4045"}'></script>
@@ -43,8 +390,22 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/home.html site2/home.
  </html>
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/index.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/index.html	2026-12-11 15:49:12.109382849 +0530
-+++ site2/index.html	2026-12-11 18:58:20.393575681 +0530
-@@ -388,9 +388,59 @@
++++ site2/index.html	2026-12-11 19:42:35.208462113 +0530
+@@ -371,6 +371,13 @@
+   #below-fold .ssr-headlines span{font-family:var(--mono);font-size:.68rem;color:var(--text-3);}
+   #below-fold .ssr-more{font-size:.82rem;color:var(--text-2);margin-top:12px;}
+   #below-fold .ssr-more a{color:var(--accent);text-decoration:none;font-weight:600;}
++  .below-about{margin-top:22px;padding:16px 18px;border:1px solid var(--border-soft);border-radius:16px;background:var(--card);}
++  #below-fold .below-about h2{margin:0 0 8px;font-family:inherit;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
++  .below-about p{font-size:.86rem;line-height:1.55;color:var(--text-2);margin-bottom:10px;}
++  .below-about ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
++  .below-about li{display:flex;gap:8px;font-size:.84rem;line-height:1.5;color:var(--text-2);}
++  .below-about li::before{content:"\2192";color:var(--accent);font-weight:700;flex:none;}
++  .below-about a{color:var(--accent);}
+   .below-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border);}
+   .below-nav a{font-size:.78rem;font-weight:600;color:var(--text-2);text-decoration:none;border:1px solid var(--border-soft);background:var(--card);border-radius:16px;padding:6px 13px;}
+   .below-nav a:hover{border-color:var(--accent);color:var(--accent);}
+@@ -388,9 +395,59 @@
    .sub-form button:disabled{opacity:.6;cursor:default;}
    :root[data-theme="dark"] .sub-form button{color:#17181c;}
    .sub-note{font-size:.72rem;color:var(--text-3);margin-top:12px;}
@@ -104,7 +465,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
  
  <div class="app" id="app">
    <div class="appbar">
-@@ -408,10 +458,11 @@
+@@ -408,10 +465,11 @@
      </a>
    </div>
  
@@ -117,7 +478,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
    <div class="deck" id="deck">
      <!-- skeleton while the live feed loads -->
      <div class="sk-card s2"></div>
-@@ -421,6 +472,11 @@
+@@ -421,6 +479,11 @@
        <div class="sk-line sh"></div><div class="sk-line"></div><div class="sk-line" style="width:90%"></div><div class="sk-line" style="width:60%"></div>
      </div>
    </div>
@@ -129,7 +490,34 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
  
    <div class="controls" id="controls" style="visibility:hidden">
      <div class="ctl-col"><button class="ctl skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
-@@ -759,6 +815,7 @@
+@@ -496,8 +559,13 @@
+      into the placeholder) + site navigation. Visible to users AND crawlers —
+      replaces the old off-screen #ssr-home block. -->
+ <section id="below-fold" aria-label="More from PromptAI">
+-  <p class="below-tag">Scroll for today's headlines</p>
++  <p class="below-tag">Scroll for headlines, About &amp; Contact</p>
+   <!--SSR:HOME-->
++  <div class="below-about" aria-label="About PromptAI">
++    <h2>About PromptAI</h2>
++    <p>An independent hub making AI research accessible, understandable and actionable.</p>
++    <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li><li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li></ul>
++  </div>
+   <nav class="below-nav" aria-label="PromptAI sections">
+     <a href="home.html">Full site</a>
+     <a href="prompts.html">Prompt library</a>
+@@ -506,7 +574,11 @@
+     <a href="archive.html">Archive</a>
+     <a href="/issues">Issues</a>
+     <a href="methodology.html">Editorial standards</a>
++    <a href="contact.html">Contact</a>
+     <a href="privacy.html">Privacy</a>
++    <a href="terms.html">Terms</a>
++    <a href="/feed.xml">RSS</a>
++    <a href="/unsubscribe">Unsubscribe</a>
+   </nav>
+ </section>
+ 
+@@ -759,6 +831,7 @@
      progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
      progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
      progressEl.innerHTML='';
@@ -137,7 +525,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
      for(var i=0;i<ARTICLES.length;i++){
        var b=document.createElement('i');
        if(i<state.index)b.className='done';else if(i===state.index)b.className='cur';
-@@ -768,6 +825,7 @@
+@@ -768,6 +841,7 @@
  
    function render(){
      deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
@@ -145,7 +533,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
      if(state.index>=ARTICLES.length){showDone();return;}
      ovDone.classList.remove('show');controlsEl.style.visibility='';hintEl.style.visibility='';
      for(var off=2;off>=0;off--){
-@@ -786,6 +844,7 @@
+@@ -786,6 +860,7 @@
      }
      buildProgress();
      btnUndo.disabled=state.history.length===0;
@@ -153,7 +541,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
      savedCountEl.textContent=saved.length;
    }
  
-@@ -1022,6 +1081,7 @@
+@@ -1022,6 +1097,7 @@
    });
  
    document.addEventListener('keydown',function(e){
@@ -161,7 +549,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
      if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}ovDone.classList.remove('show','browse');return;}
      if(ovDone.classList.contains('browse'))return;
      if(state.index>=ARTICLES.length)return;
-@@ -1086,6 +1146,82 @@
+@@ -1086,6 +1162,82 @@
      }).catch(function(){if(done)return;done=true;clearTimeout(timeout);startWith(normalize(SAMPLE));});
    }
  
@@ -244,7 +632,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
    boot();
  })();
  </script>
-@@ -1109,9 +1245,9 @@
+@@ -1109,9 +1261,9 @@
    try{
      if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
      var h=document.getElementById('hint');
@@ -257,7 +645,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
       ['.coach-row.read b','Click a card \u2014 Read']].forEach(function(m){
        var el=document.querySelector(m[0]); if(el) el.textContent=m[1];
      });
-@@ -1139,5 +1275,6 @@
+@@ -1139,5 +1291,6 @@
  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
  </template>
  
@@ -266,7 +654,16 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/index.html site2/inde
  </html>
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/methodology.html site2/methodology.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/methodology.html	2026-12-11 15:49:12.109382849 +0530
-+++ site2/methodology.html	2026-12-11 18:58:20.395224874 +0530
++++ site2/methodology.html	2026-12-11 19:31:21.857824828 +0530
+@@ -134,7 +134,7 @@
+ 
+   <footer>
+   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+   <a href="/privacy.html">Privacy</a>
+   <a href="/terms.html">Terms</a>
+   <a href="/methodology.html">Editorial standards</a>
 @@ -149,5 +149,6 @@
  <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
  <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
@@ -274,6 +671,25 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/methodology.html site
 +<script src="/pai-lang.js" defer></script>
  </body>
  </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.css site2/pai-chrome.css
+--- /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.css	2026-12-11 15:49:12.128912574 +0530
++++ site2/pai-chrome.css	2026-12-11 19:43:38.772024504 +0530
+@@ -425,3 +425,15 @@
+ #offline-bar.show { opacity:1; transform:translate(-50%, 0); }
+ #offline-bar::before { content:''; width:8px; height:8px; border-radius:50%; background:#e8a33d; flex:none; }
+ @media print { #offline-bar, .open-row, .ask-row { display:none !important; } }
++
++/* About PromptAI for phones/tablets (the side column is hidden below 1120px) */
++.about-mobile { display:none; }
++@media (max-width:1120px){
++  .about-mobile { display:block; max-width:760px; margin:40px auto 0; padding:18px 20px; border:1px solid var(--border-soft,var(--border)); border-radius:16px; background:var(--card,var(--bg)); }
++  .about-mobile h2 { font-size:0.8rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin:0 0 8px; }
++  .about-mobile p { font-size:0.9rem; color:var(--text-2); line-height:1.6; margin:0 0 10px; }
++  .about-mobile ul { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
++  .about-mobile li { display:flex; gap:8px; font-size:0.88rem; color:var(--text-2); line-height:1.5; }
++  .about-mobile li::before { content:"→"; color:var(--accent); font-weight:700; flex:none; } .about-mobile a { color:var(--accent); text-decoration:underline; }
++}
++@media (max-width:820px){ .about-mobile { margin:32px 16px 0; } }
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.js site2/pai-chrome.js
 --- /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.js	2026-12-11 15:49:12.128912574 +0530
 +++ site2/pai-chrome.js	2026-12-11 18:58:20.395842319 +0530
@@ -296,7 +712,16 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/pai-chrome.js site2/p
 Only in site2: pai-lang.js
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/privacy.html site2/privacy.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/privacy.html	2026-12-11 15:49:12.128912574 +0530
-+++ site2/privacy.html	2026-12-11 18:58:20.395366178 +0530
++++ site2/privacy.html	2026-12-11 19:31:21.858259548 +0530
+@@ -108,7 +108,7 @@
+ 
+   <footer>
+   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+   <a href="/privacy.html">Privacy</a>
+   <a href="/terms.html">Terms</a>
+   <a href="/prompts.html">Prompts</a>
 @@ -124,5 +124,6 @@
  <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
  <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
@@ -304,6 +729,630 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/privacy.html site2/pr
 +<script src="/pai-lang.js" defer></script>
  </body>
  </html>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/ad-angles-matrix.html site2/prompt/ad-angles-matrix.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/ad-angles-matrix.html	2026-12-11 15:49:12.132912574 +0530
++++ site2/prompt/ad-angles-matrix.html	2026-12-11 19:31:21.876505923 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/assumption-auditor.html site2/prompt/assumption-auditor.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/assumption-auditor.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/assumption-auditor.html	2026-12-11 19:31:21.870663169 +0530
+@@ -155,7 +155,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/book-gutting-read-it-smarter.html site2/prompt/book-gutting-read-it-smarter.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/book-gutting-read-it-smarter.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/book-gutting-read-it-smarter.html	2026-12-11 19:31:21.865987791 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/brain-dump-action-plan.html site2/prompt/brain-dump-action-plan.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/brain-dump-action-plan.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/brain-dump-action-plan.html	2026-12-11 19:31:21.874106380 +0530
+@@ -163,7 +163,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/calendar-autopsy.html site2/prompt/calendar-autopsy.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/calendar-autopsy.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/calendar-autopsy.html	2026-12-11 19:31:21.872214043 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/case-study-from-a-messy-customer-call.html site2/prompt/case-study-from-a-messy-customer-call.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/case-study-from-a-messy-customer-call.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/case-study-from-a-messy-customer-call.html	2026-12-11 19:31:21.869512968 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/code-review-like-a-senior-engineer.html site2/prompt/code-review-like-a-senior-engineer.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/code-review-like-a-senior-engineer.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/code-review-like-a-senior-engineer.html	2026-12-11 19:31:21.868072823 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/commit-message-and-pr-description.html site2/prompt/commit-message-and-pr-description.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/commit-message-and-pr-description.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/commit-message-and-pr-description.html	2026-12-11 19:31:21.871921441 +0530
+@@ -158,7 +158,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/compare-anything-honestly.html site2/prompt/compare-anything-honestly.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/compare-anything-honestly.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/compare-anything-honestly.html	2026-12-11 19:31:21.872467805 +0530
+@@ -158,7 +158,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/customer-interview-script-that-wont-lie-to-you.html site2/prompt/customer-interview-script-that-wont-lie-to-you.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/customer-interview-script-that-wont-lie-to-you.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/customer-interview-script-that-wont-lie-to-you.html	2026-12-11 19:31:21.869016438 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/decode-this-error.html site2/prompt/decode-this-error.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/decode-this-error.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/decode-this-error.html	2026-12-11 19:31:21.875802889 +0530
+@@ -163,7 +163,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/delegation-brief.html site2/prompt/delegation-brief.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/delegation-brief.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/delegation-brief.html	2026-12-11 19:31:21.866793606 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/executive-summary-in-150-words.html site2/prompt/executive-summary-in-150-words.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/executive-summary-in-150-words.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/executive-summary-in-150-words.html	2026-12-11 19:31:21.872938870 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/explain-it-three-ways.html site2/prompt/explain-it-three-ways.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/explain-it-three-ways.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/explain-it-three-ways.html	2026-12-11 19:31:21.876823563 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/explain-unfamiliar-code.html site2/prompt/explain-unfamiliar-code.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/explain-unfamiliar-code.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/explain-unfamiliar-code.html	2026-12-11 19:31:21.871522118 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/feynman-technique-automated.html site2/prompt/feynman-technique-automated.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/feynman-technique-automated.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/feynman-technique-automated.html	2026-12-11 19:31:21.867616003 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/first-draft-from-bullet-points.html site2/prompt/first-draft-from-bullet-points.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/first-draft-from-bullet-points.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/first-draft-from-bullet-points.html	2026-12-11 19:31:21.870450840 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/honest-summarizer.html site2/prompt/honest-summarizer.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/honest-summarizer.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/honest-summarizer.html	2026-12-11 19:31:21.871696467 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/inbox-triage-assistant.html site2/prompt/inbox-triage-assistant.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/inbox-triage-assistant.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/inbox-triage-assistant.html	2026-12-11 19:31:21.873638286 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/landing-page-copy-from-features.html site2/prompt/landing-page-copy-from-features.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/landing-page-copy-from-features.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/landing-page-copy-from-features.html	2026-12-11 19:31:21.868575661 +0530
+@@ -165,7 +165,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/language-sparring-partner.html site2/prompt/language-sparring-partner.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/language-sparring-partner.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/language-sparring-partner.html	2026-12-11 19:31:21.874761052 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/learning-roadmap-for-any-topic.html site2/prompt/learning-roadmap-for-any-topic.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/learning-roadmap-for-any-topic.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/learning-roadmap-for-any-topic.html	2026-12-11 19:31:21.865724234 +0530
+@@ -158,7 +158,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/meeting-notes-decisions-actions.html site2/prompt/meeting-notes-decisions-actions.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/meeting-notes-decisions-actions.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/meeting-notes-decisions-actions.html	2026-12-11 19:31:21.864764534 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/misconception-sweep.html site2/prompt/misconception-sweep.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/misconception-sweep.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/misconception-sweep.html	2026-12-11 19:31:21.874455837 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/name-generator-with-filters.html site2/prompt/name-generator-with-filters.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/name-generator-with-filters.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/name-generator-with-filters.html	2026-12-11 19:31:21.866616751 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/objection-mining.html site2/prompt/objection-mining.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/objection-mining.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/objection-mining.html	2026-12-11 19:31:21.870177009 +0530
+@@ -158,7 +158,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/one-idea-five-channels.html site2/prompt/one-idea-five-channels.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/one-idea-five-channels.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/one-idea-five-channels.html	2026-12-11 19:31:21.868355444 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/paper-deconstruction.html site2/prompt/paper-deconstruction.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/paper-deconstruction.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/paper-deconstruction.html	2026-12-11 19:31:21.868783498 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/plan-today-like-a-realist.html site2/prompt/plan-today-like-a-realist.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/plan-today-like-a-realist.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/plan-today-like-a-realist.html	2026-12-11 19:31:21.869913402 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/practice-problems-with-a-rubric.html site2/prompt/practice-problems-with-a-rubric.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/practice-problems-with-a-rubric.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/practice-problems-with-a-rubric.html	2026-12-11 19:31:21.870879095 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/pre-mortem.html site2/prompt/pre-mortem.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/pre-mortem.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/pre-mortem.html	2026-12-11 19:31:21.864976581 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/prerequisite-tree.html site2/prompt/prerequisite-tree.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/prerequisite-tree.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/prerequisite-tree.html	2026-12-11 19:31:21.875104683 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/question-bank-for-an-expert-interview.html site2/prompt/question-bank-for-an-expert-interview.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/question-bank-for-an-expert-interview.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/question-bank-for-an-expert-interview.html	2026-12-11 19:31:21.866419923 +0530
+@@ -163,7 +163,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/refactor-but-prove-nothing-broke.html site2/prompt/refactor-but-prove-nothing-broke.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/refactor-but-prove-nothing-broke.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/refactor-but-prove-nothing-broke.html	2026-12-11 19:31:21.876165985 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/regex-with-receipts.html site2/prompt/regex-with-receipts.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/regex-with-receipts.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/regex-with-receipts.html	2026-12-11 19:31:21.865523975 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/resume-bullets-that-prove-impact.html site2/prompt/resume-bullets-that-prove-impact.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/resume-bullets-that-prove-impact.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/resume-bullets-that-prove-impact.html	2026-12-11 19:31:21.867082369 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/right-size-this-decision.html site2/prompt/right-size-this-decision.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/right-size-this-decision.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/right-size-this-decision.html	2026-12-11 19:31:21.871297996 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/rubber-duck-a-bug.html site2/prompt/rubber-duck-a-bug.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/rubber-duck-a-bug.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/rubber-duck-a-bug.html	2026-12-11 19:31:21.873131021 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/ruthless-editor.html site2/prompt/ruthless-editor.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/ruthless-editor.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/ruthless-editor.html	2026-12-11 19:31:21.867854811 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/say-no-without-burning-the-bridge.html site2/prompt/say-no-without-burning-the-bridge.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/say-no-without-burning-the-bridge.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/say-no-without-burning-the-bridge.html	2026-12-11 19:31:21.869272997 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/seo-content-brief.html site2/prompt/seo-content-brief.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/seo-content-brief.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/seo-content-brief.html	2026-12-11 19:31:21.873367318 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/socratic-tutor-mode.html site2/prompt/socratic-tutor-mode.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/socratic-tutor-mode.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/socratic-tutor-mode.html	2026-12-11 19:31:21.865242852 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/spaced-repetition-card-writer.html site2/prompt/spaced-repetition-card-writer.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/spaced-repetition-card-writer.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/spaced-repetition-card-writer.html	2026-12-11 19:31:21.866187953 +0530
+@@ -159,7 +159,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/sql-from-plain-english.html site2/prompt/sql-from-plain-english.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/sql-from-plain-english.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/sql-from-plain-english.html	2026-12-11 19:31:21.864285497 +0530
+@@ -162,7 +162,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/statistics-sanity-check.html site2/prompt/statistics-sanity-check.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/statistics-sanity-check.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/statistics-sanity-check.html	2026-12-11 19:31:21.871106029 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/steelman-both-sides.html site2/prompt/steelman-both-sides.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/steelman-both-sides.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/steelman-both-sides.html	2026-12-11 19:31:21.872667426 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/subject-line-generator-with-a-twist.html site2/prompt/subject-line-generator-with-a-twist.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/subject-line-generator-with-a-twist.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/subject-line-generator-with-a-twist.html	2026-12-11 19:31:21.867312476 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/tone-transplant.html site2/prompt/tone-transplant.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/tone-transplant.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/tone-transplant.html	2026-12-11 19:31:21.869714245 +0530
+@@ -161,7 +161,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/weekly-review-interrogator.html site2/prompt/weekly-review-interrogator.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/weekly-review-interrogator.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/weekly-review-interrogator.html	2026-12-11 19:31:21.875447044 +0530
+@@ -160,7 +160,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompt/write-tests-first.html site2/prompt/write-tests-first.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompt/write-tests-first.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompt/write-tests-first.html	2026-12-11 19:31:21.864547906 +0530
+@@ -157,7 +157,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompts-hindi.html site2/prompts-hindi.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompts-hindi.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompts-hindi.html	2026-12-11 19:31:21.856228585 +0530
+@@ -269,7 +269,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
+diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/prompts.html site2/prompts.html
+--- /home/claude/pradeepsarathe/prompt-ai-git/prompts.html	2026-12-11 15:49:12.136730728 +0530
++++ site2/prompts.html	2026-12-11 19:31:21.859903893 +0530
+@@ -204,7 +204,7 @@
+ <footer class="site-footer">
+   <div class="foot-in">
+     <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+     <a href="/privacy.html">Privacy</a>
+     <a href="/terms.html">Terms</a>
+     <a href="/prompts.html">Prompts</a>
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/sw.js site2/sw.js
 --- /home/claude/pradeepsarathe/prompt-ai-git/sw.js	2026-12-11 15:49:12.138359315 +0530
 +++ site2/sw.js	2026-12-11 18:38:19.998671222 +0530
@@ -318,7 +1367,16 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/sw.js site2/sw.js
    '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js', '/pai-playground.js',
 diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/terms.html site2/terms.html
 --- /home/claude/pradeepsarathe/prompt-ai-git/terms.html	2026-12-11 15:49:12.138359315 +0530
-+++ site2/terms.html	2026-12-11 18:58:20.395511186 +0530
++++ site2/terms.html	2026-12-11 19:31:21.858919440 +0530
+@@ -86,7 +86,7 @@
+ 
+   <footer>
+   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+-    <a href="mailto:hello@promptai.in?subject=PromptAI%3A%20Domain%20Offers%2C%20Partnerships%20%26%20Feedback">Contact</a>
++    <a href="/contact.html">Contact</a>
+   <a href="/privacy.html">Privacy</a>
+   <a href="/terms.html">Terms</a>
+   <a href="/prompts.html">Prompts</a>
 @@ -102,5 +102,6 @@
  <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
  <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>

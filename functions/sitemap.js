@@ -39,6 +39,7 @@ export async function onRequest(context) {
     { loc: 'https://promptai.in/privacy.html',   lastmod: LEGAL_LASTMOD,   changefreq: 'yearly',  priority: '0.2' },
     { loc: 'https://promptai.in/terms.html',     lastmod: LEGAL_LASTMOD,   changefreq: 'yearly',  priority: '0.2' },
     { loc: 'https://promptai.in/methodology.html', lastmod: '2026-06-15',  changefreq: 'monthly', priority: '0.4' },
+    { loc: 'https://promptai.in/contact.html',     lastmod: '2026-12-11',  changefreq: 'yearly',  priority: '0.3' },
   ];
 
   // Per-term glossary pages (/glossary/<slug>) — generated from the list above

@@ -371,6 +371,13 @@
   #below-fold .ssr-headlines span{font-family:var(--mono);font-size:.68rem;color:var(--text-3);}
   #below-fold .ssr-more{font-size:.82rem;color:var(--text-2);margin-top:12px;}
   #below-fold .ssr-more a{color:var(--accent);text-decoration:none;font-weight:600;}
+  .below-about{margin-top:22px;padding:16px 18px;border:1px solid var(--border-soft);border-radius:16px;background:var(--card);}
+  #below-fold .below-about h2{margin:0 0 8px;font-family:inherit;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+  .below-about p{font-size:.86rem;line-height:1.55;color:var(--text-2);margin-bottom:10px;}
+  .below-about ul{list-style:none;display:flex;flex-direction:column;gap:7px;}
+  .below-about li{display:flex;gap:8px;font-size:.84rem;line-height:1.5;color:var(--text-2);}
+  .below-about li::before{content:"\2192";color:var(--accent);font-weight:700;flex:none;}
+  .below-about a{color:var(--accent);}
   .below-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border);}
   .below-nav a{font-size:.78rem;font-weight:600;color:var(--text-2);text-decoration:none;border:1px solid var(--border-soft);background:var(--card);border-radius:16px;padding:6px 13px;}
   .below-nav a:hover{border-color:var(--accent);color:var(--accent);}
@@ -552,8 +559,13 @@
      into the placeholder) + site navigation. Visible to users AND crawlers —
      replaces the old off-screen #ssr-home block. -->
 <section id="below-fold" aria-label="More from PromptAI">
-  <p class="below-tag">Scroll for today's headlines</p>
+  <p class="below-tag">Scroll for headlines, About &amp; Contact</p>
   <!--SSR:HOME-->
+  <div class="below-about" aria-label="About PromptAI">
+    <h2>About PromptAI</h2>
+    <p>An independent hub making AI research accessible, understandable and actionable.</p>
+    <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li><li><span>Feedback or suggestions? Write to <a href="mailto:hello@promptai.in?subject=PromptAI%20feedback" data-no-translate>hello@promptai.in</a> or <a href="/contact.html">send us a message</a></span></li></ul>
+  </div>
   <nav class="below-nav" aria-label="PromptAI sections">
     <a href="home.html">Full site</a>
     <a href="prompts.html">Prompt library</a>
@@ -562,7 +574,11 @@
     <a href="archive.html">Archive</a>
     <a href="/issues">Issues</a>
     <a href="methodology.html">Editorial standards</a>
+    <a href="contact.html">Contact</a>
     <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+    <a href="/feed.xml">RSS</a>
+    <a href="/unsubscribe">Unsubscribe</a>
   </nav>
 </section>
 
