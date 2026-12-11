@@ -102,6 +102,9 @@ Each page contains the full prompt text (free to copy), what it's for, and how t
 - [What is mixture of experts (MoE)?](https://promptai.in/glossary/mixture-of-experts): A mixture of experts (MoE) model is built from many smaller “expert” networks, and only a few of them switch on for each token.
 - [What are open weights?](https://promptai.in/glossary/open-weights): An open-weight model is one whose trained parameters are published, so anyone can download it and run it themselves.
 - [What is a KV cache?](https://promptai.in/glossary/kv-cache): The KV cache is the memory a model uses while writing an answer to store its working for every earlier token, so it doesn’t redo that work for each new word.
+- [What is a reasoning model?](https://promptai.in/glossary/reasoning-model): A reasoning model is an LLM trained to work through a problem step by step before it gives a final answer, spending extra time and tokens “thinking” first.
+- [What is a diffusion model?](https://promptai.in/glossary/diffusion-model): A diffusion model creates something by starting from noise and cleaning it up over several steps, instead of building it piece by piece in order.
+- [What is speculative decoding?](https://promptai.in/glossary/speculative-decoding): Speculative decoding speeds up an LLM by quickly drafting several next tokens and having the main model check them all in one step, keeping the ones it agrees with.
 
 ## Newsletter
 Free email briefing — daily or weekly — sign up at https://promptai.in/ (no spam, one-click unsubscribe).
