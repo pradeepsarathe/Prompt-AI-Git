@@ -21,6 +21,7 @@ const GLOSSARY_SLUGS = [
   'agi', 'ai-agent', 'chain-of-thought', 'context-window', 'embedding',
   'fine-tuning', 'hallucination', 'inference', 'llm', 'multimodal',
   'parameters', 'prompt-engineering', 'rag', 'temperature', 'token', 'transformer',
+  'mixture-of-experts', 'open-weights', 'kv-cache',
 ];
 
 export async function onRequest(context) {
