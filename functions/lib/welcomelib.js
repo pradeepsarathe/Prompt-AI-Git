@@ -109,7 +109,7 @@ export function welcomeEmail(step, ctx) {
         rowsHtml:
           row('⭐', 'Never miss it', 'Move <b>hello@promptai.in</b> to your Primary tab (or add it to your contacts). A great briefing is useless in the Promotions folder.') +
           row('🔴', 'The feed is live all day', 'The briefing is the highlight reel — but <b>promptai.in</b> updates continuously. Bookmark it for the moment news breaks.') +
-          row('🧰', '52 prompts, ready to steal', 'Our prompt library has 52 copy-paste prompts for writing, coding, research and planning. We\u2019ll show you around in a couple of days.'),
+          row('🧰', '55 prompts, ready to steal', 'Our prompt library has 55 copy-paste prompts for writing, coding, research and planning. We\u2019ll show you around in a couple of days.'),
         ctaText: 'Explore the live feed →',
         ctaUrl: SITE,
         footerNote: 'Your briefing lands every Tuesday (or every morning, if you picked the daily). The site never sleeps.',
@@ -121,7 +121,7 @@ export function welcomeEmail(step, ctx) {
         'Here is the 30-second orientation:', '',
         '1. NEVER MISS IT — move hello@promptai.in to your Primary tab / contacts.',
         '2. THE FEED IS LIVE ALL DAY — bookmark https://promptai.in for breaking news.',
-        '3. 52 PROMPTS, READY TO STEAL — a copy-paste library for writing, coding, research, planning.',
+        '3. 55 PROMPTS, READY TO STEAL — a copy-paste library for writing, coding, research, planning.',
         '', 'Explore the live feed: ' + SITE, '',
         'Unsubscribe: ' + unsubUrl,
       ].join('\n'),
@@ -129,29 +129,29 @@ export function welcomeEmail(step, ctx) {
   }
   if (step === 2) {
     return {
-      subject: '52 AI prompts you can copy-paste today',
+      subject: '55 AI prompts you can copy-paste today',
       html: shell({
         preheader: 'Steal these — built for writing, coding, research and planning.',
         kicker: 'The toolkit · 2 of 3',
-        title: '52 prompts. Copy, paste, done.',
-        intro: `<p style="margin:0 0 6px;">The fastest way to get good with AI is to start from something that already works. We wrote <b>52 battle-tested prompts</b> — each on its own page, ready to copy. A few to try first:</p>`,
+        title: '55 prompts. Copy, paste, done.',
+        intro: `<p style="margin:0 0 6px;">The fastest way to get good with AI is to start from something that already works. We wrote <b>55 battle-tested prompts</b> — each on its own page, ready to copy. A few to try first:</p>`,
         rowsHtml:
           promptRow('pre-mortem', 'Pre-mortem', 'Surface a plan\u2019s blind spots before you commit to it.') +
           promptRow('code-review-like-a-senior-engineer', 'Code review like a senior engineer', 'Paste a diff, get the review a staff engineer would give.') +
           promptRow('executive-summary-in-150-words', 'Executive summary in 150 words', 'Turn a long doc into something a busy exec actually reads.') +
           `<tr><td style="padding:18px 40px 0;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#64748b;">Prefer Hindi? <a href="${SITE}/prompts-hindi.html" style="color:#2563eb;text-decoration:none;font-weight:bold;">हिंदी प्रॉम्प्ट लाइब्रेरी →</a></td></tr>`,
-        ctaText: 'Browse all 52 prompts →',
+        ctaText: 'Browse all 55 prompts →',
         ctaUrl: `${SITE}/prompts.html`,
         unsubUrl,
       }),
       text: [
-        'PROMPTAI — 52 PROMPTS YOU CAN STEAL', '===================================', '',
+        'PROMPTAI — 55 PROMPTS YOU CAN STEAL', '===================================', '',
         'Each prompt has its own page, ready to copy. Start here:', '',
         '• Pre-mortem: ' + SITE + '/prompt/pre-mortem',
         '• Code review like a senior engineer: ' + SITE + '/prompt/code-review-like-a-senior-engineer',
         '• Executive summary in 150 words: ' + SITE + '/prompt/executive-summary-in-150-words',
         '', 'Prefer Hindi? ' + SITE + '/prompts-hindi.html',
-        '', 'Browse all 52: ' + SITE + '/prompts.html', '',
+        '', 'Browse all 55: ' + SITE + '/prompts.html', '',
         'Unsubscribe: ' + unsubUrl,
       ].join('\n'),
     };

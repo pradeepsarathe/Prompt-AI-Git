@@ -1,5 +1,5 @@
 /* prompts-data.js — the PromptAI prompt library seed (R31).
-   52 prompts across 7 categories. Keep each one: role → context → format → constraint.
+   55 prompts across 7 categories. Keep each one: role → context → format → constraint.
    Edit/add prompts here; prompts.html renders whatever this array contains. */
 window.PAI_PROMPTS = [
   // ── Writing ─────────────────────────────────────────────
@@ -690,5 +690,70 @@ Known rules: [e.g. order_id is unique, amount is never negative]
 Cover: duplicates on the business key, nulls in required columns, values outside allowed ranges, rows that break the stated grain, and freshness (newest load date).
 
 For each check, give the SQL and the result that means "pass". Then flag one check you think I haven't considered.`
+  },
+  {
+    cat: "Data & SQL", title: "Review my Airflow DAG",
+    why: "Reviews an Airflow DAG the way an on-call engineer would: retries, reruns, scheduling traps and what breaks at 3 AM.",
+    hint: "Paste the whole DAG file and name your Airflow version, since some settings changed between versions.",
+    prompt: `Review this Airflow DAG as a senior data engineer who will be on call for it.
+
+Airflow version: [e.g. 2.9]
+What it does: [one line, e.g. loads yesterday's orders from S3 into Snowflake]
+Schedule and volume: [e.g. daily at 02:00 UTC, about 5M rows]
+
+\`\`\`python
+[PASTE DAG FILE]
+\`\`\`
+
+Check, in this order:
+1. Reruns: what happens if a task or the whole run is retried or backfilled? Will it duplicate or lose data?
+2. Scheduling traps: start_date, catchup, time zones, and which data interval each run actually processes
+3. Failure handling: retries, timeouts, alerts, and what a half-finished run leaves behind
+4. Sensors or dependencies that could hang or hold a worker slot
+5. Anything that will hurt at 10x the data volume
+
+For each finding: severity (high/med/low), the line, and the fix. End with the one change you'd make before this DAG goes to production.`
+  },
+  {
+    cat: "Data & SQL", title: "Find what drives warehouse cost",
+    why: "Turns a usage or query history export into a ranked list of what is using the most credits, with fixes ordered by saving.",
+    hint: "Export a week or a month of usage. One day is too noisy to show a pattern.",
+    prompt: `Help me find what is driving our data warehouse cost.
+
+Warehouse: [Snowflake / BigQuery / Databricks / Redshift]
+Pricing setup: [e.g. Snowflake credits, X-Small to Large warehouses, auto-suspend 5 minutes]
+Time period: [e.g. last 30 days]
+Usage data:
+[PASTE A SUMMARY OR CSV: cost or credits by warehouse, user, job or query type, plus the 20 most expensive queries if you have them]
+
+Return:
+1. The 3 to 5 biggest cost drivers, ranked, each with the evidence from my data
+2. For each: the likely cause (idle compute, oversized warehouses, full table scans, repeated queries, poor clustering, etc.)
+3. A fix for each, with a rough saving estimate and how risky the change is
+4. The query I should run next to confirm the top driver, written for my warehouse
+
+Only use numbers that are in my data. If something you need is missing, tell me what to export.`
+  },
+  {
+    cat: "Data & SQL", title: "Write up a failed pipeline run",
+    why: "Turns logs and notes from a broken data load into a clear, blameless incident report with impact, cause and follow-ups.",
+    hint: "Include the timeline as far as you know it. Gaps are fine; the report will flag them.",
+    prompt: `Write a blameless incident report for a failed data pipeline run.
+
+Pipeline: [name and what it feeds, e.g. nightly sales load into the reporting dashboards]
+What went wrong: [what people noticed, and when]
+Timeline: [times of failure, detection, fix and reload, as far as I know]
+Logs or error messages:
+[PASTE RELEVANT LOG LINES]
+What we did to fix it: [steps taken]
+
+Structure:
+1. Summary in 3 sentences: what broke, who was affected, for how long
+2. Impact: which tables, reports or teams got wrong or late data, and for which dates
+3. Root cause, kept separate from what triggered it
+4. What went well and what slowed us down
+5. Follow-up actions: owner, action, due date (write "owner needed" rather than guessing)
+
+Don't blame people. Mark anything you inferred rather than read in my notes.`
   },
 ];

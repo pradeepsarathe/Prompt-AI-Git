@@ -207,5 +207,17 @@ export const PROMPT_PAGES = [
   {
     "slug": "data-quality-checks-for-a-table",
     "title": "Data quality checks for a table"
+  },
+  {
+    "slug": "review-my-airflow-dag",
+    "title": "Review my Airflow DAG"
+  },
+  {
+    "slug": "find-what-drives-warehouse-cost",
+    "title": "Find what drives warehouse cost"
+  },
+  {
+    "slug": "write-up-a-failed-pipeline-run",
+    "title": "Write up a failed pipeline run"
   }
 ];
