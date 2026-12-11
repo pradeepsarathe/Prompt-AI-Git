@@ -199,5 +199,13 @@ export const PROMPT_PAGES = [
   {
     "slug": "right-size-this-decision",
     "title": "Right-size this decision"
+  },
+  {
+    "slug": "explain-this-slow-query",
+    "title": "Explain this slow query"
+  },
+  {
+    "slug": "data-quality-checks-for-a-table",
+    "title": "Data quality checks for a table"
   }
 ];

@@ -1,5 +1,5 @@
 /* prompts-data.js — the PromptAI prompt library seed (R31).
-   50 prompts across 6 categories. Keep each one: role → context → format → constraint.
+   52 prompts across 7 categories. Keep each one: role → context → format → constraint.
    Edit/add prompts here; prompts.html renders whatever this array contains. */
 window.PAI_PROMPTS = [
   // ── Writing ─────────────────────────────────────────────
@@ -653,5 +653,42 @@ What I'm afraid of: [be honest]
 2. What's the real cost of choosing wrong vs. the cost of deciding slowly?
 3. If reversible: pick one NOW using my stated priorities, and define the checkpoint + the signal that would mean "switch"
 4. If irreversible: the minimum information that would materially change the choice, and the cheapest way to get it this week.`
+  },
+  // ── Data & SQL ──────────────────────────────────────────
+  {
+    cat: "Data & SQL", title: "Explain this slow query",
+    why: "Ranks the likely reasons a query is slow, ties each one to a line, and hands back a rewrite to test.",
+    hint: "Paste the query plan or profile if you have it. Without it, the answer is a ranked guess.",
+    prompt: `You are a senior data engineer. Explain why the query below is slow and how to fix it.
+
+Database: [Snowflake / Postgres / BigQuery / other]
+Table sizes: [rough row counts]
+What I see: [run time, and the query plan or profile if I have it]
+
+\`\`\`sql
+[PASTE QUERY]
+\`\`\`
+
+Return:
+1. The 2 or 3 most likely reasons it's slow, ranked, each tied to a specific line
+2. A rewritten query, with comments on what changed
+3. What to check in the query plan to confirm each reason
+
+Don't suggest adding indexes if the database doesn't use them. If you need the query plan to be sure, say so.`
+  },
+  {
+    cat: "Data & SQL", title: "Data quality checks for a table",
+    why: "Turns a short table description into SQL checks you can run for duplicates, nulls, bad values and stale loads.",
+    hint: "List the rules you already know. The more you state, the sharper the checks.",
+    prompt: `Write data quality checks for the table below, as SQL I can run.
+
+Database: [Snowflake / Postgres / other]
+Table: [name, and columns with types]
+What it holds: [one line, e.g. one row per order per day]
+Known rules: [e.g. order_id is unique, amount is never negative]
+
+Cover: duplicates on the business key, nulls in required columns, values outside allowed ranges, rows that break the stated grain, and freshness (newest load date).
+
+For each check, give the SQL and the result that means "pass". Then flag one check you think I haven't considered.`
   },
 ];

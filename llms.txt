@@ -7,7 +7,7 @@ All content may be quoted and cited with a link back to the source page. Every U
 ## Main sections
 - [Today's AI briefing](https://promptai.in/): today's most important AI story, top headlines, and the day's must-read research paper — updated daily
 - [Issue archive](https://promptai.in/issues): every past daily briefing, at https://promptai.in/issue/YYYY-MM-DD
-- [Prompt library](https://promptai.in/prompts.html): 50 tested, copy-ready AI prompts for Claude, ChatGPT and Gemini — each with its own page below
+- [Prompt library](https://promptai.in/prompts.html): 52 tested, copy-ready AI prompts for Claude, ChatGPT and Gemini — each with its own page below
 - [Hindi prompts / AI प्रॉम्प्ट हिंदी में](https://promptai.in/prompts-hindi.html): 10 ready-to-use AI prompts written fully in Hindi — email, interview prep, English practice, kids’ homework, small-business posts, formal letters
 - [Learn AI](https://promptai.in/education.html): a plain-English course on AI fundamentals — tokens, context windows, hallucinations, prompting, agents
 - [Topic hubs](https://promptai.in/topic/llms): curated news by topic — llms, agents, vision, robotics, policy, research, tools (at /topic/<name>)
@@ -78,6 +78,10 @@ Each page contains the full prompt text (free to copy), what it's for, and how t
 - [Question bank for an expert interview](https://promptai.in/prompt/question-bank-for-an-expert-interview): Better questions than "tell me about your journey" — built from what only THIS person can answer.
 - [Statistics sanity check](https://promptai.in/prompt/statistics-sanity-check): Checks the number before you repeat it — base rates, denominators, and what the stat conveniently omits.
 
+### Data & SQL prompts
+- [Explain this slow query](https://promptai.in/prompt/explain-this-slow-query): Ranks the likely reasons a query is slow, ties each one to a line, and hands back a rewrite to test.
+- [Data quality checks for a table](https://promptai.in/prompt/data-quality-checks-for-a-table): Turns a short table description into SQL checks you can run for duplicates, nulls, bad values and stale loads.
+
 ## AI Glossary — plain-English definitions
 - [What is an LLM?](https://promptai.in/glossary/llm): An LLM — large language model — is an AI system trained on enormous amounts of text to predict the next word, and through that to write, summarize, translate and reason.
 - [What is a token in AI?](https://promptai.in/glossary/token): A token is the small chunk of text — roughly three-quarters of an English word — that an AI model reads and writes, one at a time.
@@ -95,6 +99,9 @@ Each page contains the full prompt text (free to copy), what it's for, and how t
 - [What is chain-of-thought reasoning?](https://promptai.in/glossary/chain-of-thought): Chain-of-thought is when a model works through a problem step by step instead of jumping straight to an answer — usually improving accuracy on hard problems.
 - [What does multimodal mean in AI?](https://promptai.in/glossary/multimodal): A multimodal model understands more than text — images, audio, sometimes video — in one system, and can often produce them too.
 - [What is AGI?](https://promptai.in/glossary/agi): AGI — artificial general intelligence — is a hypothetical AI that matches or exceeds humans across most intellectual work, not just one narrow skill. It does not exist yet.
+- [What is mixture of experts (MoE)?](https://promptai.in/glossary/mixture-of-experts): A mixture of experts (MoE) model is built from many smaller “expert” networks, and only a few of them switch on for each token.
+- [What are open weights?](https://promptai.in/glossary/open-weights): An open-weight model is one whose trained parameters are published, so anyone can download it and run it themselves.
+- [What is a KV cache?](https://promptai.in/glossary/kv-cache): The KV cache is the memory a model uses while writing an answer to store its working for every earlier token, so it doesn’t redo that work for each new word.
 
 ## Newsletter
 Free email briefing — daily or weekly — sign up at https://promptai.in/ (no spam, one-click unsubscribe).
