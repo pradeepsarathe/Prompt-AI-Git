@@ -51,25 +51,22 @@ export const FEEDS = [
   // News
   { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', src: 'tc',           kind: 'news', web: true,  digest: true  },
   { url: 'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml', src: 'verge',    kind: 'news', web: true,  digest: true  },
-  { url: 'https://venturebeat.com/category/ai/feed/',                    src: 'venturebeat',  kind: 'news', web: true,  digest: true  },
   { url: 'https://feeds.arstechnica.com/arstechnica/technology-lab',     src: 'ars',          kind: 'news', web: true,  digest: true  },
   { url: 'https://openai.com/news/rss.xml',                              src: 'openai',       kind: 'news', web: true,  digest: false },
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'news', web: true,  digest: false },
   { url: 'https://www.marktechpost.com/feed/',                           src: 'marktechpost', kind: 'news', web: true,  digest: false },
-  { url: 'https://www.analyticsinsight.net/feed/',                       src: 'analytics',    kind: 'news', web: true,  digest: false },
-  { url: 'https://blog.research.google/feeds/posts/default',             src: 'google',       kind: 'news', web: true,  digest: false },
-  { url: 'https://www.databricks.com/blog/feed',                         src: 'databricks',   kind: 'news', web: true,  digest: false },
-  { url: 'https://cohere.com/blog/rss',                                  src: 'cohere',       kind: 'news', web: true,  digest: false },
+  { url: 'https://research.google/blog/rss/',                             src: 'google',       kind: 'news', web: true,  digest: false },
+  { url: 'https://www.databricks.com/feed',                              src: 'databricks',   kind: 'news', web: true,  digest: false },
+  { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2',   src: 'mit',          kind: 'news', web: true,  digest: false },
   // Blogs / deep dives
-  { url: 'https://thegradient.pub/rss/',                                 src: 'gradient',     kind: 'blog', web: true,  digest: true  },
-  { url: 'https://medium.com/feed/towards-data-science',                 src: 'tds',          kind: 'blog', web: true,  digest: false },
-  { url: 'https://blog.research.google/feeds/posts/default',             src: 'google',       kind: 'blog', web: true,  digest: true  },
+  { url: 'https://towardsdatascience.com/feed/',                         src: 'tds',          kind: 'blog', web: true,  digest: false },
+  { url: 'https://research.google/blog/rss/',                             src: 'google',       kind: 'blog', web: true,  digest: true  },
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'blog', web: true,  digest: true  },
   { url: 'https://www.deeplearning.ai/the-batch/feed/',                  src: 'batch',        kind: 'blog', web: false, digest: true  },
   { url: 'https://www.fast.ai/index.xml',                                src: 'fastai',       kind: 'blog', web: true,  digest: true  },
-  { url: 'https://distill.pub/rss.xml',                                  src: 'distill',      kind: 'blog', web: true,  digest: false },
-  { url: 'https://blog.langchain.dev/rss/',                              src: 'langchain',    kind: 'blog', web: true,  digest: false },
   { url: 'https://interconnects.ai/feed',                                src: 'interconnects', kind: 'blog', web: true, digest: false },
+  { url: 'https://www.microsoft.com/en-us/research/feed/',          src: 'msr',          kind: 'blog', web: true,  digest: false },
+  { url: 'https://bair.berkeley.edu/blog/feed.xml',                 src: 'bair',         kind: 'blog', web: true,  digest: false },
 ];
 
 // arXiv paper feeds (fetched direct — export.arxiv.org mirrors rss.arxiv.org)

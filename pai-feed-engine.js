@@ -286,10 +286,9 @@
       { url: 'https://feeds.arstechnica.com/arstechnica/technology-lab',      src: 'ars' },
       { url: 'https://openai.com/news/rss.xml',                               src: 'openai' },
       { url: 'https://www.marktechpost.com/feed/',                            src: 'marktechpost' },
-      { url: 'https://www.analyticsinsight.net/feed/',                        src: 'analytics' },
-      { url: 'https://blog.research.google/feeds/posts/default',              src: 'google' },
-      { url: 'https://www.databricks.com/blog/feed',                          src: 'databricks' },
-      { url: 'https://cohere.com/blog/rss',                                   src: 'cohere' },
+      { url: 'https://research.google/blog/rss/',                             src: 'google' },
+      { url: 'https://www.databricks.com/feed',                               src: 'databricks' },
+      { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2',      src: 'mit' },
     ];
     const settled = await Promise.allSettled(feeds.map(f => fetchRSS(f.url, f.src, 8, CACHE_TTL_NEWS)));
     const results = [];
@@ -299,14 +298,13 @@
 
   // ── FETCH: EXPLAINER BLOGS (Learn) ────────────────────
   const BLOG_FEEDS = [
-    { url: 'https://thegradient.pub/rss/',                 src: 'gradient' },
-    { url: 'https://medium.com/feed/towards-data-science', src: 'tds' },
-    { url: 'https://blog.research.google/feeds/posts/default', src: 'google' },
+    { url: 'https://towardsdatascience.com/feed/',         src: 'tds' },
+    { url: 'https://research.google/blog/rss/',            src: 'google' },
     { url: 'https://huggingface.co/blog/feed.xml',         src: 'hf' },
     { url: 'https://www.fast.ai/index.xml',                src: 'fastai' },
-    { url: 'https://distill.pub/rss.xml',                  src: 'distill' },
-    { url: 'https://blog.langchain.dev/rss/',              src: 'langchain' },
-    { url: 'https://interconnects.ai/feed',               src: 'interconnects' },
+    { url: 'https://interconnects.ai/feed',                src: 'interconnects' },
+    { url: 'https://www.microsoft.com/en-us/research/feed/', src: 'msr' },
+    { url: 'https://bair.berkeley.edu/blog/feed.xml',      src: 'bair' },
   ];
   async function legacyFetchBlogs() {
     const settled = await Promise.allSettled(BLOG_FEEDS.map(f => fetchRSS(f.url, f.src, 6, CACHE_TTL_BLOGS)));
