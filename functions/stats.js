@@ -39,7 +39,7 @@ const A_TOTAL_KEY = 'a:total';
 // Per-URL read counts — powers honest "Trending" + search ranking (review #5).
 const POPULAR_KEY = 'popular';
 // Funnel events (review #10) — named daily counters, e:YYYY-MM-DD:<name>.
-const EVENTS = ['modal_open', 'subscribe_submit', 'subscribe_success', 'sample_issue_click', 'explain_click', 'search_used', 'contact_sent'];
+const EVENTS = ['modal_open', 'subscribe_submit', 'subscribe_success', 'sample_issue_click', 'explain_click', 'search_used', 'contact_sent', 'brief_up', 'brief_down'];
 
 async function readNum(kv, key) {
   const raw = await kv.get(key);

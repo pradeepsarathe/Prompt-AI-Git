@@ -445,6 +445,78 @@
   .swipe-card.pos-0.in-l{animation:inL .3s cubic-bezier(.22,1,.36,1);}
   .hbtn:active{transform:scale(.94);}
   html.desk .deck-wrap.done .hover-btns{display:none;}
+
+  /* ══════════════════════════════════════════════════════════════════
+     END SCREEN — "That's today's briefing" (2026-12-11)
+     The overlay now scrolls as one page (no boxes-in-boxes) and shows:
+     stats · Keep going · links · Missed a day? · Tomorrow's briefing ·
+     Most read today · How was it? · About PromptAI · Share.
+     The same overlay still doubles as "Your saved stories" (.browse).
+     ══════════════════════════════════════════════════════════════════ */
+  #ov-done{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 18px 30px;}
+  #ov-done .done-wrap{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  #ov-done .ico{margin-bottom:2px;}
+  #ov-done h2{margin-bottom:0;}
+  #ov-done #done-sub{margin:0;max-width:none;}
+  #ov-done #load-more{display:inline-flex;align-items:center;justify-content:center;width:100%;}
+  #ov-done .reading-list{max-height:none;overflow:visible;max-width:none;margin-bottom:0;}
+  #ov-done.browse .done-only{display:none!important;}
+  #ov-done:not(.browse) .browse-only{display:none!important;}
+  .done-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;}
+  .done-stats div{background:var(--card);border:1px solid var(--border-soft);border-radius:12px;padding:9px 6px;}
+  .done-stats b{display:block;font-size:1.25rem;font-weight:700;color:var(--text);line-height:1.2;}
+  .done-stats span{font-size:.7rem;color:var(--text-3);}
+  .done-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;}
+  .done-links .lnk{background:none;border:none;padding:4px 2px;font:inherit;font-size:.84rem;font-weight:600;color:var(--text-2);cursor:pointer;text-decoration:none;}
+  .done-links .lnk:hover{color:var(--accent);}
+  .done-links .lnk[hidden]{display:none;}
+  .done-card{width:100%;text-align:left;background:var(--card);border:1px solid var(--border-soft);border-radius:16px;padding:14px 16px;}
+  .done-card[hidden]{display:none;}
+  #ov-done .done-card p{max-width:none;margin-bottom:10px;font-size:.86rem;}
+  .dc-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+  .dc-h a{font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--accent);text-decoration:none;white-space:nowrap;}
+  .dc-h a:hover{text-decoration:underline;}
+  .catch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .catch-grid a{display:block;border:1px solid var(--border-soft);border-radius:12px;padding:9px 10px;text-decoration:none;color:var(--text-3);font-size:.72rem;line-height:1.4;}
+  .catch-grid a:hover{border-color:var(--accent);}
+  .catch-grid b{display:block;font-size:.8rem;color:var(--text);margin-bottom:2px;}
+  .catch-grid .rd{display:block;color:var(--accent);font-weight:600;}
+  .done-news form{display:flex;gap:8px;}
+  .done-news input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 12px;font:inherit;font-size:16px;}
+  .done-news input:focus{outline:none;border-color:var(--accent);}
+  .done-news button{flex:none;height:40px;padding:0 14px;border-radius:10px;border:none;background:var(--accent-subtle);color:var(--accent);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer;}
+  .done-news button:hover{background:var(--accent);color:#fff;}
+  :root[data-theme="dark"] .done-news button:hover{color:#17181c;}
+  .done-news .dn-note{display:block;font-size:.72rem;color:var(--text-3);margin-top:7px;}
+  .mr-card .rl-item{padding:9px 0;border-bottom:none;border-top:1px solid var(--border-soft);cursor:pointer;}
+  .mr-card .rl-item:hover{background:none;}
+  .mr-card .rl-item:hover h4{color:var(--accent);}
+  .done-fb{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.86rem;color:var(--text-2);}
+  .done-fb .fb-btns{display:flex;gap:8px;flex:none;}
+  .done-fb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--border-soft);background:var(--bg);color:var(--text-2);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .done-fb button:hover{border-color:var(--accent);color:var(--accent);}
+  .done-fb button svg{width:18px;height:18px;fill:currentColor;}
+  .done-fb a{color:var(--accent);}
+  #ov-done .done-about{margin-top:0;}
+  .done-share{background:none;border:none;font:inherit;font-size:.84rem;font-weight:600;color:var(--text-3);cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:4px;}
+  .done-share:hover{color:var(--accent);}
+  .done-share svg{width:15px;height:15px;fill:currentColor;}
+
+  /* ══ PAST ISSUES strip under the deck (2026-12-11) ══ */
+  .past-issues{margin-top:22px;}
+  .past-issues[hidden]{display:none;}
+  .pi-h{display:flex;justify-content:space-between;align-items:baseline;}
+  #below-fold .pi-h h2{margin:0;}
+  .pi-h a{font-size:.8rem;font-weight:600;color:var(--accent);text-decoration:none;}
+  .pi-h a:hover{text-decoration:underline;}
+  .pi-strip{display:flex;gap:10px;overflow-x:auto;padding:10px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin;}
+  .pi-card{flex:0 0 150px;scroll-snap-align:start;display:flex;flex-direction:column;gap:5px;background:var(--card);border:1px solid var(--border-soft);border-radius:14px;padding:10px 12px;text-decoration:none;color:var(--text);}
+  .pi-card:hover{border-color:var(--accent);}
+  .pi-card .d{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.78rem;font-weight:700;}
+  .pi-card .rd{font-size:.68rem;font-weight:600;color:var(--accent);}
+  .pi-card .n{font-size:.7rem;color:var(--text-3);}
+  .pi-card .t{font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .pi-card.read .t{color:var(--text-3);}
 </style>
 </head>
 <body>
@@ -527,22 +599,47 @@
     </div>
   </div>
 
-  <!-- DONE -->
+  <!-- DONE — "That's today's briefing" (also shows "Your saved stories" in .browse mode) -->
   <div class="overlay" id="ov-done">
+   <div class="done-wrap">
     <div class="ico"><svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg></div>
-    <h2>You're all caught up</h2>
-    <p id="done-sub">You went through today's briefing.</p>
-    <div class="reading-list" id="reading-list"></div>
-    <div class="reading-list" id="mostread-list" hidden></div>
-    <div class="ov-actions">
-      <button class="btn-ghost" id="done-close">Back to deck</button>
-      <button class="btn-primary" id="load-more">Load more cards</button>
-      <button class="btn-ghost" id="restart">Start over</button>
-      <a class="btn-ghost" href="home.html" id="sync-saves-link" data-act="openSheet" data-prevent="found" title="Sign in to sync your saved stories across devices">Sign in to sync saves</a>
-      <a class="btn-ghost" href="home.html">Browse full site
-        <svg viewBox="0 0 24 24" width="15" height="15" style="fill:currentColor"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
-      </a>
+    <h2>That's today's briefing</h2>
+    <p id="done-sub">You're up to date on AI.</p>
+    <div class="done-stats done-only" id="done-stats"></div>
+    <div class="reading-list browse-only" id="reading-list"></div>
+    <button class="btn-primary done-only" id="load-more">Keep going</button>
+    <div class="done-links">
+      <button class="lnk done-only" id="done-saved" hidden>Your saved stories</button>
+      <button class="lnk done-only" id="restart">Start over</button>
+      <a class="lnk" href="home.html">Full site</a>
+      <a class="lnk" href="home.html" id="sync-saves-link" data-act="openSheet" data-prevent="found" title="Sign in to sync your saved stories across devices" hidden>Sign in to sync saves</a>
+      <button class="lnk browse-only" id="done-close">Back to deck</button>
     </div>
+    <div class="done-card done-only" id="done-catchup" hidden>
+      <div class="dc-h"><span>Missed a day? Catch up</span><a href="/issues">All issues &rarr;</a></div>
+      <div class="catch-grid" id="catch-grid"></div>
+    </div>
+    <div class="done-card done-news done-only" id="done-news" hidden>
+      <div class="dc-h"><span>Tomorrow's briefing</span></div>
+      <form id="done-news-form" novalidate>
+        <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" required/>
+        <button type="submit">Send it to me</button>
+      </form>
+      <span class="dn-note">Daily, free · confirm by email · unsubscribe anytime</span>
+    </div>
+    <div class="done-card mr-card done-only" id="mostread-list" hidden></div>
+    <div class="done-card done-fb done-only" id="done-fb">
+      <span id="fb-text">How was today's briefing?</span>
+      <span class="fb-btns" id="fb-btns"><button type="button" data-fb="up" aria-label="Good briefing" title="Good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></button><button type="button" data-fb="down" aria-label="Could be better" title="Could be better"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg></button></span>
+    </div>
+    <div class="done-card below-about done-about done-only" aria-label="About PromptAI">
+      <div class="dc-h"><span>About PromptAI</span></div>
+      <p>An independent hub making AI research accessible, understandable and actionable.</p>
+      <ul><li>Curated paper summaries — no PhD required</li><li>Honest, hands-on tool reviews</li><li>Free and open — no paywalls, ever</li></ul>
+      <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+    </div>
+    <button class="done-share done-only" id="done-share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share today's briefing</button>
+   </div>
   </div>
 
   <!-- in-app article reader — opens from the reading list; the parent/source
@@ -565,6 +662,10 @@
 <section id="below-fold" aria-label="More from PromptAI">
   <p class="below-tag">Scroll for headlines, About &amp; Contact</p>
   <!--SSR:HOME-->
+  <div class="past-issues" id="past-issues" hidden>
+    <div class="pi-h"><h2>Past issues</h2><a href="/issues">All issues &rarr;</a></div>
+    <div class="pi-strip" id="pi-strip" role="list"></div>
+  </div>
   <div class="below-about" aria-label="About PromptAI">
     <h2>About PromptAI</h2>
     <p>An independent hub making AI research accessible, understandable and actionable.</p>
@@ -953,11 +1054,9 @@
     controlsEl.style.visibility='hidden';hintEl.style.visibility='hidden';buildProgress();
     buildList(false);
     buildMostRead();
-    var lm=document.getElementById('load-more');
-    var canMore=(shown<POOL.length)||!!(window.PAI&&PAI.fetchBlogs);
-    lm.style.display=canMore?'inline-flex':'none';lm.disabled=false;lm.textContent='Load more cards';
-    var dh=ovDone.querySelector('h2');if(dh)dh.textContent="You're all caught up";
-    ovDone.classList.remove('browse');ovDone.classList.add('show');
+    buildDoneScreen();
+    var dh=ovDone.querySelector('h2');if(dh)dh.textContent="That\u2019s today\u2019s briefing";
+    ovDone.classList.remove('browse');ovDone.classList.add('show');ovDone.scrollTop=0;
   }
   // tapping the saved pill peeks the reading list without ending the deck
   function showSaved(){
@@ -1080,9 +1179,9 @@
       mostReadItems=POOL.map(function(a){return [pop[a.url]||0,a];})
         .filter(function(x){return x[0]>0;})
         .sort(function(a,b){return b[0]-a[0];})
-        .slice(0,4).map(function(x){return x[1];});
+        .slice(0,3).map(function(x){return x[1];});
       if(mostReadItems.length<3){box.hidden=true;return;}
-      var html='<div class="rl-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>Most read today</div>';
+      var html='<div class="dc-h"><span>Most read today</span></div>';
       mostReadItems.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-mr-idx="'+i+'"><div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+' · '+readTime(a.desc)+'</span></div></a>';});
       box.innerHTML=html;box.hidden=false;
     }).catch(function(){box.hidden=true;});
@@ -1143,9 +1242,9 @@
       add=normalize(add);
       var have={};POOL.forEach(function(x){have[x.url]=1;});
       var fresh=add.filter(function(x){return !have[x.url];});
-      moreLoading=false;lm.disabled=false;lm.textContent='Load more cards';
+      moreLoading=false;lm.disabled=false;paintLoadMore();
       if(fresh.length){POOL=POOL.concat(fresh);shown=Math.min(shown+8,POOL.length);ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();}
-      else{toast('That’s everything for today');lm.style.display='none';}
+      else{toast('That’s everything for today');noMoreFetch=true;paintLoadMore();}
     });
   }
   function boot(){
@@ -1241,6 +1340,136 @@
   function setDesk(on){root.classList.toggle('desk',on);if(ARTICLES.length)render();}
   if(DESK_MQ.addEventListener)DESK_MQ.addEventListener('change',function(m){setDesk(m.matches);});
   root.classList.toggle('desk',DESK_MQ.matches);
+
+
+  /* ══════════════════════════════════════════════════════════════════
+     END SCREEN + PAST ISSUES (2026-12-11) — see the matching CSS block.
+     ══════════════════════════════════════════════════════════════════ */
+  var noMoreFetch=false;
+  function paintLoadMore(){
+    var lm=document.getElementById('load-more');if(!lm)return;
+    var left=POOL.length-shown;
+    if(left>0){lm.textContent='Keep going · '+Math.min(8,left)+' more '+(Math.min(8,left)===1?'story':'stories');lm.style.display='';}
+    else if(!noMoreFetch&&window.PAI&&PAI.fetchBlogs){lm.textContent='Keep going · load more stories';lm.style.display='';}
+    else lm.style.display='none';
+    lm.disabled=false;
+  }
+  // day streak: days this browser opened the deck, counted back from today
+  var DAYS_KEY='pai_swipe_days';
+  function markVisit(){try{var d=JSON.parse(localStorage.getItem(DAYS_KEY)||'[]');if(d.indexOf(todayKey)<0){d.push(todayKey);d=d.slice(-60);localStorage.setItem(DAYS_KEY,JSON.stringify(d));}}catch(e){}}
+  function streak(){
+    var d=[];try{d=JSON.parse(localStorage.getItem(DAYS_KEY)||'[]');}catch(e){}
+    var have={};d.forEach(function(x){have[x]=1;});
+    var n=0,t=Date.parse(todayKey+'T12:00:00Z');
+    while(have[new Date(t-n*864e5).toISOString().slice(0,10)])n++;
+    return Math.max(1,n);
+  }
+  markVisit();
+  function dayLabel(date){try{return new Date(date+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});}catch(e){return date;}}
+  var READ_KEY='pai_issues_read';
+  function readIssues(){try{return JSON.parse(localStorage.getItem(READ_KEY)||'{}')||{};}catch(e){return {};}}
+  function markIssueRead(date){try{var r=readIssues();r[date]=1;localStorage.setItem(READ_KEY,JSON.stringify(r));}catch(e){}}
+  var issuesPromise=null;
+  function recentIssues(){
+    if(!issuesPromise)issuesPromise=fetch('/api/issues-recent?n=7&exclude='+todayKey)
+      .then(function(r){return r.ok?r.json():{issues:[]};})
+      .then(function(j){return (j&&Array.isArray(j.issues))?j.issues.filter(function(x){return x&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);}):[];})
+      .catch(function(){return [];});
+    return issuesPromise;
+  }
+  function onIssueClick(e){var a=e.target.closest&&e.target.closest('a[data-issue]');if(a)markIssueRead(a.getAttribute('data-issue'));}
+
+  function buildDoneScreen(){
+    // stats
+    var seen=ARTICLES.slice(0,state.index).filter(function(a){return a&&!a._sub;}).length;
+    var savedToday=state.history.filter(function(h){return h.dir==='read';}).length;
+    var st=streak();
+    document.getElementById('done-stats').innerHTML=
+      '<div><b>'+seen+'</b><span>'+(seen===1?'story':'stories')+' seen</span></div>'+
+      '<div><b>'+savedToday+'</b><span>saved</span></div>'+
+      '<div><b>'+st+'</b><span>day streak</span></div>';
+    // subtitle: when the next feed refresh lands
+    var sub=document.getElementById('done-sub');sub.textContent='You’re up to date on AI.';
+    try{if(window.PAI&&PAI.loadPayload)PAI.loadPayload().then(function(p){
+      if(!p||!p.generatedAt||!ovDone.classList.contains('show')||ovDone.classList.contains('browse'))return;
+      var mins=Math.round((Date.parse(p.generatedAt)+30*60000-Date.now())/60000);
+      sub.textContent='You’re up to date on AI · '+(mins>1?'next update in about '+mins+' min':'new stories land every 30 minutes');
+    });}catch(e){}
+    // keep going + links
+    paintLoadMore();
+    var ds=document.getElementById('done-saved');ds.hidden=!saved.length;ds.textContent='Your saved stories ('+saved.length+')';
+    var sync=document.getElementById('sync-saves-link');if(sync)sync.hidden=!saved.length;
+    // missed a day?
+    var cu=document.getElementById('done-catchup'),cg=document.getElementById('catch-grid');
+    recentIssues().then(function(list){
+      var three=list.slice(0,3);if(!three.length){cu.hidden=true;return;}
+      var rd=readIssues();
+      cg.innerHTML=three.map(function(x){
+        return '<a href="/issue/'+x.date+'" data-issue="'+x.date+'"><b>'+esc(dayLabel(x.date))+'</b>'+x.count+' stories'+(rd[x.date]?'<span class="rd">✓ Read</span>':'')+'</a>';
+      }).join('');
+      cu.hidden=false;
+    });
+    // tomorrow's briefing (not for subscribers)
+    var subd=false;try{subd=!!localStorage.getItem('pai_subscribed');}catch(e){}
+    document.getElementById('done-news').hidden=subd;
+    // feedback: one vote per day
+    var fbKey='pai_brief_fb_'+todayKey,fb=null;try{fb=localStorage.getItem(fbKey);}catch(e){}
+    paintFeedback(fb);
+  }
+  function paintFeedback(v){
+    var t=document.getElementById('fb-text'),b=document.getElementById('fb-btns');
+    if(!v){t.textContent='How was today’s briefing?';b.style.display='';return;}
+    b.style.display='none';
+    if(v==='up')t.textContent='Thanks — glad it helped!';
+    else t.innerHTML='Thanks for telling us. <a href="/contact.html?topic=feedback">What should we improve?</a>';
+  }
+  document.getElementById('fb-btns').addEventListener('click',function(e){
+    var b=e.target.closest('[data-fb]');if(!b)return;
+    var v=b.getAttribute('data-fb');
+    try{localStorage.setItem('pai_brief_fb_'+todayKey,v);}catch(x){}
+    ev(v==='up'?'brief_up':'brief_down');paintFeedback(v);
+  });
+  document.getElementById('done-saved').addEventListener('click',showSaved);
+  document.getElementById('catch-grid').addEventListener('click',onIssueClick);
+  document.getElementById('done-news-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=e.target,inp=f.querySelector('input'),btn=f.querySelector('button'),em=(inp.value||'').trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('Please enter a valid email');inp.focus();return;}
+    btn.disabled=true;btn.textContent='Sending…';ev('subscribe_click');
+    fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,frequency:'daily'})})
+      .then(function(r){return r.json();})
+      .then(function(j){
+        if(j&&j.success){ev('subscribe_success');try{localStorage.setItem('pai_subscribed','1');}catch(x){}
+          document.getElementById('done-news').innerHTML='<div class="dc-h"><span>Tomorrow’s briefing</span></div><p style="margin:0">Almost done — check your inbox to confirm.</p>';}
+        else{btn.disabled=false;btn.textContent='Send it to me';toast((j&&j.error)||'Something went wrong — try again');}
+      })
+      .catch(function(){btn.disabled=false;btn.textContent='Send it to me';toast('Network error — try again');});
+  });
+  document.getElementById('done-share').addEventListener('click',function(){
+    var u=location.origin+'/issue/'+todayKey,t='Today in AI — the PromptAI briefing';
+    if(navigator.share){navigator.share({title:t,url:u}).catch(function(){});return;}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied — share it anywhere');},function(){toast(u);});
+    else toast(u);
+  });
+
+  // past issues strip under the deck
+  function buildPastIssues(){
+    var box=document.getElementById('past-issues'),strip=document.getElementById('pi-strip');if(!box||!strip)return;
+    recentIssues().then(function(list){
+      if(!list.length){box.hidden=true;return;}
+      var rd=readIssues();
+      strip.innerHTML=list.map(function(x){
+        var r=!!rd[x.date];
+        return '<a class="pi-card'+(r?' read':'')+'" role="listitem" href="/issue/'+x.date+'" data-issue="'+x.date+'">'+
+          '<span class="d">'+esc(dayLabel(x.date))+(r?'<span class="rd">✓ Read</span>':'')+'</span>'+
+          '<span class="n">'+x.count+' stories</span>'+
+          (x.lead?'<span class="t">'+esc(x.lead)+'</span>':'')+'</a>';
+      }).join('');
+      box.hidden=false;
+    });
+  }
+  document.getElementById('pi-strip').addEventListener('click',onIssueClick);
+  buildPastIssues();
 
   boot();
 })();
