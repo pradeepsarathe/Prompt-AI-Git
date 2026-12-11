@@ -50,7 +50,7 @@ export const SRC_META = {
 export const FEEDS = [
   // News
   { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', src: 'tc',           kind: 'news', web: true,  digest: true  },
-  { url: 'https://www.theverge.com/ai-artificial-intelligence/rss/index.xml', src: 'verge',    kind: 'news', web: true,  digest: true  },
+  { url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', src: 'verge',    kind: 'news', web: true,  digest: true  },
   { url: 'https://feeds.arstechnica.com/arstechnica/technology-lab',     src: 'ars',          kind: 'news', web: true,  digest: true  },
   { url: 'https://openai.com/news/rss.xml',                              src: 'openai',       kind: 'news', web: true,  digest: false },
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'news', web: true,  digest: false },
