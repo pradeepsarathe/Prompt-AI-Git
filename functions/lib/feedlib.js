@@ -554,20 +554,33 @@ export async function attachWhy(env, kv, payload, cap) {
 // The same story reaches us from five sources; the deck showed it five
 // times. Group near-identical headlines, keep the freshest as the lead and
 // hang the rest off it as `also` so the UI can say "also covered by".
-const CLUSTER_STOP = new Set(['about','after','again','against','among','because','before','being','between','could','during','first','from','into','more','most','other','over','said','says','should','than','that','their','them','then','there','these','they','this','those','through','under','until','what','when','where','which','while','with','would','your','have','been','will','were','also','just','make','makes','made','using','used','uses','’s']);
+const CLUSTER_STOP = new Set(['about','after','again','against','among','because','before','being','between','could','during','first','from','into','more','most','other','over','said','says','should','than','that','their','them','then','there','these','they','this','those','through','under','until','what','when','where','which','while','with','would','your','have','been','will','were','also','just','make','makes','made','using','used','uses','’s','introducing','introduces','announces','announcing','launches','launching','releases','releasing','unveils','today']);
 
 function clusterTokens(title) {
   return new Set((title || '').toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[\u2010-\u2015]/g, '-')            // non-breaking and other dashes → '-'
+    .replace(/[^a-z0-9.\-\s]/g, ' ')
     .split(/\s+/)
-    .filter(w => w.length > 3 && !CLUSTER_STOP.has(w)));
+    .map(w => w.replace(/^[.\-]+|[.\-]+$/g, ''))
+    // keep model/version names like gpt-6.3 whole; split other words on - and .
+    .flatMap(w => (/\d/.test(w) && /[a-z]/.test(w)) ? [w] : w.split(/[.\-]+/).filter(x => x.length > 3 && !CLUSTER_STOP.has(x))));
 }
 
 function overlap(a, b) {
-  if (a.size < 4 || b.size < 4) return 0;
+  const small = a.size <= b.size ? a : b, big = small === a ? b : a;
   let hit = 0;
-  a.forEach(w => { if (b.has(w)) hit++; });
-  return hit / Math.min(a.size, b.size);
+  small.forEach(w => { if (big.has(w)) hit++; });
+  if (small.size >= 4) return hit / small.size;
+  // Short titles ("GPT-6.3 Astra") join a story only when every word matches
+  // and one of them is a model/version name, so plain short titles stay apart.
+  if (small.size >= 2 && hit === small.size && [...small].some(w => /\d/.test(w))) return 1;
+  return 0;
+}
+
+// Same article from two sources (HN often links the original post).
+function sameUrl(a, b) {
+  const n = u => (u || '').toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+  return !!a && n(a) === n(b);
 }
 
 export function clusterStories(list) {
@@ -577,7 +590,8 @@ export function clusterStories(list) {
     const t = clusterTokens(s.title);
     let merged = false;
     for (let i = 0; i < leads.length; i++) {
-      if (overlap(t, toks[i]) < 0.62) continue;
+      // compare with the lead and every copy already merged into it
+      if (!sameUrl(s.url, leads[i].url) && !toks[i].some(x => overlap(t, x) >= 0.62)) continue;
       const lead = leads[i];
       lead.also = lead.also || [];
       if (lead.also.length < 6 && lead.src !== s.src && !lead.also.some(x => x.src === s.src)) {
@@ -586,10 +600,11 @@ export function clusterStories(list) {
       // Take the better assets from whichever copy has them.
       if (!lead.image && s.image) lead.image = s.image;
       if ((s.desc || '').length > (lead.desc || '').length + 80) lead.desc = s.desc;
+      toks[i].push(t);
       merged = true;
       break;
     }
-    if (!merged) { leads.push(s); toks.push(t); }
+    if (!merged) { leads.push(s); toks.push([t]); }
   }
   return leads;
 }
