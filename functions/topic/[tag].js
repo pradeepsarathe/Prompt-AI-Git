@@ -37,7 +37,7 @@ export async function onRequest(context) {
 
   const body = `
     <h1>${esc(topic)} — AI news &amp; research</h1>
-    <p class="lede">${esc(BLURBS[topic] || '')} Updated continuously from ${20}+ curated sources.</p>
+    <p class="lede">${esc(BLURBS[topic] || '')} Updated every 30 minutes from about 15 hand-picked sources.</p>
     <div class="topics">
       ${Object.entries(TOPIC_SLUGS).map(([s, t]) => s === slug
         ? `<a href="/topic/${s}" style="background:var(--accent-subtle);color:var(--accent)" aria-current="page">${t}</a>`

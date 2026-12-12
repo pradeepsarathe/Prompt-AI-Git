@@ -11,9 +11,9 @@ import { LEARN_PATHS } from './lib/learnpaths.js';
 const EDU_LASTMOD = '2026-06-16';   // ← update when education.html changes
 const LEGAL_LASTMOD = '2026-06-15'; // privacy.html / terms.html
 const PROMPTS_LASTMOD = '2026-12-11'; // ← update when prompts.html changes
-const GLOSSARY_LASTMOD = '2026-06-15'; // ← update when glossary pages change
+const GLOSSARY_LASTMOD = '2026-12-12'; // ← update when glossary pages change
 
-const TOPICS = ['llms', 'agents', 'vision', 'robotics', 'policy', 'research', 'tools'];
+const TOPICS = ['llms', 'agents', 'business', 'tools', 'policy', 'security', 'science', 'research', 'vision', 'robotics'];
 
 // Evergreen glossary term pages (/glossary/<slug>) — high-value, stable,
 // keyword-rich SEO landing pages. Keep in sync with the glossary/ folder.
@@ -24,6 +24,8 @@ const GLOSSARY_SLUGS = [
   'mixture-of-experts', 'open-weights', 'kv-cache',
   'reasoning-model', 'diffusion-model', 'speculative-decoding',
   'mcp', 'quantization', 'distillation', 'rlhf', 'prompt-injection',
+  'system-prompt', 'few-shot-prompting', 'generative-ai', 'guardrails', 'ai-bias',
+  'jailbreak', 'tool-use', 'foundation-model', 'training-data', 'machine-learning',
 ];
 
 export async function onRequest(context) {

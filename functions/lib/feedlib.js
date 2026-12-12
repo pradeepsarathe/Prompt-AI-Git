@@ -115,6 +115,15 @@ export function isAiStory(title, desc) {
   const hits = ((desc || '').match(new RegExp(AI_STRONG.source, 'g')) || []).length;
   return hits >= 2;
 }
+// Deep-dive blogs (Towards Data Science, Microsoft Research) cover all of
+// data work; keep the posts about AI and modern ML only.
+const ML_TERMS = /\b(deep[- ]learning|machine[- ]learning|neural|transformers?|fine[- ]?tun\w*|embeddings?|diffusion|RAG|agents?|agentic|(?:language|vision|foundation|reasoning) models?|computer vision|NLP|reinforcement learning|LangGraph|LangChain|PyTorch|Hugging Face|LoRA|quantiz\w*|retrieval|prompt\w*|tokeni[sz]\w*|MCP)\b/i;
+export function isMlStory(title, desc) {
+  if (isAiStory(title, desc) || ML_TERMS.test(title || '')) return true;
+  const d = desc || '';
+  const hits = (d.match(new RegExp(AI_STRONG.source, 'g')) || []).length + (d.match(new RegExp(ML_TERMS.source, 'gi')) || []).length;
+  return hits >= 2;
+}
 const SPAM_NEG = /\b(casino|coupon|horoscope|betting|airdrop|forex|essay writing service|buy now|discount code|porn|viagra)\b/i;
 
 function passesQuality(title, desc) {
@@ -322,7 +331,7 @@ async function fetchKindStories(feeds, perFeed, requireRelevance) {
     const strict = !!feeds[idx].strict;
     s.value.forEach(i => {
       if (!passesQuality(i.title, i.desc)) return;
-      if (strict && !isAiStory(i.title, i.desc)) return;
+      if (strict && !(strict === 'ml' ? isMlStory(i.title, i.desc) : isAiStory(i.title, i.desc))) return;
       if (isNotNews(i.title, i.desc)) return;
       if (requireRelevance && !AI_RELEVANCE.test(i.title) && !AI_RELEVANCE.test(i.desc || '')) return;
       out.push(toStory(i, src));

@@ -865,8 +865,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
           <p style="font-size:0.78rem;color:var(--text-3);margin-top:8px;">Sponsored · <a href="mailto:hello@promptai.in?subject=Sponsoring%20PromptAI" style="color:var(--accent)">Sponsor PromptAI</a></p>
         </div>
       </div>
-      <div class="panel">
-        <div class="panel-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg> Trending now</div>
+      <div class="panel" id="trend-wrap">
+        <div class="panel-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg> Top stories today</div>
         <div class="panel-b" id="trend-panel"><div class="empty" style="padding:20px">Loading…</div></div>
       </div>
       <div class="panel" id="mostread-panel" hidden>
@@ -890,16 +890,17 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <div class="panel-b" id="stats-panel">
           <div class="stat-row"><span class="k">Stories curated</span><span class="v" id="stat-stories">—</span></div>
           <div class="stat-row"><span class="k">Papers tracked</span><span class="v" id="stat-papers">—</span></div>
-          <div class="stat-row"><span class="k">Sources</span><span class="v" id="stat-sources">20+</span></div>
+          <div class="stat-row"><span class="k">Sources</span><span class="v" id="stat-sources">15+</span></div>
         </div>
       </div>
       <div class="panel about-panel">
         <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg> About PromptAI</div>
         <div class="panel-b">
-          <p>An independent hub making AI research accessible, understandable and actionable.</p>
+          <p>A free daily AI briefing for working people: the day’s AI news in about 60 seconds, explained in plain words.</p>
           <ul>
-            <li>The newest AI papers from arXiv, every day</li>
-            <li>A short list of AI tools worth opening, and what each is for</li>
+            <li>Today’s top AI stories, each with a line on why it matters</li>
+            <li>Read in English or <span data-no-translate>हिंदी</span></li>
+            <li>Ready-to-use prompts and a free Learn AI path for beginners</li>
             <li>Free and open — no paywalls, ever</li>
             </ul>
             <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
@@ -912,8 +913,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 <!-- ════ FOOTER ════ -->
 <section class="about-mobile" aria-label="About PromptAI">
   <h2>About PromptAI</h2>
-  <p>An independent hub making AI research accessible, understandable and actionable.</p>
-  <ul><li>The newest AI papers from arXiv, every day</li><li>A short list of AI tools worth opening, and what each is for</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+  <p>A free daily AI briefing for working people: the day’s AI news in about 60 seconds, explained in plain words.</p>
+  <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
 </section>
 <footer class="site-footer">
   <div class="foot-in">

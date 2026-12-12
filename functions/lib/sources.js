@@ -47,6 +47,7 @@ export const SRC_META = {
 // kind: 'news' | 'blog'
 // digest: include in the email briefing
 // web:    include in the site's live feed (/api/feeds)
+// strict: 'ml' = deep-dive blogs: AI or modern ML posts only (see isMlStory).
 // strict: general tech outlets. A story must be plainly about AI: an AI term
 //         in the headline, or at least two in the summary (see isAiStory).
 export const FEEDS = [
@@ -61,13 +62,13 @@ export const FEEDS = [
   { url: 'https://www.databricks.com/feed',                              src: 'databricks',   kind: 'news', web: true,  digest: false },
   { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2',   src: 'mit',          kind: 'news', web: true,  digest: false },
   // Blogs / deep dives
-  { url: 'https://towardsdatascience.com/feed/',                         src: 'tds',          kind: 'blog', web: true,  digest: false },
+  { url: 'https://towardsdatascience.com/feed/',                         src: 'tds',          kind: 'blog', web: true,  digest: false, strict: 'ml' },
   { url: 'https://research.google/blog/rss/',                             src: 'google',       kind: 'blog', web: true,  digest: true  },
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'blog', web: true,  digest: true  },
   { url: 'https://www.deeplearning.ai/the-batch/feed/',                  src: 'batch',        kind: 'blog', web: false, digest: true  },
   { url: 'https://www.fast.ai/index.xml',                                src: 'fastai',       kind: 'blog', web: true,  digest: true  },
   { url: 'https://interconnects.ai/feed',                                src: 'interconnects', kind: 'blog', web: true, digest: false },
-  { url: 'https://www.microsoft.com/en-us/research/feed/',          src: 'msr',          kind: 'blog', web: true,  digest: false },
+  { url: 'https://www.microsoft.com/en-us/research/feed/',          src: 'msr',          kind: 'blog', web: true,  digest: false, strict: 'ml' },
   { url: 'https://bair.berkeley.edu/blog/feed.xml',                 src: 'bair',         kind: 'blog', web: true,  digest: false },
 ];
 

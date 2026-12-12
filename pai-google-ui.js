@@ -24,7 +24,7 @@
     { url:'https://gemini.google.com', dom:'gemini.google.com', name:'Gemini (Google)', desc:"Google's multimodal model with deep Workspace and search integration.", cat:'llm', tag:'LLM', access:'both' },
     { url:'https://www.perplexity.ai', dom:'perplexity.ai', name:'Perplexity', desc:'Answer engine that cites live sources for grounded research.', cat:'llm', tag:'LLM', access:'both' },
     { url:'https://github.com/features/copilot', dom:'github.com', name:'GitHub Copilot', desc:'AI pair programmer integrated into VS Code, JetBrains and more.', cat:'code', tag:'Coding', access:'paid' },
-    { url:'https://www.cursor.com', dom:'cursor.com', name:'Grok Build (formerly Cursor)', desc:'SpaceX\'s AI code editor, formerly Cursor: run coding agents across your repos next to the editor.', cat:'code', tag:'Coding', access:'both' },
+    { url:'https://grok.com/product/build', dom:'grok.com', name:'Grok Build (formerly Cursor)', desc:'SpaceX\'s AI code editor, formerly Cursor: run coding agents across your repos next to the editor.', cat:'code', tag:'Coding', access:'both' },
     { url:'https://replit.com', dom:'replit.com', name:'Replit Agent', desc:'Cloud IDE that builds and deploys full apps from a prompt.', cat:'code', tag:'Coding', access:'both' },
     { url:'https://www.midjourney.com', dom:'midjourney.com', name:'Midjourney', desc:'State-of-the-art text-to-image generation with photorealistic quality.', cat:'image', tag:'Image AI', access:'paid' },
     { url:'https://openai.com/index/introducing-chatgpt-images-2-5/', dom:'openai.com', name:'ChatGPT Images (OpenAI)', desc:"OpenAI's image model inside ChatGPT: edits only what you ask and keeps faces in reference photos recognisable.", cat:'image', tag:'Image AI', access:'both' },
@@ -589,8 +589,12 @@
       .filter(x => x[0] > 0)
       .sort((a, b) => b[0] - a[0])
       .slice(0, 5);
-    if (hits.length < 3) { panel.hidden = true; return; }
+    // One side list, not two near-identical ones: when enough readers have
+    // opened stories today, show what they read; otherwise the top stories.
+    const trendWrap = $('#trend-wrap');
+    if (hits.length < 3) { panel.hidden = true; if (trendWrap) trendWrap.hidden = false; return; }
     panel.hidden = false;
+    if (trendWrap) trendWrap.hidden = true;
     box.innerHTML = '';
     hits.forEach(([n, s], i) => {
       const d = el('div', 'trend-item');
@@ -1227,15 +1231,20 @@
       // preview / cold KV — fall back to what's loaded in this session
       stories = _news.length + _blogs.length; papers = _papers.length;
     }
-    let sources = 20;
+    // Count the sources that actually have items today, not every source we
+    // know a name for (some are listed but have no feed).
+    let sources = 0;
     try {
       const p = await P.loadPayload();
-      if (p && p.sources) sources = Object.keys(p.sources).length;
+      const set0 = new Set();
+      ['news', 'blogs', 'papers'].forEach(k => ((p && p[k]) || []).forEach(s => { if (s && s.src) set0.add(s.src); }));
+      sources = set0.size;
     } catch (e) {}
+    if (!sources) sources = new Set([..._news, ..._blogs, ..._papers].map(s => s && s.src).filter(Boolean)).size;
     const set = (id, v) => { const n = $(id); if (n) n.textContent = v; };
     if (stories) set('#stat-stories', fmt(stories));
     if (papers) set('#stat-papers', fmt(papers));
-    set('#stat-sources', sources + '+');
+    if (sources) set('#stat-sources', String(sources));
     // honest social proof on subscribe forms (R32) — only when real
     try {
       const meta = await P.getMeta();

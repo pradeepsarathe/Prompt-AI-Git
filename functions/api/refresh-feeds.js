@@ -88,7 +88,27 @@ export async function onRequest(context) {
       blogs: payload.blogs.slice(0, 5).map(pickIssueFields),
       paper: payload.papers[0] ? pickIssueFields(payload.papers[0]) : null,
     };
-    await env.STATS.put('issue:' + day, JSON.stringify(issue));
+    await env.STATS.put('issue:' + day, JSON.stringify(issue), { metadata: issueMeta(issue) });
+
+    // Older issues were saved without their lead headline in the key's
+    // metadata, which the /issues list reads. Add it to 3 old issues per run
+    // (one read + one write each) until all have it.
+    try {
+      let done = 0, cursor;
+      do {
+        const pg = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
+        for (const k of pg.keys) {
+          if (done >= 3) break;
+          if (k.metadata && k.metadata.lead !== undefined) continue;
+          const raw = await env.STATS.get(k.name);
+          if (!raw) continue;
+          let it; try { it = JSON.parse(raw); } catch (e) { continue; }
+          await env.STATS.put(k.name, raw, { metadata: issueMeta(it) });
+          done++;
+        }
+        cursor = (done < 3 && !pg.list_complete) ? pg.cursor : null;
+      } while (cursor);
+    } catch (e) { /* non-fatal */ }
 
     // Pre-generate per-story AI summaries for the top stories (review quick
     // win): the first reader of a top story gets an instant summary instead
@@ -118,6 +138,11 @@ export async function onRequest(context) {
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }
+}
+
+function issueMeta(it) {
+  const lead = (it.news && it.news[0] && it.news[0].title) || (it.blogs && it.blogs[0] && it.blogs[0].title) || '';
+  return { lead: String(lead).slice(0, 140), n: (it.news || []).length + (it.blogs || []).length + (it.paper ? 1 : 0) };
 }
 
 function pickIssueFields(s) {

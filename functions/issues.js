@@ -3,6 +3,7 @@
 // Linked from subscribe forms as the "read a sample issue" target (R32).
 
 import { pageShell, htmlResponse } from './lib/page.js';
+import { esc } from './lib/feedlib.js';
 
 function prettyDate(d) {
   try {
@@ -13,12 +14,13 @@ function prettyDate(d) {
 export async function onRequest(context) {
   const { env } = context;
   let days = [];
+  const leads = {};
   if (env.STATS) {
     try {
       let cursor;
       do {
         const page = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
-        days.push(...page.keys.map(k => k.name.slice(6)));
+        page.keys.forEach(k => { const d = k.name.slice(6); days.push(d); if (k.metadata && k.metadata.lead) leads[d] = k.metadata.lead; });
         cursor = page.list_complete ? null : page.cursor;
       } while (cursor);
     } catch (e) {}
@@ -32,7 +34,7 @@ export async function onRequest(context) {
       ${['LLMs', 'Agents', 'Business', 'Tools', 'Policy', 'Security', 'Science', 'Research', 'Vision', 'Robotics'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
     </div>
     ${days.length
-      ? `<ul class="issue-list">${days.map(d => `<li><span class="d">${d}</span><a href="/issue/${d}">AI Briefing — ${prettyDate(d)}</a></li>`).join('')}</ul>`
+      ? `<ul class="issue-list">${days.map(d => `<li><span class="d">${d}</span><a href="/issue/${d}">${leads[d] ? esc(leads[d]) : 'AI Briefing — ' + prettyDate(d)}</a></li>`).join('')}</ul>`
       : '<p class="lede">The first issue lands soon — <a href="/#newsletter">subscribe</a> to get it in your inbox.</p>'}`;
 
   const html = pageShell({
