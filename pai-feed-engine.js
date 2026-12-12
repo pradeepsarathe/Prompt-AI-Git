@@ -517,7 +517,11 @@
       if (top.length < 10 && (per[k] || 0) < 2) { top.push(s); per[k] = (per[k] || 0) + 1; }
       else rest.push(s);
     });
-    return top.concat(rest);
+    const out = top.concat(rest);
+    // The day's top story (marked by the server: most sources covering it) leads.
+    const ti = out.findIndex(s => s && s.top);
+    if (ti > 0) out.unshift(out.splice(ti, 1)[0]);
+    return out;
   }
 
   // ── COUNTERS (/stats Cloudflare KV) ───────────────────

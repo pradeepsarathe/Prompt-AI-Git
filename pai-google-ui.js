@@ -200,6 +200,7 @@
     c.innerHTML =
       media +
       `<div class="lead-body">
+         ${s.top ? `<div class="top-label">Top story${(s.also || []).length ? ` · covered by ${(s.also || []).length + 1} sources` : ''}</div>` : ''}
          <div class="card-src">
            <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
            <span class="name">${esc(P.srcLabel(s.src))}</span>
@@ -215,6 +216,8 @@
   // Among the freshest stories, lead with the first one that has an image so
   // the big card never opens on a bare gradient.
   function pickLead(list) {
+    const t = list.findIndex(s => s.top);
+    if (t >= 0) return t; // the day's top story always leads
     const k = list.slice(0, 8).findIndex(s => s.image);
     return k < 0 ? 0 : k;
   }

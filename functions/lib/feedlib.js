@@ -246,14 +246,30 @@ export async function mergeFeeds(feeds, perFeed, total) {
 // top-list + one fetch per story). Cloudflare's free plan allows 50
 // subrequests per run, and the old way used them all up, so the AI summary,
 // the "why it matters" lines and some feeds were silently refused.
+export const hnDiag = { via: '', hits: 0, error: '' };
 export async function fetchHNStories(max) {
+  hnDiag.via = ''; hnDiag.hits = 0; hnDiag.error = '';
   try {
-    const res = await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50', { signal: AbortSignal.timeout(6000) });
-    const hits = ((await res.json()) || {}).hits || [];
-    const items = hits.map(h => ({
-      id: h.objectID, title: h.title, url: h.url, text: h.story_text || '',
-      score: h.points || 0, time: h.created_at_i || 0,
-    }));
+    let items = [];
+    try {
+      const res = await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50', { signal: AbortSignal.timeout(6000) });
+      const hits = ((await res.json()) || {}).hits || [];
+      items = hits.map(h => ({
+        id: h.objectID, title: h.title, url: h.url, text: h.story_text || '',
+        score: h.points || 0, time: h.created_at_i || 0,
+      }));
+      hnDiag.via = 'search'; hnDiag.hits = items.length;
+    } catch (e) { hnDiag.error = String((e && e.message) || e).slice(0, 120); }
+    if (!items.length) {
+      // Fallback: the official API, capped at 12 stories (13 calls) so the
+      // refresh stays under Cloudflare's 50-call limit.
+      const r2 = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json', { signal: AbortSignal.timeout(5000) });
+      const ids = (await r2.json()).slice(0, 12);
+      items = (await Promise.all(ids.map(id =>
+        fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { signal: AbortSignal.timeout(4000) })
+          .then(r => r.json()).catch(() => null)))).filter(Boolean);
+      hnDiag.via = 'fallback'; hnDiag.hits = items.length;
+    }
     return items
       .filter(i => i && i.title && (AI_RELEVANCE.test(i.title) || AI_RELEVANCE.test(i.text || '')))
       .filter(i => (i.score || 0) >= HN_MIN_POINTS && !isNotNews(i.title, i.text))
@@ -370,7 +386,7 @@ function emptyWhy(r) {
 // One AI call with a fallback model. Returns the answer text, or '' on failure.
 // Why recent AI calls failed (model + short reason), so the feed can show
 // the cause instead of failing silently. Reset at the start of each refresh.
-export const aiDiag = { ok: 0, errors: [] };
+export const aiDiag = { ok: 0, errors: [], lastModel: '' };
 function aiNote(model, why) {
   aiDiag.errors.push(model.split('/').pop() + ': ' + String(why).slice(0, 160));
   if (aiDiag.errors.length > 6) aiDiag.errors.shift();
@@ -381,7 +397,7 @@ export async function aiRun(env, input, ms) {
     try {
       const r = await withTimeout(env.AI.run(model, modelInput(model, input)), ms, null);
       const t = aiText(r);
-      if (t) { aiDiag.ok++; return t; }
+      if (t) { aiDiag.ok++; aiDiag.lastModel = model; return t; }
       aiNote(model, r == null ? 'no answer within ' + ms + ' ms' : emptyWhy(r));
     } catch (e) { aiNote(model, (e && e.message) || e); /* try the next model */ }
   }
@@ -392,6 +408,31 @@ export async function aiRun(env, input, ms) {
 export async function urlHash(u) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u));
   return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Fact check for "Today in 60 seconds": every name and number in a bullet
+// (capitalised words after the first, figures like 26.4B or 2.1x) must appear
+// in the headlines the model was given; otherwise the bullet is dropped.
+const GROUND_SKIP = new Set(['The','A','An','This','That','These','Its','It','In','On','For','With','And','But','Also','New','AI','Today','Meanwhile','Separately','Plus']);
+export function bulletIsGrounded(bullet, source) {
+  const src = (source || '').toLowerCase();
+  const words = (bullet || '').replace(/[“”"'’‘()]/g, ' ').split(/\s+/).filter(Boolean);
+  // Group runs of capitalised words into one name ("Thinking Machines Lab");
+  // a name passes if any of its words is in the source. Figures must match.
+  let run = [];
+  const flush = () => {
+    if (run.length && !run.some(k => src.includes(k))) return false;
+    run = []; return true;
+  };
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i].replace(/[.,;:!?]+$/, '');
+    const key = w.toLowerCase().replace(/'s$/, '');
+    if (/\d/.test(w)) { if (!flush()) return false; if (!src.includes(key)) return false; continue; }
+    if (i > 0 && /^[A-Z]/.test(w) && !GROUND_SKIP.has(w)) { run.push(key); }
+    else if (!flush()) return false;
+    if (/[.,;:!?]$/.test(words[i]) && !flush()) return false;
+  }
+  return flush();
 }
 
 export async function aiSummary(env, stories, papers) {
@@ -408,9 +449,10 @@ export async function aiSummary(env, stories, papers) {
     }, 15000);
     const text = text0;
     if (!text) return null;
-    const bullets = text.split('\n').map(l => l.replace(/^[•\-\*\d.]+\s*/, '').trim()).filter(l => l.length > 15).slice(0, 4);
+    const bullets = text.split('\n').map(l => l.replace(/^[•\-\*\d.]+\s*/, '').trim()).filter(l => l.length > 15)
+      .filter(l => bulletIsGrounded(l, heads + paper)).slice(0, 4);
     if (!bullets.length) return null;
-    return { bullets, at: new Date().toISOString(), model: AI_MODEL };
+    return { bullets, at: new Date().toISOString(), model: aiDiag.lastModel || AI_MODEL };
   } catch (e) { return null; }
 }
 
@@ -452,8 +494,8 @@ export async function aiWhyItMatters(env, title, text) {
   try {
     const text0 = await aiRun(env, {
       messages: [
-        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Flat, factual, jargon-light. No hype, no words like groundbreaking or revolutionary. Never claim anything the material does not say.' },
-        { role: 'user', content: `Headline: ${title}\nMaterial: ${(text || '').slice(0, 1200)}\n\nWrite ONE sentence of at most 28 words on why this matters to someone who follows AI professionally — the consequence or the stake, not a restatement of the headline. No preamble, no "This matters because". If the material is too thin to say anything specific, reply with exactly: SKIP` },
+        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Flat, factual, jargon-light. No hype. Never claim anything the material does not say.' },
+        { role: 'user', content: `Headline: ${title}\nMaterial: ${(text || '').slice(0, 1200)}\n\nWrite ONE sentence of at most 28 words on what this changes for people who build with or follow AI: who is affected and how (cost, speed, access, risk, competition, rules). Do NOT repeat the headline or describe the announcement again. Avoid vague words like crucial, significant, potential, landscape, game-changer. No preamble, no "This matters because". If the material is too thin to say anything specific, reply with exactly: SKIP` },
       ],
       max_tokens: 90,
     }, 14000);
@@ -463,8 +505,26 @@ export async function aiWhyItMatters(env, title, text) {
     if (/^skip\b/i.test(out)) return null;
     const words = out.split(/\s+/).filter(Boolean);
     if (words.length < 6 || words.length > 42) return null;
+    if (!whyIsUseful(title, out)) return null;
     return out;
   } catch (e) { return null; }
+}
+
+// A "why it matters" line earns its place only if it adds something: reject
+// lines made mostly of the headline's own words, and stock filler phrases.
+const WHY_FILLER = /\b(is crucial|crucial for|significant (step|development|milestone)|potential (to|for|of)|may reflect|landscape|game[- ]changer|highlights the importance|underscores|paves the way|marks a)\b/i;
+const WHY_STOP = new Set(['the','a','an','and','or','of','to','in','on','for','with','by','is','are','its','it','this','that','new','now','as','at','from','be','can','could','will','may']);
+function contentWords(t) {
+  return (t || '').toLowerCase().replace(/[^a-z0-9\s.-]/g, ' ').split(/\s+/).filter(w => w.length > 2 && !WHY_STOP.has(w));
+}
+export function whyIsUseful(title, why) {
+  if (!/^[A-Z0-9"'\u201c]/.test(why)) return false; // a fragment, not a sentence
+  if (WHY_FILLER.test(why)) return false;
+  const head = new Set(contentWords(title));
+  const w = contentWords(why);
+  if (!w.length) return false;
+  const fromHead = w.filter(x => head.has(x)).length;
+  return fromHead / w.length < 0.5;
 }
 
 // Attach "why it matters" to the top stories. Cached whys are free (KV reads);
@@ -474,7 +534,7 @@ export async function attachWhy(env, kv, payload, cap) {
   let made = 0, reused = 0;
   for (const s of list) {
     if (!s.url) continue;
-    const key = 'why:' + await urlHash(s.url);
+    const key = 'why2:' + await urlHash(s.url); // v2: Gemma + stricter check (Dec 2026)
     try {
       const hit = await kv.get(key);
       if (hit) { s.why = hit; reused++; continue; }
@@ -534,6 +594,25 @@ export function clusterStories(list) {
   return leads;
 }
 
+// ── top story of the day ────────────────────────────────────────────
+// The story the most separate sources are covering (from clusterStories'
+// `also` list) leads, marked top:true. Needs 2+ sources and to be under
+// 36 hours old; ties go to the newer story. Without one, order is unchanged.
+export function markTopStory(list) {
+  const now = Date.now();
+  let best = -1, bestN = 0;
+  (list || []).slice(0, 30).forEach((s, i) => {
+    const n = (s.also || []).length;
+    if (!n || !s.ts || now - s.ts > 36 * 3600 * 1000) return;
+    if (n > bestN || (n === bestN && best >= 0 && s.ts > list[best].ts)) { best = i; bestN = n; }
+  });
+  if (best < 0) return list;
+  const out = list.slice();
+  const [top] = out.splice(best, 1);
+  top.top = true;
+  return [top, ...out];
+}
+
 // ── aggregated payload (R1) ─────────────────────────────────────────
 export const FEEDS_KEY = 'feeds:v1';
 export const FEEDS_TTL_MS = 35 * 60 * 1000; // refresh cadence ≈ 30 min cron
@@ -555,7 +634,7 @@ export async function buildFeedPayload(env, opts) {
   ]);
   const now = Date.now();
   const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
-  const allNews = balanceTop(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0))));
+  const allNews = markTopStory(balanceTop(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0)))));
   const freshBlogs = clusterStories(fresh(blogs, BLOGS_MAX_AGE_MS));
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -564,7 +643,7 @@ export async function buildFeedPayload(env, opts) {
     papers,
     sources: SRC_META,
     summary: null,
-    meta: {},
+    meta: { hn: { via: hnDiag.via, hits: hnDiag.hits, kept: hn.length, error: hnDiag.error } },
   };
   if (!opts.skipAI) {
     aiDiag.ok = 0; aiDiag.errors.length = 0;

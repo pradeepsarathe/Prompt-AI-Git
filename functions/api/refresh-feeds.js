@@ -99,7 +99,7 @@ export async function onRequest(context) {
       try {
         const candidates = payload.news.slice(0, 12).filter(s => s.url && (s.desc || '').length >= 200);
         for (const s of candidates) {
-          if (preSummaries >= 6) break;
+          if (preSummaries >= 3) break; // keeps the run under Cloudflare's 50-call limit
           const key = 'sum:' + await urlHash(s.url);
           if (await env.STATS.get(key)) continue;
           const sum = await aiStorySummary(env, s.title, s.desc);

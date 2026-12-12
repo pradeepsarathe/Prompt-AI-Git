@@ -39,7 +39,7 @@ export const LEARN_PATHS = [
       { t: 'Get hands-on fast', d: 'fast.ai\u2019s top-down, code-first deep learning course gets you building models early.', label: 'Practical Deep Learning', url: 'https://course.fast.ai/' },
       { t: 'Learn transformers', d: 'The Hugging Face course teaches the library and the patterns behind nearly every modern NLP app.', label: 'Hugging Face LLM Course', url: 'https://huggingface.co/learn/llm-course/chapter1/1' },
       { t: 'Build the app stack', d: 'Compose LLMs with tools, memory and retrieval over a vector database.', label: 'LangChain', url: 'https://docs.langchain.com/oss/python/langchain/overview' },
-      { t: 'Take it to production', d: 'Databricks\u2019 course covers fine-tuning, RAG, evaluation, deployment and monitoring end to end.', label: 'LLMs in Production', url: 'https://www.deeplearning.ai/courses/large-language-models-application-through-production/' },
+      { t: 'Take it to production', d: 'A short course from deeplearning.ai and Google Cloud on data prep, tuning pipelines, deployment and monitoring.', label: 'LLMOps', url: 'https://www.deeplearning.ai/short-courses/llmops/' },
     ],
   },
   {

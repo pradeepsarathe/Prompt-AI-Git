@@ -188,6 +188,7 @@
   .card-content.noimg{padding-top:16px;}
   .card-tags{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex:none;}
   .card-tags .topic-chip2{font-size:.63rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:20px;}
+  .card-tags .top2{font-family:var(--mono);font-size:.58rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);}
   .card-tags .kind2{font-family:var(--mono);font-size:.58rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);}
 
   .scroll-wrap{position:relative;flex:1;min-height:64px;}
@@ -932,7 +933,7 @@
     var tc=srcColorOf(a);
     var tagrow='<div class="card-tags">'+
           '<span class="topic-chip2" style="color:'+tc+';background:color-mix(in srgb,'+tc+' 12%, transparent)">'+esc(topicOf(a))+'</span>'+
-          '<span class="kind2">'+esc(kindFor(a))+'</span>'+alsoTag(a)+'</div>';
+          '<span class="kind2">'+esc(kindFor(a))+'</span>'+(a.top?'<span class="top2">Top story</span>':'')+alsoTag(a)+'</div>';
     return ''+
       '<div class="tint read"></div><div class="tint skip"></div>'+
       '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
