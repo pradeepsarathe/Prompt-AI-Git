@@ -339,9 +339,32 @@ export function aiText(r) {
   else if (typeof r.response === 'string') t = r.response;
   else if (r.choices && r.choices[0]) {
     const c = r.choices[0];
-    t = (c.message && typeof c.message.content === 'string') ? c.message.content : (typeof c.text === 'string' ? c.text : '');
+    const m = c.message || {};
+    if (typeof m.content === 'string') t = m.content;
+    else if (Array.isArray(m.content)) t = m.content.map(p => (p && typeof p.text === 'string') ? p.text : '').join('');
+    else if (typeof c.text === 'string') t = c.text;
   }
   return t.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();
+}
+
+// Gemma 4 can "think" before it answers. With thinking on, the short word
+// limits we set are used up by the thinking and the answer comes back empty,
+// so it is switched off here; the limit is also sent under its newer name.
+function modelInput(model, input) {
+  if (!/gemma-4/.test(model)) return input;
+  const out = Object.assign({}, input, { chat_template_kwargs: { enable_thinking: false } });
+  if (input.max_tokens && !input.max_completion_tokens) out.max_completion_tokens = input.max_tokens;
+  return out;
+}
+
+// When an answer comes back empty, note its shape (never its text) so the
+// feed shows what the model sent instead.
+function emptyWhy(r) {
+  try {
+    const c = r && r.choices && r.choices[0];
+    if (!c) return 'empty answer (keys: ' + Object.keys(r || {}).join(',') + ')';
+    return 'empty answer (finish: ' + (c.finish_reason || '?') + '; message keys: ' + Object.keys(c.message || {}).join(',') + ')';
+  } catch (e) { return 'empty answer'; }
 }
 
 // One AI call with a fallback model. Returns the answer text, or '' on failure.
@@ -356,10 +379,10 @@ function aiNote(model, why) {
 export async function aiRun(env, input, ms) {
   for (const model of [AI_MODEL, AI_FALLBACK_MODEL]) {
     try {
-      const r = await withTimeout(env.AI.run(model, input), ms, null);
+      const r = await withTimeout(env.AI.run(model, modelInput(model, input)), ms, null);
       const t = aiText(r);
       if (t) { aiDiag.ok++; return t; }
-      aiNote(model, r == null ? 'no answer within ' + ms + ' ms' : 'empty answer');
+      aiNote(model, r == null ? 'no answer within ' + ms + ' ms' : emptyWhy(r));
     } catch (e) { aiNote(model, (e && e.message) || e); /* try the next model */ }
   }
   return '';
