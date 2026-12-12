@@ -14,7 +14,7 @@
 // Requires: STATS KV binding + an AI (Workers AI) binding named "AI".
 // ═══════════════════════════════════════════════════════════════════
 
-import { AI_MODEL, withTimeout } from '../lib/feedlib.js';
+import { AI_MODEL, aiRun } from '../lib/feedlib.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -60,14 +60,13 @@ export async function onRequest(context) {
 
   let out = null;
   try {
-    const r = await withTimeout(env.AI.run(AI_MODEL, {
+    out = await aiRun(env, {
       messages: [
         { role: 'system', content: 'Follow the user\'s instructions exactly and answer directly. No preamble, no restating the task, no mention of being an AI. If the instructions reference material that was not supplied, say so in one line instead of inventing it.' },
         { role: 'user', content: full },
       ],
       max_tokens: 900,
-    }), 25000, null);
-    out = r && (r.response || '').trim();
+    }, 25000);
   } catch (e) { out = null; }
 
   if (!out) return json({ offline: true, error: 'Generation failed or timed out — try a shorter input.' });

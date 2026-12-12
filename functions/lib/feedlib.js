@@ -319,7 +319,37 @@ export async function fetchPapers(cat, max) {
 }
 
 // ── Workers AI (R30) — graceful no-op when the AI binding is absent ─
-export const AI_MODEL = '@cf/meta/llama-3.1-8b-instruct';
+// Dec 2026: moved from Llama 3.1 8B (2024) to Gemma 4 26B, a current model on
+// the Workers AI free plan ($0.10 in / $0.30 out per million tokens). If it
+// errors or returns nothing, the call falls back to the faster Llama 3.1 8B.
+export const AI_MODEL = '@cf/google/gemma-4-26b-a4b-it';
+export const AI_FALLBACK_MODEL = '@cf/meta/llama-3.1-8b-instruct-fp8-fast';
+
+// Newer models answer in the OpenAI shape (choices[0].message.content); older
+// ones in { response }. Reasoning text, if any, is never shown to readers.
+export function aiText(r) {
+  if (!r) return '';
+  let t = '';
+  if (typeof r === 'string') t = r;
+  else if (typeof r.response === 'string') t = r.response;
+  else if (r.choices && r.choices[0]) {
+    const c = r.choices[0];
+    t = (c.message && typeof c.message.content === 'string') ? c.message.content : (typeof c.text === 'string' ? c.text : '');
+  }
+  return t.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/^[\s\S]*?<\/think>/i, '').trim();
+}
+
+// One AI call with a fallback model. Returns the answer text, or '' on failure.
+export async function aiRun(env, input, ms) {
+  for (const model of [AI_MODEL, AI_FALLBACK_MODEL]) {
+    try {
+      const r = await withTimeout(env.AI.run(model, input), ms, null);
+      const t = aiText(r);
+      if (t) return t;
+    } catch (e) { /* try the next model */ }
+  }
+  return '';
+}
 
 // Shared cache-key derivation (same hash /api/summarize uses).
 export async function urlHash(u) {
@@ -332,14 +362,14 @@ export async function aiSummary(env, stories, papers) {
   const heads = stories.slice(0, 12).map((s, i) => `${i + 1}. ${s.title}${s.desc ? ' — ' + s.desc.slice(0, 120) : ''}`).join('\n');
   const paper = papers && papers[0] ? `\nTop new paper: ${papers[0].title}` : '';
   try {
-    const r = await withTimeout(env.AI.run(AI_MODEL, {
+    const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Write tight, factual, jargon-light copy. Never invent facts not present in the headlines given.' },
         { role: 'user', content: `Here are today's top AI headlines:\n${heads}${paper}\n\nWrite "Today in 60 seconds": exactly 4 bullet points, each one sentence (max 22 words), covering the most important distinct developments. No preamble, no numbering — start each line with "• ".` },
       ],
       max_tokens: 320,
-    }), 15000, null);
-    const text = r && (r.response || '').trim();
+    }, 15000);
+    const text = text0;
     if (!text) return null;
     const bullets = text.split('\n').map(l => l.replace(/^[•\-\*\d.]+\s*/, '').trim()).filter(l => l.length > 15).slice(0, 4);
     if (!bullets.length) return null;
@@ -350,14 +380,14 @@ export async function aiSummary(env, stories, papers) {
 export async function aiExplain(env, title, abstract) {
   if (!env.AI) return null;
   try {
-    const r = await withTimeout(env.AI.run(AI_MODEL, {
+    const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You explain AI research papers to smart non-experts. Plain language, no hype, no invented details — if the abstract does not say something, do not claim it.' },
         { role: 'user', content: `Paper title: ${title}\nAbstract: ${(abstract || '').slice(0, 1500)}\n\nExplain in three short labelled parts:\nWhat it does: (1-2 sentences)\nWhy it matters: (1-2 sentences)\nIn plain English: (one everyday analogy, 1 sentence)` },
       ],
       max_tokens: 380,
-    }), 18000, null);
-    const text = r && (r.response || '').trim();
+    }, 18000);
+    const text = text0;
     return text || null;
   } catch (e) { return null; }
 }
@@ -365,14 +395,14 @@ export async function aiExplain(env, title, abstract) {
 export async function aiStorySummary(env, title, text) {
   if (!env.AI) return null;
   try {
-    const r = await withTimeout(env.AI.run(AI_MODEL, {
+    const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You write the in-depth summary for PromptAI, a daily AI briefing. Be factual and plain-spoken. Use ONLY the material given — if it is thin, summarize what is there as fully as possible; never invent specifics, numbers or quotes.' },
         { role: 'user', content: `Title: ${title}\nMaterial:\n${(text || '').slice(0, 7000)}\n\nWrite a thorough summary of about 350–450 words that lets the reader understand the story without leaving the page. Cover what happened, the key details and context, and why it matters. Use 2–4 short paragraphs separated by a blank line. No preamble, no bullet points, no "This article…" opener — start directly with the substance.` },
       ],
       max_tokens: 900,
-    }), 22000, null);
-    const out = r && (r.response || '').trim();
+    }, 22000);
+    const out = text0;
     if (!out || out.length < 60) return null;
     return out;
   } catch (e) { return null; }
@@ -383,14 +413,14 @@ export async function aiStorySummary(env, title, text) {
 export async function aiWhyItMatters(env, title, text) {
   if (!env.AI) return null;
   try {
-    const r = await withTimeout(env.AI.run(AI_MODEL, {
+    const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Flat, factual, jargon-light. No hype, no words like groundbreaking or revolutionary. Never claim anything the material does not say.' },
         { role: 'user', content: `Headline: ${title}\nMaterial: ${(text || '').slice(0, 1200)}\n\nWrite ONE sentence of at most 28 words on why this matters to someone who follows AI professionally — the consequence or the stake, not a restatement of the headline. No preamble, no "This matters because". If the material is too thin to say anything specific, reply with exactly: SKIP` },
       ],
       max_tokens: 90,
-    }), 14000, null);
-    let out = r && (r.response || '').trim();
+    }, 14000);
+    let out = text0;
     if (!out) return null;
     out = out.split('\n')[0].replace(/^["'\u201c]|["'\u201d]$/g, '').trim();
     if (/^skip\b/i.test(out)) return null;
