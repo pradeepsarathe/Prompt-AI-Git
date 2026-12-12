@@ -13,12 +13,28 @@
   try { curLang = localStorage.getItem('pai_lang') || 'en'; } catch (e) {}
   var origMap = new WeakMap();   // textNode -> original English string
   var cache = {};                // lang -> { original: translated }
+  // Strings whose translation failed (network error, blocked, empty answer).
+  // Kept for this visit only, never saved, so a bad connection can't leave a
+  // story stuck in English. Retried after FAIL_RETRY_MS.
+  var failed = {};               // lang -> { original: time of failure }
+  var FAIL_RETRY_MS = 60000;
+  function markFail(lang, o) { (failed[lang] = failed[lang] || {})[o] = Date.now(); }
+  function recentlyFailed(lang, o) { var f = failed[lang]; return !!(f && f[o] && Date.now() - f[o] < FAIL_RETRY_MS); }
+  function good(t) { return typeof t === 'string' && t.trim().length > 0; }
   var observer = null, busy = false;
 
   function loadCache(lang) {
     if (cache[lang]) return cache[lang];
     try { cache[lang] = JSON.parse(localStorage.getItem('pai_tr_' + lang) || '{}'); } catch (e) { cache[lang] = {}; }
-    return cache[lang];
+    // Clean entries saved by older versions when a translation failed: an
+    // empty value, or a whole sentence "translated" to itself in English.
+    var c = cache[lang], dropped = false;
+    if (lang !== 'en') Object.keys(c).forEach(function (k) {
+      var v = c[k];
+      if (!good(v) || (v === k && k.length > 40)) { delete c[k]; dropped = true; }
+    });
+    if (dropped) saveCache(lang);
+    return c;
   }
   function saveCache(lang) { try { localStorage.setItem('pai_tr_' + lang, JSON.stringify(cache[lang])); } catch (e) {} }
 
@@ -52,25 +68,31 @@
       .then(function (j) {
         var translated = (j[0] || []).map(function (x) { return x[0]; }).join('');
         var parts = translated.split('\n');
-        if (parts.length === group.length) { group.forEach(function (o, i) { c[o] = parts[i]; }); return; }
+        if (parts.length === group.length) {
+          group.forEach(function (o, i) { if (good(parts[i])) c[o] = parts[i]; else markFail(lang, o); });
+          return;
+        }
         // counts mismatch → translate each individually
         return group.reduce(function (chain, o) {
           return chain.then(function () {
             if (o in c) return;
             return fetch(ENDPOINT + lang + '&q=' + encodeURIComponent(o))
               .then(function (r) { return r.json(); })
-              .then(function (jj) { c[o] = (jj[0] || []).map(function (x) { return x[0]; }).join(''); })
-              .catch(function () { c[o] = o; });
+              .then(function (jj) {
+                var t = (jj[0] || []).map(function (x) { return x[0]; }).join('');
+                if (good(t)) c[o] = t; else markFail(lang, o);
+              })
+              .catch(function () { markFail(lang, o); });
           });
         }, Promise.resolve());
       })
-      .catch(function () { group.forEach(function (o) { if (!(o in c)) c[o] = o; }); });
+      .catch(function () { group.forEach(function (o) { if (!(o in c)) markFail(lang, o); }); });
   }
 
   function translateStrings(strings, lang) {
     var c = loadCache(lang);
     var seen = {}, need = [];
-    strings.forEach(function (s) { if (!(s in c) && !seen[s]) { seen[s] = 1; need.push(s); } });
+    strings.forEach(function (s) { if (!(s in c) && !seen[s] && !recentlyFailed(lang, s)) { seen[s] = 1; need.push(s); } });
     if (!need.length) return Promise.resolve(c);
     var chunks = [], cur = [], len = 0;
     need.forEach(function (s) {
@@ -104,8 +126,8 @@
     nodes.forEach(function (n) {
       var o = origMap.get(n); if (o === undefined) { o = n.nodeValue; origMap.set(n, o); }
       var key = o.trim(), tr = c[key];
-      if (tr !== undefined) { if (tr !== key) n.nodeValue = o.replace(key, tr); }
-      else miss.push(n);
+      if (good(tr)) { if (tr !== key) n.nodeValue = o.replace(key, tr); }
+      else if (!recentlyFailed(lang, key)) miss.push(n);
     });
     return miss;
   }
