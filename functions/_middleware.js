@@ -14,10 +14,38 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { readFeedPayload, esc } from './lib/feedlib.js';
+import { SRC_META } from './lib/sources.js';
+
+// Internal working files that live in the repo but are not part of the site
+// (notes, reviews, uploads, screenshots). They stay in the repo; visitors and
+// search engines get the normal 404 page instead.
+const PUBLIC_TXT = new Set(['/llms.txt', '/robots.txt']);
+function isInternalPath(pathname) {
+  let p = pathname;
+  try { p = decodeURIComponent(pathname); } catch (e) {}
+  p = p.toLowerCase();
+  if (p.startsWith('/uploads/') || p === '/uploads' || p.startsWith('/screenshots/') || p === '/screenshots') return true;
+  if (p.startsWith('/promptai full platform review')) return true;
+  if (p === '/wrangler.jsonc' || p === '/wrangler.json' || p === '/wrangler.toml') return true;
+  const top = p.lastIndexOf('/') === 0;           // file in the site root
+  if (top && /\.(md|diff)$/.test(p)) return true;
+  if (top && p.endsWith('.txt') && !PUBLIC_TXT.has(p)) return true;
+  return false;
+}
+async function notFound(env, request) {
+  let body = '<!doctype html><title>Not found</title><h1>Page not found</h1><p><a href="/">Go to PromptAI</a></p>';
+  try {
+    const r = await env.ASSETS.fetch(new URL('/404.html', request.url));
+    if (r.ok) body = await r.text();
+  } catch (e) {}
+  return new Response(body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } });
+}
 
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
+
+  if (isInternalPath(url.pathname)) return notFound(env, request);
 
   if ((url.pathname !== '/' && url.pathname !== '/index.html' && url.pathname !== '/home.html') || request.method !== 'GET') {
     return next();
@@ -47,7 +75,7 @@ export async function onRequest(context) {
   </div>` : ''}
   <h2>Top AI stories right now</h2>
   <ul class="ssr-headlines">
-    ${payload.news.slice(0, 12).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>${s.src ? ` <span>(${esc(s.src)})</span>` : ''}</li>`).join('\n    ')}
+    ${payload.news.slice(0, 12).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>${s.src ? ` <span>(${esc((SRC_META[s.src] && SRC_META[s.src].label) || s.src)})</span>` : ''}</li>`).join('\n    ')}
   </ul>
   ${payload.papers && payload.papers[0] ? `<h2>Latest research</h2>
   <ul class="ssr-headlines">

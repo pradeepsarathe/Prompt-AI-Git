@@ -13,7 +13,7 @@
 // keep latency sane).
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, readFeedPayload, mergeIntoArchive, FEEDS_KEY, FEEDS_TTL_MS, attachWhy } from '../lib/feedlib.js';
+import { buildFeedPayload, readFeedPayload, mergeIntoArchive, FEEDS_KEY, FEEDS_TTL_MS, attachWhyTopics } from '../lib/feedlib.js';
 
 const json = (obj, status = 200, extra) =>
   new Response(JSON.stringify(obj), {
@@ -40,9 +40,9 @@ async function refreshInBackground(env) {
         if (prev && prev.summary) payload.summary = prev.summary;
         if (prev && prev.meta && prev.meta.subscribers != null) payload.meta.subscribers = prev.meta.subscribers;
       }
-      // Cached whys cost KV reads only; 3 fresh keeps a late cron from
+      // Cached whys cost KV reads only; one batch keeps a late cron from
       // leaving the deck without them.
-      await attachWhy(env, kv, payload, 3);
+      await attachWhyTopics(env, kv, payload, 1);
       await kv.put(FEEDS_KEY, JSON.stringify(payload));
       await mergeIntoArchive(kv, payload);
     }

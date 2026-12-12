@@ -14,6 +14,9 @@ const BLURBS = {
   Research: 'Benchmarks, datasets, training techniques and the papers pushing the state of the art.',
   Tools:    'New AI products, APIs, SDKs and platform launches worth knowing about.',
   LLMs:     'Large language models — GPT, Claude, Gemini, Llama, open weights, prompting and RAG.',
+  Business: 'The money side of AI: funding, deals, pricing, jobs and company moves.',
+  Security: 'AI and cyber security: attacks, vulnerabilities, scams and how AI is used to defend.',
+  Science:  'AI in health, medicine, climate and the sciences.',
 };
 
 export async function onRequest(context) {

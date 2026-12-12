@@ -94,18 +94,29 @@
     return '';
   }
   const TOPIC_RULES = [
-    ['Agents',   /\b(agent|agentic|autonomous|tool[- ]?use|multi[- ]?agent|orchestrat)\b/i],
-    ['Vision',   /\b(vision|image generation|video|diffusion|midjourney|dall[- ]?e|stable diffusion|multimodal|segmentation)\b/i],
-    ['Robotics', /\b(robot|robotics|embodied|drone|self[- ]?driving|autonomous vehicle|manipulation)\b/i],
-    ['Policy',   /\b(regulat|policy|governance|alignment|ai safety|ethic|copyright|lawsuit|\bban\b|eu ai act)\b/i],
-    ['Research', /\b(benchmark|arxiv|\bstudy\b|researchers?|state[- ]of[- ]the[- ]art|\bsota\b|fine[- ]?tun|pre[- ]?train|dataset)\b/i],
-    ['Tools',    /\b(launch|release|\bapi\b|\bsdk\b|platform|plugin|available now|now available|rolls out)\b/i],
-    ['LLMs',     /\b(llm|gpt|claude|gemini|llama|mistral|language model|chatbot|prompt|context window|\brag\b)\b/i],
+    // Order matters: the first rule that matches wins. Policy sits above
+    // Security so "security clearances" stories read as policy.
+    ['Policy',   /\b(regulat\w*|polic(?:y|ies)|governance|lawmakers?|senat(?:e|or)s?|congress\w*|government\w*|officials|courts?|judges?|lawsuits?|sues?|sued|copyright|bans?|banned|eu ai act|ai office|nationali[sz]\w*|elections?|deepfakes?|watermark\w*|c2pa|synthid|safety|safeguards?|harmful|harm|ethic\w*|alignment|white house|antitrust)\b/i],
+    ['Security', /\b(security|cyber\w*|vulnerabilit\w*|exploits?|malware|backdoors?|hack(?:s|ers?|ed|ing)?|phishing|encryption|jailbreaks?|prompt injection|breach\w*|ransomware|appsec)\b/i],
+    ['Business', /\b(funding|raises|raised|valuation|revenue|profits?|earnings|acquir\w*|acquisition|mergers?|ipo|investors?|investments?|layoffs?|startups?|shuts? down|partners?|partnership|deal|market share|economy|pricing|price cut)\b|\$\d/i],
+    ['Robotics', /\b(robots?|robotics|robotic|embodied|drones?|self[- ]?driving|autonomous vehicles?|humanoids?|manipulation)\b/i],
+    ['Science',  /\b(health\w*|medical|medicine|clinic\w*|patients?|diseases?|drugs?|molecul\w*|proteins?|biolog\w*|genom\w*|climate|weather|floods?|cryo-?em|chemistry|physics|bioscience|diagnos\w*|screenings?|antidepressants?|medgemma)\b/i],
+    ['Agents',   /\b(agents?|agentic|autonomous|tool[- ]?use|multi[- ]?agent|orchestrat\w*|computer use|swarms?)\b/i],
+    ['LLMs',     /\b(llms?|gpt[\w.-]*|claude|gemini|gemma|llama|mistral|qwen|deepseek|grok|chatgpt|copilot|language models?|base models?|open[- ]weights?|open[- ]source models?|open models?|foundation models?|reasoning models?|small models?|frontier models?|chatbots?|prompts?|prompting|context windows?|rag|transformers?|post[- ]training|nemotron|olmo)\b/i],
+    ['Vision',   /\b(vision|images?|video|diffusion|midjourney|dall[- ]?e|multimodal|segmentation|speech|text[- ]to[- ]speech|tts|transcri\w*|voice|audio|satellites?)\b/i],
+    ['Research', /\b(benchmarks?|arxiv|study|studies|researchers?|research|papers?|state[- ]of[- ]the[- ]art|sota|fine[- ]?tun\w*|pre[- ]?train\w*|datasets?|neurips|icml|iclr|corl|techniques?|algorithms?|unlearn\w*|training|deep[- ]learning|forecast\w*|experiment\w*)\b/i],
+    ['Tools',    /\b(launch\w*|releases?|released|api|sdk|platform|plugins?|apps?|available|rolls? out|updates?|features?|cli|open[- ]sources?|now lets|introduc\w*|announc\w*|tools?|deploy\w*|productivity software)\b/i],
   ];
-  function classifyTopic(title, desc) {
-    const text = title + ' ' + (desc || '');
+  function topicMatch(text) {
     for (const [name, re] of TOPIC_RULES) { if (re.test(text)) return name; }
-    return 'General';
+    return '';
+  }
+  // The headline decides first; the blurb is only used when the headline says
+  // nothing (a word in passing in the blurb used to mislabel many stories).
+  function classifyTopic(title, desc) {
+    const t = title || '';
+    const d = (desc || '').replace(/<[^>]+>/g, ' ');
+    return topicMatch(t) || topicMatch(t + ' ' + d) || 'General';
   }
   const AI_RELEVANCE = /\b(AI|A\.I\.|artificial intelligence|machine learning|\bML\b|LLM|GPT|chatbot|deep learning|neural|openai|anthropic|claude|gemini|llama|mistral|robotics|automation|transformer|diffusion|agent|RAG|model|inference|fine[- ]?tun|dataset|benchmark|nvidia|deepmind)\b/i;
   const SPAM_NEG = /\b(casino|coupon|horoscope|betting|airdrop|forex|essay writing service|buy now|discount code|porn|viagra)\b/i;

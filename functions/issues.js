@@ -29,7 +29,7 @@ export async function onRequest(context) {
     <h1>Briefing issues</h1>
     <p class="lede">Every PromptAI daily briefing, archived. The same thing subscribers get by email — the top story, the headlines, and one new paper.</p>
     <div class="topics">
-      ${['LLMs', 'Agents', 'Vision', 'Robotics', 'Policy', 'Research', 'Tools'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
+      ${['LLMs', 'Agents', 'Business', 'Tools', 'Policy', 'Security', 'Science', 'Research', 'Vision', 'Robotics'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
     </div>
     ${days.length
       ? `<ul class="issue-list">${days.map(d => `<li><span class="d">${d}</span><a href="/issue/${d}">AI Briefing — ${prettyDate(d)}</a></li>`).join('')}</ul>`

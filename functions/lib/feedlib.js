@@ -73,22 +73,36 @@ export function firstImgIn(html) {
 
 // ── topic classification + relevance (mirrors the old client rules) ─
 const TOPIC_RULES = [
-  ['Agents',   /\b(agent|agentic|autonomous|tool[- ]?use|multi[- ]?agent|orchestrat)\b/i],
-  ['Vision',   /\b(vision|image generation|video|diffusion|midjourney|dall[- ]?e|stable diffusion|multimodal|segmentation)\b/i],
-  ['Robotics', /\b(robot|robotics|embodied|drone|self[- ]?driving|autonomous vehicle|manipulation)\b/i],
-  ['Policy',   /\b(regulat|policy|governance|alignment|ai safety|ethic|copyright|lawsuit|\bban\b|eu ai act)\b/i],
-  ['Research', /\b(benchmark|arxiv|\bstudy\b|researchers?|state[- ]of[- ]the[- ]art|\bsota\b|fine[- ]?tun|pre[- ]?train|dataset)\b/i],
-  ['Tools',    /\b(launch|release|\bapi\b|\bsdk\b|platform|plugin|available now|now available|rolls out)\b/i],
-  ['LLMs',     /\b(llm|gpt|claude|gemini|llama|mistral|language model|chatbot|prompt|context window|\brag\b)\b/i],
+  // Order matters: the first rule that matches wins. Policy sits above
+  // Security so "security clearances" stories read as policy.
+  ['Policy',   /\b(regulat\w*|polic(?:y|ies)|governance|lawmakers?|senat(?:e|or)s?|congress\w*|government\w*|officials|courts?|judges?|lawsuits?|sues?|sued|copyright|bans?|banned|eu ai act|ai office|nationali[sz]\w*|elections?|deepfakes?|watermark\w*|c2pa|synthid|safety|safeguards?|harmful|harm|ethic\w*|alignment|white house|antitrust)\b/i],
+  ['Security', /\b(security|cyber\w*|vulnerabilit\w*|exploits?|malware|backdoors?|hack(?:s|ers?|ed|ing)?|phishing|encryption|jailbreaks?|prompt injection|breach\w*|ransomware|appsec)\b/i],
+  ['Business', /\b(funding|raises|raised|valuation|revenue|profits?|earnings|acquir\w*|acquisition|mergers?|ipo|investors?|investments?|layoffs?|startups?|shuts? down|partners?|partnership|deal|market share|economy|pricing|price cut)\b|\$\d/i],
+  ['Robotics', /\b(robots?|robotics|robotic|embodied|drones?|self[- ]?driving|autonomous vehicles?|humanoids?|manipulation)\b/i],
+  ['Science',  /\b(health\w*|medical|medicine|clinic\w*|patients?|diseases?|drugs?|molecul\w*|proteins?|biolog\w*|genom\w*|climate|weather|floods?|cryo-?em|chemistry|physics|bioscience|diagnos\w*|screenings?|antidepressants?|medgemma)\b/i],
+  ['Agents',   /\b(agents?|agentic|autonomous|tool[- ]?use|multi[- ]?agent|orchestrat\w*|computer use|swarms?)\b/i],
+  ['LLMs',     /\b(llms?|gpt[\w.-]*|claude|gemini|gemma|llama|mistral|qwen|deepseek|grok|chatgpt|copilot|language models?|base models?|open[- ]weights?|open[- ]source models?|open models?|foundation models?|reasoning models?|small models?|frontier models?|chatbots?|prompts?|prompting|context windows?|rag|transformers?|post[- ]training|nemotron|olmo)\b/i],
+  ['Vision',   /\b(vision|images?|video|diffusion|midjourney|dall[- ]?e|multimodal|segmentation|speech|text[- ]to[- ]speech|tts|transcri\w*|voice|audio|satellites?)\b/i],
+  ['Research', /\b(benchmarks?|arxiv|study|studies|researchers?|research|papers?|state[- ]of[- ]the[- ]art|sota|fine[- ]?tun\w*|pre[- ]?train\w*|datasets?|neurips|icml|iclr|corl|techniques?|algorithms?|unlearn\w*|training|deep[- ]learning|forecast\w*|experiment\w*)\b/i],
+  ['Tools',    /\b(launch\w*|releases?|released|api|sdk|platform|plugins?|apps?|available|rolls? out|updates?|features?|cli|open[- ]sources?|now lets|introduc\w*|announc\w*|tools?|deploy\w*|productivity software)\b/i],
 ];
-export function classifyTopic(title, desc) {
-  const text = title + ' ' + (desc || '');
+function topicMatch(text) {
   for (const [name, re] of TOPIC_RULES) { if (re.test(text)) return name; }
-  return 'General';
+  return '';
 }
+// The headline decides first; the blurb is only used when the headline says
+// nothing (a word in passing in the blurb used to mislabel many stories).
+export function classifyTopic(title, desc) {
+  const t = title || '';
+  const d = (desc || '').replace(/<[^>]+>/g, ' ');
+  return topicMatch(t) || topicMatch(t + ' ' + d) || 'General';
+}
+// Topics a story can carry (AI tagging is checked against this list).
+export const TOPICS = ['LLMs', 'Agents', 'Business', 'Policy', 'Security', 'Science', 'Vision', 'Robotics', 'Research', 'Tools'];
 export const TOPIC_SLUGS = {
   agents: 'Agents', vision: 'Vision', robotics: 'Robotics', policy: 'Policy',
   research: 'Research', tools: 'Tools', llms: 'LLMs',
+  business: 'Business', security: 'Security', science: 'Science',
 };
 
 const AI_RELEVANCE = /\b(AI|A\.I\.|artificial intelligence|machine learning|\bML\b|LLM|GPT|chatbot|deep learning|neural|openai|anthropic|claude|gemini|llama|mistral|robotics|automation|transformer|diffusion|agent|RAG|model|inference|fine[- ]?tun|dataset|benchmark|nvidia|deepmind)\b/i;
@@ -166,7 +180,7 @@ export function parseFeed(xml, take) {
       if (lm) link = lm[1];
     }
     const descRaw = tagText(block, 'description') || tagText(block, 'summary') || tagText(block, 'content');
-    const desc = truncate(decodeEntities(descRaw), 220);
+    const desc = truncate(decodeEntities(descRaw).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(), 220);
     const img = pickImage(block);
     const dt = tagText(block, 'pubDate') || tagText(block, 'published') || tagText(block, 'updated') || tagText(block, 'dc:date');
     const cats = [];
@@ -548,6 +562,82 @@ export async function attachWhy(env, kv, payload, cap) {
     try { await kv.put(key, why, { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
   }
   return { made, reused };
+}
+
+// ── why lines + topics in batches (Dec 2026) ─────────────────────────
+// One AI call writes the "why it matters" line AND picks the topic for up to
+// 10 stories, so a refresh needs 1–2 calls instead of one per story (the free
+// plan allows 50 outbound calls per run). Results are kept in ONE KV entry
+// (one write per run at most) so the free daily write budget is not used up.
+const WT_KEY = 'wt3map';
+const TOPIC_HELP = 'LLMs (language models, chatbots, model releases), Agents (AI that takes actions or runs tasks), Business (funding, deals, pricing, jobs, company moves), Tools (new apps, features, product launches), Policy (laws, governments, courts, safety rules, copyright), Security (attacks, hacking, vulnerabilities, scams), Science (health, medicine, climate, biology, physics), Research (studies, papers, benchmarks, training methods), Vision (images, video, speech, audio), Robotics (robots, drones, self-driving)';
+export async function aiWhyAndTopics(env, items) {
+  if (!env.AI || !items.length) return [];
+  const list = items.map((s, i) => `${i + 1}. ${s.title}\n   ${(s.desc || '').replace(/\s+/g, ' ').slice(0, 320)}`).join('\n');
+  try {
+    const out = await aiRun(env, {
+      messages: [
+        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing read by working professionals, not only researchers. Flat, factual, plain words. No hype. Never claim anything the material does not say.' },
+        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nWHY: one sentence of at most 28 words on what this changes for people who use or follow AI at work: who is affected and how (cost, speed, access, risk, jobs, rules, competition). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer. If the material is too thin to say anything specific, write SKIP as the WHY.\nNo other text.` },
+      ],
+      max_tokens: 760,
+    }, 25000);
+    const res = [];
+    for (const line of (out || '').split('\n')) {
+      const m = line.replace(/^[\s*\-•]+/, '').match(/^(\d{1,2})\s*[.):|]?\s*\|?\s*([A-Za-z]+)\s*\|\s*(.+)$/);
+      if (!m) continue;
+      const i = +m[1] - 1;
+      if (i < 0 || i >= items.length || res[i]) continue;
+      const topic = TOPICS.find(t => t.toLowerCase() === m[2].toLowerCase()) || null;
+      let why = m[3].replace(/^["'“]|["'”]$/g, '').trim();
+      const words = why.split(/\s+/).filter(Boolean);
+      if (/^skip\b/i.test(why) || words.length < 6 || words.length > 42 || !whyIsUseful(items[i].title, why)) why = '';
+      res[i] = { why, topic };
+    }
+    return res;
+  } catch (e) { return []; }
+}
+
+export async function attachWhyTopics(env, kv, payload, maxCalls) {
+  const list = (payload.news || []).slice(0, 20).filter(s => s && s.url && s.title);
+  const now = Date.now();
+  let map = {};
+  try { map = JSON.parse(await kv.get(WT_KEY) || '{}') || {}; } catch (e) { map = {}; }
+  let changed = false, made = 0, reused = 0, calls = 0, tagged = 0;
+  const pending = [];
+  for (const s of list) {
+    s._h = await urlHash(s.url);
+    const hit = map[s._h];
+    if (hit && hit.x > now) {
+      if (hit.w) { s.why = hit.w; reused++; }
+      if (hit.t) { s.topic = hit.t; tagged++; }
+      continue;
+    }
+    // Lines made by the older one-story-per-call version are still good.
+    try { const old = await kv.get('why2:' + s._h); if (old) s.why = old; } catch (e) {}
+    if ((s.desc || '').length >= 60 || s.why) pending.push(s);
+  }
+  for (let i = 0; i < pending.length && calls < (maxCalls || 0) && env.AI; i += 10) {
+    const batch = pending.slice(i, i + 10);
+    const res = await aiWhyAndTopics(env, batch);
+    calls++;
+    batch.forEach((s, j) => {
+      const r = res[j] || {};
+      const w = s.why || r.why || '';
+      if (!s.why && r.why) { s.why = r.why; made++; }
+      if (r.topic) { s.topic = r.topic; tagged++; }
+      // A story with no usable line is asked again in 6 hours, not every run.
+      map[s._h] = { w, t: r.topic || '', x: now + (w ? 30 * 864e5 : 6 * 36e5) };
+      changed = true;
+    });
+  }
+  list.forEach(s => { delete s._h; });
+  // Prune: drop expired entries, keep the newest 400.
+  const keys = Object.keys(map);
+  const live = keys.filter(k => map[k] && map[k].x > now).sort((a, b) => map[b].x - map[a].x).slice(0, 400);
+  if (live.length !== keys.length) { changed = true; const m2 = {}; live.forEach(k => { m2[k] = map[k]; }); map = m2; }
+  if (changed) { try { await kv.put(WT_KEY, JSON.stringify(map), { expirationTtl: 30 * 86400 }); } catch (e) {} }
+  return { made, reused, calls, tagged };
 }
 
 // ── story clustering (R44) ──────────────────────────────────────────

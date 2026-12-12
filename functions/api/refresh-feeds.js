@@ -17,7 +17,7 @@
 //   5. Snapshots today's briefing → /issue/<YYYY-MM-DD> pages (R21/R39)
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary, attachWhy, aiDiag } from '../lib/feedlib.js';
+import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary, attachWhyTopics, aiDiag } from '../lib/feedlib.js';
 
 // Same cache key derivation as /api/summarize — pre-warmed entries are hits there.
 async function urlHash(u) {
@@ -70,8 +70,8 @@ export async function onRequest(context) {
     }
 
     // "Why it matters" for the top stories — generated HERE, not per reader,
-    // so it costs nothing at read time (8 fresh per tick, then cached 30 days).
-    const why = await attachWhy(env, env.STATS, payload, 8);
+    // so it costs nothing at read time (one AI call per 10 new stories, max 2 per tick).
+    const why = await attachWhyTopics(env, env.STATS, payload, 2);
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));

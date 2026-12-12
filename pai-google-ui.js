@@ -347,7 +347,7 @@
   }
   function newsTopics() {
     const counts = {}; _news.forEach(s => { const t = s.topic || 'General'; if (t !== 'General') counts[t] = (counts[t] || 0) + 1; });
-    const order = ['LLMs','Agents','Vision','Robotics','Research','Tools','Policy'];
+    const order = ['LLMs','Agents','Business','Tools','Policy','Security','Science','Research','Vision','Robotics'];
     return ['All', ...order.filter(t => counts[t])];
   }
   function renderNews() {
@@ -1143,7 +1143,7 @@
   // ── FIRST-RUN INTEREST PICKER (review #5/#10) ─────────
   // Shown once. Seeds "For you" instantly so new readers don't face a cold,
   // un-personalised feed. Choices persist in localStorage ('pai_interests').
-  const ONB_TOPICS = ['LLMs', 'Agents', 'Vision', 'Robotics', 'Research', 'Tools', 'Policy'];
+  const ONB_TOPICS = ['LLMs', 'Agents', 'Business', 'Tools', 'Policy', 'Security', 'Science', 'Research', 'Vision', 'Robotics'];
   let _onbSel = [];
   function paiMaybeOnboard() {
     let done = false, has = false;
