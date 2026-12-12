@@ -47,11 +47,13 @@ export const SRC_META = {
 // kind: 'news' | 'blog'
 // digest: include in the email briefing
 // web:    include in the site's live feed (/api/feeds)
+// strict: general tech outlets. A story must be plainly about AI: an AI term
+//         in the headline, or at least two in the summary (see isAiStory).
 export const FEEDS = [
   // News
   { url: 'https://techcrunch.com/category/artificial-intelligence/feed/', src: 'tc',           kind: 'news', web: true,  digest: true  },
-  { url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', src: 'verge',    kind: 'news', web: true,  digest: true  },
-  { url: 'https://feeds.arstechnica.com/arstechnica/technology-lab',     src: 'ars',          kind: 'news', web: true,  digest: true  },
+  { url: 'https://www.theverge.com/rss/ai-artificial-intelligence/index.xml', src: 'verge',    kind: 'news', web: true,  digest: true, strict: true },
+  { url: 'https://feeds.arstechnica.com/arstechnica/technology-lab',     src: 'ars',          kind: 'news', web: true,  digest: true, strict: true },
   { url: 'https://openai.com/news/rss.xml',                              src: 'openai',       kind: 'news', web: true,  digest: false },
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'news', web: true,  digest: false },
   { url: 'https://www.marktechpost.com/feed/',                           src: 'marktechpost', kind: 'news', web: true,  digest: false },
@@ -102,6 +104,8 @@ export const PAPER_CAT_MAP = {
 
 // Digest (email) selections, derived — no more separate drifting lists.
 export const DIGEST_NEWS_FEEDS  = FEEDS.filter(f => f.kind === 'news' && f.digest).map(f => f.url);
+// Feeds whose stories must pass isAiStory() before they reach the site or the email.
+export const STRICT_FEED_URLS = new Set(FEEDS.filter(f => f.strict).map(f => f.url));
 export const DIGEST_BLOG_FEEDS  = FEEDS.filter(f => f.kind === 'blog' && f.digest).map(f => f.url);
 export const DIGEST_PAPER_FEEDS = ['https://rss.arxiv.org/rss/cs.AI', 'https://rss.arxiv.org/rss/cs.LG'];
 

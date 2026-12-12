@@ -92,6 +92,15 @@ export const TOPIC_SLUGS = {
 };
 
 const AI_RELEVANCE = /\b(AI|A\.I\.|artificial intelligence|machine learning|\bML\b|LLM|GPT|chatbot|deep learning|neural|openai|anthropic|claude|gemini|llama|mistral|robotics|automation|transformer|diffusion|agent|RAG|model|inference|fine[- ]?tun|dataset|benchmark|nvidia|deepmind)\b/i;
+// Stricter check for general tech outlets (The Verge, Ars Technica): their AI
+// sections still carry gadget, privacy and business stories that only mention
+// AI in passing. Words like "model", "agent" or "automation" don't count here.
+const AI_STRONG = /\b(AI|A\.I\.|artificial intelligence|machine learning|LLMs?|GPT|ChatGPT|chatbots?|deep learning|neural networks?|generative|OpenAI|Anthropic|Claude|Gemini|Copilot|Llama|Mistral|DeepMind|Nvidia|Grok|xAI)\b/;
+export function isAiStory(title, desc) {
+  if (AI_STRONG.test(title || '')) return true;
+  const hits = ((desc || '').match(new RegExp(AI_STRONG.source, 'g')) || []).length;
+  return hits >= 2;
+}
 const SPAM_NEG = /\b(casino|coupon|horoscope|betting|airdrop|forex|essay writing service|buy now|discount code|porn|viagra)\b/i;
 
 function passesQuality(title, desc) {
@@ -275,8 +284,10 @@ async function fetchKindStories(feeds, perFeed, requireRelevance) {
   settled.forEach((s, idx) => {
     if (s.status !== 'fulfilled') return;
     const src = feeds[idx].src;
+    const strict = !!feeds[idx].strict;
     s.value.forEach(i => {
       if (!passesQuality(i.title, i.desc)) return;
+      if (strict && !isAiStory(i.title, i.desc)) return;
       if (isNotNews(i.title, i.desc)) return;
       if (requireRelevance && !AI_RELEVANCE.test(i.title) && !AI_RELEVANCE.test(i.desc || '')) return;
       out.push(toStory(i, src));

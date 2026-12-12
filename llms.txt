@@ -8,7 +8,7 @@ All content may be quoted and cited with a link back to the source page. Every U
 - [Today's AI briefing](https://promptai.in/): today's most important AI story, top headlines, and the day's must-read research paper — updated daily
 - [Issue archive](https://promptai.in/issues): every past daily briefing, at https://promptai.in/issue/YYYY-MM-DD
 - [Prompt library](https://promptai.in/prompts.html): 55 tested, copy-ready AI prompts for Claude, ChatGPT and Gemini — each with its own page below
-- [Hindi prompts / AI प्रॉम्प्ट हिंदी में](https://promptai.in/prompts-hindi.html): 10 ready-to-use AI prompts written fully in Hindi — email, interview prep, English practice, kids’ homework, small-business posts, formal letters
+- [Hindi prompts / AI प्रॉम्प्ट हिंदी में](https://promptai.in/prompts-hindi.html): 15 ready-to-use AI prompts written fully in Hindi — email, interview prep, English practice, kids’ homework, small-business posts, formal letters
 - [Learn AI](https://promptai.in/education.html): a plain-English course on AI fundamentals — tokens, context windows, hallucinations, prompting, agents
 - [Topic hubs](https://promptai.in/topic/llms): curated news by topic — llms, agents, vision, robotics, policy, research, tools (at /topic/<name>)
 - [Archive](https://promptai.in/archive.html): full searchable archive of curated stories
@@ -108,6 +108,11 @@ Each page contains the full prompt text (free to copy), what it's for, and how t
 - [What is a reasoning model?](https://promptai.in/glossary/reasoning-model): A reasoning model is an LLM trained to work through a problem step by step before it gives a final answer, spending extra time and tokens “thinking” first.
 - [What is a diffusion model?](https://promptai.in/glossary/diffusion-model): A diffusion model creates something by starting from noise and cleaning it up over several steps, instead of building it piece by piece in order.
 - [What is speculative decoding?](https://promptai.in/glossary/speculative-decoding): Speculative decoding speeds up an LLM by quickly drafting several next tokens and having the main model check them all in one step, keeping the ones it agrees with.
+- [What is MCP (Model Context Protocol)?](https://promptai.in/glossary/mcp): MCP (Model Context Protocol) is an open standard that lets an AI assistant connect to outside tools and data, such as files, a calendar or a database, through one common kind of plug.
+- [What is quantization?](https://promptai.in/glossary/quantization): Quantization shrinks an AI model by storing its numbers with less precision, for example 4 bits instead of 16, so it needs less memory and runs faster, usually with a small loss in quality.
+- [What is distillation?](https://promptai.in/glossary/distillation): Distillation trains a smaller “student” model to copy the answers of a bigger “teacher” model, so you get much of the big model’s skill in a model that is cheaper and faster to run.
+- [What is RLHF?](https://promptai.in/glossary/rlhf): RLHF (reinforcement learning from human feedback) is a training step where people rate a model’s answers and the model is then tuned to give the kinds of answers people preferred.
+- [What is prompt injection?](https://promptai.in/glossary/prompt-injection): Prompt injection is an attack where someone hides instructions in text an AI will read, such as a web page or an email, to make it ignore its user and do what the attacker wants.
 
 ## Newsletter
 Free email briefing — daily or weekly — sign up at https://promptai.in/ (no spam, one-click unsubscribe).

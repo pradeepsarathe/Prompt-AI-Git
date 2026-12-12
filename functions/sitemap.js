@@ -23,6 +23,7 @@ const GLOSSARY_SLUGS = [
   'parameters', 'prompt-engineering', 'rag', 'temperature', 'token', 'transformer',
   'mixture-of-experts', 'open-weights', 'kv-cache',
   'reasoning-model', 'diffusion-model', 'speculative-decoding',
+  'mcp', 'quantization', 'distillation', 'rlhf', 'prompt-injection',
 ];
 
 export async function onRequest(context) {

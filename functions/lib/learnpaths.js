@@ -37,8 +37,8 @@ export const LEARN_PATHS = [
     plan: [
       { t: 'Ground the fundamentals', d: 'Andrew Ng\u2019s specialization covers supervised/unsupervised learning, neural nets and the vocabulary you\u2019ll use everywhere else.', label: 'ML Specialization', url: 'https://www.deeplearning.ai/courses/machine-learning-specialization/' },
       { t: 'Get hands-on fast', d: 'fast.ai\u2019s top-down, code-first deep learning course gets you building models early.', label: 'Practical Deep Learning', url: 'https://course.fast.ai/' },
-      { t: 'Learn transformers', d: 'The Hugging Face course teaches the library and the patterns behind nearly every modern NLP app.', label: 'Hugging Face NLP Course', url: 'https://huggingface.co/learn/nlp-course/chapter1/1' },
-      { t: 'Build the app stack', d: 'Compose LLMs with tools, memory and retrieval over a vector database.', label: 'LangChain', url: 'https://python.langchain.com/docs/introduction/' },
+      { t: 'Learn transformers', d: 'The Hugging Face course teaches the library and the patterns behind nearly every modern NLP app.', label: 'Hugging Face LLM Course', url: 'https://huggingface.co/learn/llm-course/chapter1/1' },
+      { t: 'Build the app stack', d: 'Compose LLMs with tools, memory and retrieval over a vector database.', label: 'LangChain', url: 'https://docs.langchain.com/oss/python/langchain/overview' },
       { t: 'Take it to production', d: 'Databricks\u2019 course covers fine-tuning, RAG, evaluation, deployment and monitoring end to end.', label: 'LLMs in Production', url: 'https://www.deeplearning.ai/courses/large-language-models-application-through-production/' },
     ],
   },

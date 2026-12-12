@@ -25,8 +25,8 @@
 //   Secret       CRON_SECRET        any long random string
 
 // ── feed sources — single shared module (R2) ────────────────────────
-import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS, SRC_META } from './lib/sources.js';
-import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb } from './lib/feedlib.js';
+import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS, SRC_META, STRICT_FEED_URLS } from './lib/sources.js';
+import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb, isAiStory } from './lib/feedlib.js';
 import { promptOfTheWeek } from './lib/promptpicks.js';
 
 export async function onRequest(context) {
@@ -231,7 +231,9 @@ async function fetchFeedItems(feed, take) {
   const items = await libFetchFeedItems(feed, take);
   // The digest templates expect { title, link, desc, img, src, date }.
   // Same pick rules as the site: no share-price stories, company notices or link-only blurbs.
-  return items.filter(i => !isNotNews(i.title, i.desc)).map(i => ({
+  // The Verge and Ars Technica must pass the stricter AI check (see sources.js).
+  const strict = STRICT_FEED_URLS.has(feed);
+  return items.filter(i => !isNotNews(i.title, i.desc) && (!strict || isAiStory(i.title, i.desc))).map(i => ({
     title: i.title, link: i.link,
     desc: truncate(cleanBlurb(i.desc), 160),
     img: i.img || '', date: i.date,
