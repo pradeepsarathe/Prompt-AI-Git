@@ -182,11 +182,9 @@
   .card-why{flex:none;font-size:.83rem;line-height:1.5;color:var(--text);background:color-mix(in srgb,var(--accent) 7%,var(--card));border:1px solid var(--accent-subtle);border-radius:12px;padding:9px 12px;margin-bottom:11px;}
   .card-why b{display:block;font-family:var(--mono);font-size:.57rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:3px;}
   .card-tags .also{font-family:var(--mono);font-size:.58rem;letter-spacing:.05em;text-transform:uppercase;color:var(--text-3);margin-left:auto;}
-  /* short/landscape viewports: the why panel must not eat the preview — clamp it */
-  @media (max-height:620px){
-    .card-why{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:.79rem;padding:7px 11px;margin-bottom:9px;}
-  }
-  @media (max-height:520px){.card-why{display:none;}}
+  /* "Why it matters" sits at the top of the scrolling text, so it scrolls up
+     with the story instead of staying fixed over it */
+  @media (max-height:620px){.card-why{font-size:.79rem;padding:7px 11px;margin-bottom:9px;}}
   .card-content.noimg{padding-top:16px;}
   .card-tags{display:flex;align-items:center;gap:9px;margin-bottom:12px;flex:none;}
   .card-tags .topic-chip2{font-size:.63rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:20px;}
@@ -827,7 +825,7 @@
         // translate the next card's text ahead of time (no English flash when it comes up)
         if(window.paiPrefetch){try{var _pt=document.createElement('div');_pt.innerHTML=previewHTML(a,150);paiPrefetch([_pt.textContent]);}catch(e){}}
         if(cardEl&&cardEl.parentNode&&!cardEl.dataset.expanded){
-          var sc=cardEl.querySelector('.card-scroll');if(sc)sc.innerHTML=previewHTML(a,150);
+          var sc=cardEl.querySelector('.card-text')||cardEl.querySelector('.card-scroll');if(sc)sc.innerHTML=previewHTML(a,150);
           var rt=cardEl.querySelector('.rt');if(rt)rt.textContent=readTime(ps.join(' '))+' read';
         }
       }else{a._nofull=true;}
@@ -837,9 +835,10 @@
   function expandCard(cardEl,a){
     if(!cardEl||!a||a._sub||cardEl.dataset.expanded)return;
     var sc=cardEl.querySelector('.card-scroll'),btn=null;
+    var tx=cardEl.querySelector('.card-text')||sc;
     function fill(ps){
       cardEl.dataset.expanded='1';
-      sc.innerHTML=capWords(ps,500);
+      tx.innerHTML=capWords(ps,500);
       sc.classList.remove('loading-full');sc.scrollTop=0;
       if(btn){btn.disabled=true;btn.textContent='Full article';}
       ev('reader_open');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
@@ -941,8 +940,7 @@
         '<div class="card-src">'+favHTML(a,'fav')+
           '<span class="nm">'+esc(srcName(a))+'</span><span class="dot"></span><span class="tm">'+esc(timeOf(a))+'</span></div>'+
         '<h2>'+esc(a.title)+'</h2>'+
-        whyHTML(a)+
-        '<div class="scroll-wrap"><div class="card-scroll">'+previewHTML(a,150)+'</div><div class="scroll-fade"></div></div>'+
+        '<div class="scroll-wrap"><div class="card-scroll">'+whyHTML(a)+'<div class="card-text">'+previewHTML(a,150)+'</div></div><div class="scroll-fade"></div></div>'+
         '<div class="card-foot"><span class="rt">'+readTime(parasOf(a).join(' '))+' read</span>'+
           '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a></div>'+
       '</div>';
