@@ -101,8 +101,10 @@
     #full-site{font-size:0;gap:0;padding:0;width:32px;height:32px;justify-content:center;border-radius:50%;}
     #full-site svg{width:16px;height:16px;}
   }
-  /* small phones: Full site stays in the menu at the bottom of the page */
-  @media (max-width:389px){ #full-site{display:none;} }
+  /* small phones: the PromptAI logo stands alone so the Full site icon still fits */
+  @media (max-width:389px){ .brand b{display:none;} }
+  /* very narrow phones: Full site stays in the menu at the bottom of the page */
+  @media (max-width:339px){ #full-site{display:none;} }
   #avatar-btn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:.85rem;font-family:var(--mono);}
   #avatar-btn:hover{color:#fff;filter:brightness(1.08);}
   :root[data-theme="dark"] #avatar-btn{color:#17181c;}
