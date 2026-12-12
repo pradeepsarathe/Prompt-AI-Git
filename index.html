@@ -91,6 +91,18 @@
   .ab-btn.saved svg{fill:var(--accent);}
   .ab-icon{width:34px;height:34px;border-radius:50%;padding:0;justify-content:center;}
   .ab-icon svg{width:18px;height:18px;}
+  /* phones: tighter app bar so the EN | हिं | 🌐 language switch fits; Full site shows as its icon */
+  @media (max-width:600px){
+    .appbar{gap:6px;padding:8px 12px 6px;}
+    .ab-btn{height:32px;}
+    .ab-icon{width:32px;}
+    .brand b{font-size:1.08rem;}
+    .ab-btn.saved{padding:0 9px;}
+    #full-site{font-size:0;gap:0;padding:0;width:32px;height:32px;justify-content:center;border-radius:50%;}
+    #full-site svg{width:16px;height:16px;}
+  }
+  /* small phones: Full site stays in the menu at the bottom of the page */
+  @media (max-width:389px){ #full-site{display:none;} }
   #avatar-btn{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;font-size:.85rem;font-family:var(--mono);}
   #avatar-btn:hover{color:#fff;filter:brightness(1.08);}
   :root[data-theme="dark"] #avatar-btn{color:#17181c;}
@@ -323,7 +335,8 @@
   /* desktop framing */
   @media (min-width:620px){
     body{background:radial-gradient(1200px 800px at 50% -10%, color-mix(in srgb,var(--accent) 9%,var(--bg)), var(--bg) 60%);}
-    .app{height:min(900px,100dvh);margin-top:max(0px,calc((100dvh - 900px)/2));}
+    /* laptops: fill the screen too (the body zoom shrinks dvh to 90%, so divide by .9), up to a taller cap */
+    .app{height:min(1100px,calc(100dvh / .9));margin-top:max(0px,calc((100dvh / .9 - 1100px)/2));}
   }
   /* control captions */
   .controls{align-items:flex-start;}
@@ -540,7 +553,7 @@
     <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" data-act="openSheet"></button>
     <button class="ab-btn ab-icon" id="theme-btn" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.41 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button class="ab-btn saved" id="saved-btn" aria-label="Saved stories"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span id="saved-count">0</span></button>
-    <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site">Full site
+    <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site" aria-label="Full site">Full site
       <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
     </a>
   </div>

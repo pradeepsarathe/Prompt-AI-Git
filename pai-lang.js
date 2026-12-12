@@ -74,6 +74,12 @@
       '.pl-seg .pl-more{position:relative;width:34px;min-width:34px;height:34px;padding:0;border-radius:50%;justify-content:center;background:var(--card,#fff);border:1px solid var(--border-soft,#e3e3e3);box-shadow:none;}' +
       '.pl-seg .pl-more[aria-pressed="true"]{box-shadow:none;}' +
       '.pl-seg .pl-more svg{width:17px;height:17px;}' +
+      /* homepage app bar: keep the EN | हिं | 🌐 switch (compact) so first-time visitors
+         can see the site comes in other languages; the globe still opens the bottom sheet */
+      '.appbar .pl-seg{padding:2px;gap:1px;border:1px solid var(--border-soft,#e3e3e3);background:var(--bg-subtle,#f1f3f4);}' +
+      '.appbar .pl-seg .pl-q{display:inline-flex;height:26px;min-width:0;padding:0 7px;font-size:12px;}' +
+      '.appbar .pl-seg .pl-more{width:28px;min-width:28px;height:26px;border:none;border-radius:15px;background:transparent;}' +
+      '.appbar .pl-seg .pl-more svg{width:16px;height:16px;}' +
       /* make room on full top bars: the Swipe shortcut goes icon-only on phones */
       '.topbar-actions .pl ~ .swipe-return{font-size:0;gap:0;padding-left:10px;padding-right:10px;}' +
       '.pl-seg .pl-more .lbl{position:absolute;right:-5px;bottom:-5px;font-size:9px;font-weight:700;line-height:1.25;padding:1px 4px;border-radius:8px;background:var(--accent,#0f766e);color:#fff;}' +
@@ -135,7 +141,8 @@
     more.setAttribute('aria-pressed', quick ? 'false' : 'true');
     more.querySelector('.lbl').textContent = i[3];
     // laptop: label only for languages beyond EN/हिं · phone: small badge whenever it isn't English
-    more.querySelector('.lbl').style.display = (narrow() ? cur === 'en' : quick) ? 'none' : '';
+    // (on the homepage app bar the phone switch shows EN | हिं too, so it follows the laptop rule)
+    more.querySelector('.lbl').style.display = ((narrow() && !wrap.closest('.appbar')) ? cur === 'en' : quick) ? 'none' : '';
     more.setAttribute('aria-label', 'Language: ' + i[2] + '. Choose language');
     pop.querySelectorAll('[data-l]').forEach(function (b) {
       var on = b.getAttribute('data-l') === cur;
