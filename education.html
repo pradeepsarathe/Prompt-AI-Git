@@ -87,6 +87,18 @@
 
   /* ── COURSE CARDS (briefing style) ── */
   .course-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .first-hour { margin:6px 0 16px; padding-left:22px; display:flex; flex-direction:column; gap:10px; }
+  .first-hour li { font-size:0.92rem; color:var(--text-2); line-height:1.55; }
+  .first-hour li b { color:var(--text); font-weight:600; }
+  .first-hour a { color:var(--accent); font-weight:500; }
+  .fh-t { display:inline-block; margin-left:6px; font-size:0.72rem; color:var(--text-3); border:1px solid var(--border); border-radius:8px; padding:1px 7px; }
+  .dont-paste { border:1px solid var(--border); border-left:4px solid #b06000; border-radius:12px; padding:14px 16px; margin:0 0 20px; background:var(--card,var(--bg)); }
+  .dont-paste h4 { font-size:0.92rem; font-weight:600; color:var(--text); margin-bottom:8px; }
+  .dont-paste ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; }
+  .dont-paste li { font-size:0.86rem; color:var(--text-2); line-height:1.5; }
+  .india-h { font-family:var(--serif); font-size:1.05rem; font-weight:500; color:var(--text); margin:4px 0 10px; }
+  .checked { font-size:0.76rem; color:var(--text-3); }
+  p.checked { margin:10px 0 0; }
   .course-card {
     background:var(--card); border:1px solid var(--border-soft); border-radius:12px; box-shadow:var(--shadow);
     padding:16px 18px; display:flex; flex-direction:column; gap:9px; transition:box-shadow .15s;
@@ -266,19 +278,58 @@
 <div class="canvas" data-screen-label="Learn AI">
   <main class="main">
     <h1 class="sec-title"><span class="bar"></span> Learn AI</h1>
-    <p class="sec-sub">Courses, guides, and learning paths to take you from curious to capable — hand-picked for quality.</p>
+    <p class="sec-sub">New to AI at work? Start with the first hour below. Then pick a free course or a learning path, hand-picked for quality.</p>
 
     <div class="chips" id="edu-chips">
-      <a class="chip active" href="#courses">Free courses</a>
+      <a class="chip active" href="#start-here">Start here</a>
+      <a class="chip" href="#courses">Free courses</a>
       <a class="chip" href="#paths">Learning paths</a>
       <a class="chip" href="#prompting">Prompt engineering</a>
       <a class="chip" href="#guides">Tool guides</a>
     </div>
 
+    <!-- START HERE -->
+    <section id="start-here">
+      <div class="sec-divider" style="margin-top:10px"><div class="sec-kick">Start here</div><div class="sec-row"><h3>Your first hour with AI at work</h3><div class="line"></div></div></div>
+      <p class="sec-sub" style="margin-left:0">No course needed. One hour with a free assistant and a real task from your day teaches more than a week of videos.</p>
+      <ol class="first-hour">
+        <li><b>Pick one free assistant</b> you can open today: ChatGPT, Gemini or Claude. <span class="fh-t">10 min</span></li>
+        <li><b>Give it a real, low-risk task</b> from your day: rewrite an email, explain an Excel formula, or turn public notes into a to-do list. <span class="fh-t">20 min</span></li>
+        <li><b>Ask it to improve the answer:</b> “make it shorter”, “write it in simple Hinglish”, “explain step by step”. <span class="fh-t">15 min</span></li>
+        <li><b>Check every fact, number and name</b> before you use it. AI can sound sure and still be wrong. <span class="fh-t">10 min</span></li>
+        <li><b>Save the prompts that worked.</b> Our <a href="prompts.html">prompt library</a> has ready ones for email, Excel and status updates. <span class="fh-t">5 min</span></li>
+      </ol>
+      <div class="dont-paste">
+        <h4>What not to paste into a public AI tool</h4>
+        <ul>
+          <li>Passwords, OTPs, bank or card numbers, Aadhaar or PAN numbers</li>
+          <li>Customer or employee personal details</li>
+          <li>Documents marked confidential, unreleased numbers, contracts</li>
+          <li>Anything your company’s AI policy keeps out. If you’re not sure, ask your IT team first.</li>
+        </ul>
+      </div>
+      <h4 class="india-h">Free AI courses from India</h4>
+      <div class="course-grid india-grid">
+        <a href="https://www.futureskillsprime.in/course/yuva-ai-for-all/" target="_blank" rel="noopener" class="course-card">
+          <div class="course-top"><div class="course-icon">🇮🇳</div><span class="course-level level-beginner">Beginner</span></div>
+          <h4>YUVA AI for ALL</h4>
+          <p>The Government of India’s free AI basics course from IndiaAI: what AI is, everyday uses, using it responsibly, and hands-on prompting with Indian examples.</p>
+          <div class="course-meta"><span class="free-badge">Free</span><span>About 4.5 hours, self-paced · IndiaAI, FutureSkills Prime</span></div>
+        </a>
+        <a href="https://www.iitm.ac.in/happenings/press-releases-and-coverages/iit-madras-swayam-plus-launches-ai-all-courses-hindi" target="_blank" rel="noopener" class="course-card">
+          <div class="course-top"><div class="course-icon">📚</div><span class="course-level level-beginner">Beginner</span></div>
+          <h4>AI for All, in Hindi</h4>
+          <p>Six courses taught in Hindi by IIT Madras on SWAYAM Plus, including AI in Accounting and AI for Educators. No coding needed. New batches open from time to time.</p>
+          <div class="course-meta"><span class="free-badge">Free to learn</span><span>25 to 45 hours per course · IIT Madras</span></div>
+        </a>
+      </div>
+      <p class="checked">Checked 12 Dec 2026. A certificate may cost money even when the course is free.</p>
+    </section>
+
     <!-- FREE COURSES -->
     <section id="courses">
       <div class="sec-divider" style="margin-top:10px"><div class="sec-kick">Courses</div><div class="sec-row"><h3>Learn at every level</h3><div class="line"></div></div></div>
-      <p class="sec-sub" style="margin-left:0">Vetted courses from top universities and AI labs — most are free to audit.</p>
+      <p class="sec-sub" style="margin-left:0">Vetted courses from universities and AI labs. Most are free to start; we say when a certificate or full access costs money. <span class="checked">Prices and links checked 12 Dec 2026.</span></p>
 
       <div class="chips level-chips">
         <button class="chip active" data-act="filterCourses" data-arg="all">All levels</button>
@@ -293,84 +344,84 @@
           <div class="course-top"><div class="course-icon">🎓</div><span class="course-level level-beginner">Beginner</span></div>
           <h4>Elements of AI</h4>
           <p>A broad introduction to what AI is, what it can and can't do, and how it affects society. No math required.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>6 weeks · University of Helsinki</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>Self-paced · University of Helsinki</span></div>
         </a>
 
         <a href="https://www.coursera.org/learn/ai-for-everyone" target="_blank" rel="noopener" class="course-card" data-level="beginner">
           <div class="course-top"><div class="course-icon">🤖</div><span class="course-level level-beginner">Beginner</span></div>
           <h4>AI for Everyone</h4>
           <p>Andrew Ng's non-technical course covering what AI can do, how to work with AI teams, and AI strategy.</p>
-          <div class="course-meta"><span class="free-badge">Free Audit</span><span>4 weeks · deeplearning.ai</span></div>
+          <div class="course-meta"><span class="free-badge">Free to enrol</span><span>About 7 hours · DeepLearning.AI</span></div>
         </a>
 
         <a href="https://www.coursera.org/learn/google-ai-essentials" target="_blank" rel="noopener" class="course-card" data-level="beginner">
           <div class="course-top"><div class="course-icon">🔵</div><span class="course-level level-beginner">Beginner</span></div>
           <h4>Google AI Essentials</h4>
           <p>Practical introduction to using generative AI tools at work — prompting, productivity, and responsible use.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>Under 10 hours · Google</span></div>
+          <div class="course-meta"><span class="paid-badge">Paid, free trial</span><span>Under 10 hours · Google</span></div>
         </a>
 
         <a href="https://learn.microsoft.com/en-us/training/paths/get-started-ai-apps-agents/" target="_blank" rel="noopener" class="course-card" data-level="beginner">
           <div class="course-top"><div class="course-icon">🪟</div><span class="course-level level-beginner">Beginner</span></div>
           <h4>Microsoft: Get Started with AI on Azure</h4>
           <p>Eight short modules on generative AI, agents, text analysis, speech and computer vision, using Microsoft Foundry.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>Self-paced · Microsoft Learn</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>8 modules, self-paced · Microsoft Learn</span></div>
         </a>
 
         <a href="https://course.fast.ai/" target="_blank" rel="noopener" class="course-card" data-level="intermediate">
           <div class="course-top"><div class="course-icon">⚡</div><span class="course-level level-intermediate">Intermediate</span></div>
           <h4>Practical Deep Learning — fast.ai</h4>
           <p>Hands-on deep learning using PyTorch. Covers vision, NLP, tabular data, and deployment. Top-down teaching style.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>9 lessons · fast.ai</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>About 14 hours (9 lessons) · fast.ai</span></div>
         </a>
 
         <a href="https://huggingface.co/learn/llm-course/chapter1/1" target="_blank" rel="noopener" class="course-card" data-level="intermediate">
           <div class="course-top"><div class="course-icon">🤗</div><span class="course-level level-intermediate">Intermediate</span></div>
           <h4>Hugging Face LLM Course</h4>
           <p>Learn to use transformers for NLP tasks: classification, summarisation, Q&amp;A, and fine-tuning on custom data.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>9 chapters · Hugging Face</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>12 chapters, about a week each · Hugging Face</span></div>
         </a>
 
         <a href="https://www.deeplearning.ai/courses/machine-learning-specialization/" target="_blank" rel="noopener" class="course-card" data-level="intermediate">
           <div class="course-top"><div class="course-icon">📐</div><span class="course-level level-intermediate">Intermediate</span></div>
           <h4>Machine Learning Specialization</h4>
           <p>Covers supervised/unsupervised learning, regression, neural networks, decision trees, and recommender systems.</p>
-          <div class="course-meta"><span class="free-badge">Free Audit</span><span>3 courses · Andrew Ng</span></div>
+          <div class="course-meta"><span class="free-badge">Free to audit</span><span>About 10 weeks at 5 hours a week · DeepLearning.AI</span></div>
         </a>
 
         <a href="https://www.deeplearning.ai/courses/deep-learning-specialization/" target="_blank" rel="noopener" class="course-card" data-level="intermediate">
           <div class="course-top"><div class="course-icon">🧠</div><span class="course-level level-intermediate">Intermediate</span></div>
           <h4>Deep Learning Specialization</h4>
           <p>CNNs, RNNs, sequence models, optimisation. Five rigorous courses building up to applied deep learning projects.</p>
-          <div class="course-meta"><span class="free-badge">Free Audit</span><span>5 courses · deeplearning.ai</span></div>
+          <div class="course-meta"><span class="paid-badge">Paid membership</span><span>5 courses, about 5 weeks each · DeepLearning.AI</span></div>
         </a>
 
         <a href="https://www.youtube.com/playlist?list=PLAqhIrjkxbuWI23v9cThsA9GvCAUhRvKZ" target="_blank" rel="noopener" class="course-card" data-level="advanced">
           <div class="course-top"><div class="course-icon">🔬</div><span class="course-level level-advanced">Advanced</span></div>
           <h4>Neural Networks: Zero to Hero</h4>
           <p>Andrej Karpathy builds language models from scratch — backprop, character-level LMs, GPT, and more.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>YouTube · Andrej Karpathy</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>10 videos · Andrej Karpathy</span></div>
         </a>
 
         <a href="https://web.stanford.edu/class/cs224n/" target="_blank" rel="noopener" class="course-card" data-level="advanced">
           <div class="course-top"><div class="course-icon">🏛</div><span class="course-level level-advanced">Advanced</span></div>
           <h4>Stanford CS224N — NLP with DL</h4>
           <p>Word vectors, attention, transformers, pretraining, and advanced NLP systems. Full lecture videos available.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>Lectures + slides · Stanford</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>2024 lecture videos · Stanford</span></div>
         </a>
 
         <a href="https://introtodeeplearning.com/" target="_blank" rel="noopener" class="course-card" data-level="advanced">
           <div class="course-top"><div class="course-icon">🔭</div><span class="course-level level-advanced">Advanced</span></div>
           <h4>MIT 6.S191 — Deep Learning</h4>
           <p>MIT's official intro to deep learning — covers foundations, CNNs, RNNs, reinforcement learning, and generative models.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>Annual · MIT</span></div>
+          <div class="course-meta"><span class="free-badge">Free</span><span>Lecture videos, new edition each January · MIT</span></div>
         </a>
 
         <a href="https://www.deeplearning.ai/short-courses/llmops/" target="_blank" rel="noopener" class="course-card" data-level="advanced">
           <div class="course-top"><div class="course-icon">⚙️</div><span class="course-level level-advanced">Advanced</span></div>
           <h4>LLMOps</h4>
           <p>Taking an LLM app to production: data prep, tuning pipelines, deployment, and monitoring. From deeplearning.ai &amp; Google Cloud.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>About 1.5 hours · Google Cloud</span></div>
+          <div class="course-meta"><span class="free-badge">Free for now</span><span>About 1.5 hours · DeepLearning.AI</span></div>
         </a>
 
       </div>
@@ -538,7 +589,7 @@
     </div>
     <div class="panel">
       <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg> Your learning</div>
-      <div class="panel-b rail-learning" id="rail-learning"><div class="none">Loading…</div></div>
+      <div class="panel-b rail-learning" id="rail-learning"><div class="none">Courses and guides you open are saved here.</div></div>
     </div>
     <div class="panel about-panel">
       <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg> About PromptAI</div>
@@ -575,7 +626,6 @@
     <a href="/archive.html">Archive</a>
     <a href="/issues">Issues</a>
     <a href="/feed.xml">RSS</a>
-    <a href="/unsubscribe">Unsubscribe</a>
   </div>
 </footer>
 
@@ -606,13 +656,13 @@
       }
     });
   }, { rootMargin:'-40% 0px -55% 0px', threshold:0 });
-  ['courses','paths','prompting','guides'].forEach(id => { const s = document.getElementById(id); if (s) obs.observe(s); });
+  ['start-here','courses','paths','prompting','guides'].forEach(id => { const s = document.getElementById(id); if (s) obs.observe(s); });
 })();
 
 function filterCourses(level, btn) {
   document.querySelectorAll('#courses .chip').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  document.querySelectorAll('.course-card').forEach(card => {
+  document.querySelectorAll('#course-grid .course-card').forEach(card => {
     card.style.display = (level === 'all' || card.dataset.level === level) ? 'flex' : 'none';
   });
 }

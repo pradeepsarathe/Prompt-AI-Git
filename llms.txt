@@ -7,7 +7,7 @@ All content may be quoted and cited with a link back to the source page. Every U
 ## Main sections
 - [Today's AI briefing](https://promptai.in/): today's most important AI story, top headlines, and the day's must-read research paper — updated daily
 - [Issue archive](https://promptai.in/issues): every past daily briefing, at https://promptai.in/issue/YYYY-MM-DD
-- [Prompt library](https://promptai.in/prompts.html): 55 tested, copy-ready AI prompts for Claude, ChatGPT and Gemini — each with its own page below
+- [Prompt library](https://promptai.in/prompts.html): 58 tested, copy-ready AI prompts for Claude, ChatGPT and Gemini — each with its own page below
 - [Hindi prompts / AI प्रॉम्प्ट हिंदी में](https://promptai.in/prompts-hindi.html): 15 ready-to-use AI prompts written fully in Hindi — email, interview prep, English practice, kids’ homework, small-business posts, formal letters
 - [Learn AI](https://promptai.in/education.html): a plain-English course on AI fundamentals — tokens, context windows, hallucinations, prompting, agents
 - [Topic hubs](https://promptai.in/topic/llms): curated news by topic — llms, agents, vision, robotics, policy, research, tools (at /topic/<name>)
@@ -84,6 +84,9 @@ Each page contains the full prompt text (free to copy), what it's for, and how t
 - [Review my Airflow DAG](https://promptai.in/prompt/review-my-airflow-dag): Reviews an Airflow DAG the way an on-call engineer would: retries, reruns, scheduling traps and what breaks at 3 AM.
 - [Find what drives warehouse cost](https://promptai.in/prompt/find-what-drives-warehouse-cost): Turns a usage or query history export into a ranked list of what is using the most credits, with fixes ordered by saving.
 - [Write up a failed pipeline run](https://promptai.in/prompt/write-up-a-failed-pipeline-run): Turns logs and notes from a broken data load into a clear, blameless incident report with impact, cause and follow-ups.
+- [Reply to an email in simple Hinglish](https://promptai.in/prompt/reply-to-an-email-in-simple-hinglish): Drafts a polite, clear reply in everyday Hinglish, the way many Indian teams write to each other, plus a plain English version to choose from.
+- [Excel formula from plain English](https://promptai.in/prompt/excel-formula-from-plain-english): Describe what you want in your own words and get the exact Excel or Google Sheets formula, explained part by part, with a quick way to check it.
+- [Weekly status update for my manager](https://promptai.in/prompt/weekly-status-update-for-my-manager): Turns scattered notes into a short update your manager can read in a minute: what's done, what's next, and where you need help.
 
 ## AI Glossary — plain-English definitions
 - [What is an LLM?](https://promptai.in/glossary/llm): An LLM — large language model — is an AI system trained on enormous amounts of text to predict the next word, and through that to write, summarize, translate and reason.

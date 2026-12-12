@@ -71,7 +71,7 @@ export async function onRequest(context) {
 
     // "Why it matters" for the top stories — generated HERE, not per reader,
     // so it costs nothing at read time (one AI call per 10 new stories, max 2 per tick).
-    const why = await attachWhyTopics(env, env.STATS, payload, 2);
+    const why = await attachWhyTopics(env, env.STATS, payload, 2, 1);
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));

@@ -121,7 +121,6 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/archive.html">Archive</a>
   <a href="/issues">Issues</a>
   <a href="/feed.xml">RSS</a>
-  <a href="/unsubscribe">Unsubscribe</a>
 </footer>
 <script src="/pai-metrics.js" defer></script>
 <script src="/pai-lang.js" defer></script>

@@ -929,7 +929,6 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     <a href="/archive.html">Archive</a>
     <a href="/issues">Issues</a>
     <a href="/feed.xml">RSS</a>
-    <a href="/unsubscribe">Unsubscribe</a>
   </div>
 </footer>
 
@@ -1032,7 +1031,8 @@ if ('serviceWorker' in navigator) {
   if (tx && tEl && 'MutationObserver' in window) {
     var calc = function () {
       var words = (tx.textContent || '').trim().split(/\s+/).filter(Boolean).length;
-      if (words > 12) { tEl.hidden = false; tEl.textContent = '\u23F1 ' + Math.max(1, Math.round(words / 220)) + ' min read'; }
+      // Only a real summary earns a read time; a short blurb always read "1 min".
+      if (words > 300) { tEl.hidden = false; tEl.textContent = '\u23F1 ' + Math.max(1, Math.round(words / 220)) + ' min read'; }
       else { tEl.hidden = true; }
     };
     new MutationObserver(calc).observe(tx, { childList: true, characterData: true, subtree: true });

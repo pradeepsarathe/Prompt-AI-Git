@@ -586,7 +586,7 @@
     <div class="ctl-col"><button class="ctl open" id="btn-open" aria-label="Read full article"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
     <div class="ctl-col"><button class="ctl read" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
   </div>
-  <div class="hint" id="hint">Swipe ← → to skip / save · tap a card to read the full article</div>
+  <div class="hint" id="hint">Swipe left to skip · right to save · tap for the summary</div>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
@@ -702,7 +702,6 @@
     <a href="privacy.html">Privacy</a>
     <a href="terms.html">Terms</a>
     <a href="/feed.xml">RSS</a>
-    <a href="/unsubscribe">Unsubscribe</a>
   </nav>
 </section>
 
@@ -756,7 +755,6 @@
   /* ── helpers ── */
   function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function wordCount(t){return (t||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean).length;}
-  function readTime(t){return Math.max(1,Math.round(wordCount(t)/200))+' min';}
   function kindFor(a){var s=a.src;if(s==='arxiv')return 'Paper';if(s==='hn')return 'Discussion';if(a.topic==='Tools')return 'Tool';return 'News';}
   // derive 2–3 key points from a summary by taking its leading sentences
   function keyPoints(text){
@@ -1031,7 +1029,7 @@
         ? saved.length+' '+(saved.length===1?'story':'stories')+' saved on this device — no account needed.'
         : 'You have '+saved.length+' '+(saved.length===1?'story':'stories')+' in your reading list.';
       var html='<div class="rl-h"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg>Your reading list</div>';
-      saved.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-rl-idx="'+i+'">'+favHTML(a,'fav')+'<div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+' · '+readTime(a.desc)+'</span></div></a>';});
+      saved.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-rl-idx="'+i+'">'+favHTML(a,'fav')+'<div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+'</span></div></a>';});
       rl.innerHTML=html;
     }else{
       sub.textContent='You skipped everything today — nothing saved.';
@@ -1169,7 +1167,7 @@
         .slice(0,3).map(function(x){return x[1];});
       if(mostReadItems.length<3){box.hidden=true;return;}
       var html='<div class="dc-h"><span>Most read today</span></div>';
-      mostReadItems.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-mr-idx="'+i+'"><div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+' · '+readTime(a.desc)+'</span></div></a>';});
+      mostReadItems.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-mr-idx="'+i+'"><div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+'</span></div></a>';});
       box.innerHTML=html;box.hidden=false;
     }).catch(function(){box.hidden=true;});
   }
@@ -1480,7 +1478,7 @@
   try{
     if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
     var h=document.getElementById('hint');
-    if(h) h.innerHTML='Hover the card for \u2039 \u203a to move back / ahead \u00b7 \u2190 \u2192 keys or two-finger swipe to skip / save \u00b7 click to read';
+    if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for the summary';
     [['.coach-row.skip b','Swipe left on the trackpad, or press \u2190 \u2014 Skip'],
      ['.coach-row.save b','Swipe right on the trackpad, or press \u2192 \u2014 Save'],
      ['.coach-row.read b','Click a card \u2014 Read']].forEach(function(m){

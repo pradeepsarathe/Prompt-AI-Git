@@ -245,7 +245,7 @@
        </div>
        <div class="card-body">
          <h3>${esc(p.title)}</h3>
-         ${goodExcerpt(p.desc, 38) ? `<p class="excerpt">${esc(goodExcerpt(p.desc, 38))}</p>` : ''}
+         ${p.plain ? `<p class="excerpt plain"><strong>In plain words:</strong> ${esc(p.plain)}</p>` : (goodExcerpt(p.desc, 38) ? `<p class="excerpt">${esc(goodExcerpt(p.desc, 38))}</p>` : '')}
          <div class="card-meta"><span>${esc((p.authors || 'arXiv').slice(0, 60))}</span>${p.date ? `<span>${esc(p.date)}</span>` : ''}</div>
        </div>`;
     actionable(c, () => openModal({ src:'arxiv', title:p.title, url:p.url, desc:p.desc, date:p.date, topic:p.cat }), p.title);
@@ -608,7 +608,7 @@
   //    prompt library (50), glossary (16), learn paths (3), key pages.
   //    Keeps search truly site-wide without a server round-trip.
   const SITE_INDEX = [
-    { u: 'prompts.html', t: 'Prompt library — 55 battle-tested prompts', d: 'Copy-paste prompts for writing, coding, learning, marketing and planning.', k: 'Page' },
+    { u: 'prompts.html', t: 'Prompt library — 58 battle-tested prompts', d: 'Copy-paste prompts for writing, coding, learning, marketing and planning.', k: 'Page' },
     { u: 'glossary.html', t: 'AI glossary — plain-English definitions', d: 'LLM, RAG, tokens, fine-tuning and more, explained without jargon.', k: 'Page' },
     { u: 'education.html', t: 'Learn AI — curated learning paths', d: 'Three structured paths from beginner to research level.', k: 'Page' },
     { u: 'archive.html', t: 'Archive — every story we\u2019ve covered', d: 'Browse past news, papers and explainers by day and topic.', k: 'Page' },

@@ -1,5 +1,5 @@
 /* prompts-data.js — the PromptAI prompt library seed (R31).
-   55 prompts across 7 categories. Keep each one: role → context → format → constraint.
+   58 prompts across 7 categories. Keep each one: role → context → format → constraint.
    Edit/add prompts here; prompts.html renders whatever this array contains. */
 window.PAI_PROMPTS = [
   // ── Writing ─────────────────────────────────────────────
@@ -755,5 +755,63 @@ Structure:
 5. Follow-up actions: owner, action, due date (write "owner needed" rather than guessing)
 
 Don't blame people. Mark anything you inferred rather than read in my notes.`
+  },
+  {
+    cat: "Writing", title: "Reply to an email in simple Hinglish",
+    why: "Drafts a polite, clear reply in everyday Hinglish, the way many Indian teams write to each other, plus a plain English version to choose from.",
+    hint: "Paste the whole email you're replying to and say who it's from, so the tone fits.",
+    prompt: `Write a reply to the email below in simple Hinglish (Hindi words written in English letters, mixed with plain English, the way colleagues in India usually write).
+
+Who it's from: [e.g. my manager / a client / a vendor]
+What I want to say: [e.g. yes, I can do it by Friday, but I need the data first]
+Tone: [polite and warm / short and formal]
+Length: [3 to 5 sentences]
+
+Rules:
+- Keep it respectful and easy to read on a phone
+- Keep technical words, dates, numbers and names in English
+- No slang that could sound rude in an office
+- Give me two versions: one in Hinglish and one in plain English
+
+Email I'm replying to:
+[PASTE THE EMAIL]`
+  },
+  {
+    cat: "Productivity", title: "Excel formula from plain English",
+    why: "Describe what you want in your own words and get the exact Excel or Google Sheets formula, explained part by part, with a quick way to check it.",
+    hint: "Give the real column letters and one example row. That is what gets the formula right first time.",
+    prompt: `Write a spreadsheet formula for me.
+
+App: [Excel / Google Sheets]
+My columns: [e.g. A = Date, B = Region, C = Salesperson, D = Amount]
+Example row: [e.g. 03-12-2026 | North | Riya | 45,000]
+Where the data is: [e.g. rows 2 to 500 on the sheet "Sales"]
+What I want: [e.g. total Amount for the North region in December, shown in cell G2]
+
+Return:
+1. The formula, ready to paste
+2. What each part does, one plain line each
+3. A quick way to check the answer is right
+4. A simpler option if there is one (like a pivot table), and when to use it instead
+
+If my description is unclear, ask me one question before writing the formula.`
+  },
+  {
+    cat: "Writing", title: "Weekly status update for my manager",
+    why: "Turns scattered notes into a short update your manager can read in a minute: what's done, what's next, and where you need help.",
+    hint: "Messy notes are fine. Include anything that is late or blocked.",
+    prompt: `Turn my notes into a short weekly status update for my manager.
+
+My role and project: [e.g. analyst on the Q4 sales dashboard]
+My notes from this week:
+[PASTE NOTES, in any order]
+
+Format:
+- Done this week (3 to 5 bullets, results not activity)
+- Next week (3 bullets)
+- Blocked or at risk: what, why, and what I need from whom
+- One line on anything my manager needs to decide
+
+Rules: under 150 words, plain words, no buzzwords. Don't invent progress that isn't in my notes. If a date or owner is missing, write "date needed" or "owner needed".`
   },
 ];

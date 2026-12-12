@@ -10,7 +10,7 @@ import { LEARN_PATHS } from './lib/learnpaths.js';
 
 const EDU_LASTMOD = '2026-06-16';   // ← update when education.html changes
 const LEGAL_LASTMOD = '2026-06-15'; // privacy.html / terms.html
-const PROMPTS_LASTMOD = '2026-12-11'; // ← update when prompts.html changes
+const PROMPTS_LASTMOD = '2026-12-12'; // ← update when prompts.html changes
 const GLOSSARY_LASTMOD = '2026-12-12'; // ← update when glossary pages change
 
 const TOPICS = ['llms', 'agents', 'business', 'tools', 'policy', 'security', 'science', 'research', 'vision', 'robotics'];

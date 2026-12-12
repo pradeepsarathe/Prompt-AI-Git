@@ -607,7 +607,36 @@ export async function aiWhyAndTopics(env, items) {
   } catch (e) { return []; }
 }
 
-export async function attachWhyTopics(env, kv, payload, maxCalls) {
+// One plain-English line per research paper, for readers who are not
+// researchers: what the paper tries to do, in everyday words. One AI call
+// covers up to 8 papers; lines are cached with the why/topic map.
+export async function aiPaperLines(env, papers) {
+  if (!env.AI || !papers.length) return [];
+  const list = papers.map((p, i) => `${i + 1}. ${p.title}\n   ${(p.desc || '').replace(/\s+/g, ' ').slice(0, 420)}`).join('\n');
+  try {
+    const out = await aiRun(env, {
+      messages: [
+        { role: 'system', content: 'You explain AI research papers to busy working people who are not researchers. Plain everyday words, no jargon, no hype. Never claim anything the abstract does not say.' },
+        { role: 'user', content: `Papers:\n${list}\n\nFor EACH paper write one line in this exact form:\nN | LINE\n\nLINE: one sentence of at most 24 words saying, in plain English, what the researchers tried to do or found. No technical terms unless you explain them in the same sentence. Do not start with "This paper". If the abstract is too unclear, write SKIP.\nNo other text.` },
+      ],
+      max_tokens: 520,
+    }, 25000);
+    const res = [];
+    for (const line of (out || '').split('\n')) {
+      const m = line.replace(/^[\s*\-•]+/, '').match(/^(\d{1,2})\s*[.):]?\s*\|\s*(.+)$/);
+      if (!m) continue;
+      const i = +m[1] - 1;
+      if (i < 0 || i >= papers.length || res[i] !== undefined) continue;
+      let t = m[2].replace(/^["'“]|["'”]$/g, '').trim();
+      const words = t.split(/\s+/).filter(Boolean);
+      if (/^skip\b/i.test(t) || words.length < 6 || words.length > 34 || /^this (paper|work|study)\b/i.test(t)) t = '';
+      res[i] = t;
+    }
+    return res;
+  } catch (e) { return []; }
+}
+
+export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
   const list = (payload.news || []).slice(0, 20).filter(s => s && s.url && s.title);
   const now = Date.now();
   let map = {};
@@ -637,6 +666,24 @@ export async function attachWhyTopics(env, kv, payload, maxCalls) {
       if (r.topic) { s.topic = r.topic; tagged++; }
       // A story with no usable line is asked again in 6 hours, not every run.
       map[s._h] = { w, t: r.topic || '', x: now + (w ? 30 * 864e5 : 6 * 36e5) };
+      changed = true;
+    });
+  }
+  // Plain-English line for the top research papers (refresh runs only).
+  const papers = (payload.papers || []).slice(0, 8).filter(p => p && p.url && p.title);
+  const pPending = [];
+  for (const p of papers) {
+    const h = 'p:' + await urlHash(p.url);
+    const hit = map[h];
+    if (hit && hit.x > now) { if (hit.w) p.plain = hit.w; continue; }
+    if ((p.desc || '').length >= 60) pPending.push([p, h]);
+  }
+  if (pPending.length && (paperCalls || 0) > 0 && env.AI) {
+    const res = await aiPaperLines(env, pPending.map(x => x[0]));
+    pPending.forEach(([p, h], j) => {
+      const w = res[j] || '';
+      if (w) { p.plain = w; made++; }
+      map[h] = { w, t: '', x: now + (w ? 14 * 864e5 : 6 * 36e5) };
       changed = true;
     });
   }

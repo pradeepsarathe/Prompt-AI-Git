@@ -219,5 +219,17 @@ export const PROMPT_PAGES = [
   {
     "slug": "write-up-a-failed-pipeline-run",
     "title": "Write up a failed pipeline run"
+  },
+  {
+    "slug": "reply-to-an-email-in-simple-hinglish",
+    "title": "Reply to an email in simple Hinglish"
+  },
+  {
+    "slug": "excel-formula-from-plain-english",
+    "title": "Excel formula from plain English"
+  },
+  {
+    "slug": "weekly-status-update-for-my-manager",
+    "title": "Weekly status update for my manager"
   }
 ];
