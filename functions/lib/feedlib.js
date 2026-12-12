@@ -340,13 +340,22 @@ export function aiText(r) {
 }
 
 // One AI call with a fallback model. Returns the answer text, or '' on failure.
+// Why recent AI calls failed (model + short reason), so the feed can show
+// the cause instead of failing silently. Reset at the start of each refresh.
+export const aiDiag = { ok: 0, errors: [] };
+function aiNote(model, why) {
+  aiDiag.errors.push(model.split('/').pop() + ': ' + String(why).slice(0, 160));
+  if (aiDiag.errors.length > 6) aiDiag.errors.shift();
+}
+
 export async function aiRun(env, input, ms) {
   for (const model of [AI_MODEL, AI_FALLBACK_MODEL]) {
     try {
       const r = await withTimeout(env.AI.run(model, input), ms, null);
       const t = aiText(r);
-      if (t) return t;
-    } catch (e) { /* try the next model */ }
+      if (t) { aiDiag.ok++; return t; }
+      aiNote(model, r == null ? 'no answer within ' + ms + ' ms' : 'empty answer');
+    } catch (e) { aiNote(model, (e && e.message) || e); /* try the next model */ }
   }
   return '';
 }
@@ -530,7 +539,9 @@ export async function buildFeedPayload(env, opts) {
     meta: {},
   };
   if (!opts.skipAI) {
+    aiDiag.ok = 0; aiDiag.errors.length = 0;
     payload.summary = await aiSummary(env, payload.news, papers);
+    payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
   }
   return payload;
 }
