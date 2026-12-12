@@ -791,7 +791,7 @@ export async function buildFeedPayload(env, opts) {
     withTimeout(fetchHNStories(8), 10000, []),
     withTimeout(fetchKindStories(WEB_NEWS_FEEDS, 8, true), 12000, []),
     withTimeout(fetchKindStories(WEB_BLOG_FEEDS, 6, false), 12000, []),
-    withTimeout(fetchPapers('all', 30), 12000, []),
+    withTimeout(fetchPapers('all', 30), 20000, []),
   ]);
   const now = Date.now();
   const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
@@ -826,6 +826,28 @@ const ARCH_KEY = 'arch:all';
 const ARCH_HOT_MAX = 4000;     // hot window served by default
 const SEG_MAX = 6000;          // per-month cold segment cap
 const NEWS_TTL_MS = 90 * 24 * 60 * 60 * 1000;
+
+// arXiv's API is sometimes slow or refuses Cloudflare, and its RSS feed is
+// empty at weekends, so a refresh can come back with no papers. Then reuse
+// the newest papers we already saved in the archive (last few days) rather
+// than show no research at all.
+export async function recentArchivedPapers(kv, days, max) {
+  let arch = [];
+  try { arch = JSON.parse(await kv.get(ARCH_KEY) || '[]'); } catch (e) { arch = []; }
+  if (!Array.isArray(arch)) return [];
+  const since = Date.now() - (days || 4) * 864e5;
+  const clsOf = label => { const hit = Object.values(PAPER_CAT_MAP).find(c => c.label === label); return hit ? hit.cls : 'cat-llm'; };
+  return arch
+    .filter(i => i && i.type === 'paper' && i.url && i.title && (i.savedAt || 0) >= since)
+    .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))
+    .slice(0, max || 30)
+    .map(i => ({
+      title: i.title, url: i.url, desc: i.desc || '',
+      cat: i.topic && i.topic !== 'Research' ? i.topic : 'AI', cls: clsOf(i.topic),
+      authors: 'arXiv', date: new Date(i.savedAt).toISOString().slice(0, 10),
+      src: 'arxiv', topic: 'Research',
+    }));
+}
 
 export async function mergeIntoArchive(kv, payload) {
   const incoming = [];
