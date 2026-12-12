@@ -96,20 +96,68 @@
     });
   }
 
+  // Apply what the cache already knows right away, inside the observer
+  // callback, so a re-rendered card never paints in English first.
+  // Returns the nodes the cache doesn't know yet.
+  function cachedNow(nodes, lang) {
+    var c = loadCache(lang), miss = [];
+    nodes.forEach(function (n) {
+      var o = origMap.get(n); if (o === undefined) { o = n.nodeValue; origMap.set(n, o); }
+      var key = o.trim(), tr = c[key];
+      if (tr !== undefined) { if (tr !== key) n.nodeValue = o.replace(key, tr); }
+      else miss.push(n);
+    });
+    return miss;
+  }
+
+  // Story text the cache doesn't know yet stays hidden until its translation
+  // arrives (at most 2.5 s), instead of flashing in English first.
+  var HOLD_IN = '.swipe-card, .reader, #modal, .modal';
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.pai-trw{visibility:hidden!important;}';
+    (document.head || document.documentElement).appendChild(st);
+  })();
+  function hold(nodes) {
+    var els = [];
+    nodes.forEach(function (n) {
+      var p = n.parentElement;
+      if (p && p.closest && p.closest(HOLD_IN) && !p.classList.contains('pai-trw')) { p.classList.add('pai-trw'); els.push(p); }
+    });
+    if (els.length) setTimeout(function () { release(els); }, 2500);
+    return els;
+  }
+  function release(els) { els.forEach(function (e) { e.classList.remove('pai-trw'); }); }
+
+  function translateNodes(nodes, lang) {
+    var miss = cachedNow(nodes, lang);
+    if (!miss.length) return Promise.resolve();
+    var held = hold(miss);
+    return applyTo(miss, lang).then(function () { release(held); }, function () { release(held); });
+  }
+
   function startObserver(lang) {
     if (observer) observer.disconnect();
     var pending = [];
     observer = new MutationObserver(function (muts) {
+      var added = [];
       muts.forEach(function (m) {
         (m.addedNodes || []).forEach(function (node) {
-          if (node.nodeType === 3) { if (translatable(node.nodeValue)) pending.push(node); }
-          else if (node.nodeType === 1) { pending.push.apply(pending, collect(node)); }
+          if (node.nodeType === 3) { if (translatable(node.nodeValue)) added.push(node); }
+          else if (node.nodeType === 1) { added.push.apply(added, collect(node)); }
         });
       });
-      if (pending.length) {
-        clearTimeout(observer._t);
-        observer._t = setTimeout(function () { var batch = pending; pending = []; applyTo(batch, lang); }, 350);
-      }
+      if (!added.length) return;
+      var miss = cachedNow(added, lang);
+      if (!miss.length) return;
+      hold(miss);
+      pending.push.apply(pending, miss);
+      clearTimeout(observer._t);
+      observer._t = setTimeout(function () {
+        var batch = pending; pending = [];
+        var held = batch.map(function (n) { return n.parentElement; }).filter(function (e) { return e && e.classList.contains('pai-trw'); });
+        applyTo(batch, lang).then(function () { release(held); }, function () { release(held); });
+      }, 40);
     });
     observer.observe(document.body, { childList: true, subtree: true });
   }
@@ -118,8 +166,20 @@
     if (!lang || lang === 'en') return Promise.resolve();
     if (busy) return Promise.resolve(); busy = true;
     document.documentElement.setAttribute('lang', lang);
-    return applyTo(collect(document.body), lang).then(function () { startObserver(lang); busy = false; });
+    startObserver(lang);   // watch first, so cards added while this runs are caught too
+    return translateNodes(collect(document.body), lang).then(function () {
+      busy = false;
+      document.documentElement.classList.remove('pai-tr-boot');
+    });
   }
+
+  // Warm the cache for text that is about to appear (e.g. the next card's
+  // article text), so it shows already translated.
+  window.paiPrefetch = function (strings) {
+    if (!curLang || curLang === 'en' || !strings || !strings.length) return;
+    var list = strings.map(function (x) { return (x || '').trim(); }).filter(translatable);
+    if (list.length) translateStrings(list, curLang);
+  };
 
   // public API — called by the language popover (setLang → paiSetLang)
   window.paiSetLang = function (code) {
@@ -134,6 +194,7 @@
   };
 
   function boot() {
+    if (!curLang || curLang === 'en') document.documentElement.classList.remove('pai-tr-boot');
     if (curLang && curLang !== 'en') {
       try { document.documentElement.setAttribute('lang', curLang); } catch (e) {}
       translatePage(curLang);

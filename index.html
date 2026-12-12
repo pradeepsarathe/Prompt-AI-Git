@@ -517,10 +517,14 @@
   .pi-card .n{font-size:.7rem;color:var(--text-3);}
   .pi-card .t{font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .pi-card.read .t{color:var(--text-3);}
+  html.pai-tr-boot .app{visibility:hidden;}
 </style>
 </head>
 <body>
 <script>
+/* reading in another language: keep the app hidden until the translator has
+   applied it (at most 2.5 s), so the page doesn't flash English first */
+(function(){try{var l=localStorage.getItem('pai_lang');if(l&&l!=='en'){var h=document.documentElement;h.classList.add('pai-tr-boot');setTimeout(function(){h.classList.remove('pai-tr-boot');},2500);}}catch(e){}})();
 /* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
 (function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
 </script>
@@ -807,6 +811,8 @@
     fetchArticle(a.url).then(function(ps){
       a._loading=false;
       if(ps&&ps.length){a._full=ps;
+        // translate the next card's text ahead of time (no English flash when it comes up)
+        if(window.paiPrefetch){try{var _pt=document.createElement('div');_pt.innerHTML=previewHTML(a,150);paiPrefetch([_pt.textContent]);}catch(e){}}
         if(cardEl&&cardEl.parentNode&&!cardEl.dataset.expanded){
           var sc=cardEl.querySelector('.card-scroll');if(sc)sc.innerHTML=previewHTML(a,150);
           var rt=cardEl.querySelector('.rt');if(rt)rt.textContent=readTime(ps.join(' '))+' read';
