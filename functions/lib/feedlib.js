@@ -242,13 +242,18 @@ export async function mergeFeeds(feeds, perFeed, total) {
 }
 
 // ── Hacker News (server-side, replaces the client's 61-request storm) ─
+// Dec 2026: one request to the Hacker News search API instead of 46 (the old
+// top-list + one fetch per story). Cloudflare's free plan allows 50
+// subrequests per run, and the old way used them all up, so the AI summary,
+// the "why it matters" lines and some feeds were silently refused.
 export async function fetchHNStories(max) {
   try {
-    const res = await fetch('https://hacker-news.firebaseio.com/v0/topstories.json', { signal: AbortSignal.timeout(6000) });
-    const ids = (await res.json()).slice(0, 45);
-    const items = await Promise.all(ids.map(id =>
-      fetch(`https://hacker-news.firebaseio.com/v0/item/${id}.json`, { signal: AbortSignal.timeout(4000) })
-        .then(r => r.json()).catch(() => null)));
+    const res = await fetch('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50', { signal: AbortSignal.timeout(6000) });
+    const hits = ((await res.json()) || {}).hits || [];
+    const items = hits.map(h => ({
+      id: h.objectID, title: h.title, url: h.url, text: h.story_text || '',
+      score: h.points || 0, time: h.created_at_i || 0,
+    }));
     return items
       .filter(i => i && i.title && (AI_RELEVANCE.test(i.title) || AI_RELEVANCE.test(i.text || '')))
       .filter(i => (i.score || 0) >= HN_MIN_POINTS && !isNotNews(i.title, i.text))
