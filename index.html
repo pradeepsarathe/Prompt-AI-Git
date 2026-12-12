@@ -66,14 +66,14 @@
   body{
     font-family:'Roboto',system-ui,sans-serif;color:var(--text);background:var(--bg);
     -webkit-font-smoothing:antialiased;
-    zoom:.9; /* default 90% — slightly denser deck; dvh heights are unaffected by zoom so the app still fills the viewport */
+    zoom:.9; /* default 90% — slightly denser deck. Zoom also shrinks dvh heights to 90%, so .app divides by .9 below to fill the screen */
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
   button{font-family:inherit;}
 
   /* ── APP SHELL: full-viewport, content capped to a comfortable column ── */
   .app{
-    height:100dvh;display:flex;flex-direction:column;
+    height:calc(100dvh / .9);display:flex;flex-direction:column; /* undo the body zoom so the story card reaches the bottom of the screen */
     width:min(100%,460px);margin:0 auto;position:relative;
     padding:max(8px,env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);
   }
