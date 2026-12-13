@@ -19,7 +19,7 @@
 // If the STATS binding is missing it returns offline:true (200) so the client
 // falls back to its local number gracefully — the site never breaks.
 
-import { readTotal } from './lib/totals.js';
+import { readTotal, readVisitDays } from './lib/totals.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -49,17 +49,6 @@ async function readNum(kv, key) {
   return Number.isFinite(n) ? n : 0;
 }
 
-// Count how many distinct days have a visit key (cheap list, prefix-scoped).
-async function countDays(kv) {
-  let days = 0, cursor;
-  do {
-    const page = await kv.list({ prefix: 'v:day:', cursor, limit: 1000 });
-    days += page.keys.length;
-    cursor = page.list_complete ? null : page.cursor;
-  } while (cursor);
-  return days;
-}
-
 // Readers' pages ask for these numbers on every load, and counting days needs
 // a storage "list" call (the free plan allows 1,000 a day), so the snapshot is
 // kept in Cloudflare's edge cache for 2 minutes instead of rebuilt each time.
@@ -67,12 +56,14 @@ const SNAP_CACHE_URL = 'https://promptai.in/__cache/stats-snapshot-v2';
 const SNAP_TTL_S = 120;
 
 async function buildSnapshot(kv) {
-  const [today, days, aToday, popRaw] = await Promise.all([
+  const [today, aToday, popRaw] = await Promise.all([
     readNum(kv, dayKey()),
-    countDays(kv),
     readNum(kv, aDayKey()),
     kv.get(POPULAR_KEY),
   ]);
+  // Stored count, refreshed once a day by /api/refresh-feeds: no list call
+  // per snapshot (lib/totals.js, readVisitDays).
+  const days = await readVisitDays(kv, today);
   const [total, aTotal] = await Promise.all([
     readTotal(kv, TOTAL_KEY, 'v:day:', today),
     readTotal(kv, A_TOTAL_KEY, 'a:day:', aToday),

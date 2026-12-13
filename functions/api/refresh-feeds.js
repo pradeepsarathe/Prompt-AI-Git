@@ -18,7 +18,8 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers } from '../lib/feedlib.js';
-import { foldDailyTotals } from '../lib/totals.js';
+import { foldDailyTotals, refreshVisitDaysDaily } from '../lib/totals.js';
+import { noteIssue, refreshIssueIndexDaily } from '../lib/issueindex.js';
 import { warmCandidates } from './warm-summaries.js';
 
 const json = (obj, status = 200) =>
@@ -88,11 +89,24 @@ export async function onRequest(context) {
       if (!same) { await env.STATS.put('issue:' + day, JSON.stringify(issue), { metadata: issueMeta(issue) }); issueWritten = true; }
     } catch (e) { /* non-fatal */ }
 
+    // Keep the stored list of issue days (meta:issueIndex) current, so pages
+    // read one key instead of making a KV "list" call per visit. The free plan
+    // allows only 1,000 list calls a day for the whole account (lib/issueindex.js).
+    let issueIndex = null;
+    try { if (issueWritten) issueIndex = await noteIssue(env.STATS, day, issueMeta(issue).lead); } catch (e) {}
+    let indexStale = true;
+    try {
+      const cur = JSON.parse(await env.STATS.get('meta:issueIndex') || 'null');
+      indexStale = !cur || cur.rebuiltOn !== new Date().toISOString().slice(0, 10);
+    } catch (e) {}
+
     // Older issues were saved without their lead headline in the key's
-    // metadata, which the /issues list reads. Add it to 3 old issues per run
+    // metadata, which the /issues list reads. Add it to 3 old issues per day
     // (one read + one write each) until all have it.
     // Once every issue has it, a marker stops this list call for good.
+    // Runs only on the first refresh of the day (UTC), not every 30 minutes.
     try {
+      if (!indexStale) throw 0;
       if (await env.STATS.get('meta:issueMetaDone')) throw 0;
       let done = 0, missing = 0, cursor;
       do {
@@ -111,11 +125,13 @@ export async function onRequest(context) {
       } while (cursor);
       if (missing === 0) await env.STATS.put('meta:issueMetaDone', new Date().toISOString());
     } catch (e) { /* non-fatal */ }
+    try { if (indexStale) issueIndex = await refreshIssueIndexDaily(env.STATS); } catch (e) {}
 
     // Visitor and article-read totals: add finished days into the totals
     // once a day here, instead of one extra write on every visit and read.
     let totals = null;
     try { totals = await foldDailyTotals(env.STATS); } catch (e) {}
+    try { const vd = await refreshVisitDaysDaily(env.STATS); if (totals) totals.visitDays = vd; } catch (e) {}
 
     // Per-story AI summaries are written ahead of time by /api/warm-summaries,
     // in its own run so this refresh stays inside Cloudflare's per-run limits.
@@ -144,7 +160,7 @@ export async function onRequest(context) {
     };
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
 
-    return json({ success: true, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, why, totals });
+    return json({ success: true, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, issueIndex, why, totals });
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }

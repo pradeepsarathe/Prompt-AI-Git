@@ -4,6 +4,7 @@
 
 import { pageShell, htmlResponse } from './lib/page.js';
 import { esc } from './lib/feedlib.js';
+import { readIssueIndex } from './lib/issueindex.js';
 
 function prettyDate(d) {
   try {
@@ -17,12 +18,10 @@ export async function onRequest(context) {
   const leads = {};
   if (env.STATS) {
     try {
-      let cursor;
-      do {
-        const page = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
-        page.keys.forEach(k => { const d = k.name.slice(6); days.push(d); if (k.metadata && k.metadata.lead) leads[d] = k.metadata.lead; });
-        cursor = page.list_complete ? null : page.cursor;
-      } while (cursor);
+      // One stored list instead of a KV list call per visit (lib/issueindex.js).
+      const idx = await readIssueIndex(env.STATS);
+      days.push(...idx.days);
+      Object.assign(leads, idx.leads);
     } catch (e) {}
   }
   days = days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();

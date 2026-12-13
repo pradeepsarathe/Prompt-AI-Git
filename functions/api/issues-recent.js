@@ -14,6 +14,8 @@
 // plus ≤14 KV reads per 10 minutes, not per visitor.
 // ═══════════════════════════════════════════════════════════════════
 
+import { readIssueIndex } from '../lib/issueindex.js';
+
 const json = (obj, status = 200, maxAge = 600) =>
   new Response(JSON.stringify(obj), {
     status,
@@ -36,12 +38,8 @@ export async function onRequest(context) {
 
   let days = [];
   try {
-    let cursor;
-    do {
-      const page = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
-      days.push(...page.keys.map(k => k.name.slice(6)));
-      cursor = page.list_complete ? null : page.cursor;
-    } while (cursor);
+    // One stored list instead of a KV list call per visit (lib/issueindex.js).
+    days.push(...(await readIssueIndex(env.STATS)).days);
   } catch (e) { return json({ issues: [] }, 200, 60); }
 
   days = days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && d !== exclude).sort().reverse().slice(0, n);

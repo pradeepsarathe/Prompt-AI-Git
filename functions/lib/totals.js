@@ -80,3 +80,45 @@ export async function foldDailyTotals(kv) {
   }
   return out;
 }
+
+// Days of visit history (how many v:day:<date> keys exist). Counting them needs
+// a KV "list" call, and the free plan allows only 1,000 a day for the whole
+// account, so /api/refresh-feeds counts once a day and stores the number in
+// meta:visitDays = { n, on } (n counts days up to and including `on`).
+export const VISIT_DAYS_KEY = 'meta:visitDays';
+
+export async function countVisitDays(kv) {
+  let days = 0, cursor;
+  do {
+    const page = await kv.list({ prefix: 'v:day:', cursor, limit: 1000 });
+    days += page.keys.length;
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return days;
+}
+
+export async function refreshVisitDaysDaily(kv) {
+  const today = isoDay(Date.now());
+  try {
+    const cur = JSON.parse(await kv.get(VISIT_DAYS_KEY) || 'null');
+    if (cur && cur.on === today) return 'fresh';
+  } catch (e) {}
+  const n = await countVisitDays(kv);
+  await kv.put(VISIT_DAYS_KEY, JSON.stringify({ n, on: today }));
+  return { n, on: today };
+}
+
+// Readers: the stored count, plus today if it was stored on an earlier day
+// and today already has visits. Falls back to one list call (saved) if missing.
+export async function readVisitDays(kv, todayCount) {
+  const today = isoDay(Date.now());
+  try {
+    const cur = JSON.parse(await kv.get(VISIT_DAYS_KEY) || 'null');
+    if (cur && Number.isFinite(Number(cur.n))) {
+      return Number(cur.n) + (cur.on < today && todayCount > 0 ? 1 : 0);
+    }
+  } catch (e) {}
+  const n = await countVisitDays(kv);
+  try { await kv.put(VISIT_DAYS_KEY, JSON.stringify({ n, on: today })); } catch (e) {}
+  return n;
+}

@@ -11,6 +11,7 @@
 
 import { pageShell, storyRow, htmlResponse, notFound } from '../lib/page.js';
 import { esc } from '../lib/feedlib.js';
+import { readIssueIndex } from '../lib/issueindex.js';
 
 function prettyDate(d) {
   try {
@@ -26,8 +27,7 @@ export async function onRequest(context) {
 
   // /issue/latest → 302 to the newest snapshot
   if (date === 'latest') {
-    const list = await env.STATS.list({ prefix: 'issue:' });
-    const days = list.keys.map(k => k.name.slice(6)).sort().reverse();
+    const days = (await readIssueIndex(env.STATS)).days.slice().reverse();
     if (!days.length) return notFound('No issues have been published yet.');
     return Response.redirect(new URL('/issue/' + days[0], request.url).toString(), 302);
   }
@@ -42,13 +42,8 @@ export async function onRequest(context) {
   // daily corpus internal links so it compounds, and lets readers walk the run.
   let prevDate = null, nextDate = null;
   try {
-    let allDays = [], cursor;
-    do {
-      const page = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
-      allDays.push(...page.keys.map(k => k.name.slice(6)).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)));
-      cursor = page.list_complete ? null : page.cursor;
-    } while (cursor);
-    allDays.sort();
+    // One stored list instead of a KV list call per page view (lib/issueindex.js).
+    const allDays = (await readIssueIndex(env.STATS)).days.slice();
     const idx = allDays.indexOf(date);
     if (idx > 0) prevDate = allDays[idx - 1];
     if (idx !== -1 && idx < allDays.length - 1) nextDate = allDays[idx + 1];

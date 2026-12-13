@@ -7,6 +7,7 @@
 
 import { PROMPT_PAGES } from './lib/promptslugs.js';
 import { LEARN_PATHS } from './lib/learnpaths.js';
+import { readIssueIndex } from './lib/issueindex.js';
 
 const EDU_LASTMOD = '2026-06-16';   // ← update when education.html changes
 const LEGAL_LASTMOD = '2026-06-15'; // privacy.html / terms.html
@@ -69,12 +70,8 @@ export async function onRequest(context) {
   // Issue pages from KV (cap at the 180 newest to keep the sitemap lean).
   if (env.STATS) {
     try {
-      let days = [], cursor;
-      do {
-        const page = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
-        days.push(...page.keys.map(k => k.name.slice(6)));
-        cursor = page.list_complete ? null : page.cursor;
-      } while (cursor);
+      // One stored list instead of a KV list call per crawl (lib/issueindex.js).
+      let days = (await readIssueIndex(env.STATS)).days.slice();
       days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse().slice(0, 180)
         .forEach(d => urls.push({
           loc: 'https://promptai.in/issue/' + d, lastmod: d, changefreq: 'never', priority: '0.6',
