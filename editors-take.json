@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-13",
+  "title": "The model got better. The business behind it looks shakier.",
+  "paras": [
+    "OpenAI released GPT-6.3 Astra this week at the same API price as the model it replaces. OpenAI's own tests put it slightly ahead of rival models on coding work, and ChatGPT Plus, Pro and Business users get three times as much use of it on the same plan. If you pay for AI at work, that is good news.",
+    "In the same week, the Wall Street Journal reported that OpenAI missed most of its November revenue targets, with sales to businesses 42% below target. Sam Altman admitted that people didn't like parts of the last model, GPT-6.2.",
+    "Our read: the top AI labs now compete on price as much as on quality. That is great for the people using these tools and hard on the companies selling them. Prices this low may not last, and the lead changes hands every few weeks."
+  ],
+  "takeaways": [
+    "Keep your team's prompts and workflows easy to move between ChatGPT, Claude and Gemini.",
+    "Test a new model on your own real work before you switch. Lab benchmarks are the lab's own numbers.",
+    "Think twice before tying your team to one AI provider on a long contract this quarter."
+  ],
+  "sources": [
+    { "name": "MarkTechPost: GPT-6.3 Astra release", "url": "https://www.marktechpost.com/2026/12/12/openai-gpt-6-3-astra-release/" },
+    { "name": "TechCrunch: OpenAI revenue slowdown", "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/" }
+  ],
+  "note": "Written with help from Claude, an AI model by Anthropic, and checked against the linked sources.",
+  "showDays": 4
+}

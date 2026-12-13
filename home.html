@@ -433,6 +433,17 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .summary-card li::before { content:'•'; position:absolute; left:2px; color:var(--accent); font-weight:700; }
   .summary-note { font-size:0.7rem; color:var(--text-3); margin-top:8px; }
 
+  /* ════ EDITOR'S TAKE (review item 16). Filled from /editors-take.json ════ */
+  .take-card { border:1px solid var(--border-soft); border-left:3px solid var(--accent); border-radius:12px; padding:16px 18px; margin:0 0 22px; background:var(--card); }
+  .take-k { font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
+  .take-card h2 { font-size:1.08rem; line-height:1.35; margin:0 0 8px; color:var(--text); }
+  .take-card p { font-size:0.92rem; line-height:1.6; margin:0 0 10px; color:var(--text); }
+  .take-do { font-size:0.8rem; font-weight:700; color:var(--text-2); margin:4px 0 4px; }
+  .take-card ul { margin:0 0 10px; padding-left:18px; }
+  .take-card li { font-size:0.9rem; line-height:1.55; margin:2px 0; color:var(--text); }
+  .take-src { font-size:0.75rem; color:var(--text-3); line-height:1.5; }
+  .take-src a { color:var(--accent); }
+
   /* ════ SAVE / LIKE buttons on cards (R28) ════ */
   .card-act { display:flex; gap:2px; margin-left:auto; flex:none; }
   .act-btn { width:30px; height:30px; border-radius:50%; border:none; background:none; color:var(--text-3); display:flex; align-items:center; justify-content:center; padding:0; }
@@ -773,6 +784,34 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <h1 class="sec-title"><span class="bar"></span> Your briefing</h1>
         <p class="sec-sub">Live AI news, research explained in plain English, and prompts that actually work — free, no paywall.</p>
         <div id="home-summary"></div>
+        <!-- Editor's take (review item 16). Filled from /editors-take.json; hidden
+             when the file is missing or older than its showDays. -->
+        <article class="take-card" id="editors-take" hidden>
+          <div class="take-k" id="take-k">Editor's take</div>
+          <h2 id="take-title"></h2>
+          <div id="take-body"></div>
+          <div class="take-do" id="take-do-h" hidden>What this means for you</div>
+          <ul id="take-do"></ul>
+          <div class="take-src" id="take-src"></div>
+        </article>
+        <script>
+        (function(){
+          fetch('/editors-take.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(t){
+            if(!t||!t.title||!t.date||!Array.isArray(t.paras))return;
+            var d=new Date(t.date+'T00:00:00+05:30');if(isNaN(d))return;
+            var days=(Date.now()-d.getTime())/864e5;if(days>(t.showDays||4))return;
+            var $=function(id){return document.getElementById(id);};
+            $('take-k').textContent="Editor's take \u00b7 "+d.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
+            $('take-title').textContent=String(t.title);
+            var b=$('take-body');t.paras.forEach(function(x){var p=document.createElement('p');p.textContent=String(x);b.appendChild(p);});
+            if(Array.isArray(t.takeaways)&&t.takeaways.length){$('take-do-h').hidden=false;var u=$('take-do');t.takeaways.forEach(function(x){var li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});}
+            var s=$('take-src');
+            (t.sources||[]).forEach(function(x,i){if(!/^https:\/\//.test(String(x.url||'')))return;if(s.childNodes.length)s.appendChild(document.createTextNode(' \u00b7 '));else s.appendChild(document.createTextNode('Sources: '));var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=String(x.name||x.url);s.appendChild(a);});
+            if(t.note){if(s.childNodes.length)s.appendChild(document.createElement('br'));s.appendChild(document.createTextNode(String(t.note)));}
+            $('editors-take').hidden=false;
+          }).catch(function(){});
+        })();
+        </script>
         <!--SSR:HOME-->
         <div id="home-lead"></div>
         <div class="sec-divider"><div class="sec-kick">News</div><div class="sec-row"><h2>Top stories</h2><div class="line"></div><a href="#" data-act="go" data-arg="news" data-prevent="1">Full feed →</a></div></div>
