@@ -918,9 +918,10 @@
     $('#m-title').textContent = s.title;
     const _ms = P.storyMs(s); const time = P.timeAgo(_ms);
     $('#m-meta').innerHTML = (s.score ? `<span>▲ ${s.score} points</span>` : '') + (time ? `<time datetime="${_ms ? new Date(_ms).toISOString() : ''}">🕐 ${time}</time>` : '') + `<span>🌐 ${P.domainOf(s.url)}</span>`;
-    $('#m-text').innerHTML = goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'Open the original article to read the full story on the source site.';
-    $('#m-note').innerHTML = `Summary from <strong>${P.domainOf(s.url)}</strong> · open the source for the full article.`;
+    $('#m-text').innerHTML = goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.';
+    $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).`;
     $('#m-read').href = s.url;
+    $('#m-read').textContent = `Read the original story at ${P.srcLabel(s.src)} ↗`;
     const su = encodeURIComponent(s.url), st = encodeURIComponent(s.title + ' via @promptai_in');
     $('#m-x').href = `https://twitter.com/intent/tweet?url=${su}&text=${st}`;
     $('#m-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${su}`;
@@ -963,7 +964,7 @@
   async function loadModalSummary(s) {
     if (!s || !s.url || !/^https?:/.test(s.url)) return;
     const note = $('#m-note'), text = $('#m-text');
-    const fallbackNote = `Summary from <strong>${P.domainOf(s.url)}</strong> · open the source for the full article.`;
+    const fallbackNote = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).`;
     if (_sumCache.has(s.url)) { showSummary(s, _sumCache.get(s.url)); return; }
     let wait = null, slow = null;
     let preview = '';

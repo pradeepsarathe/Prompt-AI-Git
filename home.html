@@ -81,7 +81,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     --shadow-hover:0 1px 3px rgba(0,0,0,0.6),0 4px 12px rgba(0,0,0,0.5);
     color-scheme:dark;
   }
-  :root[data-theme="dark"] .modal-read, :root[data-theme="dark"] .subscribe-cta, :root[data-theme="dark"] .freq-row label:has(input:checked) { color:#17181c; }
+  :root[data-theme="dark"] .subscribe-cta, :root[data-theme="dark"] .freq-row label:has(input:checked) { color:#17181c; }
 
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior:smooth; }
@@ -513,8 +513,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .sum-skel i:nth-child(2) { width:94%; } .sum-skel i:nth-child(3) { width:88%; } .sum-skel i:nth-child(4) { width:60%; }
   @keyframes sumshim { from { background-position:200% 0; } to { background-position:-200% 0; } }
   @media (prefers-reduced-motion: reduce) { .sum-skel i { animation:none; } }
-  .modal-read { display:block; text-align:center; background:var(--accent); color:#fff; padding:14px; border-radius:12px; font-weight:600; font-size:0.95rem; transition:background .15s; }
-  .modal-read:hover { background:var(--accent-2); }
+  .modal-read { display:block; text-align:center; margin-top:16px; padding:12px 8px 2px; border-top:1px solid var(--border-soft); color:var(--text-3); font-size:0.8rem; font-weight:500; text-decoration:none; }
+  .modal-read:hover { color:var(--accent); text-decoration:underline; }
   .modal-share { display:flex; gap:8px; margin-top:10px; }
   .modal-share a, .modal-share button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:10px; border:1px solid var(--border-soft); background:var(--bg); font-size:0.8rem; font-weight:500; color:var(--text-2); transition:background .15s; }
   .modal-share a:hover, .modal-share button:hover { background:var(--bg-subtle); }
@@ -1044,7 +1044,6 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
       <div class="modal-note" id="m-note"></div>
       <button id="m-md" class="md-btn" type="button">⧉ Copy as Markdown</button>
       <div id="m-explain" style="display:none"></div>
-      <a class="modal-read" id="m-read" href="#" target="_blank" rel="noopener">Read full article ↗</a>
       <div class="modal-share">
         <button id="m-listen" type="button" aria-label="Listen to the summary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg><span class="lbl">Listen</span></button>
         <button id="m-save" aria-label="Save this story" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="lbl">Save</span></button>
@@ -1059,6 +1058,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <a id="m-tg" target="_blank" rel="noopener" aria-label="Share on Telegram" class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.94 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.06 0zm4.96 7.22c.1 0 .32.02.46.14a.5.5 0 0 1 .17.33c.02.1.04.32.02.5-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.23-.46-1.9-.9-1.06-.7-1.66-1.13-2.69-1.81-1.19-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23a.24.24 0 0 0-.06-.21c-.07-.06-.17-.04-.25-.02-.1.02-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.86-.44-.75-.24-1.34-.37-1.29-.79.03-.22.33-.44.9-.68 3.55-1.55 5.91-2.57 7.1-3.06 3.38-1.41 4.08-1.65 4.54-1.66z"/></svg></a>
       </div>
       <div class="modal-next" id="m-next"></div>
+      <a class="modal-read" id="m-read" href="#" target="_blank" rel="noopener">Read the original story ↗</a>
     </div>
   </div>
 </div>

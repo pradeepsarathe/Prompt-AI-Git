@@ -209,8 +209,11 @@
   @media (prefers-reduced-motion:reduce){.card-foot .sum-cue{animation:none;}}
   @media (max-width:360px){.card-foot .sum-cue{font-size:.8rem;padding:6px 10px;}}
   .card-foot .rt .wc{color:var(--accent-2);font-weight:600;}
-  .card-foot .full{display:flex;align-items:center;gap:4px;font-size:.77rem;font-weight:600;color:var(--accent);border:none;background:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:none;}
+  .card-foot .full{display:flex;align-items:center;gap:4px;font-size:.72rem;font-weight:500;color:var(--text-3);border:none;background:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:none;}
   .card-foot .full:hover{color:var(--accent-2);}
+  .src-line{margin:14px 0 4px;padding-top:10px;border-top:1px solid var(--border-soft);font-size:.78rem;}
+  .src-line a{color:var(--text-3);text-decoration:none;}
+  .src-line a:hover{color:var(--accent);text-decoration:underline;}
   .card-foot .full:disabled{color:var(--text-3);cursor:default;}
   .card-scroll.loading-full{opacity:.55;}
   .full-note{font-size:.78rem;color:var(--text-3);font-style:italic;margin-top:6px;}
@@ -599,7 +602,7 @@
   <div class="controls" id="controls" style="visibility:hidden">
     <div class="ctl-col"><button class="ctl skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
     <div class="ctl-col"><button class="ctl undo" id="btn-undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 .96-6.88 2.54L2 7v9h9l-3.62-3.62A8 8 0 0 1 20 16h2a10 10 0 0 0-9.5-8z"/></svg></button><span class="ctl-cap">Undo</span></div>
-    <div class="ctl-col"><button class="ctl open" id="btn-open" aria-label="Read full article"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
+    <div class="ctl-col"><button class="ctl open" id="btn-open" aria-label="Open the AI summary"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
     <div class="ctl-col"><button class="ctl read" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
   </div>
   <div class="hint" id="hint">Swipe left to skip · right to save · tap a card for its AI summary</div>
@@ -823,6 +826,7 @@
         sumCache[a.url]=ps&&ps.length?ps:null;return sumCache[a.url];})
       .catch(function(){clearTimeout(to);return null;});
   }
+  function srcLine(a){return '<p class="src-line"><a data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original story at '+esc(srcName(a))+' \u2197</a></p>';}
   function summaryHTML(ps){return '<div class="r-sum"><h4>PromptAI summary</h4>'+ps.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>';}
   function capWords(ps,max){var out=[],used=0;for(var i=0;i<ps.length;i++){var w=(ps[i]||'').split(/\s+/).filter(Boolean);if(!w.length)continue;if(used+w.length<=max){out.push('<p>'+esc(ps[i])+'</p>');used+=w.length;}else{var rem=max-used;if(rem>12)out.push('<p>'+esc(w.slice(0,rem).join(' '))+'…</p>');break;}}return out.join('');}
   var CUE_TXT=(function(){try{return matchMedia('(hover: hover) and (pointer: fine)').matches?'Click for full AI summary':'Tap for full AI summary';}catch(e){return 'Tap for full AI summary';}})();
@@ -848,8 +852,8 @@
       if(wait&&wait.parentNode)wait.parentNode.removeChild(wait);
       if(skel&&skel.parentNode)skel.parentNode.removeChild(skel);
       tx.classList.remove('sum-loading');
-      if(ps&&ps.length){tx.innerHTML=previewHTML(a,150)+summaryHTML(ps);sc.scrollTop=0;}
-      else{var note=document.createElement('p');note.className='full-note';note.textContent='No longer summary for this one yet. Tap \u201cRead full article\u201d to open it at the source.';tx.appendChild(note);}
+      if(ps&&ps.length){tx.innerHTML=previewHTML(a,150)+summaryHTML(ps)+srcLine(a);sc.scrollTop=0;}
+      else{var note=document.createElement('p');note.className='full-note';note.textContent='No longer summary for this one yet. The original story is linked at the bottom of the card (Source).';tx.appendChild(note);}
     });
   }
 
@@ -941,7 +945,7 @@
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll">'+whyHTML(a)+'<div class="card-text">'+previewHTML(a,150)+'</div></div><div class="scroll-fade"></div></div>'+
         '<div class="card-foot"><span class="rt sum-cue"><svg class="cue-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="cue-t">'+(CUE_TXT||'Tap for full AI summary')+'</span></span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a></div>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Source<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a></div>'+
       '</div>';
   }
 
@@ -1171,7 +1175,7 @@
       alsoHTML(a)+
       '<div class="r-text" id="reader-text">'+capWords(full,a.full?500:120)+'</div>'+
       (a.full?'':'<div id="reader-sum" class="r-sum-wait">Getting the PromptAI summary…</div>')+
-      '<a class="r-open" href="'+esc(a.url)+'" target="_blank" rel="noopener" data-act="track" data-arg="reader_open_source">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a>';
+      '<a class="r-open" href="'+esc(a.url)+'" target="_blank" rel="noopener" data-act="track" data-arg="reader_open_source">Read the original story<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a>';
     readerEl.classList.add('open');readerEl.setAttribute('aria-hidden','false');
     _readerArt=a;paintReaderSave();
     ev('reader_open');
