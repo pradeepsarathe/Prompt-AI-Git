@@ -12,7 +12,7 @@
 // Invalid / expired tokens get a polite page with a re-subscribe pointer.
 // Uses the same SUBSCRIBERS KV binding + Resend config as subscribe.js.
 
-import { fetchDigestContent, digestHtml, digestText } from './send-digest.js';
+import { briefingContent, briefingDate, editorsTake, digestHtml, digestText } from './send-digest.js';
 import { unsubscribeUrl } from './lib/feedlib.js';
 
 export async function onRequest(context) {
@@ -69,12 +69,11 @@ export async function onRequest(context) {
     let firstSent = false;
     if (env.RESEND_API_KEY && env.FROM_EMAIL) {
       try {
-        const content = await fetchDigestContent();
+        const content = await briefingContent(env);
         const hasContent = content.news.length + content.blogs.length > 0 || content.paper;
         if (hasContent) {
-          const dateStr = new Date().toLocaleString('en-US', {
-            month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-          });
+          const dateStr = briefingDate();
+          const take = await editorsTake(env, 'https://promptai.in/');
           const unsub = await unsubscribeUrl(env, email);
           const issueDate = new Date().toISOString().slice(0, 10);
           const resp = await fetch('https://api.resend.com/emails', {
@@ -84,8 +83,8 @@ export async function onRequest(context) {
               from: env.FROM_EMAIL,
               to: [email],
               subject: `✅ You're in — your first PromptAI briefing`,
-              html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate }),
-              text: digestText({ ...content, dateStr, email, unsubUrl: unsub, issueDate }),
+              html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate, take }),
+              text: digestText({ ...content, dateStr, email, unsubUrl: unsub, issueDate, take }),
               headers: {
                 'List-Unsubscribe': '<' + unsub + '>',
                 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

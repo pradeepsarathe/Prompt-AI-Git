@@ -26,7 +26,7 @@
 
 // ── feed sources — single shared module (R2) ────────────────────────
 import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS, SRC_META, STRICT_FEED_URLS } from './lib/sources.js';
-import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb, isAiStory } from './lib/feedlib.js';
+import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb, isAiStory, readFeedPayload } from './lib/feedlib.js';
 import { promptOfTheWeek } from './lib/promptpicks.js';
 
 export async function onRequest(context) {
@@ -74,14 +74,16 @@ export async function onRequest(context) {
   }
 
   // ── content: 5 news + 5 blogs + 1 paper ──
-  const content = await fetchDigestContent();
+  // Dec 2026: the email now carries the same lead story, "Today in 60
+  // seconds" and "Why it matters" lines as the site (from the feed refresh's
+  // saved payload). The direct feed pull is only a fallback when that payload
+  // is missing or more than 6 hours old.
+  const content = await briefingContent(env);
   if (content.news.length + content.blogs.length === 0 && !content.paper) {
     return json({ error: 'No content available right now (all feeds failed)' }, 200);
   }
 
-  const dateStr = new Date().toLocaleString('en-US', {
-    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
-  });
+  const dateStr = briefingDate();
   const headline = content.news[0]?.title || content.blogs[0]?.title || 'Latest in AI';
   const subject = briefingSubject(headline, content.news.length + content.blogs.length);
 
@@ -94,6 +96,8 @@ export async function onRequest(context) {
       if (r.ok) sponsorHtml = sponsorBoxHtml(await r.json());
     } catch (e) {}
   }
+  // Editor's take (from /editors-take.json, while it is within its showDays).
+  const take = await editorsTake(env, request.url);
 
   // ── recipients: either one ?to= address, or every subscriber ──
   const single = (url.searchParams.get('to') || '').trim().toLowerCase();
@@ -195,9 +199,9 @@ export async function onRequest(context) {
         from: env.FROM_EMAIL,
         to: [email],
         subject,
-        html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate, sponsorHtml }),
+        html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate, sponsorHtml, take }),
         // Plain-text alternative — HTML-only mail scores worse with spam filters.
-        text: digestText({ ...content, dateStr, email, unsubUrl: unsub, issueDate }),
+        text: digestText({ ...content, dateStr, email, unsubUrl: unsub, issueDate, take }),
         // One-click unsubscribe — now required by Gmail/Yahoo for bulk senders and
         // a meaningful inbox-placement signal.
         headers: {
@@ -247,6 +251,7 @@ export async function onRequest(context) {
         at: new Date().toISOString(),
         recipients: recipientsTotal, alreadySent: alreadySent.size, sent, remaining, subject, lastResendError,
         counts: { news: content.news.length, blogs: content.blogs.length, paper: content.paper ? 1 : 0 },
+        contentFrom: content.from || 'feeds', take: take ? take.date : null,
       }));
     } catch (e) { /* non-fatal */ }
   }
@@ -293,6 +298,11 @@ function sourceLabel(feed, feedTitle) {
   const hit = Object.values(SRC_META).find(m => d === m.domain || d.endsWith('.' + m.domain) || m.domain.endsWith('.' + d));
   return hit ? hit.label : (feedTitle || d);
 }
+function sourceKey(feed) {
+  const d = domainOf(feed);
+  const hit = Object.entries(SRC_META).find(([, m]) => d === m.domain || d.endsWith('.' + m.domain) || m.domain.endsWith('.' + d));
+  return hit ? hit[0] : '';
+}
 
 async function fetchFeedItems(feed, take) {
   const items = await libFetchFeedItems(feed, take);
@@ -305,6 +315,7 @@ async function fetchFeedItems(feed, take) {
     desc: truncate(cleanBlurb(i.desc), 160),
     img: i.img || '', date: i.date,
     src: sourceLabel(feed, i.feedTitle),
+    srcKey: sourceKey(feed),
   }));
 }
 
@@ -327,10 +338,88 @@ async function mergeFeeds(feeds, perFeed, total) {
 export async function fetchDigestContent() {
   const [news, blogs, papers] = await Promise.all([
     withTimeout(mergeFeeds(NEWS_FEEDS, 5, 5), 9000, []),
-    withTimeout(mergeFeeds(BLOG_FEEDS, 4, 5), 9000, []),
+    withTimeout(mergeFeeds(BLOG_FEEDS, 4, 40).then(b => capPerSource(b, 2, 5)), 9000, []),
     withTimeout(mergeFeeds(PAPER_FEEDS, 4, 1), 9000, []),
   ]);
-  return { news, blogs, paper: papers[0] || null };
+  return { news, blogs, paper: papers[0] || null, from: 'feeds' };
+}
+
+// At most `per` items from one source, `total` in all (Dec 2026: 4 of 5
+// deep dives in one email came from Hugging Face).
+function capPerSource(list, per, total) {
+  const n = {};
+  return list.filter(b => { const k = b.srcKey || b.src || ''; n[k] = (n[k] || 0) + 1; return n[k] <= per; }).slice(0, total);
+}
+
+// arXiv's RSS puts "arXiv:2612.15599v1 Announce Type: new Abstract:" in front
+// of every abstract. Readers don't need that.
+export function cleanPaperDesc(d) {
+  return String(d || '').replace(/^\s*arXiv:\S+\s+Announce Type:\s*\S+\s+Abstract:\s*/i, '').trim();
+}
+
+// The site's own saved feed (written by the 30-minute refresh): same lead
+// story, "Today in 60 seconds" bullets and "Why it matters" lines as
+// promptai.in. Null when it's missing or more than 6 hours old.
+export async function siteDigestContent(env) {
+  if (!env || !env.STATS) return null;
+  const p = await readFeedPayload(env.STATS);
+  if (!p || !Array.isArray(p.news) || !p.news.length) return null;
+  const age = Date.now() - Date.parse(p.generatedAt || '');
+  if (!(age >= -600000 && age < 6 * 3600 * 1000)) return null;
+  const pick = (s) => ({
+    title: s.title, link: s.url,
+    desc: truncate(cleanBlurb(s.desc || ''), 160),
+    img: s.image || '', date: s.ts ? new Date(s.ts) : null,
+    src: (SRC_META[s.src] && SRC_META[s.src].label) || s.src || '',
+    srcKey: s.src || '', why: s.why || '',
+  });
+  const usable = p.news.filter(s => s && s.title && /^https:\/\//i.test(s.url || ''));
+  const lead = usable.find(s => s.top) || usable[0];
+  if (!lead) return null;
+  const news = [lead, ...usable.filter(s => s !== lead).slice(0, 4)].map(pick);
+  const blogs = capPerSource((p.blogs || []).filter(s => s && s.title && /^https:\/\//i.test(s.url || '')).map(pick), 2, 5);
+  const p0 = (p.papers || []).find(x => x && x.title && x.url);
+  const paper = p0 ? Object.assign(pick(p0), { desc: truncate(cleanPaperDesc(p0.desc), 220), src: 'arXiv', srcKey: 'arxiv' }) : null;
+  const bullets = (p.summary && Array.isArray(p.summary.bullets) ? p.summary.bullets : []).map(b => String(b).trim()).filter(Boolean).slice(0, 5);
+  return { news, blogs, paper, summary: bullets.length ? bullets : null, from: 'site' };
+}
+
+// What the briefing sends: the site's content when fresh, else the feeds.
+export async function briefingContent(env) {
+  let c = null;
+  try { c = await siteDigestContent(env); } catch (e) { c = null; }
+  return c || fetchDigestContent();
+}
+
+// The date line in the email, in India time ("Sun, 13 Dec").
+export function briefingDate(d) {
+  return (d || new Date()).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+}
+
+// Editor's take for the email: /editors-take.json while within showDays
+// (same rule as the home page box).
+export async function editorsTake(env, baseUrl) {
+  if (!env || !env.ASSETS) return null;
+  try {
+    const r = await env.ASSETS.fetch(new URL('/editors-take.json', baseUrl || 'https://promptai.in/'));
+    if (!r.ok) return null;
+    const t = await r.json();
+    if (!t || !t.title || !t.date || !Array.isArray(t.paras) || !t.paras.length) return null;
+    const d = new Date(t.date + 'T00:00:00+05:30');
+    if (isNaN(d)) return null;
+    const days = (Date.now() - d.getTime()) / 864e5;
+    if (days < -1 || days > (t.showDays || 4)) return null;
+    return t;
+  } catch (e) { return null; }
+}
+
+// Story links in the email open the story's AI summary on promptai.in; the
+// original source is linked last, quietly (his ask, 13 Dec).
+const STORY_HOME = 'https://promptai.in/home';
+export function storyLink(b) {
+  if (!b || !b.link) return STORY_HOME;
+  if (!b.srcKey) return b.link;
+  return STORY_HOME + '?story=' + encodeURIComponent(b.link) + '&t=' + encodeURIComponent(String(b.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(b.srcKey);
 }
 
 // Back-compat helper (some callers may still import this).
@@ -359,18 +448,58 @@ function poster(item, i) {
   return `<div style="width:150px;height:96px;border-radius:10px;background:${a};background-image:linear-gradient(135deg,${a},${b});text-align:center;line-height:96px;font-family:Georgia,serif;font-size:30px;color:rgba(255,255,255,0.9);">${g}</div>`;
 }
 
+// "Why it matters" line, written by AI (labelled, per the site's standards).
+function whyLine(b) {
+  if (!b || !b.why) return '';
+  return `<div style="font-size:12.5px;line-height:1.5;color:#3c4043;margin-top:6px;"><strong style="color:#0f766e;">Why it matters:</strong> ${esc(b.why)} <span style="font-size:10px;color:#80868b;">(AI)</span></div>`;
+}
+
 function itemRow(b, i) {
+  const link = storyLink(b);
+  const toSummary = link !== b.link;
   return `
     <tr><td style="padding:${i === 0 ? '16' : '18'}px 36px 0;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="150" valign="top" style="padding-right:16px;">${poster(b, i)}</td>
+        <td width="150" valign="top" style="padding-right:16px;"><a href="${esc(link)}" style="text-decoration:none;">${poster(b, i)}</a></td>
         <td valign="top" style="font-family:Helvetica,Arial,sans-serif;">
-          <a href="${esc(b.link)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:16px;font-weight:bold;line-height:1.35;color:#202124;">${esc(b.title)}</div></a>
+          <a href="${esc(link)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:16px;font-weight:bold;line-height:1.35;color:#202124;">${esc(b.title)}</div></a>
           <div style="font-size:13px;line-height:1.55;color:#5f6368;margin-top:5px;">${esc(b.desc)}</div>
-          <div style="font-size:11px;color:#80868b;margin-top:7px;">${esc(b.src)} &nbsp;·&nbsp; <a href="${esc(b.link)}" style="color:#1a73e8;text-decoration:none;font-weight:600;">Read →</a></div>
+          ${whyLine(b)}
+          <div style="font-size:11px;color:#80868b;margin-top:7px;"><a href="${esc(link)}" style="color:#1a73e8;text-decoration:none;font-weight:600;">${toSummary ? 'Read the AI summary →' : 'Read →'}</a>${toSummary ? ` &nbsp;·&nbsp; <a href="${esc(b.link)}" style="color:#9aa0a6;text-decoration:none;">${esc(b.src || 'Source')} ↗</a>` : ` &nbsp;·&nbsp; ${esc(b.src)}`}</div>
         </td>
       </tr></table>
     </td></tr>`;
+}
+
+// "Today in 60 seconds": the site's AI bullets for the day.
+function sixtyBlock(bullets) {
+  if (!bullets || !bullets.length) return '';
+  const lis = bullets.map(b => `<tr><td valign="top" style="padding:0 10px 9px 0;font-size:14px;color:#0f766e;font-weight:bold;">•</td><td style="padding:0 0 9px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#202124;">${esc(b)}</td></tr>`).join('');
+  return `
+    <tr><td style="padding:22px 36px 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f0fdfa" style="background:#f0fdfa;border:1px solid #ccfbf1;border-radius:14px;"><tr><td style="padding:18px 22px 10px;font-family:Helvetica,Arial,sans-serif;">
+        <div style="font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#0f766e;margin-bottom:12px;">⚡ &nbsp;Today in 60 seconds</div>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${lis}</table>
+        <div style="font-size:11px;line-height:1.5;color:#80868b;padding:2px 0 6px;">AI-generated from today's headlines, as are the "Why it matters" lines below. Tap any story for its full AI summary.</div>
+      </td></tr></table></td></tr>`;
+}
+
+// Editor's take box (from /editors-take.json), labelled with its own note.
+function takeBlock(t) {
+  if (!t) return '';
+  const d = new Date(t.date + 'T00:00:00+05:30');
+  const when = isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+  const dos = (Array.isArray(t.takeaways) ? t.takeaways : []).slice(0, 3).map(x => `<li style="margin:0 0 6px;">${esc(String(x))}</li>`).join('');
+  return `
+    <tr><td style="padding:26px 36px 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f7f5f1" style="background:#f7f5f1;border-left:4px solid #0f766e;border-radius:12px;"><tr><td style="padding:20px 22px;font-family:Helvetica,Arial,sans-serif;">
+        <div style="font-size:11px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#0f766e;">✍️ &nbsp;Editor's take${when ? ' · ' + esc(when) : ''}</div>
+        <div style="font-family:Georgia,serif;font-size:19px;line-height:1.3;color:#1c1917;font-weight:bold;margin:9px 0 8px;">${esc(t.title)}</div>
+        <div style="font-size:13.5px;line-height:1.6;color:#3c4043;">${esc(t.paras[0])}</div>
+        ${dos ? `<div style="font-size:12px;font-weight:bold;color:#1c1917;margin:12px 0 6px;">What this means for you</div><ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:#3c4043;">${dos}</ul>` : ''}
+        <a href="https://promptai.in/home" style="display:inline-block;margin-top:12px;color:#0f766e;text-decoration:none;font-size:13px;font-weight:bold;">Read the full take →</a>
+        ${t.note ? `<div style="font-size:11px;line-height:1.5;color:#80868b;margin-top:10px;">${esc(t.note)}</div>` : ''}
+      </td></tr></table></td></tr>`;
 }
 
 function sectionHeader(kicker, meta) {
@@ -383,7 +512,7 @@ function sectionHeader(kicker, meta) {
       <div style="height:1px;background:#e8eaed;margin-top:12px;"></div></td></tr>`;
 }
 
-export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email, unsubUrl, issueDate, sponsorHtml }) {
+export function digestHtml({ news = [], blogs = [], paper = null, summary = null, take = null, dateStr, email, unsubUrl, issueDate, sponsorHtml }) {
   const unsub = unsubUrl || ('https://promptai.in/unsubscribe?email=' + encodeURIComponent(email || ''));
   const webUrl = issueDate ? ('https://promptai.in/issue/' + issueDate) : 'https://promptai.in';
 
@@ -395,19 +524,24 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
   // headline in a clean white block beneath — matches the briefing site's lead
   // card. When the top story has no image we drop in a branded gradient band
   // with a solid bgcolor fallback (Outlook ignores CSS gradients).
+  // No picture: no image band at all (it used to be an empty blue band).
+  const heroLink = hero ? storyLink(hero) : '';
+  const heroToSummary = hero && heroLink !== hero.link;
   const heroImage = hero && hero.img
-    ? `<a href="${esc(hero.link)}" style="text-decoration:none;"><img src="${esc(hero.img)}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:0;" /></a>`
-    : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#1a73e8" style="background:#1a73e8;background-image:linear-gradient(135deg,#1a73e8 0%,#174ea6 100%);"><tr><td height="190" style="height:190px;text-align:center;vertical-align:middle;font-family:Georgia,serif;font-size:40px;color:rgba(255,255,255,0.6);">◆</td></tr></table>`;
+    ? `<a href="${esc(heroLink)}" style="text-decoration:none;"><img src="${esc(hero.img)}" width="600" alt="" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:0;" /></a>`
+    : '';
 
   const heroBlock = hero ? `
-    <tr><td style="padding:0;font-size:0;line-height:0;" bgcolor="#f1f3f4">${heroImage}</td></tr>
+    ${heroImage ? `<tr><td style="padding:22px 0 0;font-size:0;line-height:0;" bgcolor="#f1f3f4">${heroImage}</td></tr>` : ''}
     <tr><td style="padding:24px 36px 4px;font-family:Helvetica,Arial,sans-serif;" bgcolor="#ffffff">
       <div style="display:inline-block;background:#e8f0fe;color:#1967d2;font-size:10px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;padding:6px 11px;border-radius:6px;">★ Today's top story</div>
-      <a href="${esc(hero.link)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:26px;line-height:1.22;color:#202124;margin:14px 0 8px;font-weight:bold;">${esc(hero.title)}</div></a>
+      <a href="${esc(heroLink)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:26px;line-height:1.22;color:#202124;margin:14px 0 8px;font-weight:bold;">${esc(hero.title)}</div></a>
       <div style="font-size:13.5px;line-height:1.6;color:#5f6368;">${esc(hero.desc)}</div>
+      ${whyLine(hero)}
       <div style="margin-top:16px;">
-        <a href="${esc(hero.link)}" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;background:#1a73e8;padding:11px 20px;border-radius:8px;display:inline-block;">Read it on ${esc(hero.src || 'the source')} →</a>
+        <a href="${esc(heroLink)}" style="font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;background:#1a73e8;padding:11px 20px;border-radius:8px;display:inline-block;">${heroToSummary ? 'Read the AI summary →' : 'Read it on ' + esc(hero.src || 'the source') + ' →'}</a>
       </div>
+      ${heroToSummary ? `<div style="font-size:11px;color:#9aa0a6;margin-top:10px;">Original story at <a href="${esc(hero.link)}" style="color:#9aa0a6;text-decoration:underline;">${esc(hero.src || 'the source')}</a> ↗</div>` : ''}
     </td></tr>` : '';
 
   const newsRows = newsList.map((b, i) => itemRow(b, i)).join('');
@@ -420,9 +554,11 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#e8f0fe" style="background:#e8f0fe;border:1px solid #d2e3fc;border-radius:14px;">
         <tr><td style="padding:22px 24px;font-family:Helvetica,Arial,sans-serif;">
           <div style="font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#1967d2;font-weight:bold;margin-bottom:8px;">${esc(paper.src || 'arXiv')}</div>
-          <a href="${esc(paper.link)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:19px;line-height:1.3;color:#202124;margin-bottom:8px;">${esc(paper.title)}</div></a>
-          <div style="font-size:13.5px;line-height:1.6;color:#5f6368;margin-bottom:14px;">${esc(paper.desc)}</div>
-          <a href="${esc(paper.link)}" style="font-size:13px;font-weight:bold;color:#1a73e8;text-decoration:none;">Read the paper →</a>
+          <a href="${esc(storyLink(paper))}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:19px;line-height:1.3;color:#202124;margin-bottom:8px;">${esc(paper.title)}</div></a>
+          <div style="font-size:13.5px;line-height:1.6;color:#5f6368;margin-bottom:14px;">${esc(truncate(cleanPaperDesc(paper.desc), 220))}</div>
+          ${storyLink(paper) !== paper.link
+            ? `<a href="${esc(storyLink(paper))}" style="font-size:13px;font-weight:bold;color:#1a73e8;text-decoration:none;">Read the AI summary →</a> &nbsp;<a href="${esc(paper.link)}" style="font-size:11px;color:#9aa0a6;text-decoration:none;">Paper on ${esc(paper.src || 'arXiv')} ↗</a>`
+            : `<a href="${esc(paper.link)}" style="font-size:13px;font-weight:bold;color:#1a73e8;text-decoration:none;">Read the paper →</a>`}
         </td></tr>
       </table></td></tr>` : '';
 
@@ -439,9 +575,11 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
       </tr></table>
       <div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:#5f6368;padding-top:8px;">The 60-second AI brief for working professionals in India.</div></td></tr>
 
+    ${sixtyBlock(summary)}
     ${heroBlock}
     ${sponsorHtml ? `<tr><td style="padding:18px 36px 0;">${sponsorHtml}</td></tr>` : ''}
     ${newsRows ? sectionHeader('📰 &nbsp;Top AI News', `${newsList.length} stories`) + newsRows : ''}
+    ${takeBlock(take)}
     ${blogRows ? sectionHeader('✍️ &nbsp;Blogs &amp; Deep Dives', 'Hand-picked') + blogRows : ''}
     ${paperBlock}
 
@@ -497,7 +635,7 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
 // A readable text/plain version of the briefing. Sent alongside the HTML so
 // spam filters see a multipart message (HTML-only mail is penalised) and
 // text-only / accessibility clients still get the full content.
-export function digestText({ news = [], blogs = [], paper = null, dateStr, email, unsubUrl, issueDate }) {
+export function digestText({ news = [], blogs = [], paper = null, summary = null, take = null, dateStr, email, unsubUrl, issueDate }) {
   const unsub = unsubUrl || ('https://promptai.in/unsubscribe?email=' + encodeURIComponent(email || ''));
   const webUrl = issueDate ? ('https://promptai.in/issue/' + issueDate) : 'https://promptai.in';
   const hero = news[0] || blogs[0] || null;
@@ -506,11 +644,23 @@ export function digestText({ news = [], blogs = [], paper = null, dateStr, email
   lines.push('PROMPTAI — THE BRIEFING' + (dateStr ? ' \u00b7 ' + dateStr : ''));
   lines.push('====================================');
   lines.push('');
+  if (summary && summary.length) {
+    lines.push('TODAY IN 60 SECONDS');
+    summary.forEach(b => lines.push('* ' + b));
+    lines.push('(AI-generated from today\'s headlines, as are the "Why it matters" lines below.)');
+    lines.push('');
+  }
+  const links = (b, pad) => {
+    const l = storyLink(b);
+    if (l !== b.link) { lines.push(pad + 'AI summary: ' + l); lines.push(pad + 'Original' + (b.src ? ' (' + b.src + ')' : '') + ': ' + b.link); }
+    else lines.push(pad + b.link + (b.src ? '  (' + b.src + ')' : ''));
+  };
   if (hero) {
     lines.push("TODAY'S TOP STORY");
     lines.push(hero.title);
     if (hero.desc) lines.push(hero.desc);
-    lines.push(hero.link + (hero.src ? '  (' + hero.src + ')' : ''));
+    if (hero.why) lines.push('Why it matters (AI): ' + hero.why);
+    links(hero, '');
     lines.push('');
   }
   const block = (label, items) => {
@@ -518,19 +668,31 @@ export function digestText({ news = [], blogs = [], paper = null, dateStr, email
     lines.push(label);
     lines.push('------------------------------------');
     items.forEach((b) => {
-      lines.push('* ' + b.title + (b.src ? '  (' + b.src + ')' : ''));
-      lines.push('  ' + b.link);
+      lines.push('* ' + b.title);
+      if (b.why) lines.push('  Why it matters (AI): ' + b.why);
+      links(b, '  ');
     });
     lines.push('');
   };
   block('TOP AI NEWS', newsList);
+  if (take) {
+    lines.push("EDITOR'S TAKE");
+    lines.push('------------------------------------');
+    lines.push(take.title);
+    lines.push(take.paras[0]);
+    (Array.isArray(take.takeaways) ? take.takeaways : []).slice(0, 3).forEach(x => lines.push('- ' + x));
+    lines.push('Read the full take: https://promptai.in/home');
+    if (take.note) lines.push(take.note);
+    lines.push('');
+  }
   block('BLOGS & DEEP DIVES', blogs);
   if (paper) {
     lines.push('RESEARCH PAPER OF THE DAY');
     lines.push('------------------------------------');
-    lines.push(paper.title + (paper.src ? '  (' + paper.src + ')' : ''));
-    if (paper.desc) lines.push(paper.desc);
-    lines.push(paper.link);
+    lines.push(paper.title);
+    const pd = truncate(cleanPaperDesc(paper.desc), 220);
+    if (pd) lines.push(pd);
+    links(paper, '');
     lines.push('');
   }
   const potw = promptOfTheWeek();

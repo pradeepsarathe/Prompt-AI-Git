@@ -1300,6 +1300,31 @@
   };
 
   // ── BOOT ──────────────────────────────────────────────
+  // ── ?story= deep link (Dec 2026): the daily email links each story to its
+  //    AI summary here, with the original source last. Opens the story's
+  //    summary window once the feed has loaded. A story that isn't in the
+  //    loaded feed opens only when its address is on the named source's own
+  //    site, so a crafted link can't put made-up text under our name. ──
+  function openStoryFromUrl() {
+    let u = '', t = '', src = '';
+    try {
+      const q = new URLSearchParams(location.search);
+      u = q.get('story') || ''; t = (q.get('t') || '').slice(0, 300); src = (q.get('src') || '').slice(0, 40);
+    } catch (e) { return; }
+    if (!/^https:\/\//i.test(u)) return;
+    let s = findLoaded(u);
+    if (!s) {
+      let dom = '';
+      try { dom = new URL(P.srcFavicon(src) || 'https://x.invalid/').searchParams.get('domain') || ''; } catch (e) {}
+      const host = P.domainOf(u);
+      if (!dom || !t || !(host === dom || host.endsWith('.' + dom))) return;
+      s = { url: u, title: t, src, desc: '', topic: '' };
+    }
+    try { P.event && P.event('email_story_open'); } catch (e) {}
+    window.openModal(s);
+    // Drop the parameters so a reload or a shared link doesn't reopen it.
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  }
   function boot() {
     let saved = 'slate'; // unified site-wide default — matches pai-chrome.js + the swipe deck (was 'auto', which made the homepage differ from every other page)
     try { saved = localStorage.getItem('pai_theme') || 'slate'; } catch (e) {}
@@ -1337,7 +1362,7 @@
       const qp = new URLSearchParams(location.search).get('q');
       if (qp) { const si = $('#pai-search'); if (si) si.value = qp; onSearch(qp); }
     } catch (e) {}
-    loadNews();
+    loadNews().then(openStoryFromUrl, openStoryFromUrl);
     loadStats();
     // home sections load as you scroll toward them (research → blogs → tools)
     if ('IntersectionObserver' in window) {
