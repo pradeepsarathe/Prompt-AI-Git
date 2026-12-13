@@ -500,10 +500,10 @@ export async function aiStorySummary(env, title, text) {
     const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You write the in-depth summary for PromptAI, a daily AI briefing. Be factual and plain-spoken. Use ONLY the material given — if it is thin, summarize what is there as fully as possible; never invent specifics, numbers or quotes.' },
-        { role: 'user', content: `Title: ${title}\nMaterial:\n${(text || '').slice(0, 7000)}\n\nWrite a thorough summary of about 350–450 words that lets the reader understand the story without leaving the page. Cover what happened, the key details and context, and why it matters. Use 2–4 short paragraphs separated by a blank line. No preamble, no bullet points, no "This article…" opener — start directly with the substance.` },
+        { role: 'user', content: `Title: ${title}\nMaterial:\n${(text || '').slice(0, 7000)}\n\nWrite a clear summary of about 200–260 words that lets the reader understand the story without leaving the page. Cover what happened, the key details and why it matters. Use 2–3 short paragraphs separated by a blank line. No preamble, no bullet points, no "This article…" opener — start directly with the substance.` },
       ],
-      max_tokens: 900,
-    }, 22000);
+      max_tokens: 560,
+    }, 20000);
     const out = text0;
     if (!out || out.length < 60) return null;
     return out;

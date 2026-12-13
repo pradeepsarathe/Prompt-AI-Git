@@ -208,6 +208,7 @@
   .card-foot .full:disabled{color:var(--text-3);cursor:default;}
   .card-scroll.loading-full{opacity:.55;}
   .full-note{font-size:.78rem;color:var(--text-3);font-style:italic;margin-top:6px;}
+  .full-note.sum-wait{color:var(--accent,#0f766e);font-style:normal;font-weight:600;}
   .card-foot .full svg{width:14px;height:14px;fill:currentColor;}
 
   .stamp{position:absolute;top:22px;font-family:var(--serif);font-weight:700;font-size:1.45rem;letter-spacing:.04em;padding:5px 14px;border-radius:11px;border:3px solid;opacity:0;pointer-events:none;z-index:40;}
@@ -816,9 +817,10 @@
     cardEl.dataset.expanded='1';
     ev('reader_open');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
     if(a.full){tx.innerHTML=capWords(a.full.split(/\n\n+/),500);return;}
-    sc.classList.add('loading-full');
+    var wait=null;
+    if(sumCache[a.url]===undefined){wait=document.createElement('p');wait.className='full-note sum-wait';wait.setAttribute('role','status');wait.textContent='AI summary is loading. Please wait about 5 seconds\u2026';tx.appendChild(wait);}
     fetchSummary(a).then(function(ps){
-      sc.classList.remove('loading-full');
+      if(wait&&wait.parentNode)wait.parentNode.removeChild(wait);
       if(ps&&ps.length){tx.innerHTML=previewHTML(a,150)+summaryHTML(ps);sc.scrollTop=0;}
       else{var note=document.createElement('p');note.className='full-note';note.textContent='No longer summary for this one yet. Tap \u201cRead full article\u201d to open it at the source.';tx.appendChild(note);}
     });

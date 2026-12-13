@@ -17,14 +17,9 @@
 //   5. Snapshots today's briefing → /issue/<YYYY-MM-DD> pages (R21/R39)
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary, attachWhyTopics, aiDiag, recentArchivedPapers } from '../lib/feedlib.js';
+import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers } from '../lib/feedlib.js';
 import { foldDailyTotals } from '../lib/totals.js';
-
-// Same cache key derivation as /api/summarize — pre-warmed entries are hits there.
-async function urlHash(u) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u));
-  return [...new Uint8Array(buf)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join('');
-}
+import { warmCandidates } from './warm-summaries.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj, null, 2), {
@@ -117,38 +112,39 @@ export async function onRequest(context) {
       if (missing === 0) await env.STATS.put('meta:issueMetaDone', new Date().toISOString());
     } catch (e) { /* non-fatal */ }
 
-    // Pre-generate per-story AI summaries for the top stories (review quick
-    // win): the first reader of a top story gets an instant summary instead
-    // of a 2–5s wait. Cache key matches /api/summarize; capped per run so a
-    // cron tick never burns the AI quota.
-    let preSummaries = 0;
-    if (env.AI) {
-      try {
-        const candidates = payload.news.slice(0, 12).filter(s => s.url && (s.desc || '').length >= 200);
-        for (const s of candidates) {
-          if (preSummaries >= 3) break; // keeps the run under Cloudflare's 50-call limit
-          const key = 'sum:' + await urlHash(s.url);
-          if (await env.STATS.get(key)) continue;
-          const sum = await aiStorySummary(env, s.title, s.desc);
-          if (sum) { await env.STATS.put(key, sum, { expirationTtl: 60 * 60 * 24 * 30 }); preSummaries++; }
-        }
-      } catch (e) { /* non-fatal — readers fall back to on-demand generation */ }
-    }
-
     // Visitor and article-read totals: add finished days into the totals
     // once a day here, instead of one extra write on every visit and read.
     let totals = null;
     try { totals = await foldDailyTotals(env.STATS); } catch (e) {}
 
+    // Per-story AI summaries are written ahead of time by /api/warm-summaries,
+    // in its own run so this refresh stays inside Cloudflare's per-run limits.
+    // If that call can't be made, readers still get a summary on open.
+    // It gets the stories to warm in the request, so it can start before the
+    // feed is saved, and its answer can go into this run's record.
+    let warm = null;
+    if (env.AI) {
+      try {
+        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+        const r = await fetch(new URL('/api/warm-summaries', request.url).toString(), {
+          method: 'POST', signal: ctrl.signal,
+          headers: { Authorization: 'Bearer ' + env.CRON_SECRET, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ items: warmCandidates(payload).map(s => ({ url: s.url, title: s.title, desc: (s.desc || '').slice(0, 2000) })) }),
+        });
+        clearTimeout(t);
+        warm = r.status;
+      } catch (e) { warm = 'failed'; }
+    }
+
     // Health breadcrumb for /health (R9/R41) now rides inside the feed write
     // (meta.lastRun) instead of costing its own write every run.
     payload.meta.lastRun = {
       at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
-      summary: !!payload.summary, archive: arch, preSummaries, why, issueWritten,
+      summary: !!payload.summary, archive: arch, warm, why, issueWritten,
     };
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
 
-    return json({ success: true, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, preSummaries, why, totals });
+    return json({ success: true, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, why, totals });
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }

@@ -496,6 +496,10 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .modal-note { font-size:0.76rem; color:var(--text-3); margin:2px 0 18px; }
   .modal-text p { margin:0; }
   .modal-text p + p { margin-top:0.9em; }
+  .sum-wait { display:flex; align-items:center; gap:10px; font-family:var(--sans, inherit); font-size:0.86rem; font-weight:600; color:var(--accent); margin:0 0 12px; padding:8px 12px; border-radius:10px; background:color-mix(in srgb, var(--accent) 10%, var(--card)); }
+  .sum-spin { width:14px; height:14px; flex:none; border-radius:50%; border:2px solid color-mix(in srgb, var(--accent) 30%, transparent); border-top-color:var(--accent); animation:sumspin .8s linear infinite; }
+  @keyframes sumspin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .sum-spin { animation:none; } }
   .modal-read { display:block; text-align:center; background:var(--accent); color:#fff; padding:14px; border-radius:12px; font-weight:600; font-size:0.95rem; transition:background .15s; }
   .modal-read:hover { background:var(--accent-2); }
   .modal-share { display:flex; gap:8px; margin-top:10px; }

@@ -943,28 +943,47 @@
     $('#modal').scrollTop = 0; // switching from an "Up next" pick starts at the top
     const x = document.querySelector('#modal .modal-x'); if (x) x.focus();
   };
-  // Auto-load a ~100-word AI summary into the modal. Falls back silently
-  // to the RSS excerpt when AI is unavailable, offline, or rate-limited.
+  // AI summary in the modal. Most top stories, deep dives and papers have
+  // one written ahead of time (/api/warm-summaries), so it shows at once.
+  // Otherwise a clear "loading" line sits on top of the source's own text
+  // until the summary arrives (usually ~5 s); on failure the text stays.
+  const _sumCache = new Map();
+  function showSummary(s, summary) {
+    $('#m-text').innerHTML = summary.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(summary);
+    const note = $('#m-note');
+    if (note) note.innerHTML = `✨ AI summary — may miss nuance · source: <strong>${P.domainOf(s.url)}</strong>`;
+  }
   async function loadModalSummary(s) {
     if (!s || !s.url || !/^https?:/.test(s.url)) return;
-    const note = $('#m-note');
+    const note = $('#m-note'), text = $('#m-text');
     const fallbackNote = `Summary from <strong>${P.domainOf(s.url)}</strong> · open the source for the full article.`;
-    if (note) note.innerHTML = `✨ Writing a quick summary… · <strong>${P.domainOf(s.url)}</strong>`;
+    if (_sumCache.has(s.url)) { showSummary(s, _sumCache.get(s.url)); return; }
+    let wait = null, slow = null;
+    if (text) {
+      wait = el('div', 'sum-wait');
+      wait.setAttribute('role', 'status');
+      wait.innerHTML = '<span class="sum-spin" aria-hidden="true"></span><span class="sum-wait-t">AI summary is loading. Please wait about 5 seconds…</span>';
+      text.insertBefore(wait, text.firstChild);
+      slow = setTimeout(() => { const t = wait.querySelector('.sum-wait-t'); if (t) t.textContent = 'Still writing the summary. Almost there…'; }, 9000);
+    }
+    if (note) note.innerHTML = `Source: <strong>${P.domainOf(s.url)}</strong>`;
+    const done = () => { clearTimeout(slow); if (wait && wait.parentNode) wait.remove(); };
+    const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 30000);
     try {
       const r = await fetch('/api/summarize', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
         body: JSON.stringify({ url: s.url, title: s.title, desc: s.desc || '' }),
       });
       const d = await r.json().catch(() => null);
+      clearTimeout(to);
+      if (d && d.summary) _sumCache.set(s.url, d.summary);
       if (_modalUrl !== s.url) return; // a different story was opened meanwhile
-      if (d && d.summary) {
-        $('#m-text').innerHTML = d.summary.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(d.summary);
-        if (note) note.innerHTML = `✨ AI summary — may miss nuance · source: <strong>${P.domainOf(s.url)}</strong>`;
-      } else if (note) {
-        note.innerHTML = fallbackNote;
-      }
+      done();
+      if (d && d.summary) showSummary(s, d.summary);
+      else if (note) note.innerHTML = fallbackNote;
     } catch (e) {
-      if (_modalUrl === s.url && note) note.innerHTML = fallbackNote;
+      clearTimeout(to);
+      if (_modalUrl === s.url) { done(); if (note) note.innerHTML = fallbackNote; }
     }
   }
   async function explainPaper(s, box) {
