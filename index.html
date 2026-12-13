@@ -202,6 +202,12 @@
 
   .card-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 0 13px;flex:none;border-top:1px solid var(--border-soft);}
   .card-foot .rt{display:flex;align-items:center;gap:7px;font-size:.73rem;color:var(--text-3);}
+  .card-foot .sum-cue{gap:6px;font-size:.86rem;font-weight:700;color:var(--accent-2);background:var(--accent-subtle);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);padding:7px 12px;border-radius:999px;line-height:1.1;animation:cuepulse 2.4s ease-in-out 1s 2;}
+  .card-foot .sum-cue .cue-ic{width:15px;height:15px;fill:currentColor;flex:none;}
+  .card-foot .sum-cue.cue-done{background:none;border-color:transparent;color:var(--text-3);font-weight:600;font-size:.76rem;padding:7px 0;animation:none;}
+  @keyframes cuepulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 0%,transparent);}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 22%,transparent);}}
+  @media (prefers-reduced-motion:reduce){.card-foot .sum-cue{animation:none;}}
+  @media (max-width:360px){.card-foot .sum-cue{font-size:.8rem;padding:6px 10px;}}
   .card-foot .rt .wc{color:var(--accent-2);font-weight:600;}
   .card-foot .full{display:flex;align-items:center;gap:4px;font-size:.77rem;font-weight:600;color:var(--accent);border:none;background:none;cursor:pointer;font-family:inherit;padding:0;text-decoration:none;}
   .card-foot .full:hover{color:var(--accent-2);}
@@ -245,7 +251,7 @@
   .ctl.skip:hover{color:#fff;background:var(--skip);border-color:var(--skip);}
   .ctl.open:hover{color:#fff;background:var(--accent);border-color:var(--accent);}
   :root[data-theme="dark"] .ctl.read:hover,:root[data-theme="dark"] .ctl.skip:hover,:root[data-theme="dark"] .ctl.open:hover{color:#17181c;}
-  .hint{text-align:center;font-size:.69rem;color:var(--text-3);padding:7px 0 9px;flex:none;font-family:var(--mono);}
+  .hint{text-align:center;font-size:.78rem;color:var(--text-2);padding:7px 0 9px;flex:none;font-family:var(--mono);}
 
   /* ── READER (slides up within the column) ── */
   .reader{position:absolute;inset:0;z-index:60;background:var(--bg);transform:translateY(100%);visibility:hidden;transition:transform .4s cubic-bezier(.22,1,.36,1),visibility 0s linear .4s;display:flex;flex-direction:column;border-radius:18px 18px 0 0;overflow:hidden;}
@@ -596,7 +602,7 @@
     <div class="ctl-col"><button class="ctl open" id="btn-open" aria-label="Read full article"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
     <div class="ctl-col"><button class="ctl read" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
   </div>
-  <div class="hint" id="hint">Swipe left to skip · right to save · tap for the summary</div>
+  <div class="hint" id="hint">Swipe left to skip · right to save · tap a card for its AI summary</div>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
@@ -819,11 +825,13 @@
   }
   function summaryHTML(ps){return '<div class="r-sum"><h4>PromptAI summary</h4>'+ps.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>';}
   function capWords(ps,max){var out=[],used=0;for(var i=0;i<ps.length;i++){var w=(ps[i]||'').split(/\s+/).filter(Boolean);if(!w.length)continue;if(used+w.length<=max){out.push('<p>'+esc(ps[i])+'</p>');used+=w.length;}else{var rem=max-used;if(rem>12)out.push('<p>'+esc(w.slice(0,rem).join(' '))+'…</p>');break;}}return out.join('');}
+  var CUE_TXT=(function(){try{return matchMedia('(hover: hover) and (pointer: fine)').matches?'Click for full AI summary':'Tap for full AI summary';}catch(e){return 'Tap for full AI summary';}})();
   function expandCard(cardEl,a){
     if(!cardEl||!a||a._sub||cardEl.dataset.expanded)return;
     var sc=cardEl.querySelector('.card-scroll');
     var tx=cardEl.querySelector('.card-text')||sc;
     cardEl.dataset.expanded='1';
+    var cue=cardEl.querySelector('.sum-cue');if(cue){cue.classList.add('cue-done');var ct=cue.querySelector('.cue-t');if(ct)ct.textContent=a.full?'Full story above':'AI summary above';}
     ev('reader_open');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
     if(a.full){tx.innerHTML=capWords(a.full.split(/\n\n+/),500);return;}
     var wait=null;
@@ -932,7 +940,7 @@
           '<span class="nm">'+esc(srcName(a))+'</span><span class="dot"></span><span class="tm">'+esc(timeOf(a))+'</span></div>'+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll">'+whyHTML(a)+'<div class="card-text">'+previewHTML(a,150)+'</div></div><div class="scroll-fade"></div></div>'+
-        '<div class="card-foot"><span class="rt">Tap for summary</span>'+
+        '<div class="card-foot"><span class="rt sum-cue"><svg class="cue-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="cue-t">'+(CUE_TXT||'Tap for full AI summary')+'</span></span>'+
           '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener">Read full article<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a></div>'+
       '</div>';
   }
@@ -1499,7 +1507,7 @@
   try{
     if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
     var h=document.getElementById('hint');
-    if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for the summary';
+    if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for its AI summary';
     [['.coach-row.skip b','Swipe left on the trackpad, or press \u2190 \u2014 Skip'],
      ['.coach-row.save b','Swipe right on the trackpad, or press \u2192 \u2014 Save'],
      ['.coach-row.read b','Click a card \u2014 Read']].forEach(function(m){

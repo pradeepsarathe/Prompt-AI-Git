@@ -80,6 +80,9 @@
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
     };
   }
+  // Visible cue that tapping a card opens the full AI summary.
+  const CUE_VERB = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click' : 'Tap'; } catch (e) { return 'Tap'; } })();
+  const sumCue = () => `<span class="sum-cue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>${CUE_VERB} for full AI summary<span class="sum-cue-arr" aria-hidden="true">→</span></span>`;
   // Clean excerpt → '' when the source 'description' is really just a URL / junk.
   function goodExcerpt(desc, words) {
     const t = P.summarizeContent(desc, words || 34);
@@ -162,6 +165,7 @@
          <div class="card-body">
            <h3>${esc(s.title)}</h3>
            ${goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
+           ${sumCue()}
            <div class="card-meta">${time ? `<span>${time}</span>` : ''}${s.score ? `<span>▲ ${s.score}</span>` : ''}</div>
          </div>
          ${img}
@@ -185,6 +189,7 @@
            ${s.topic && s.topic !== 'General' ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : ''}
          </div>
          <h3>${esc(s.title)}</h3>
+         ${sumCue()}
          <div class="card-meta">${time ? `<span>${time}</span>` : ''}</div>
        </div>`;
     actionable(c, () => openModal(s), s.title);
@@ -208,6 +213,7 @@
          </div>
          <h2>${esc(s.title)}</h2>
          ${goodExcerpt(s.desc, 46) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 46))}</p>` : ''}
+         ${sumCue()}
          <div class="card-meta">${P.timeAgo(P.storyMs(s)) ? `<span>${P.timeAgo(P.storyMs(s))}</span>` : ''}</div>
        </div>`;
     actionable(c, () => openModal(s), s.title);
@@ -246,6 +252,7 @@
        <div class="card-body">
          <h3>${esc(p.title)}</h3>
          ${p.plain ? `<p class="excerpt plain"><strong>In plain words:</strong> ${esc(p.plain)}</p>` : (goodExcerpt(p.desc, 38) ? `<p class="excerpt">${esc(goodExcerpt(p.desc, 38))}</p>` : '')}
+         ${sumCue()}
          <div class="card-meta"><span>${esc((p.authors || 'arXiv').slice(0, 60))}</span>${p.date ? `<span>${esc(p.date)}</span>` : ''}</div>
        </div>`;
     actionable(c, () => openModal({ src:'arxiv', title:p.title, url:p.url, desc:p.desc, date:p.date, topic:p.cat }), p.title);
