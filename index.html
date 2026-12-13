@@ -515,6 +515,12 @@
   .catch-grid a:hover{border-color:var(--accent);}
   .catch-grid b{display:block;font-size:.8rem;color:var(--text);margin-bottom:2px;}
   .catch-grid .rd{display:block;color:var(--accent);font-weight:600;}
+  /* WhatsApp channel follow button */
+  .wa-follow { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 16px; border-radius:19px; background:#0a7d4f; color:#fff !important; font-size:0.84rem; font-weight:700; text-decoration:none !important; flex:none; transition:background .15s, box-shadow .15s; }
+  .wa-follow:hover { background:#07653f; box-shadow:var(--shadow); }
+  .wa-follow svg { width:18px; height:18px; fill:currentColor; flex:none; }
+  .wa-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft,var(--border)); font-size:0.84rem; color:var(--text-2); }
+  .done-wa p{margin:0 0 10px;font-size:.86rem;color:var(--text-2);}
   .done-news form{display:flex;gap:8px;}
   .done-news input{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 12px;font:inherit;font-size:16px;}
   .done-news input:focus{outline:none;border-color:var(--accent);}
@@ -665,6 +671,11 @@
       </form>
       <span class="dn-note">Daily, free · confirm by email · unsubscribe anytime</span>
     </div>
+    <div class="done-card done-wa done-only" id="done-wa">
+      <div class="dc-h"><span>Get it on <span data-no-translate>WhatsApp</span></span></div>
+      <p>The 60-second AI brief, once a day, in our <span data-no-translate>WhatsApp</span> channel.</p>
+      <a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a>
+    </div>
     <div class="done-card mr-card done-only" id="mostread-list" hidden></div>
     <div class="done-card done-fb done-only" id="done-fb">
       <span id="fb-text">How was today's briefing?</span>
@@ -674,7 +685,7 @@
       <div class="dc-h"><span>About PromptAI</span></div>
       <p>A free daily AI briefing for working people: the day’s AI news in about 60 seconds, explained in plain words.</p>
       <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul>
-      <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+      <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div><div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
     </div>
     <button class="done-share done-only" id="done-share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share today's briefing</button>
    </div>
@@ -707,7 +718,7 @@
   <div class="below-about" aria-label="About PromptAI">
     <h2>About PromptAI</h2>
     <p>A free daily AI briefing for working people: the day’s AI news in about 60 seconds, explained in plain words.</p>
-    <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+    <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div><div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
   </div>
   <nav class="below-nav" aria-label="PromptAI sections">
     <a href="home.html">Full site</a>

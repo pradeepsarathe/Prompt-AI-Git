@@ -31,7 +31,7 @@
 if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';
 if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://promptai.in/#org","name":"PromptAI","url":"https://promptai.in/","logo":"https://promptai.in/og-image.jpg","description":"Independent hub for AI research, papers, tools and insights.","foundingDate":"2025","contactPoint":{"@type":"ContactPoint","email":"hello@promptai.in","contactType":"editorial"},"sameAs":["https://twitter.com/promptai_in","https://www.linkedin.com/company/promptai-in","https://www.instagram.com/promptai.in"]},{"@type":"WebSite","@id":"https://promptai.in/#website","url":"https://promptai.in/","name":"PromptAI","publisher":{"@id":"https://promptai.in/#org"},"potentialAction":{"@type":"SearchAction","target":"https://promptai.in/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://promptai.in/#webpage","url":"https://promptai.in/","name":"PromptAI — AI Research Hub","description":"Live AI news, new research and ready-to-use prompts, updated through the day.","isPartOf":{"@id":"https://promptai.in/#website"},"about":{"@id":"https://promptai.in/#org"},"primaryImageOfPage":"https://promptai.in/og-image.jpg","inLanguage":"en"}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://promptai.in/#org","name":"PromptAI","url":"https://promptai.in/","logo":"https://promptai.in/og-image.jpg","description":"Independent hub for AI research, papers, tools and insights.","foundingDate":"2025","contactPoint":{"@type":"ContactPoint","email":"hello@promptai.in","contactType":"editorial"},"sameAs":["https://twitter.com/promptai_in","https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s","https://www.linkedin.com/company/promptai-in","https://www.instagram.com/promptai.in"]},{"@type":"WebSite","@id":"https://promptai.in/#website","url":"https://promptai.in/","name":"PromptAI","publisher":{"@id":"https://promptai.in/#org"},"potentialAction":{"@type":"SearchAction","target":"https://promptai.in/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://promptai.in/#webpage","url":"https://promptai.in/","name":"PromptAI — AI Research Hub","description":"Live AI news, new research and ready-to-use prompts, updated through the day.","isPartOf":{"@id":"https://promptai.in/#website"},"about":{"@id":"https://promptai.in/#org"},"primaryImageOfPage":"https://promptai.in/og-image.jpg","inLanguage":"en"}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -405,6 +405,11 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .trend-item span { font-size:0.72rem; color:var(--text-3); }
   .about-panel p { font-size:0.84rem; color:var(--text-2); line-height:1.6; margin-bottom:10px; }
 
+  /* WhatsApp channel follow button */
+  .wa-follow { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 16px; border-radius:19px; background:#0a7d4f; color:#fff !important; font-size:0.84rem; font-weight:700; text-decoration:none !important; flex:none; transition:background .15s, box-shadow .15s; }
+  .wa-follow:hover { background:#07653f; box-shadow:var(--shadow); }
+  .wa-follow svg { width:18px; height:18px; fill:currentColor; flex:none; }
+  .wa-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft,var(--border)); font-size:0.84rem; color:var(--text-2); }
   /* footer */
   .site-footer { border-top:1px solid var(--border); margin-top:46px; padding:26px 24px 34px; }
   /* About PromptAI for phones/tablets (the side column is hidden below 1120px) */
@@ -760,6 +765,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     <button type="submit">Subscribe free</button>
   </form>
   <p class="sub-note">No spam. Unsubscribe anytime. · <a href="/issues" style="color:var(--accent)" data-act="track" data-arg="sample_issue_click">Read a sample briefing →</a></p>
+  <div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
 </div>
 
 <!-- language popover -->
@@ -918,6 +924,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
           <span class="note" data-social-proof>No spam. Unsubscribe anytime.</span>
           <span class="note"><a href="/issues" style="color:var(--accent)" data-act="track" data-arg="sample_issue_click">Read a sample issue →</a></span>
         </form>
+        <div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
       </div>
       <!-- Sponsorship slot (R42, review item 25). Filled from /sponsor.json and
            shown only when that file says "enabled": true. Preview the draft with
@@ -985,7 +992,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
             <li>Ready-to-use prompts and a free Learn AI path for beginners</li>
             <li>Free and open — no paywalls, ever</li>
             </ul>
-            <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+            <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div><div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
         </div>
       </div>
     </aside>
@@ -996,7 +1003,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 <section class="about-mobile" aria-label="About PromptAI">
   <h2>About PromptAI</h2>
   <p>A free daily AI briefing for working people: the day’s AI news in about 60 seconds, explained in plain words.</p>
-  <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div>
+  <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div><div class="wa-row"><span>Get the 60-second brief on <span data-no-translate>WhatsApp</span></span><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a></div>
 </section>
 <footer class="site-footer">
   <div class="foot-in">
@@ -1011,6 +1018,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     <a href="/archive.html">Archive</a>
     <a href="/issues">Issues</a>
     <a href="/feed.xml">RSS</a>
+    <a href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">WhatsApp channel</a>
   </div>
 </footer>
 
