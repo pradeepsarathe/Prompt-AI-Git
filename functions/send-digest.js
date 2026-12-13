@@ -471,9 +471,11 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
 
     <tr><td align="center" style="padding:20px 36px 0;">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#0a7d4f;border-radius:20px;">
-        <a href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" style="display:inline-block;padding:11px 22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;">Follow PromptAI on WhatsApp →</a>
+        <a href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" style="display:inline-block;padding:11px 22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;">Follow on WhatsApp →</a>
+      </td><td width="10" style="width:10px;"></td><td style="background:#0a66c2;border-radius:20px;">
+        <a href="https://www.linkedin.com/company/promptai-in" style="display:inline-block;padding:11px 22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;">Follow on LinkedIn →</a>
       </td></tr></table>
-      <div style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;padding-top:7px;">The 60-second AI brief, once a day, in our WhatsApp channel.</div></td></tr>
+      <div style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;padding-top:7px;">The 60-second AI brief, once a day, on WhatsApp and LinkedIn.</div></td></tr>
 
     <tr><td align="center" style="padding:18px 36px 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#5f6368;">
       <a href="https://promptai.in/#news" style="color:#1a73e8;text-decoration:none;font-weight:bold;">News</a> &nbsp;·&nbsp;
@@ -542,6 +544,7 @@ export function digestText({ news = [], blogs = [], paper = null, dateStr, email
   lines.push('Know a colleague who should read this? Forward this email to them.');
   lines.push('Forwarded this? Get your own copy: https://promptai.in/#newsletter');
   lines.push('Follow PromptAI on WhatsApp: https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s');
+  lines.push('Follow PromptAI on LinkedIn: https://www.linkedin.com/company/promptai-in');
   lines.push('');
   lines.push("You're getting this because you subscribed at promptai.in.");
   lines.push('Unsubscribe: ' + unsub);
