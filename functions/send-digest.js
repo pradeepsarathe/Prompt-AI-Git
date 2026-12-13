@@ -428,7 +428,7 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
 
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="x-apple-disable-message-reformatting"/><!--[if mso]><style>* { font-family: Helvetica, Arial, sans-serif !important; }</style><![endif]--></head>
   <body style="margin:0;padding:0;background:#f1f3f4;-webkit-text-size-adjust:100%;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0;">Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try.</div>
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;height:0;width:0;">The 60-second AI brief for working professionals in India: today's top AI story, 5 headlines, one new paper and a prompt to try.</div>
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f3f4;"><tr><td align="center" style="padding:28px 14px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e8eaed;">
 
@@ -436,7 +436,8 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td style="font-family:Georgia,serif;font-size:19px;font-weight:bold;color:#202124;"><span style="display:inline-block;width:9px;height:9px;background:#1a73e8;border-radius:50%;margin-right:9px;vertical-align:middle;"></span>Prompt<span style="color:#1a73e8;">AI</span></td>
         <td align="right" style="font-family:Helvetica,Arial,sans-serif;font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#80868b;">The Briefing · ${esc(dateStr) || ''}</td>
-      </tr></table></td></tr>
+      </tr></table>
+      <div style="font-family:Helvetica,Arial,sans-serif;font-size:12.5px;color:#5f6368;padding-top:8px;">The 60-second AI brief for working professionals in India.</div></td></tr>
 
     ${heroBlock}
     ${sponsorHtml ? `<tr><td style="padding:18px 36px 0;">${sponsorHtml}</td></tr>` : ''}
@@ -462,6 +463,9 @@ export function digestHtml({ news = [], blogs = [], paper = null, dateStr, email
     <tr><td align="center" style="padding:12px 36px 4px;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;">The live site updates through the day, between briefings.</td></tr>
 
     <tr><td align="center" style="padding:18px 36px 0;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.7;color:#5f6368;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6f4ea;border-radius:12px;margin-bottom:14px;"><tr><td align="center" style="padding:16px 20px;font-family:Helvetica,Arial,sans-serif;font-size:13.5px;line-height:1.6;color:#202124;">
+        <strong>Know a colleague who should read this?</strong><br/>Forward this email to them, or <a href="https://wa.me/?text=${encodeURIComponent('The 60-second AI brief for working professionals in India, free every day: https://promptai.in')}" style="color:#0a7d4f;text-decoration:none;font-weight:bold;">share PromptAI on WhatsApp →</a>
+      </td></tr></table>
       📨 <strong>Forwarded this email?</strong> <a href="https://promptai.in/#newsletter" style="color:#1a73e8;text-decoration:none;font-weight:bold;">Get your own copy free →</a><br/>
       Found it useful? <a href="https://twitter.com/intent/tweet?url=${encodeURIComponent(webUrl)}&text=${encodeURIComponent("Today's AI briefing from @promptai_in")}" style="color:#1a73e8;text-decoration:none;font-weight:bold;">Share it on 𝕏</a> &nbsp;·&nbsp; <a href="${esc(webUrl)}" style="color:#1a73e8;text-decoration:none;font-weight:bold;">Read this issue on the web</a></td></tr>
 
@@ -535,6 +539,7 @@ export function digestText({ news = [], blogs = [], paper = null, dateStr, email
   lines.push('');
   lines.push('Open the live feed: https://promptai.in');
   lines.push('Read this issue on the web: ' + webUrl);
+  lines.push('Know a colleague who should read this? Forward this email to them.');
   lines.push('Forwarded this? Get your own copy: https://promptai.in/#newsletter');
   lines.push('Follow PromptAI on WhatsApp: https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s');
   lines.push('');

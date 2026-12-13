@@ -442,6 +442,9 @@ html { scroll-padding-top:90px; }
 
 /* About PromptAI: "Have feedback or an idea? Contact us" row */
 .about-cta { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft,var(--border)); font-size:0.84rem; color:var(--text-2); }
+.share-ask { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:10px; font-size:0.84rem; color:var(--text-2); }
+.share-ask a { color:var(--accent); font-weight:700; text-decoration:none; }
+.share-ask a:hover { text-decoration:underline; }
 .about-cta-btn { flex:none; display:inline-flex; align-items:center; height:32px; padding:0 14px; border-radius:16px; font-size:0.8rem; font-weight:600; text-decoration:none; color:var(--accent); background:color-mix(in srgb,var(--accent) 12%,transparent); }
 .about-cta-btn:hover { background:var(--accent); color:#fff; text-decoration:none; }
 :root[data-theme="dark"] .about-cta-btn:hover { color:#17181c; }
