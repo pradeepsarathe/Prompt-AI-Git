@@ -24,7 +24,7 @@ export function pageShell({ title, description, canonical, body, breadcrumbs, js
 <meta property="og:site_name" content="PromptAI"/>
 <meta property="og:title" content="${esc(title)} — PromptAI"/>
 <meta property="og:description" content="${esc(description)}"/>
-<meta property="og:image" content="https://promptai.in/og-image.jpg"/>
+<meta property="og:image" content="https://promptai.in/og-image-v2.jpg"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="alternate" type="application/rss+xml" title="PromptAI — AI Research Feed" href="/feed.xml"/>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}

@@ -97,7 +97,7 @@ export async function onRequest(context) {
       dateModified: date,
       url: `https://promptai.in/issue/${date}`,
       mainEntityOfPage: `https://promptai.in/issue/${date}`,
-      image: ['https://promptai.in/og-image.jpg'],
+      image: ['https://promptai.in/og-image-v2.jpg'],
       author: { '@type': 'Organization', name: 'PromptAI', url: 'https://promptai.in/' },
       publisher: {
         '@type': 'Organization', name: 'PromptAI', url: 'https://promptai.in/',
