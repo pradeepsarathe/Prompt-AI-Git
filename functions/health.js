@@ -53,7 +53,10 @@ export async function onRequest(context) {
   };
 
   if (env.STATS) {
-    try { report.feedsLastRun = JSON.parse(await env.STATS.get('meta:feedsLastRun') || 'null'); } catch (e) {}
+    // Since Dec 2026 the last-run record lives inside the feed (meta.lastRun);
+    // the old separate key is only a fallback.
+    report.feedsLastRun = (payload && payload.meta && payload.meta.lastRun) || null;
+    if (!report.feedsLastRun) { try { report.feedsLastRun = JSON.parse(await env.STATS.get('meta:feedsLastRun') || 'null'); } catch (e) {} }
     try {
       const arch = JSON.parse(await env.STATS.get('arch:all') || '[]');
       report.archive = { hot: Array.isArray(arch) ? arch.length : 0 };

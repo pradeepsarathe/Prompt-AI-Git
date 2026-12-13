@@ -369,6 +369,13 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .panel-h { padding:16px 18px 4px; font-size:0.95rem; font-weight:500; display:flex; align-items:center; gap:8px; }
   .panel-h svg { width:18px; height:18px; fill:var(--accent); }
   .panel-b { padding:8px 18px 18px; }
+  #sponsor-slot .sp-card { display:block; padding:12px 14px; border:1px solid var(--border-soft); border-radius:10px; text-decoration:none; color:var(--text); }
+  #sponsor-slot .sp-card:hover { border-color:var(--accent); }
+  #sponsor-slot .sp-name { display:block; font-weight:600; font-size:0.95rem; }
+  #sponsor-slot .sp-line { display:block; font-size:0.85rem; color:var(--text-2); margin-top:4px; line-height:1.45; }
+  #sponsor-slot .sp-cta { display:inline-block; margin-top:8px; font-size:0.82rem; font-weight:600; color:var(--accent); }
+  #sponsor-slot .sp-foot { font-size:0.75rem; color:var(--text-3); margin-top:8px; }
+  #sponsor-slot .sp-foot a { color:var(--accent); }
   .panel-b .rail-src { display:flex; align-items:center; gap:11px; height:34px; font-size:0.85rem; color:var(--text-2); }
   .panel-b .rail-src img { width:18px; height:18px; border-radius:4px; flex:none; }
   .news-promo { background:linear-gradient(150deg,var(--accent),var(--accent-2)); color:#fff; padding:22px; }
@@ -856,15 +863,34 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
           <span class="note"><a href="/issues" style="color:var(--accent)" data-act="track" data-arg="sample_issue_click">Read a sample issue →</a></span>
         </form>
       </div>
-      <!-- Sponsorship slot (R42) — stays hidden until a sponsor exists.
-           To activate: remove `hidden`, drop the sponsor's <a> + copy into #sponsor-slot. -->
+      <!-- Sponsorship slot (R42, review item 25). Filled from /sponsor.json and
+           shown only when that file says "enabled": true. Preview the draft with
+           ?sponsor-preview=1 on this page. -->
       <div class="panel" id="sponsor-panel" hidden>
         <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 14H4V6h16v12z"/></svg> Sponsor</div>
         <div class="panel-b" id="sponsor-slot">
-          <!-- sponsor creative goes here -->
-          <p style="font-size:0.78rem;color:var(--text-3);margin-top:8px;">Sponsored · <a href="mailto:hello@promptai.in?subject=Sponsoring%20PromptAI" style="color:var(--accent)">Sponsor PromptAI</a></p>
+          <a class="sp-card" id="sp-link" href="#" target="_blank" rel="sponsored noopener">
+            <span class="sp-name" id="sp-name"></span>
+            <span class="sp-line" id="sp-line"></span>
+            <span class="sp-cta" id="sp-cta"></span>
+          </a>
+          <p class="sp-foot">Sponsored · <a href="mailto:hello@promptai.in?subject=Sponsoring%20PromptAI">Sponsor PromptAI</a> · Sponsors never pick or change the news.</p>
         </div>
       </div>
+      <script>
+      (function(){
+        var preview=/[?&]sponsor-preview=1/.test(location.search);
+        fetch('/sponsor.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null;}).then(function(sp){
+          if(!sp||!(sp.enabled||preview))return;
+          var url=String(sp.url||'');if(!/^https:\/\//.test(url))return;
+          var set=function(id,v){var n=document.getElementById(id);if(n)n.textContent=String(v||'');};
+          set('sp-name',sp.name);set('sp-line',sp.line);set('sp-cta',(sp.cta||'Learn more')+' \u2192');
+          var a=document.getElementById('sp-link');if(a)a.href=url;
+          var p=document.getElementById('sponsor-panel');if(p)p.hidden=false;
+          if(preview&&!sp.enabled){var f=document.querySelector('#sponsor-slot .sp-foot');if(f)f.insertAdjacentText('afterbegin','Draft preview, not live · ');}
+        }).catch(function(){});
+      })();
+      </script>
       <div class="panel" id="trend-wrap">
         <div class="panel-h"><svg viewBox="0 0 24 24"><path d="m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg> Top stories today</div>
         <div class="panel-b" id="trend-panel"><div class="empty" style="padding:20px">Loading…</div></div>

@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, aiStorySummary, attachWhyTopics, aiDiag, recentArchivedPapers } from '../lib/feedlib.js';
+import { foldDailyTotals } from '../lib/totals.js';
 
 // Same cache key derivation as /api/summarize — pre-warmed entries are hits there.
 async function urlHash(u) {
@@ -54,20 +55,8 @@ export async function onRequest(context) {
       if (prev && prev.summary) payload.summary = prev.summary;
     }
 
-    // Subscriber count for honest social proof (R32) — rounded down to
-    // the nearest 25 and only surfaced by the UI when >= 100.
-    if (env.SUBSCRIBERS) {
-      try {
-        let n = 0, cursor;
-        do {
-          const page = await env.SUBSCRIBERS.list({ cursor, limit: 1000 });
-          n += page.keys.filter(k => !k.name.startsWith('rl:') && !k.name.startsWith('pending:') && !k.name.startsWith('meta:')).length;
-          cursor = page.list_complete ? null : page.cursor;
-        } while (cursor);
-        payload.meta.subscribers = Math.floor(n / 25) * 25;
-        payload.meta.subscribersExact = undefined;
-      } catch (e) { /* non-fatal */ }
-    }
+    // The subscriber count is no longer put in the public feed (review item 3,
+    // Dec 2026). The private /health and /dashboard pages still show it.
 
     // "Why it matters" for the top stories — generated HERE, not per reader,
     // so it costs nothing at read time (one AI call per 10 new stories, max 2 per tick).
@@ -78,7 +67,10 @@ export async function onRequest(context) {
     const why = await attachWhyTopics(env, env.STATS, payload, 2, 1);
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
-    await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
+    // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a
+    // day and this runs 48 times a day, so every write below happens only when
+    // something actually changed. The feed itself is still written every run,
+    // because readers use its timestamp to decide whether it is fresh.
     const arch = await mergeIntoArchive(env.STATS, payload);
 
     // Daily issue snapshot — same-day runs overwrite, so the issue page
@@ -92,15 +84,25 @@ export async function onRequest(context) {
       blogs: payload.blogs.slice(0, 5).map(pickIssueFields),
       paper: payload.papers[0] ? pickIssueFields(payload.papers[0]) : null,
     };
-    await env.STATS.put('issue:' + day, JSON.stringify(issue), { metadata: issueMeta(issue) });
+    let issueWritten = false;
+    try {
+      const prevRaw = await env.STATS.get('issue:' + day);
+      const strip = (o) => JSON.stringify(Object.assign({}, o, { generatedAt: '' }));
+      let same = false;
+      if (prevRaw) { try { same = strip(JSON.parse(prevRaw)) === strip(issue); } catch (e) {} }
+      if (!same) { await env.STATS.put('issue:' + day, JSON.stringify(issue), { metadata: issueMeta(issue) }); issueWritten = true; }
+    } catch (e) { /* non-fatal */ }
 
     // Older issues were saved without their lead headline in the key's
     // metadata, which the /issues list reads. Add it to 3 old issues per run
     // (one read + one write each) until all have it.
+    // Once every issue has it, a marker stops this list call for good.
     try {
-      let done = 0, cursor;
+      if (await env.STATS.get('meta:issueMetaDone')) throw 0;
+      let done = 0, missing = 0, cursor;
       do {
         const pg = await env.STATS.list({ prefix: 'issue:', cursor, limit: 1000 });
+        missing += pg.keys.filter(k => !(k.metadata && k.metadata.lead !== undefined)).length;
         for (const k of pg.keys) {
           if (done >= 3) break;
           if (k.metadata && k.metadata.lead !== undefined) continue;
@@ -112,6 +114,7 @@ export async function onRequest(context) {
         }
         cursor = (done < 3 && !pg.list_complete) ? pg.cursor : null;
       } while (cursor);
+      if (missing === 0) await env.STATS.put('meta:issueMetaDone', new Date().toISOString());
     } catch (e) { /* non-fatal */ }
 
     // Pre-generate per-story AI summaries for the top stories (review quick
@@ -132,13 +135,20 @@ export async function onRequest(context) {
       } catch (e) { /* non-fatal — readers fall back to on-demand generation */ }
     }
 
-    // Health breadcrumb for /health (R9/R41).
-    await env.STATS.put('meta:feedsLastRun', JSON.stringify({
-      at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
-      summary: !!payload.summary, archive: arch, preSummaries, why,
-    }));
+    // Visitor and article-read totals: add finished days into the totals
+    // once a day here, instead of one extra write on every visit and read.
+    let totals = null;
+    try { totals = await foldDailyTotals(env.STATS); } catch (e) {}
 
-    return json({ success: true, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, preSummaries, why });
+    // Health breadcrumb for /health (R9/R41) now rides inside the feed write
+    // (meta.lastRun) instead of costing its own write every run.
+    payload.meta.lastRun = {
+      at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
+      summary: !!payload.summary, archive: arch, preSummaries, why, issueWritten,
+    };
+    await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
+
+    return json({ success: true, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, preSummaries, why, totals });
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }

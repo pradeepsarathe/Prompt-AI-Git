@@ -51,10 +51,12 @@ export async function onRequest(context) {
 
   // run-state breadcrumbs
   const getMeta = async (k) => { try { return JSON.parse((await env.STATS.get(k)) || 'null'); } catch (e) { return null; } };
-  const [feeds, welcome, winback, cspSamplesRaw] = await Promise.all([
+  const [feedsOld, welcome, winback, cspSamplesRaw, feedPayload] = await Promise.all([
     getMeta('meta:feedsLastRun'), getMeta('meta:lastWelcomeRun'), getMeta('meta:lastWinbackRun'),
-    env.STATS.get('csp:samples'),
+    env.STATS.get('csp:samples'), getMeta('feeds:v1'),
   ]);
+  // Since Dec 2026 the feed's last-run record lives inside the feed (meta.lastRun).
+  const feeds = (feedPayload && feedPayload.meta && feedPayload.meta.lastRun) || feedsOld;
   let cspSamples = [];
   try { cspSamples = JSON.parse(cspSamplesRaw || '[]'); } catch (e) {}
 

@@ -19,6 +19,8 @@
 // If the STATS binding is missing it returns offline:true (200) so the client
 // falls back to its local number gracefully — the site never breaks.
 
+import { readTotal } from './lib/totals.js';
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
     status,
@@ -58,14 +60,22 @@ async function countDays(kv) {
   return days;
 }
 
-async function snapshot(kv) {
-  const [total, today, days, aTotal, aToday, popRaw] = await Promise.all([
-    readNum(kv, TOTAL_KEY),
+// Readers' pages ask for these numbers on every load, and counting days needs
+// a storage "list" call (the free plan allows 1,000 a day), so the snapshot is
+// kept in Cloudflare's edge cache for 2 minutes instead of rebuilt each time.
+const SNAP_CACHE_URL = 'https://promptai.in/__cache/stats-snapshot-v2';
+const SNAP_TTL_S = 120;
+
+async function buildSnapshot(kv) {
+  const [today, days, aToday, popRaw] = await Promise.all([
     readNum(kv, dayKey()),
     countDays(kv),
-    readNum(kv, A_TOTAL_KEY),
     readNum(kv, aDayKey()),
     kv.get(POPULAR_KEY),
+  ]);
+  const [total, aTotal] = await Promise.all([
+    readTotal(kv, TOTAL_KEY, 'v:day:', today),
+    readTotal(kv, A_TOTAL_KEY, 'a:day:', aToday),
   ]);
   let popular = {};
   try { popular = JSON.parse(popRaw || '{}') || {}; } catch (e) {}
@@ -73,6 +83,26 @@ async function snapshot(kv) {
     totalVisitors: total, todayVisitors: today, days,
     articlesReadTotal: aTotal, articlesReadToday: aToday, popular,
   };
+}
+
+async function snapshot(kv) {
+  let cache = null;
+  try { cache = caches.default; } catch (e) {}
+  if (cache) {
+    try {
+      const hit = await cache.match(SNAP_CACHE_URL);
+      if (hit) return await hit.json();
+    } catch (e) {}
+  }
+  const snap = await buildSnapshot(kv);
+  if (cache) {
+    try {
+      await cache.put(SNAP_CACHE_URL, new Response(JSON.stringify(snap), {
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=' + SNAP_TTL_S },
+      }));
+    } catch (e) {}
+  }
+  return snap;
 }
 
 export async function onRequest(context) {
@@ -105,10 +135,11 @@ export async function onRequest(context) {
       }
 
       if (action === 'read') {
+        // One write for the day counter (the lifetime total is folded in once a
+        // day by /api/refresh-feeds, see lib/totals.js) plus the popularity map.
         const tKey = aDayKey();
-        const [aTotal, aToday] = await Promise.all([readNum(kv, A_TOTAL_KEY), readNum(kv, tKey)]);
+        const aToday = await readNum(kv, tKey);
         const writes = [
-          kv.put(A_TOTAL_KEY, String(aTotal + 1)),
           kv.put(tKey, String(aToday + 1), { expirationTtl: 60 * 60 * 24 * 120 }),
         ];
         // Per-URL popularity — read-modify-write on one JSON map, pruned to the
@@ -128,13 +159,12 @@ export async function onRequest(context) {
       }
 
       // Default: a visit.
+      // One write: the day counter. The lifetime total is folded in once a day
+      // by /api/refresh-feeds (lib/totals.js). Day buckets expire after ~120
+      // days so the "days of history" stays sane.
       const tKey = dayKey();
-      const [total, today] = await Promise.all([readNum(kv, TOTAL_KEY), readNum(kv, tKey)]);
-      await Promise.all([
-        kv.put(TOTAL_KEY, String(total + 1)),
-        // day buckets expire after ~120 days so the "days of history" stays sane
-        kv.put(tKey, String(today + 1), { expirationTtl: 60 * 60 * 24 * 120 }),
-      ]);
+      const today = await readNum(kv, tKey);
+      await kv.put(tKey, String(today + 1), { expirationTtl: 60 * 60 * 24 * 120 });
       return json(await snapshot(kv));
     }
 

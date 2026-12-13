@@ -38,7 +38,6 @@ async function refreshInBackground(env) {
       if (!payload.summary) {
         const prev = await readFeedPayload(kv);
         if (prev && prev.summary) payload.summary = prev.summary;
-        if (prev && prev.meta && prev.meta.subscribers != null) payload.meta.subscribers = prev.meta.subscribers;
       }
       // Cached whys cost KV reads only; one batch keeps a late cron from
       // leaving the deck without them.

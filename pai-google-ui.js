@@ -1245,15 +1245,7 @@
     if (stories) set('#stat-stories', fmt(stories));
     if (papers) set('#stat-papers', fmt(papers));
     if (sources) set('#stat-sources', String(sources));
-    // honest social proof on subscribe forms (R32) — only when real
-    try {
-      const meta = await P.getMeta();
-      if (meta && meta.subscribers >= 100) {
-        document.querySelectorAll('[data-social-proof]').forEach(n => {
-          n.textContent = `Join ${fmt(meta.subscribers)}+ readers · No spam. Unsubscribe anytime.`;
-        });
-      }
-    } catch (e) {}
+    // The subscriber count is no longer published (review item 3, Dec 2026).
   }
 
   // ── RAIL SUBSCRIBE (mirrors the right-rail promo; always visible) ──

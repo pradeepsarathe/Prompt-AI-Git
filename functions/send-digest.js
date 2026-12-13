@@ -85,6 +85,16 @@ export async function onRequest(context) {
   const headline = content.news[0]?.title || content.blogs[0]?.title || 'Latest in AI';
   const subject = briefingSubject(headline, content.news.length + content.blogs.length);
 
+  // Sponsor box (review item 25): SPONSOR_HTML in Cloudflare settings still
+  // wins; otherwise /sponsor.json, only when it says "enabled": true.
+  let sponsorHtml = env.SPONSOR_HTML || '';
+  if (!sponsorHtml && env.ASSETS) {
+    try {
+      const r = await env.ASSETS.fetch(new URL('/sponsor.json', request.url));
+      if (r.ok) sponsorHtml = sponsorBoxHtml(await r.json());
+    } catch (e) {}
+  }
+
   // ── recipients: either one ?to= address, or every subscriber ──
   const single = (url.searchParams.get('to') || '').trim().toLowerCase();
   let emails;
@@ -129,16 +139,43 @@ export async function onRequest(context) {
   // Snapshot today's issue so it's readable (and rankable) on the web at
   // /issue/<date> — also the "read on the web" target in the email (R21/R39).
   const issueDate = new Date().toISOString().slice(0, 10);
-  if (env.STATS) {
+  // The feed refresh (every 30 min) already keeps today's issue with its AI
+  // summary, so only write one here when none exists yet. Overwriting it used
+  // to drop the summary and the lead headline the /issues list reads.
+  if (env.STATS && !single) {
     try {
-      const pickF = (s) => ({ title: s.title, url: s.link, desc: (s.desc || '').slice(0, 240), src: s.src, topic: '' });
-      await env.STATS.put('issue:' + issueDate, JSON.stringify({
-        date: issueDate, generatedAt: new Date().toISOString(), summary: null,
-        news: content.news.map(pickF), blogs: content.blogs.map(pickF),
-        paper: content.paper ? pickF(content.paper) : null,
-      }));
+      if (!(await env.STATS.get('issue:' + issueDate))) {
+        const pickF = (s) => ({ title: s.title, url: s.link, desc: (s.desc || '').slice(0, 240), src: s.src, topic: '' });
+        const snap = {
+          date: issueDate, generatedAt: new Date().toISOString(), summary: null,
+          news: content.news.map(pickF), blogs: content.blogs.map(pickF),
+          paper: content.paper ? pickF(content.paper) : null,
+        };
+        const lead = (snap.news[0] && snap.news[0].title) || (snap.blogs[0] && snap.blogs[0].title) || '';
+        await env.STATS.put('issue:' + issueDate, JSON.stringify(snap), {
+          metadata: { lead: String(lead).slice(0, 140), n: snap.news.length + snap.blogs.length + (snap.paper ? 1 : 0) },
+        });
+      }
     } catch (e) { /* non-fatal */ }
   }
+
+  // ── Resume a send that stopped part-way (review item 27, Dec 2026) ──
+  // Resend allows 100 emails a day on the free plan, shared with welcome and
+  // confirmation mails. If a batch fails (quota reached, Resend down), the day
+  // used to be marked "sent" anyway, so the people in the failed batch never
+  // got that day's briefing. Now the addresses already sent are kept in
+  // meta:digestProgress:<freq>:<day>, the day is marked sent only when
+  // everyone got it, and a later run the same day sends only to the rest.
+  const progressKey = 'meta:digestProgress:' + guardFreq + ':' + issueDate;
+  let alreadySent = new Set();
+  if (!single && !force && env.SUBSCRIBERS) {
+    try {
+      const pr = JSON.parse((await env.SUBSCRIBERS.get(progressKey)) || 'null');
+      if (pr && Array.isArray(pr.sent)) alreadySent = new Set(pr.sent);
+    } catch (e) {}
+  }
+  const recipientsTotal = emails.length;
+  const todo = alreadySent.size ? emails.filter(e => !alreadySent.has(e)) : emails;
 
   // ── send via Resend BATCH (≤100 personalized emails per request) ──
   // One HTTP request per 100 recipients keeps us under Resend's "2 requests/sec"
@@ -147,8 +184,9 @@ export async function onRequest(context) {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   let sent = 0;
   let lastResendError = null;
-  for (let i = 0; i < emails.length; i += 100) {
-    const chunk = emails.slice(i, i + 100);
+  const sentNow = [];
+  for (let i = 0; i < todo.length; i += 100) {
+    const chunk = todo.slice(i, i + 100);
     const batch = await Promise.all(chunk.map(async (email) => {
       // HMAC-signed unsubscribe link (R17) — anyone WITHOUT the secret can
       // no longer unsubscribe arbitrary addresses.
@@ -157,7 +195,7 @@ export async function onRequest(context) {
         from: env.FROM_EMAIL,
         to: [email],
         subject,
-        html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate, sponsorHtml: env.SPONSOR_HTML || '' }),
+        html: digestHtml({ ...content, dateStr, email, unsubUrl: unsub, issueDate, sponsorHtml }),
         // Plain-text alternative — HTML-only mail scores worse with spam filters.
         text: digestText({ ...content, dateStr, email, unsubUrl: unsub, issueDate }),
         // One-click unsubscribe — now required by Gmail/Yahoo for bulk senders and
@@ -174,35 +212,64 @@ export async function onRequest(context) {
         headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify(batch),
       });
-      if (r.ok) sent += chunk.length;
+      if (r.ok) { sent += chunk.length; sentNow.push(...chunk); }
       else lastResendError = (await r.text()).slice(0, 300);
     } catch (e) { lastResendError = e.message; }
-    if (i + 100 < emails.length) await sleep(600); // stay under 2 req/sec
+    // A failed batch almost always means the daily limit was reached, so the
+    // next batches would fail too: stop and leave the rest for a later run.
+    if (lastResendError) break;
+    if (i + 100 < todo.length) await sleep(600); // stay under 2 req/sec
   }
+  const remaining = todo.length - sent;
 
   // ── last-run health report (read it back any time at meta:lastRun) ──
   // Surfaces silent failures: dead feeds (0 items), Resend errors, send counts.
   if (env.SUBSCRIBERS) {
     try {
       // Mark today's bulk send done so cron retries can't double-send (24h TTL).
-      if (!guardSingle && sent > 0) {
-        const day = new Date().toISOString().slice(0, 10);
-        await env.SUBSCRIBERS.put('meta:digestSent:' + guardFreq + ':' + day,
+      // Only when every recipient got today's issue.
+      if (!guardSingle && remaining === 0) {
+        await env.SUBSCRIBERS.put('meta:digestSent:' + guardFreq + ':' + issueDate,
           new Date().toISOString(), { expirationTtl: 60 * 60 * 24 });
+      }
+      // Part-way: remember who already got it, so a later run skips them.
+      if (!guardSingle && sent > 0 && remaining > 0) {
+        await env.SUBSCRIBERS.put(progressKey, JSON.stringify({
+          at: new Date().toISOString(), sent: [...alreadySent, ...sentNow],
+        }), { expirationTtl: 60 * 60 * 36 });
+      }
+      // A send that stopped short releases its lock, so a retry can finish it.
+      if (!guardSingle && remaining > 0) {
+        // (shortened to KV's 60-second minimum rather than deleted)
+        try { await env.SUBSCRIBERS.put('meta:digestLock:' + guardFreq, 'released ' + new Date().toISOString(), { expirationTtl: 60 }); } catch (e) {}
       }
       await env.SUBSCRIBERS.put('meta:lastRun', JSON.stringify({
         at: new Date().toISOString(),
-        recipients: emails.length, sent, subject, lastResendError,
+        recipients: recipientsTotal, alreadySent: alreadySent.size, sent, remaining, subject, lastResendError,
         counts: { news: content.news.length, blogs: content.blogs.length, paper: content.paper ? 1 : 0 },
       }));
     } catch (e) { /* non-fatal */ }
   }
 
-  return json({ success: true, recipients: emails.length, sent, subject, lastResendError,
+  return json({ success: remaining === 0, recipients: recipientsTotal, alreadySent: alreadySent.size, sent, remaining, subject, lastResendError,
     counts: { news: content.news.length, blogs: content.blogs.length, paper: content.paper ? 1 : 0 } });
   } catch (err) {
     return json({ error: 'send-digest crashed', detail: String(err && err.message || err) }, 200);
   }
+}
+
+// Labelled sponsor box for the email, from /sponsor.json. Empty unless enabled
+// and complete, so a half-filled draft never goes out.
+export function sponsorBoxHtml(sp) {
+  if (!sp || sp.enabled !== true) return '';
+  const url = String(sp.url || '');
+  if (!/^https:\/\//.test(url) || !sp.name || !sp.line || /^\[/.test(String(sp.name))) return '';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e8eaed;border-radius:12px;"><tr><td style="padding:16px 20px;font-family:Helvetica,Arial,sans-serif;">
+    <div style="font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#80868b;font-weight:bold;">Sponsored</div>
+    <a href="${esc(url)}" style="text-decoration:none;"><div style="font-family:Georgia,serif;font-size:17px;color:#202124;margin:6px 0 4px;font-weight:bold;">${esc(String(sp.name))}</div></a>
+    <div style="font-size:13.5px;line-height:1.55;color:#5f6368;">${esc(String(sp.line))}</div>
+    <a href="${esc(url)}" style="display:inline-block;margin-top:9px;font-size:13px;font-weight:bold;color:#1a73e8;text-decoration:none;">${esc(String(sp.cta || 'Learn more'))} →</a>
+  </td></tr></table>`;
 }
 
 // Subject line: "PromptAI, Dec 11: <top headline>, plus 9 more".

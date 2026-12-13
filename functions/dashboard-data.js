@@ -1,3 +1,4 @@
+import { readTotal } from './lib/totals.js';
 // functions/dashboard-data.js
 // GET /dashboard-data?key=CRON_SECRET&days=30
 //   (or Authorization: Bearer CRON_SECRET)
@@ -61,7 +62,13 @@ export async function onRequest(context) {
 
   try {
     // ── all-time totals + per-day series (visits, reads) ──
-    const [visitorsTotal, readsTotal] = await Promise.all([get('v:total'), get('a:total')]);
+    // Totals are stored as { n, through } (lib/totals.js); add today's count on top.
+    const todayD = new Date().toISOString().slice(0, 10);
+    const [vToday, aToday] = await Promise.all([get('v:day:' + todayD), get('a:day:' + todayD)]);
+    const [visitorsTotal, readsTotal] = await Promise.all([
+      readTotal(kv, 'v:total', 'v:day:', vToday).catch(() => 0),
+      readTotal(kv, 'a:total', 'a:day:', aToday).catch(() => 0),
+    ]);
 
     const series = await Promise.all(dates.map(async (d) => {
       const [visits, reads] = await Promise.all([get('v:day:' + d), get('a:day:' + d)]);

@@ -1,3 +1,4 @@
+import { readTotal } from './lib/totals.js';
 // functions/weekly-report.js
 // Cloudflare Pages Function — emails YOU a weekly traffic & growth report.
 //
@@ -91,8 +92,10 @@ export async function onRequest(context) {
       sumEvents('modal_open', days), sumEvents('subscribe_submit', days),
       sumEvents('subscribe_success', days), sumEvents('search_used', days),
     ]);
+    const todayD = new Date().toISOString().slice(0, 10);
+    const [vToday, aToday] = await Promise.all([readNum(kv, 'v:day:' + todayD), readNum(kv, 'a:day:' + todayD)]);
     const [vTotal, aTotal, popRaw] = await Promise.all([
-      readNum(kv, 'v:total'), readNum(kv, 'a:total'), kv.get('popular'),
+      readTotal(kv, 'v:total', 'v:day:', vToday), readTotal(kv, 'a:total', 'a:day:', aToday), kv.get('popular'),
     ]);
     let popular = [];
     try {

@@ -691,7 +691,10 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
   // Prune: drop expired entries, keep the newest 400.
   const keys = Object.keys(map);
   const live = keys.filter(k => map[k] && map[k].x > now).sort((a, b) => map[b].x - map[a].x).slice(0, 400);
-  if (live.length !== keys.length) { changed = true; const m2 = {}; live.forEach(k => { m2[k] = map[k]; }); map = m2; }
+  // Expired entries are ignored when read, so pruning alone is not worth a
+  // storage write: prune only when the map is being written anyway, or when
+  // it has grown well past its cap.
+  if (live.length !== keys.length && (changed || keys.length > 500)) { changed = true; const m2 = {}; live.forEach(k => { m2[k] = map[k]; }); map = m2; }
   if (changed) { try { await kv.put(WT_KEY, JSON.stringify(map), { expirationTtl: 30 * 86400 }); } catch (e) {} }
   return { made, reused, calls, tagged };
 }
@@ -892,8 +895,10 @@ export async function mergeIntoArchive(kv, payload) {
       await kv.put(segKey, JSON.stringify(seg.slice(0, SEG_MAX)));
     }
   }
-  await kv.put(ARCH_KEY, JSON.stringify(merged));
-  return { count: merged.length, added, rolled };
+  // Only write when something changed (storage budget, Dec 2026).
+  const written = added > 0 || rolled > 0 || merged.length !== existing.length;
+  if (written) await kv.put(ARCH_KEY, JSON.stringify(merged));
+  return { count: merged.length, added, rolled, written };
 }
 
 // ── HMAC-signed links (R17) ─────────────────────────────────────────
