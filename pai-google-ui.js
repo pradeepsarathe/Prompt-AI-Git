@@ -959,15 +959,21 @@
     const fallbackNote = `Summary from <strong>${P.domainOf(s.url)}</strong> · open the source for the full article.`;
     if (_sumCache.has(s.url)) { showSummary(s, _sumCache.get(s.url)); return; }
     let wait = null, slow = null;
+    let preview = '';
     if (text) {
+      // Make it obvious the short source text is only a preview: label it,
+      // dim it, and show placeholder lines where the full summary will go.
+      preview = text.innerHTML;
+      text.innerHTML = '<div class="sum-preview"><span class="sum-preview-lbl">Short preview from ' + esc(P.domainOf(s.url)) + '</span><div class="sum-preview-t">' + preview + '</div></div>'
+        + '<div class="sum-skel" aria-hidden="true"><i></i><i></i><i></i><i></i></div>';
       wait = el('div', 'sum-wait');
       wait.setAttribute('role', 'status');
-      wait.innerHTML = '<span class="sum-spin" aria-hidden="true"></span><span class="sum-wait-t">AI summary is loading. Please wait about 5 seconds…</span>';
+      wait.innerHTML = '<span class="sum-spin" aria-hidden="true"></span><span class="sum-wait-t">Full AI summary is loading. Please wait about 5 seconds…</span>';
       text.insertBefore(wait, text.firstChild);
-      slow = setTimeout(() => { const t = wait.querySelector('.sum-wait-t'); if (t) t.textContent = 'Still writing the summary. Almost there…'; }, 9000);
+      slow = setTimeout(() => { const t = wait.querySelector('.sum-wait-t'); if (t) t.textContent = 'Still writing the full summary. Almost there…'; }, 9000);
     }
     if (note) note.innerHTML = `Source: <strong>${P.domainOf(s.url)}</strong>`;
-    const done = () => { clearTimeout(slow); if (wait && wait.parentNode) wait.remove(); };
+    const done = () => { clearTimeout(slow); if (text && wait) text.innerHTML = preview; };
     const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 30000);
     try {
       const r = await fetch('/api/summarize', {
