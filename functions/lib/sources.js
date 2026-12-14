@@ -59,7 +59,7 @@ export const FEEDS = [
   { url: 'https://huggingface.co/blog/feed.xml',                         src: 'hf',           kind: 'news', web: true,  digest: false },
   { url: 'https://www.marktechpost.com/feed/',                           src: 'marktechpost', kind: 'news', web: true,  digest: false },
   { url: 'https://research.google/blog/rss/',                             src: 'google',       kind: 'news', web: true,  digest: false },
-  { url: 'https://www.databricks.com/feed',                              src: 'databricks',   kind: 'news', web: true,  digest: false },
+  { url: 'https://www.databricks.com/feed',                              src: 'databricks',   kind: 'blog', web: true,  digest: false }, // company blog: deep dives, not Top stories (Dec 2026)
   { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2',   src: 'mit',          kind: 'news', web: true,  digest: false },
   // Blogs / deep dives
   { url: 'https://towardsdatascience.com/feed/',                         src: 'tds',          kind: 'blog', web: true,  digest: false, strict: 'ml' },

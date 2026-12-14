@@ -837,7 +837,11 @@ export async function buildFeedPayload(env, opts) {
     withTimeout(fetchPapers('all', 30), 20000, []),
   ]);
   const now = Date.now();
-  const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge);
+  // A Hacker News post can be new while the article it links to is months old
+  // (a May 2026 story reached Top stories in December). When the address
+  // itself carries a date (/2026/05/04/), that date counts too.
+  const urlTs = u => { const m = String(u || '').match(/\/(20\d\d)\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\//); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : 0; };
+  const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge && !(urlTs(s.url) && (now - urlTs(s.url)) > Math.min(maxAge, 14 * 24 * 3600 * 1000)));
   const allNews = markTopStory(balanceTop(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0)))));
   const freshBlogs = clusterStories(fresh(blogs, BLOGS_MAX_AGE_MS));
   const payload = {

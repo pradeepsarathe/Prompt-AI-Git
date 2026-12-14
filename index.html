@@ -98,8 +98,11 @@
     .ab-icon{width:32px;}
     .brand b{font-size:1.08rem;}
     .ab-btn.saved{padding:0 9px;}
-    #full-site{font-size:0;gap:0;padding:0;width:32px;height:32px;justify-content:center;border-radius:50%;}
-    #full-site svg{width:16px;height:16px;}
+    /* the Full site button keeps its words on phones (an icon alone read as a
+       mystery button); the theme switch moves to the links under the deck */
+    #full-site{font-size:.76rem;gap:0;padding:0 11px;height:32px;}
+    #full-site svg{display:none;}
+    #theme-btn{display:none;}
   }
   /* small phones: the PromptAI logo stands alone so the Full site icon still fits */
   @media (max-width:389px){ .brand b{display:none;} }
@@ -246,7 +249,7 @@
      Bottom part: headline, a 60-word plain summary, then the source last
      and small, and a "Why it matters" strip that opens the AI summary.
      ══════════════════════════════════════════════════════════════════ */
-  .card-pic{position:relative;flex:none;height:clamp(130px,33%,235px);background:#1f2937;transition:height .3s ease;}
+  .card-pic{position:relative;flex:none;height:calc(clamp(130px,33%,235px) + var(--pic-grow,0px));background:#1f2937;transition:height .3s ease;}
   .card-pic .pv{position:absolute;inset:0;overflow:hidden;}
   .card-pic .ps{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;}
   .card-pic .ps.on{opacity:1;}
@@ -296,7 +299,7 @@
   /* opening the summary folds the picture away, so the summary gets the room */
   .swipe-card.expanded .card-pic{height:0;}
   .swipe-card.expanded .card-pic .badge,.swipe-card.expanded .card-pic .acts{display:none;}
-  @media (max-height:640px){.card-pic{height:clamp(110px,29%,190px);}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
+  @media (max-height:640px){.card-pic{height:calc(clamp(110px,29%,190px) + var(--pic-grow,0px));}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
   :root[data-theme="dark"] .card-strip{background:color-mix(in srgb,var(--accent) 14%,var(--card));}
 
   /* slimmer controls: one row of small labelled buttons instead of four big circles */
@@ -807,6 +810,7 @@
   </div>
   <nav class="below-nav" aria-label="PromptAI sections">
     <a href="home.html">Full site</a>
+    <a href="#" id="below-theme" role="button">Dark or light theme</a>
     <a href="prompts.html">Prompt library</a>
     <a href="education.html">Learn AI</a>
     <a href="glossary.html">Glossary</a>
@@ -851,6 +855,7 @@
   var theme='slate';try{theme=localStorage.getItem('pai_theme')||'slate';}catch(e){}
   if(theme==='auto'){try{theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'default';}catch(e){theme='slate';}}
   applyTheme(theme);
+  var belowTheme=document.getElementById('below-theme');if(belowTheme)belowTheme.addEventListener('click',function(e){e.preventDefault();document.getElementById('theme-btn').click();});
   document.getElementById('theme-btn').addEventListener('click',function(){
     var i=(THEMES.indexOf(theme)+1)%THEMES.length;theme=THEMES[i];
     try{localStorage.setItem('pai_theme',theme);}catch(e){}
@@ -886,7 +891,7 @@
     var letters=(srcName(a).replace(/[^A-Za-z0-9]/g,'').slice(0,2)||'AI').toUpperCase();
     return '<span class="'+cls.replace('fav','favtx')+'" style="background:'+color+'">'+letters+'</span>';
   }
-  function srcName(a){try{return (window.PAI&&PAI.srcLabel?PAI.srcLabel(a.src):'')||a.src||'Source';}catch(e){return a.src||'Source';}}
+  function srcName(a){if(a&&a.src==='hn'){try{var h=new URL(a.url).hostname.replace(/^www\./,'');if(h!=='news.ycombinator.com')return h;}catch(e){}}try{return (window.PAI&&PAI.srcLabel?PAI.srcLabel(a.src):'')||a.src||'Source';}catch(e){return a.src||'Source';}}
   function srcColorOf(a){try{return (window.PAI&&PAI.srcColor?PAI.srcColor(a.src):'')||'#0f766e';}catch(e){return '#0f766e';}}
   function timeOf(a){try{var ms=window.PAI&&PAI.storyMs?PAI.storyMs(a):0;return ms?PAI.timeAgo(ms):(a.date||'');}catch(e){return a.date||'';}}
   function topicOf(a){var t=a.topic||'';return t==='General'?'':t;}
@@ -1175,6 +1180,27 @@
     }
   }
 
+  // A short summary used to leave a big blank gap above the source line on
+  // tall phones. Give that spare room to the photo instead (up to about half
+  // the card), and give it back when the text grows (the 60-word summary
+  // arrives a moment later) or the card opens its full AI summary.
+  var fitRO=('ResizeObserver' in window)?new ResizeObserver(function(){fitCards();}):null;
+  function fitCard(card){
+    var pic=card.querySelector('.card-pic'),wrap=card.querySelector('.scroll-wrap'),txt=card.querySelector('.card-text');
+    if(!pic||!wrap||!txt)return;
+    if(card.classList.contains('expanded')){pic.style.removeProperty('--pic-grow');return;}
+    var grow=parseFloat(pic.style.getPropertyValue('--pic-grow'))||0;
+    var slack=wrap.clientHeight-txt.scrollHeight-18;
+    var next=Math.max(0,Math.min(grow+slack,card.clientHeight*0.22));
+    if(Math.abs(next-grow)>4)pic.style.setProperty('--pic-grow',Math.round(next)+'px');
+  }
+  function fitCards(){
+    if(!deck)return;
+    deck.querySelectorAll('.swipe-card').forEach(function(c){
+      fitCard(c);
+      if(fitRO&&!c._fit){c._fit=1;var t=c.querySelector('.card-text');if(t)fitRO.observe(t);fitRO.observe(c);}
+    });
+  }
   function render(){
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     var dw=document.getElementById('deck-wrap');if(dw)dw.classList.toggle('done',state.index>=ARTICLES.length);
@@ -1195,6 +1221,7 @@
       ensureFull(topA,top);
       var nx=ARTICLES[state.index+1];if(nx)ensureFull(nx,null);
     }
+    fitCards();
     buildProgress();
     btnUndo.disabled=state.history.length===0;
     if(window.PAI_arrows)PAI_arrows();

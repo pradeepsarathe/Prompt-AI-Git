@@ -216,7 +216,7 @@
     <div class="controls">
       <div class="arch-search">
         <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-        <input type="text" id="search-input" placeholder="Search the archive…" data-act-input="applyFilters"/>
+        <input type="text" id="search-input" placeholder="Filter this list by a word…" aria-label="Filter the archive by a word" data-act-input="applyFilters"/>
       </div>
       <select class="sort-select" id="sort-select" data-act-change="applyFilters">
         <option value="newest">Newest first</option>
@@ -342,13 +342,33 @@ function formatDateGroup(ts) {
   return d.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 }
 function sourceBadge(src) {
+  // readable names for every feed (matches functions/lib/sources.js)
   const map = {
-    hn:'🟠 HN', arxiv:'📄 arXiv', tc:'📰 TechCrunch', mit:'🔬 MIT Tech Review',
-    wired:'📡 Wired', deepmind:'🧬 DeepMind', openai:'🤖 OpenAI',
-    gradient:'🎓 The Gradient', tds:'💻 TDS', aimagazine:'🏭 AI Magazine',
-    analytics:'📊 Analytics', mitsloan:'🏛 MIT Sloan', blog:'✍️ Blog', paper:'📄 Paper'
+    hn:'Hacker News', arxiv:'arXiv', tc:'TechCrunch', verge:'The Verge', venturebeat:'VentureBeat',
+    ars:'Ars Technica', openai:'OpenAI', google:'Google AI', hf:'Hugging Face', marktechpost:'MarkTechPost',
+    analytics:'Analytics Insight', databricks:'Databricks', cohere:'Cohere', gradient:'The Gradient',
+    tds:'Towards Data Science', fastai:'fast.ai', distill:'Distill', langchain:'LangChain',
+    interconnects:'Interconnects', batch:'The Batch', anthropic:'Anthropic', mistral:'Mistral AI',
+    perplexity:'Perplexity', bair:'Berkeley AI', msr:'Microsoft Research', mit:'MIT News',
+    deepmind:'DeepMind', wired:'Wired', aimagazine:'AI Magazine', mitsloan:'MIT Sloan',
+    blog:'Blog', paper:'Paper'
   };
-  return map[src] || src;
+  return map[src] || (src ? src.charAt(0).toUpperCase() + src.slice(1) : '');
+}
+function escH(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// research abstracts carry maths markup ($x^2$, \mathcal{O}); show plain words
+function plainText(s, isPaper) {
+  const ta = document.createElement('textarea');
+  ta.innerHTML = String(s || '').replace(/<[^>]*>/g, ' ');
+  const t = ta.value;
+  if (!isPaper) return t.replace(/\s+/g, ' ').trim();
+  return t
+    .replace(/\$\$?[^$]{0,200}\$\$?/g, '')
+    .replace(/\\[a-zA-Z]+\*?(\{[^}]*\})?/g, '')
+    .replace(/[{}^_]/g, '')
+    .replace(/\s+/g, ' ').trim();
 }
 function typeClass(type) {
   return { news:'type-news', paper:'type-paper', blog:'type-blog' }[type] || 'type-news';
@@ -402,10 +422,10 @@ function renderCard(item) {
   card.innerHTML = `
     <div class="card-top">
       <span class="source-badge ${typeClass(item.type)}">${sourceBadge(item.src)}</span>
-      <span style="display:flex;align-items:center;gap:8px;">${item.topic && item.topic !== 'General' ? `<span style="font-size:0.7rem;color:var(--accent);font-weight:600;">${item.topic}</span>` : ''}<span class="card-time">${formatDate(item.savedAt)}</span></span>
+      <span style="display:flex;align-items:center;gap:8px;">${item.topic && item.topic !== 'General' ? `<span style="font-size:0.7rem;color:var(--accent);font-weight:600;">${escH(item.topic)}</span>` : ''}<span class="card-time">${formatDate(item.savedAt)}</span></span>
     </div>
-    <div class="card-title">${item.title}</div>
-    ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ''}
+    <div class="card-title">${escH(plainText(item.title, item.type === 'paper'))}</div>
+    ${item.desc ? `<div class="card-desc">${escH(plainText(item.desc, item.type === 'paper'))}</div>` : ''}
     <div class="card-footer">
       <span class="card-domain">${domainOf(item.url)}</span>
       <span class="card-read">Read →</span>
@@ -426,7 +446,10 @@ function applyFilters() {
     return true;
   });
 
-  if (sort === 'newest') filtered.sort((a,b) => (b.savedAt||0) - (a.savedAt||0));
+  // newest first, and within each day news and blogs come before research papers
+  const dayOf = t => new Date(t || 0).toDateString();
+  const paperLast = (a, b) => (a.type === 'paper') - (b.type === 'paper');
+  if (sort === 'newest') filtered.sort((a,b) => dayOf(a.savedAt) === dayOf(b.savedAt) ? (paperLast(a,b) || (b.savedAt||0) - (a.savedAt||0)) : (b.savedAt||0) - (a.savedAt||0));
   else if (sort === 'oldest') filtered.sort((a,b) => (a.savedAt||0) - (b.savedAt||0));
   else if (sort === 'source') filtered.sort((a,b) => (a.src||'').localeCompare(b.src||''));
 

@@ -41,6 +41,16 @@ async function notFound(env, request) {
   return new Response(body, { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' } });
 }
 
+// Company blogs are not news for a general reader; a Hacker News link is
+// named by the site it points to (the publisher), not by Hacker News.
+const VENDOR_SRC = new Set(['databricks', 'cohere', 'langchain']);
+function pubName(s) {
+  if (s.src === 'hn') {
+    try { const h = new URL(s.url).hostname.replace(/^www\./, ''); if (h !== 'news.ycombinator.com') return h; } catch (e) {}
+  }
+  return (SRC_META[s.src] && SRC_META[s.src].label) || s.src;
+}
+
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
@@ -75,12 +85,8 @@ export async function onRequest(context) {
   </div>` : ''}
   <h2>Top AI stories right now</h2>
   <ul class="ssr-headlines">
-    ${payload.news.slice(0, 12).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>${s.src ? ` <span>(${esc((SRC_META[s.src] && SRC_META[s.src].label) || s.src)})</span>` : ''}</li>`).join('\n    ')}
+    ${payload.news.filter(s => !VENDOR_SRC.has(s.src)).slice(0, 12).map(s => `<li><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a>${s.src ? ` <span>(${esc(pubName(s))})</span>` : ''}</li>`).join('\n    ')}
   </ul>
-  ${payload.papers && payload.papers[0] ? `<h2>Latest research</h2>
-  <ul class="ssr-headlines">
-    ${payload.papers.slice(0, 5).map(p => `<li><a href="${esc(p.url)}" rel="noopener">${esc(p.title)}</a></li>`).join('\n    ')}
-  </ul>` : ''}
   <p class="ssr-more">${day ? `<a href="/issue/${day}">Read today's full briefing →</a> · ` : ''}<a href="/issues">All issues</a> · <a href="/prompts.html">Prompt library</a></p>
 </section>`;
     }

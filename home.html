@@ -261,6 +261,15 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .sec-divider .line { flex:1; height:1px; background:var(--border-soft); align-self:center; }
   .sec-divider a { font-size:0.84rem; color:var(--accent); font-weight:500; white-space:nowrap; }
 
+
+  /* phones: long section titles wrap instead of pushing the page sideways,
+     and nothing can make the page slide left and right (Dec 2026 review) */
+  html, body { overflow-x:clip; }
+  @media (max-width:560px){
+    .sec-divider .sec-row { flex-wrap:wrap; row-gap:2px; }
+    .sec-divider h2, .sec-divider h3 { white-space:normal; min-width:0; }
+  }
+  
   /* ════ CHIPS (sticky filter bar) ════ */
   .chips {
     position:sticky; top:112px; z-index:40; background:var(--bg);

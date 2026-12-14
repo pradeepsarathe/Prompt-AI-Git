@@ -757,7 +757,7 @@
   //    question of 3+ words, so half-typed words never use the AI. ──
   const _srv = { q: '', data: null, loading: false, ai: 'idle', more: false };
   const _srvMem = new Map();
-  let _srvTimer = 0, _aiTimer = 0, _srvCtrl = null;
+  let _srvTimer = 0, _aiTimer = 0, _srvCtrl = null, _aiCtrl = null;
   function srvStory(r) {
     return { url: r.url, title: r.title, desc: r.desc, src: r.src, topic: r.topic || (r.type === 'paper' ? 'Research' : ''),
       image: r.image || '', why: r.why || '', ts: r.ts || 0, date: r.date };
@@ -772,24 +772,33 @@
   }
   async function runArchiveSearch(q, ai) {
     const key = (ai ? '1|' : '0|') + q;
-    if (_srvCtrl) try { _srvCtrl.abort(); } catch (e) {}
+    // A plain archive search and an AI answer run side by side with their own
+    // abort handles: a plain search used to cancel the AI answer a moment
+    // after Enter, which left "Looking through 4,000 stories…" spinning.
+    const prev = ai ? _aiCtrl : _srvCtrl;
+    if (prev) try { prev.abort(); } catch (e) {}
     let data = _srvMem.get(key) || (!ai && _srvMem.get('1|' + q)) || null;
     if (!data) {
       _srv.loading = true; if (ai) _srv.ai = 'loading';
       if (_view === 'search' && _query === q) renderSearch();
+      const ctrl = ('AbortController' in window) ? new AbortController() : null;
+      if (ai) _aiCtrl = ctrl; else _srvCtrl = ctrl;
       try {
-        _srvCtrl = ('AbortController' in window) ? new AbortController() : null;
-        const r = await fetch('/api/search?q=' + encodeURIComponent(q) + (ai ? '&ai=1' : ''), _srvCtrl ? { signal: _srvCtrl.signal } : {});
+        const r = await fetch('/api/search?q=' + encodeURIComponent(q) + (ai ? '&ai=1' : ''), ctrl ? { signal: ctrl.signal } : {});
         data = await r.json();
         if (data && Array.isArray(data.results)) _srvMem.set(key, data);
       } catch (e) {
-        if (e && e.name === 'AbortError') return;
+        if (e && e.name === 'AbortError') {
+          if (ai && _srv.q === q && _srv.ai === 'loading') _srv.ai = 'idle';
+          return;
+        }
         data = null;
       }
     }
     if (_query !== q) return;
     _srv.q = q; _srv.loading = false;
-    if (data) _srv.data = data;
+    // a plain result that arrives after the AI answer must not wipe the answer
+    if (data && !(!ai && _srv.ai === 'done' && _srv.data && _srv.data.answer && !data.answer)) _srv.data = data;
     if (ai) _srv.ai = data ? 'done' : 'failed';
     else if (data && data.answer) _srv.ai = 'done';
     if (_view === 'search') renderSearch();
@@ -872,9 +881,11 @@
     if (!f.source && !f.topic) {
       frag.appendChild(aiAnswerBox(srv));
       if (srv && srv.data && srv.data.results && srv.data.results.length) {
-        const list = srv.data.results;
+        // everyday news and guides first, research papers after them
+        const raw = srv.data.results;
+        const list = raw.filter(r => r.type !== 'paper').concat(raw.filter(r => r.type === 'paper'));
         list.forEach(r => shown.add(r.url));
-        total += searchGroup('Best matches from ' + (srv.data.searched ? srv.data.searched.toLocaleString('en-IN') + ' stories and papers' : 'our archive'),
+        total += searchGroup('From our archive',
           list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image }), frag, list.length);
         if (list.length > 8 && !srv.more) {
           const w = el('div', 'load-more-wrap');
@@ -887,8 +898,8 @@
     const notShown = arr => arr.filter(x => !shown.has(x.url));
     total += searchGroup('On PromptAI — prompts, glossary & guides', siteHits(f), siteCard, frag);
     total += searchGroup(shown.size ? 'Also in today\u2019s feed' : 'News', notShown(rankHits(_news, f)), s => storyCard(s), frag);
-    total += searchGroup('Research papers', notShown(rankHits(_papers, f)), paperCard, frag);
     total += searchGroup('Deep dives & explainers', notShown(rankHits(_blogs, f)), s => storyCard(s, { noThumb: true }), frag);
+    total += searchGroup('Research papers', notShown(rankHits(_papers, f)), paperCard, frag);
     const toolHits = (f.source || f.topic || !f.words.length) ? [] : TOOLS.filter(t => {
       const txt = (t.name + ' ' + t.desc + ' ' + t.tag).toLowerCase();
       return f.words.every(w => txt.includes(w));
