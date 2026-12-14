@@ -28,6 +28,12 @@
 
   var ua = navigator.userAgent || '';
   var isIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // inside our own Android app (its WebView adds this to the user agent)
+  var inAndroidApp = /PromptAIAndroid\//.test(ua);
+  var isAndroid = /android/i.test(ua) && !inAndroidApp;
+  // free Android app with the home-screen widget, built by GitHub (see .github/workflows/android.yml)
+  var APK = 'https://github.com/pradeepsarathe/Prompt-AI-Git/releases/download/android-latest/promptai-widget-test.apk';
+  window.paiApk = APK;
   var isIOSSafari = isIOS && /safari/i.test(ua) && !/crios|fxios|edgios|opios|gsa\//i.test(ua);
   function standalone() {
     try { if (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: minimal-ui)').matches) return true; } catch (e) {}
@@ -124,7 +130,12 @@
     document.querySelectorAll('[data-pai-installed]').forEach(function (el) { el.hidden = !inst; });
     document.querySelectorAll('[data-pai-ios]').forEach(function (el) { el.hidden = !isIOS; });
     // 'Get the app' beside the follow buttons: not needed once it's installed
-    document.querySelectorAll('.app-get').forEach(function (el) { el.style.display = inst ? 'none' : ''; });
+    // on Android phones it downloads the app straight from GitHub; hidden inside our own app
+    document.querySelectorAll('.app-get').forEach(function (el) {
+      el.style.display = (inst || inAndroidApp) ? 'none' : '';
+      if (isAndroid) el.href = APK;
+    });
+    document.querySelectorAll('[data-pai-android]').forEach(function (el) { el.hidden = inAndroidApp; });
   }
 
   // ── the once-a-month card ────────────────────────────
@@ -167,6 +178,15 @@
   addEventListener('appinstalled', function () {
     deferred = null; ls(LS_DONE, '1'); closeCard(false); syncButtons(); track('app_installed');
   });
+
+  // buttons drawn later (the swipe deck's subscribe card) get the same Android link
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.apk-btn')) { track('android_apk_click'); return; }
+    var a = e.target && e.target.closest && e.target.closest('.app-get');
+    if (!a) return;
+    if (inAndroidApp) { e.preventDefault(); return; }
+    if (isAndroid) { a.href = APK; track('android_apk_click'); }
+  }, true);
 
   function ready() {
     syncButtons();

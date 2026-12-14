@@ -21,7 +21,7 @@ const ALLOW = new Set([
   'app_installed',    // PromptAI installed as an app (Dec 2026)
   'app_ios_steps',    // iPhone "Add to Home Screen" steps shown
   'widget_code_copy', // widget embed code copied on /widget
-  'app_get_click',    // 'Get the app' button beside the follow buttons
+  'app_get_click', 'android_apk_click',    // 'Get the app' button beside the follow buttons
 ]);
 
 function noContent() {
