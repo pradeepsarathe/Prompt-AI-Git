@@ -104,8 +104,9 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .cta .msg{font-size:.85rem;color:var(--text-2);margin-top:10px;min-height:1.2em}
   .cta .wa{display:block;margin-top:10px;font-size:.85rem}
   .issue-list{list-style:none}
-  .issue-list li{padding:13px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-  .issue-list .d{font-size:.8rem;color:var(--text-3);flex:none;width:92px}
+  .issue-list li{padding:13px 0;border-bottom:1px solid var(--border-soft);display:grid;grid-template-columns:92px 1fr;align-items:baseline;gap:14px}
+  .issue-list .d{font-size:.8rem;color:var(--text-3)}
+  @media (max-width:520px){.issue-list li{grid-template-columns:1fr;gap:4px}}
   .issue-list a{font-family:var(--serif);font-size:1rem;color:var(--text);font-weight:500}
   .topics{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
   .topics a{font-size:.8rem;border:1px solid var(--border-soft);border-radius:16px;padding:5px 14px;color:var(--text-2)}
@@ -169,7 +170,7 @@ ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n
 }
 
 // Feeds sometimes send HTML entities like &nbsp; or &#8217; as text; turn them back into characters before escaping.
-function plain(t) {
+export function plain(t) {
   return String(t == null ? '' : t)
     .replace(/&nbsp;/g, ' ')
     .replace(/&#(\d+);/g, (m, n) => { const c = Number(n); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; })

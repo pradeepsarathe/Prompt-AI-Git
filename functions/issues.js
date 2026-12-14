@@ -2,7 +2,7 @@
 // GET /issues — crawlable index of every published briefing issue (R21).
 // Linked from subscribe forms as the "read a sample issue" target (R32).
 
-import { pageShell, htmlResponse } from './lib/page.js';
+import { pageShell, htmlResponse, plain } from './lib/page.js';
 import { esc } from './lib/feedlib.js';
 import { readIssueIndex } from './lib/issueindex.js';
 
@@ -21,7 +21,7 @@ function groupedList(days, leads) {
     groups[groups.length - 1].days.push(d);
   });
   return groups.map(g => `<h2 class="month">${esc(g.label)}</h2><ul class="issue-list">${g.days.map(d =>
-    `<li><span class="d">${esc(shortDay(d))}</span><a href="/issue/${d}">${leads[d] ? esc(leads[d]) : 'AI briefing, ' + esc(prettyDate(d))}</a></li>`).join('')}</ul>`).join('');
+    `<li><span class="d">${esc(shortDay(d))}</span><a href="/issue/${d}">${leads[d] ? esc(plain(leads[d])) : 'AI briefing, ' + esc(prettyDate(d))}</a></li>`).join('')}</ul>`).join('');
 }
 
 function prettyDate(d) {
