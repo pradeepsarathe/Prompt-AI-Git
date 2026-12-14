@@ -85,7 +85,7 @@
     '@media (prefers-reduced-motion:reduce){.pai-more,.pai-more.show{transition:none}}' +
     '.pai-more .pm-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;' +
       'background:var(--bg,#f7f5f1);border-bottom:1px solid var(--border-soft,#e5e1d8)}' +
-    '.pai-more .pm-top h2{flex:1;margin:0;font-size:17px;font-weight:700;letter-spacing:-.2px;color:var(--text,#1c1917)}' +
+    '.pai-more .pm-top h2{flex:1;margin:0;padding:0;border:0;font-family:inherit;line-height:1.3;font-size:17px;font-weight:700;letter-spacing:-.2px;color:var(--text,#1c1917)}' +
     '.pai-more .pm-x{width:42px;height:42px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:none;color:var(--text,#1c1917);cursor:pointer}' +
     '.pai-more .pm-x svg{width:22px;height:22px;fill:currentColor}' +
     '.pai-more .pm-body{padding:12px 14px calc(28px + env(safe-area-inset-bottom))}' +
@@ -103,7 +103,7 @@
     '.pai-more .pm-quick .n{position:absolute;top:6px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent,#0f766e);color:#fff;font-size:11px;line-height:18px;font-weight:700}' +
     '.pai-more .pm-quick .n[hidden]{display:none}' +
     ':root[data-theme="dark"] .pai-more .pm-quick .n{color:#17181c}' +
-    '.pai-more h3{margin:18px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3,#6f6a64)}' +
+    '.pai-more h3{padding:0;border:0;font-family:inherit;line-height:1.3;margin:18px 4px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3,#6f6a64)}' +
     '.pai-more .pm-list{background:var(--card,#fff);border:1px solid var(--border-soft,#e5e1d8);border-radius:14px;overflow:hidden}' +
     '.pai-more .pm-list a,.pai-more .pm-list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 12px 8px 14px;border:0;' +
       'border-top:1px solid var(--border-soft,#e5e1d8);background:none;color:var(--text,#1c1917);font:inherit;font-size:15px;font-weight:600;line-height:1.25;text-align:left;text-decoration:none;cursor:pointer}' +
@@ -265,18 +265,28 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) close(); });
 
     // search: an empty box just puts the cursor in it
-    sheet.querySelector('form').addEventListener('submit', function (e) {
-      e.preventDefault();
+    // handled on the button and on Enter as well as on submit, so the search
+    // runs even where the browser never fires the form's submit event
+    var searching = false;
+    function runSearch(e) {
+      if (e) e.preventDefault();
       var inp = sheet.querySelector('#pm-q'), q = inp.value.trim();
       if (!q) { inp.focus(); return; }
+      if (searching) return; searching = true;
+      setTimeout(function () { searching = false; }, 1500);
       try { if (window.PAI && PAI.event) PAI.event('more_search'); } catch (er) {}
       var href = '/home?q=' + encodeURIComponent(q);
       close(function () { location.href = href; });
+    }
+    sheet.querySelector('form').addEventListener('submit', runSearch);
+    sheet.querySelector('form button[type=submit]').addEventListener('click', runSearch);
+    sheet.querySelector('#pm-q').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing) runSearch(e);
     });
 
     sheet.addEventListener('click', function (e) {
       var t = e.target.closest('a,button');
-      if (!t || t.classList.contains('pm-x') || t.type === 'submit') return;
+      if (!t || t.classList.contains('pm-x') || t.getAttribute('type') === 'submit') return;
       var m = t.getAttribute('data-more'), l = t.getAttribute('data-lang');
       if (l) {
         e.preventDefault();
