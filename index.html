@@ -237,6 +237,74 @@
   .swipe-card .tint.read{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--read) 22%,transparent));}
   .swipe-card .tint.skip{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--skip) 22%,transparent));}
 
+
+  /* ══════════════════════════════════════════════════════════════════
+     INSHORTS-STYLE CARD (2026-12-14)
+     Top part: the story's photo, a slideshow of photos from each source
+     that covered it, a video (plays only on tap) or a topic banner.
+     Bottom part: headline, a 60-word plain summary, then the source last
+     and small, and a "Why it matters" strip that opens the AI summary.
+     ══════════════════════════════════════════════════════════════════ */
+  .card-pic{position:relative;flex:none;height:clamp(140px,41%,290px);background:#1f2937;transition:height .3s ease;}
+  .card-pic .pv{position:absolute;inset:0;overflow:hidden;}
+  .card-pic .ps{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;}
+  .card-pic .ps.on{opacity:1;}
+  .card-pic .ps img{width:100%;height:100%;object-fit:cover;display:block;}
+  .card-pic .ps .cr{position:absolute;right:9px;top:9px;font-size:.62rem;color:#fff;background:rgba(0,0,0,.52);padding:3px 8px;border-radius:9px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-pic.has-top .ps .cr{top:auto;bottom:24px;}
+  .card-pic .dots{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:6px;z-index:3;}
+  .card-pic .dots button{width:8px;height:8px;border-radius:50%;border:none;padding:0;background:rgba(255,255,255,.55);cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
+  .card-pic .dots button.on{background:#fff;width:18px;border-radius:5px;}
+  .card-pic .top-pill{position:absolute;top:10px;left:10px;z-index:3;font-family:var(--mono);font-size:.58rem;font-weight:700;letter-spacing:.1em;color:#fff;background:rgba(0,0,0,.58);padding:4px 9px;border-radius:10px;}
+  .card-pic .ban{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;
+    background:radial-gradient(120% 90% at 85% 0%,rgba(255,255,255,.2) 0%,transparent 60%),linear-gradient(135deg,var(--tc,#0f766e),color-mix(in srgb,var(--tc,#0f766e) 55%,#0b0c0e));}
+  .card-pic .ban .lbl{position:absolute;top:12px;right:12px;font-family:var(--mono);font-size:.56rem;font-weight:700;letter-spacing:.16em;opacity:.85;}
+  .card-pic .ban .big{font-family:var(--serif);font-size:1.6rem;font-weight:600;letter-spacing:-.3px;text-align:center;padding:0 22px;line-height:1.15;}
+  .card-pic .ban svg{width:34px;height:34px;opacity:.9;}
+  .card-pic .vid{position:absolute;inset:0;background:#111 center/cover no-repeat;display:flex;align-items:center;justify-content:center;}
+  .card-pic .vid::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,rgba(0,0,0,.45));}
+  .card-pic .vid .play{position:relative;width:62px;height:62px;border-radius:50%;border:none;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);}
+  .card-pic .vid .play svg{width:30px;height:30px;fill:#111;margin-left:4px;}
+  .card-pic .vid .vl{position:absolute;top:10px;right:10px;font-size:.66rem;color:#fff;background:rgba(0,0,0,.6);padding:3px 9px;border-radius:10px;}
+  .card-pic .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}
+  .card-pic .badge{position:absolute;left:14px;bottom:-1px;z-index:4;display:flex;align-items:center;gap:7px;max-width:62%;background:var(--card);border-radius:10px 10px 0 0;padding:6px 11px 4px;font-size:.74rem;font-weight:700;color:var(--text);}
+  .card-pic .badge .fav{width:17px;height:17px;border-radius:4px;flex:none;object-fit:cover;background:var(--bg-subtle);}
+  .card-pic .badge .favtx{width:17px;height:17px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;color:#fff;font-family:var(--mono);}
+  .card-pic .badge .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-pic .acts{position:absolute;right:12px;bottom:-17px;z-index:4;display:flex;gap:8px;}
+  .card-pic .acts button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-soft);background:var(--card);color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.14);}
+  .card-pic .acts button svg{width:18px;height:18px;fill:currentColor;}
+  .card-pic .acts button.on{color:var(--read);border-color:var(--read);}
+  .swipe-card .card-content.ins{padding:20px 17px 0;}
+  .card-content.ins h2{font-family:inherit;font-size:1.1rem;line-height:1.32;font-weight:700;letter-spacing:-.1px;margin-bottom:7px;}
+  .card-content.ins .card-scroll p{font-size:.9rem;line-height:1.55;color:var(--text-2);margin-bottom:9px;}
+  .card-content.ins .card-text>p:first-child{color:var(--text);}
+  .card-content.ins .scroll-wrap{min-height:40px;}
+  .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:6px 0 9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .card-meta a{color:var(--accent-2);text-decoration:none;font-weight:600;}
+  .card-meta a:hover{text-decoration:underline;}
+  .card-strip{flex:none;display:block;padding:9px 17px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-top:1px solid var(--accent-subtle);cursor:pointer;font-size:.8rem;line-height:1.38;color:var(--text);}
+  .card-strip b{font-weight:700;}
+  .card-strip .why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-strip .cue-t{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.76rem;font-weight:700;color:var(--accent-2);}
+  .card-strip .cue-t svg{width:13px;height:13px;fill:currentColor;flex:none;}
+  .card-strip.cue-done .cue-t{color:var(--text-3);font-weight:600;}
+  /* opening the summary folds the picture away, so the summary gets the room */
+  .swipe-card.expanded .card-pic{height:0;}
+  .swipe-card.expanded .card-pic .badge,.swipe-card.expanded .card-pic .acts{display:none;}
+  @media (max-height:640px){.card-pic{height:clamp(120px,36%,220px);}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
+  :root[data-theme="dark"] .card-strip{background:color-mix(in srgb,var(--accent) 14%,var(--card));}
+
+  /* slimmer controls: one row of small labelled buttons instead of four big circles */
+  .controls.slim{gap:6px;padding:8px 0 4px;align-items:center;}
+  .controls.slim .ctl-col{flex-direction:row;gap:0;}
+  .controls.slim .ctl-col.c-open{display:none;}
+  .controls.slim .ctl{width:auto!important;height:38px!important;border-radius:19px!important;padding:0 16px 0 12px;gap:6px;box-shadow:none;font-family:inherit;font-size:.78rem;font-weight:700;}
+  .controls.slim .ctl svg{width:17px!important;height:17px!important;}
+  .controls.slim .ctl::after{content:attr(data-cap);}
+  .controls.slim .ctl-cap{display:none;}
+  html.hint-seen .hint{display:none;}
+
   /* ── CONTROLS ── */
   .controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:13px 0 2px;flex:none;}
   .ctl{border:1px solid var(--border-soft);background:var(--card);box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s,color .15s,border-color .15s;color:var(--text-2);}
@@ -624,11 +692,11 @@
   </div>
   </div>
 
-  <div class="controls" id="controls" style="visibility:hidden">
-    <div class="ctl-col"><button class="ctl skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
-    <div class="ctl-col"><button class="ctl undo" id="btn-undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 .96-6.88 2.54L2 7v9h9l-3.62-3.62A8 8 0 0 1 20 16h2a10 10 0 0 0-9.5-8z"/></svg></button><span class="ctl-cap">Undo</span></div>
-    <div class="ctl-col"><button class="ctl open" id="btn-open" aria-label="Open the AI summary"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
-    <div class="ctl-col"><button class="ctl read" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
+  <div class="controls slim" id="controls" style="visibility:hidden">
+    <div class="ctl-col"><button class="ctl skip" data-cap="Skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
+    <div class="ctl-col"><button class="ctl undo" data-cap="Undo" id="btn-undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 .96-6.88 2.54L2 7v9h9l-3.62-3.62A8 8 0 0 1 20 16h2a10 10 0 0 0-9.5-8z"/></svg></button><span class="ctl-cap">Undo</span></div>
+    <div class="ctl-col c-open"><button class="ctl open" data-cap="Read" id="btn-open" aria-label="Open the AI summary"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
+    <div class="ctl-col"><button class="ctl read" data-cap="Save" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
   </div>
   <div class="hint" id="hint">Swipe left to skip · right to save · tap a card for its AI summary</div>
 
@@ -837,7 +905,7 @@
     if(!a||a._sub||a._pref)return;
     a._pref=true;
     // translate the next card's text ahead of time (no English flash when it comes up)
-    if(window.paiPrefetch){try{var _pt=document.createElement('div');_pt.innerHTML=previewHTML(a,150);paiPrefetch([_pt.textContent]);}catch(e){}}
+    if(window.paiPrefetch){try{var _pt=document.createElement('div');_pt.innerHTML=bodyHTML(a);paiPrefetch([_pt.textContent].concat(a.why?[a.why]:[]));}catch(e){}}
   }
   // PromptAI's own summary of a story (AI, our words, cached on the server).
   function fetchSummary(a){
@@ -860,8 +928,8 @@
     if(!cardEl||!a||a._sub||cardEl.dataset.expanded)return;
     var sc=cardEl.querySelector('.card-scroll');
     var tx=cardEl.querySelector('.card-text')||sc;
-    cardEl.dataset.expanded='1';
-    var cue=cardEl.querySelector('.sum-cue');if(cue){cue.classList.add('cue-done');var ct=cue.querySelector('.cue-t');if(ct)ct.textContent=a.full?'Full story above':'AI summary above';}
+    cardEl.dataset.expanded='1';cardEl.classList.add('expanded');
+    var cue=cardEl.querySelector('.sum-cue');if(cue){cue.classList.add('cue-done');var ct=cue.querySelector('.cue-tx')||cue.querySelector('.cue-t');if(ct)ct.textContent=a.full?'Full story above':'AI summary above';}
     ev('reader_open');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
     if(a.full){tx.innerHTML=capWords(a.full.split(/\n\n+/),500);return;}
     var wait=null;
@@ -878,8 +946,8 @@
       if(wait&&wait.parentNode)wait.parentNode.removeChild(wait);
       if(skel&&skel.parentNode)skel.parentNode.removeChild(skel);
       tx.classList.remove('sum-loading');
-      if(ps&&ps.length){tx.innerHTML=previewHTML(a,150)+summaryHTML(ps)+srcLine(a);sc.scrollTop=0;}
-      else{var note=document.createElement('p');note.className='full-note';note.textContent='No longer summary for this one yet. The original story is linked at the bottom of the card (Source).';tx.appendChild(note);}
+      if(ps&&ps.length){tx.innerHTML=summaryHTML(ps)+srcLine(a);sc.scrollTop=0;}
+      else{var note=document.createElement('p');note.className='full-note';note.textContent='No longer summary for this one yet. The original story is linked below (Read at the source).';tx.appendChild(note);}
     });
   }
 
@@ -957,24 +1025,138 @@
       return '<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(srcName(x))+'</a>';
     }).join(' \u00b7 ')+'</div>';
   }
+  // ── Inshorts-style card (2026-12-14) ──
+  var ICO={
+    save:'<svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2zm0 15-5-2.18L7 18V5h10z"/></svg>',
+    saved:'<svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg>',
+    share:'<svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 8.04 14.2l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>',
+    play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+    spark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>'
+  };
+  function httpsImg(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)&&u.length<700?u:'';}
+  function picsOf(a){
+    var out=[],seen={};
+    (Array.isArray(a.pics)?a.pics:[]).concat(a.image?[{u:a.image,s:a.src}]:[]).forEach(function(p){
+      var u=p&&httpsImg(p.u);if(!u||seen[u]||out.length>=3)return;seen[u]=1;out.push({u:u,s:p.s||a.src});
+    });
+    return out;
+  }
+  function bannerHTML(a){
+    var t=topicOf(a)||(a.src==='arxiv'?'Research':'Today in AI');
+    return '<div class="ban" style="--tc:'+esc(srcColorOf(a))+'"><span class="lbl">PROMPTAI</span>'+ICO.spark+'<div class="big">'+esc(t)+'</div></div>';
+  }
+  function picHTML(a){
+    var yt=(typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))?a.yt:'';
+    if(yt){
+      return '<div class="pv"><div class="vid" data-yt="'+yt+'" style="background-image:url(https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg)">'+
+        '<button class="play" data-play aria-label="Play the video (starts muted)">'+ICO.play+'</button><span class="vl">Video</span></div></div>';
+    }
+    var ps=picsOf(a);
+    if(!ps.length)return '<div class="pv">'+bannerHTML(a)+'</div>';
+    var h='<div class="pv slides" data-n="'+ps.length+'">';
+    ps.forEach(function(p,i){
+      h+='<div class="ps'+(i===0?' on':'')+'"><img class="pic-img" src="'+esc(p.u)+'" alt="" referrerpolicy="no-referrer" decoding="async"'+(i?' loading="lazy"':'')+'/>'+
+        '<span class="cr">Photo: '+esc(srcName({src:p.s}))+'</span></div>';
+    });
+    h+='</div>';
+    if(ps.length>1){h+='<div class="dots" data-dots>';ps.forEach(function(p,i){h+='<button'+(i===0?' class="on"':'')+' data-slide="'+i+'" aria-label="Photo '+(i+1)+' of '+ps.length+'"></button>';});h+='</div>';}
+    return h;
+  }
+  // The card's own text: the 60-word summary written at refresh time, or the
+  // source's short blurb until a story has one.
+  function bodyHTML(a){
+    if(a.brief)return '<p>'+esc(a.brief)+'</p>';
+    return previewHTML(a,80);
+  }
   function cardHTML(a){
     if(a._sub)return subCardHTML();
-    var tc=srcColorOf(a);
-    var tagrow='<div class="card-tags">'+
-          (topicOf(a)?'<span class="topic-chip2" style="color:'+tc+';background:color-mix(in srgb,'+tc+' 12%, transparent)">'+esc(topicOf(a))+'</span>':'')+
-          '<span class="kind2">'+esc(kindFor(a))+'</span>'+(a.top?'<span class="top2">Top story</span>':'')+alsoTag(a)+'</div>';
+    var sv=isSaved(a.url);
     return ''+
       '<div class="tint read"></div><div class="tint skip"></div>'+
       '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
-      '<div class="card-content noimg">'+tagrow+
-        '<div class="card-src">'+favHTML(a,'fav')+
-          '<span class="nm">'+esc(srcName(a))+'</span><span class="dot"></span><span class="tm">'+esc(timeOf(a))+'</span></div>'+
+      '<div class="card-pic'+(a.top?' has-top':'')+'">'+picHTML(a)+(a.top?'<span class="top-pill">TOP STORY</span>':'')+
+        '<span class="badge">'+favHTML(a,'fav')+'<span class="nm">'+esc(srcName(a))+'</span></span>'+
+        '<span class="acts"><button data-cardact="save" class="'+(sv?'on':'')+'" aria-label="'+(sv?'Saved':'Save this story')+'" title="Save">'+(sv?ICO.saved:ICO.save)+'</button>'+
+        '<button data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></span>'+
+      '</div>'+
+      '<div class="card-content ins">'+
         '<h2>'+esc(a.title)+'</h2>'+
-        '<div class="scroll-wrap"><div class="card-scroll">'+whyHTML(a)+'<div class="card-text">'+previewHTML(a,150)+'</div></div><div class="scroll-fade"></div></div>'+
-        '<div class="card-foot"><span class="rt sum-cue"><svg class="cue-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg><span class="cue-t">'+(CUE_TXT||'Tap for full AI summary')+'</span></span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Source<svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg></a></div>'+
-      '</div>';
+        '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div></div><div class="scroll-fade"></div></div>'+
+        '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Read at '+esc(srcName(a))+' ↗</a></div>'+
+      '</div>'+
+      '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(a.why)+'</div>':'')+
+        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span></div>';
   }
+
+  // photo slideshow on the top card: next photo every 3.5 s, tap a dot or
+  // the photo to move on; it stops when the card is opened or swiped away
+  var slideTimer=null;
+  function showSlide(card,i){
+    var sl=card&&card.querySelectorAll('.card-pic .ps');if(!sl||sl.length<2)return;
+    var n=sl.length,k=((i%n)+n)%n;
+    for(var j=0;j<n;j++){sl[j].classList.toggle('on',j===k);}
+    var ds=card.querySelectorAll('.card-pic .dots button');for(var d=0;d<ds.length;d++)ds[d].classList.toggle('on',d===k);
+    card._slide=k;
+  }
+  function startSlides(card){
+    clearInterval(slideTimer);slideTimer=null;
+    if(!card||reduce)return;
+    if(card.querySelectorAll('.card-pic .ps').length<2)return;
+    card._slide=0;
+    slideTimer=setInterval(function(){
+      if(!card.isConnected||card.classList.contains('expanded')||!card.classList.contains('pos-0')){clearInterval(slideTimer);slideTimer=null;return;}
+      if(card._hold)return;
+      showSlide(card,(card._slide||0)+1);
+    },3500);
+  }
+  // a photo that fails to load drops out; with none left, the topic banner shows
+  deck.addEventListener('error',function(e){
+    var im=e.target;if(!im||!im.classList||!im.classList.contains('pic-img'))return;
+    var slide=im.closest('.ps'),pv=im.closest('.pv'),card=im.closest('.swipe-card');
+    if(slide)slide.parentNode.removeChild(slide);
+    if(!pv)return;
+    var left=pv.querySelectorAll('.ps');
+    var dots=card&&card.querySelector('.card-pic .dots');
+    if(dots){if(left.length<2)dots.parentNode.removeChild(dots);else dots.lastChild&&dots.removeChild(dots.lastChild);}
+    if(!left.length){var a=null;for(var i=0;i<ARTICLES.length;i++){if(card&&card._url===ARTICLES[i].url){a=ARTICLES[i];break;}}pv.innerHTML=bannerHTML(a||{});}
+    else if(!pv.querySelector('.ps.on')){left[0].classList.add('on');if(card)card._slide=0;}
+  },true);
+  function playVideo(card){
+    var v=card&&card.querySelector('.card-pic .vid');if(!v||v.querySelector('iframe'))return;
+    var id=v.getAttribute('data-yt');if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
+    var f=document.createElement('iframe');
+    f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&mute=1&playsinline=1&rel=0&modestbranding=1';
+    f.title='Story video';f.allow='autoplay; encrypted-media; picture-in-picture';f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';
+    v.innerHTML='';v.appendChild(f);ev('card_video_play');
+  }
+  function storyLink(a){return 'https://promptai.in/home?story='+encodeURIComponent(a.url)+'&t='+encodeURIComponent(String(a.title||'').slice(0,200))+'&src='+encodeURIComponent(a.src||'');}
+  function cardAct(card,act){
+    var a=ARTICLES[state.index];if(!a||a._sub||!card)return;
+    if(act==='save'){
+      var b=card.querySelector('[data-cardact="save"]');
+      if(isSaved(a.url)){saved=saved.filter(function(x){return x.url!==a.url;});toast('Removed from your reading list');}
+      else{saved.unshift(a);toast('Saved to your reading list');ev('card_save');}
+      persistSaved();savedCountEl.textContent=saved.length;
+      if(b){var on=isSaved(a.url);b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-label',on?'Saved':'Save this story');}
+    }else if(act==='share'){
+      var u=storyLink(a),t=a.title;ev('card_share');
+      if(navigator.share){navigator.share({title:t,text:t+' — via PromptAI',url:u}).catch(function(){});return;}
+      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied — share it anywhere');},function(){toast('Copy failed');});
+    }
+  }
+  deck.addEventListener('click',function(e){
+    var t=e.target;if(!t||!t.closest)return;
+    var card=t.closest('.swipe-card.pos-0');if(!card)return;
+    var ac=t.closest('[data-cardact]');if(ac){e.preventDefault();cardAct(card,ac.getAttribute('data-cardact'));return;}
+    if(t.closest('[data-play]')){e.preventDefault();playVideo(card);return;}
+    var dot=t.closest('[data-slide]');if(dot){e.preventDefault();showSlide(card,parseInt(dot.getAttribute('data-slide'),10)||0);startSlides(card);return;}
+  });
+  deck.addEventListener('keydown',function(e){
+    if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('card-strip')){
+      var card=e.target.closest('.swipe-card.pos-0');if(card){e.preventDefault();expandCard(card,ARTICLES[state.index]);}
+    }
+  });
 
   function buildProgress(){
     progressEl.setAttribute('role','progressbar');
@@ -1000,11 +1182,12 @@
       var idx=state.index+off;if(idx>=ARTICLES.length)continue;
       var el=document.createElement('article');
       el.className='swipe-card pos-'+off;
-      el.innerHTML=cardHTML(ARTICLES[idx]);
+      el.innerHTML=cardHTML(ARTICLES[idx]);el._url=ARTICLES[idx].url;
       deck.appendChild(el);
     }
     var top=deck.querySelector('.pos-0');
-    if(top){attachDrag(top);
+    clearInterval(slideTimer);slideTimer=null;
+    if(top){attachDrag(top);startSlides(top);
       var topA=ARTICLES[state.index];
       // footer "Read full article" is a plain external link to the source now
       ensureFull(topA,top);
@@ -1016,7 +1199,11 @@
     savedCountEl.textContent=saved.length;
   }
 
+  // the "swipe left to skip" line shows until the first swipe, then never again
+  try{if(localStorage.getItem('pai_hint_seen'))document.documentElement.classList.add('hint-seen');}catch(e){}
+  function hintDone(){try{if(!localStorage.getItem('pai_hint_seen'))localStorage.setItem('pai_hint_seen','1');}catch(e){}}
   function decide(dir){
+    hintDone();
     var top=deck.querySelector('.pos-0'),a=ARTICLES[state.index];
     if(!a)return;
     state.history.push({index:state.index,dir:dir,wasSaved:isSaved(a.url)});
@@ -1046,7 +1233,7 @@
     card.addEventListener('pointerdown',function(e){
       if(e.button&&e.button!==0)return;
       if(e.target&&e.target.closest&&e.target.closest('.sub-form'))return; // typing an email ≠ dragging
-      active=true;axis=null;sx=e.clientX;sy=e.clientY;card.style.transition='none';
+      active=true;axis=null;sx=e.clientX;sy=e.clientY;card.style.transition='none';card._hold=true;
     });
     card.addEventListener('pointermove',function(e){
       if(!active)return;
@@ -1065,9 +1252,10 @@
       }
     });
     function end(e){
+      card._hold=false;
       deck.classList.remove('dragging');
       if(axis==='y'){active=false;return;}
-      if(axis===null){if(active){active=false;if(e.target&&e.target.closest&&(e.target.closest('[data-fulllink]')||e.target.closest('.sub-form')))return;var _a=ARTICLES[state.index];if(_a&&_a._sub)return;expandCard(card,_a);}return;}
+      if(axis===null){if(active){active=false;var _t=e.target;if(_t&&_t.closest&&(_t.closest('[data-fulllink]')||_t.closest('.sub-form')||_t.closest('[data-cardact]')||_t.closest('[data-play]')||_t.closest('[data-slide]')||_t.closest('.vid')))return;if(_t&&_t.closest&&_t.closest('.card-pic .slides')&&!card.classList.contains('expanded')){showSlide(card,(card._slide||0)+1);startSlides(card);return;}var _a=ARTICLES[state.index];if(_a&&_a._sub)return;expandCard(card,_a);}return;}
       active=false;
       var dx=e.clientX-sx;
       if(Math.abs(dx)>105){decide(dx>0?'read':'skip');return;}

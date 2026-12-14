@@ -22,6 +22,7 @@ const ALLOW = new Set([
   'app_ios_steps',    // iPhone "Add to Home Screen" steps shown
   'widget_code_copy', // widget embed code copied on /widget
   'app_get_click', 'android_apk_click',    // 'Get the app' button beside the follow buttons
+  'card_save', 'card_share', 'card_video_play', // Inshorts-style swipe card (Dec 2026)
 ]);
 
 function noContent() {

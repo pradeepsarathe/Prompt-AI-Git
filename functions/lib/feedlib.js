@@ -533,6 +533,46 @@ export async function aiWhyItMatters(env, title, text) {
   } catch (e) { return null; }
 }
 
+// The 60-word card summary (Dec 2026, Inshorts-style swipe cards): one short
+// plain-English paragraph for the swipe card, written once per story at
+// refresh time by /api/warm-media, never per reader.
+export async function aiStoryBrief(env, title, text) {
+  if (!env.AI) return null;
+  try {
+    const raw = await aiRun(env, {
+      messages: [
+        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing for busy working professionals in India who are not AI experts. Plain, flat, factual words. No hype. Never claim anything the material does not say.' },
+        { role: 'user', content: `Headline: ${title}\nMaterial: ${(text || '').slice(0, 3500)}\n\nWrite a summary of this story in 45 to 60 words, as ONE paragraph of 2 or 3 sentences. Say what happened, who did it, and what it means in practice. Use only facts from the material, with the real names and numbers it gives. Explain any technical term in plain words. Do not copy the headline. No preamble, no heading, no bullet points, and do not start with "This article", "The article" or "The story". If the material is too thin to summarise, reply with exactly: SKIP` },
+      ],
+      max_tokens: 170,
+    }, 15000);
+    return cleanBrief(title, raw);
+  } catch (e) { return null; }
+}
+
+// Checks a card summary: one paragraph, roughly 35 to 75 words, ends on a
+// full sentence, no preamble, and not just the headline again.
+export function cleanBrief(title, raw) {
+  if (!raw) return null;
+  let out = String(raw).replace(/\*\*/g, '').replace(/^\s*(summary|here(?: is|'s)[^:]*)\s*:\s*/i, '');
+  out = out.replace(/\s*\n+\s*/g, ' ').replace(/^["'\u201c]|["'\u201d]$/g, '').replace(/\s+/g, ' ').trim();
+  if (/^skip\b/i.test(out)) return null;
+  if (/^(this|the) (article|story|piece|material)\b|^(sure|okay|certainly)\b/i.test(out)) return null;
+  if (/^[-*\u2022]/.test(out)) return null;
+  if (!/[.!?]["'\u201d)]?$/.test(out)) {
+    const cut = out.match(/^[\s\S]*[.!?]["'\u201d)]?(?=\s)/);
+    if (!cut) return null;
+    out = cut[0].trim();
+  }
+  const words = out.split(/\s+/).filter(Boolean);
+  if (words.length < 35 || words.length > 75) return null;
+  if (!/^[A-Z0-9"'\u201c]/.test(out)) return null;
+  const head = new Set(contentWords(title));
+  const w = contentWords(out);
+  if (!w.length || w.filter(x => head.has(x)).length / w.length > 0.6) return null;
+  return out;
+}
+
 // A "why it matters" line earns its place only if it adds something: reject
 // lines made mostly of the headline's own words, and stock filler phrases.
 const WHY_FILLER = /\b(is crucial|crucial for|significant (step|development|milestone)|potential (to|for|of)|may reflect|landscape|game[- ]changer|highlights the importance|underscores|paves the way|marks a)\b/i;

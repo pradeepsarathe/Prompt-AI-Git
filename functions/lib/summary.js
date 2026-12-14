@@ -25,11 +25,14 @@ export function safeRemoteUrl(raw) {
   return u;
 }
 
-// Fetch the article and pull readable paragraph text out of the HTML.
-export async function fetchArticleText(url) {
+// Fetch a public page's HTML (same guard and limits as before), following
+// up to 3 redirects, each one re-checked. Returns { html, url } or null.
+// Used for article text (summaries) and for a story's photo and video
+// (lib/media.js).
+export async function fetchHtml(url, maxChars = 600000) {
   try {
     let target = safeRemoteUrl(url);
-    if (!target) return '';
+    if (!target) return null;
     let r = null;
     for (let hop = 0; hop < 4; hop++) {
       const ctrl = new AbortController();
@@ -44,32 +47,42 @@ export async function fetchArticleText(url) {
       if (r.status >= 301 && r.status <= 308) {
         const loc = r.headers.get('location') || '';
         target = safeRemoteUrl(new URL(loc, target).toString());
-        if (!target) return '';
+        if (!target) return null;
         continue;
       }
       break;
     }
-    if (!r || !r.ok) return '';
+    if (!r || !r.ok) return null;
     const ct = r.headers.get('content-type') || '';
-    if (!ct.includes('text/html') && !ct.includes('application/xhtml')) return '';
-    let html = (await r.text()).slice(0, 600000);
-    html = html
-      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-      .replace(/<!--[\s\S]*?-->/g, ' ')
-      .replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
-    // Prefer paragraph content; fall back to the whole body if too little.
-    const ps = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[1]);
-    let text = ps.join(' ');
-    if (text.length < 400) text = html;
-    text = text
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/&(?:amp|lt|gt|quot|#39|nbsp|mdash|ndash|hellip|rsquo|lsquo|ldquo|rdquo);/g, ' ')
-      .replace(/&[a-z#0-9]+;/gi, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    return text.slice(0, 8000);
-  } catch (e) { return ''; }
+    if (!ct.includes('text/html') && !ct.includes('application/xhtml')) return null;
+    return { html: (await r.text()).slice(0, maxChars), url: target.toString() };
+  } catch (e) { return null; }
+}
+
+// Pull readable paragraph text out of article HTML.
+export function textFromHtml(html) {
+  html = String(html || '')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(nav|header|footer|aside|form)[\s\S]*?<\/\1>/gi, ' ');
+  // Prefer paragraph content; fall back to the whole body if too little.
+  const ps = [...html.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)].map(m => m[1]);
+  let text = ps.join(' ');
+  if (text.length < 400) text = html;
+  text = text
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(?:amp|lt|gt|quot|#39|nbsp|mdash|ndash|hellip|rsquo|lsquo|ldquo|rdquo);/g, ' ')
+    .replace(/&[a-z#0-9]+;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text.slice(0, 8000);
+}
+
+// Fetch the article and pull readable paragraph text out of the HTML.
+export async function fetchArticleText(url) {
+  const page = await fetchHtml(url);
+  return page ? textFromHtml(page.html) : '';
 }
 
 

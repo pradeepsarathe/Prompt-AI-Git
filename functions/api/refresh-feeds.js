@@ -21,6 +21,7 @@ import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachW
 import { foldDailyTotals, refreshVisitDaysDaily } from '../lib/totals.js';
 import { noteIssue, refreshIssueIndexDaily } from '../lib/issueindex.js';
 import { warmCandidates } from './warm-summaries.js';
+import { attachMedia, mediaCandidates } from '../lib/media.js';
 import { updateSearchVectors } from '../lib/searchindex.js';
 
 const json = (obj, status = 200) =>
@@ -62,6 +63,10 @@ export async function onRequest(context) {
       if (payload.papers.length) payload.meta.papers = 'reused from the last few days';
     }
     const why = await attachWhyTopics(env, env.STATS, payload, 2, 1);
+    // Swipe-card photos, video and 60-word summaries found by /api/warm-media
+    // on earlier runs (one storage read, lib/media.js).
+    let media = null;
+    try { media = await attachMedia(env.STATS, payload); } catch (e) { media = 'failed'; }
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a
@@ -153,11 +158,25 @@ export async function onRequest(context) {
       } catch (e) { warm = 'failed'; }
     }
 
+    // Photos, video and the 60-word card summary for new deck stories, in
+    // their own run (/api/warm-media); they reach the feed on the next refresh.
+    let warmMediaStatus = null;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 8000);
+      const r = await fetch(new URL('/api/warm-media', request.url).toString(), {
+        method: 'POST', signal: ctrl.signal,
+        headers: { Authorization: 'Bearer ' + env.CRON_SECRET, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: mediaCandidates(payload).map(s => ({ url: s.url, title: s.title, desc: (s.desc || '').slice(0, 2000), src: s.src, image: s.image || '', also: (s.also || []).slice(0, 3).map(o => ({ url: o.url, src: o.src })) })) }),
+      });
+      clearTimeout(t);
+      warmMediaStatus = r.status;
+    } catch (e) { warmMediaStatus = 'failed'; }
+
     // Health breadcrumb for /health (R9/R41) now rides inside the feed write
     // (meta.lastRun) instead of costing its own write every run.
     payload.meta.lastRun = {
       at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
-      summary: !!payload.summary, archive: arch, warm, why, issueWritten,
+      summary: !!payload.summary, archive: arch, warm, why, issueWritten, media, warmMedia: warmMediaStatus,
     };
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
 
