@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://promptai.in/"/>
 <meta property="og:site_name" content="PromptAI"/>
 <meta property="og:title" content="PromptAI — today's AI briefing, one swipe at a time"/>
-<meta property="og:description" content="Triage today's AI news one card at a time. Swipe to save, skip, or read — your daily AI briefing as a deck."/>
+<meta property="og:description" content="Today's AI news one card at a time. Swipe for the next story, tap for the AI summary, save the ones you want."/>
 <meta property="og:image" content="https://promptai.in/og-image-v2.jpg"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:image" content="https://promptai.in/og-image-v2.jpg"/>
@@ -235,8 +235,10 @@
   .card-foot .full svg{width:14px;height:14px;fill:currentColor;}
 
   .stamp{position:absolute;top:22px;font-family:var(--serif);font-weight:700;font-size:1.45rem;letter-spacing:.04em;padding:5px 14px;border-radius:11px;border:3px solid;opacity:0;pointer-events:none;z-index:40;}
-  .stamp.read{right:18px;color:var(--read);border-color:var(--read);transform:rotate(14deg);background:color-mix(in srgb,var(--read-bg) 82%,transparent);}
-  .stamp.skip{left:18px;color:var(--skip);border-color:var(--skip);transform:rotate(-14deg);background:color-mix(in srgb,var(--skip-bg) 82%,transparent);}
+  .stamp.read{right:18px;color:var(--accent);border-color:var(--accent);transform:rotate(14deg);background:color-mix(in srgb,var(--card) 88%,transparent);}
+  .stamp.skip{left:18px;color:var(--accent);border-color:var(--accent);transform:rotate(-14deg);background:color-mix(in srgb,var(--card) 88%,transparent);}
+  /* swipes only move between stories now (2026-12-14), so no save/skip colour wash */
+  .swipe-card .tint{display:none;}
   .swipe-card .tint{position:absolute;inset:0;z-index:35;pointer-events:none;opacity:0;}
   .swipe-card .tint.read{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--read) 22%,transparent));}
   .swipe-card .tint.skip{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--skip) 22%,transparent));}
@@ -275,10 +277,12 @@
   .card-pic .badge .fav{width:17px;height:17px;border-radius:4px;flex:none;object-fit:cover;background:var(--bg-subtle);}
   .card-pic .badge .favtx{width:17px;height:17px;border-radius:4px;flex:none;display:flex;align-items:center;justify-content:center;font-size:.52rem;font-weight:700;color:#fff;font-family:var(--mono);}
   .card-pic .badge .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-  .card-pic .acts{position:absolute;right:12px;bottom:-17px;z-index:4;display:flex;gap:8px;}
+  .card-pic .acts{position:absolute;right:12px;bottom:-12px;z-index:4;display:flex;gap:8px;}
   .card-pic .acts button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-soft);background:var(--card);color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.14);}
   .card-pic .acts button svg{width:18px;height:18px;fill:currentColor;}
-  .card-pic .acts button.on{color:var(--read);border-color:var(--read);}
+  .card-pic .acts button.on{color:#fff;background:var(--accent);border-color:var(--accent);}
+  .card-pic .acts .pic-save{width:34px;height:34px;}
+  .card-pic .acts .pic-save:active{transform:scale(.9);}
   .swipe-card .card-content.ins{padding:13px 17px 0;}
   .card-content.ins h2{font-family:inherit;font-size:1.2rem;line-height:1.3;font-weight:700;letter-spacing:-.1px;margin-bottom:7px;}
   .card-content.ins .card-scroll p{font-size:1.02rem;line-height:1.58;color:var(--text-2);margin-bottom:9px;}
@@ -309,6 +313,11 @@
   .controls.slim .ctl{width:auto!important;height:38px!important;border-radius:19px!important;padding:0 16px 0 12px;gap:6px;box-shadow:none;font-family:inherit;font-size:.78rem;font-weight:700;}
   .controls.slim .ctl svg{width:17px!important;height:17px!important;}
   .controls.slim .ctl::after{content:attr(data-cap);}
+  .controls.slim{gap:12px;}
+  .controls.slim .ctl.nav-back,.controls.slim .ctl.nav-next{color:var(--accent);min-width:104px;}
+  .controls.slim .ctl.nav-next{flex-direction:row-reverse;padding:0 12px 0 16px;}
+  .controls.slim .ctl.nav-back:disabled{opacity:.4;}
+  .controls.slim .ctl.nav-next:hover{color:#fff;background:var(--accent);border-color:var(--accent);}
   .controls.slim .ctl-cap{display:none;}
   html.hint-seen .hint{display:none;}
 
@@ -717,19 +726,18 @@
   </div>
 
   <div class="controls slim" id="controls" style="visibility:hidden">
-    <div class="ctl-col"><button class="ctl skip" data-cap="Skip" id="btn-skip" aria-label="Skip"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></button><span class="ctl-cap skip">Skip</span></div>
-    <div class="ctl-col"><button class="ctl undo" data-cap="Undo" id="btn-undo" aria-label="Undo" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.6 0-5 .96-6.88 2.54L2 7v9h9l-3.62-3.62A8 8 0 0 1 20 16h2a10 10 0 0 0-9.5-8z"/></svg></button><span class="ctl-cap">Undo</span></div>
+    <div class="ctl-col"><button class="ctl undo nav-back" data-cap="Back" id="btn-undo" aria-label="Previous story" disabled><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><span class="ctl-cap">Back</span></div>
     <div class="ctl-col c-open"><button class="ctl open" data-cap="Read" id="btn-open" aria-label="Open the AI summary"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></button><span class="ctl-cap">Read</span></div>
-    <div class="ctl-col"><button class="ctl read" data-cap="Save" id="btn-read" aria-label="Save & read"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></button><span class="ctl-cap save">Save</span></div>
+    <div class="ctl-col"><button class="ctl skip nav-next" data-cap="Next" id="btn-skip" aria-label="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button><span class="ctl-cap">Next</span></div>
   </div>
-  <div class="hint" id="hint">Swipe left to skip · right to save · tap a card for its AI summary</div>
+  <div class="hint" id="hint">Swipe left for the next story · right to go back · tap the bookmark to save</div>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
     <div class="coach-card">
-      <div class="coach-hand" aria-hidden="true"><span class="ch-l">Skip</span><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span class="ch-r">Save</span></div>
-      <h3 id="coach-h">Swipe left to skip, right to save</h3>
-      <p class="sub" id="coach-s">Tap a card for the full story.</p>
+      <div class="coach-hand" aria-hidden="true"><span class="ch-l">Next</span><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span class="ch-r">Back</span></div>
+      <h3 id="coach-h">Swipe left for the next story</h3>
+      <p class="sub" id="coach-s">Swipe right to go back. Tap the bookmark to save a story.</p>
       <button class="coach-go" id="coach-go">Start reading</button>
     </div>
   </div>
@@ -1031,7 +1039,7 @@
   function subCardHTML(){
     return ''+
       '<div class="tint read"></div><div class="tint skip"></div>'+
-      '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
+      '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
       '<div class="sub-card-body">'+
         '<div class="sc-k">PromptAI briefing</div>'+
         '<h2>Like this so far? Get it in your inbox</h2>'+
@@ -1113,8 +1121,9 @@
     var sv=isSaved(a.url);
     return ''+
       '<div class="tint read"></div><div class="tint skip"></div>'+
-      '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
+      '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
       '<div class="card-pic'+(a.top?' has-top':'')+'">'+picHTML(a)+(a.top?'<span class="top-pill">TOP STORY</span>':'')+
+        '<div class="acts"><button class="pic-save'+(sv?' on':'')+'" data-cardact="save" aria-pressed="'+(sv?'true':'false')+'" aria-label="'+(sv?'Saved. Tap to remove':'Save this story')+'" title="'+(sv?'Saved':'Save')+'">'+(sv?ICO.saved:ICO.save)+'</button></div>'+
       '</div>'+
       '<div class="card-content ins">'+
         '<h2>'+esc(a.title)+'</h2>'+
@@ -1173,10 +1182,12 @@
     var a=ARTICLES[state.index];if(!a||a._sub||!card)return;
     if(act==='save'){
       var b=card.querySelector('[data-cardact="save"]');
+      var wasNew=false;
       if(isSaved(a.url)){saved=saved.filter(function(x){return x.url!==a.url;});toast('Removed from your reading list');}
-      else{saved.unshift(a);toast('Saved to your reading list');ev('card_save');}
+      else{saved.unshift(a);wasNew=true;toast('Saved to your reading list');ev('card_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}}
       persistSaved();savedCountEl.textContent=saved.length;
-      if(b){var on=isSaved(a.url);b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-label',on?'Saved':'Save this story');}
+      if(b){var on=isSaved(a.url);b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Saved. Tap to remove':'Save this story');b.title=on?'Saved':'Save';}
+      if(wasNew)acctNudge();
     }else if(act==='share'){
       var u=storyLink(a),t=a.title;ev('card_share');
       if(navigator.share){navigator.share({title:t,text:t+' — via PromptAI',url:u}).catch(function(){});return;}
@@ -1232,30 +1243,50 @@
       var nx=ARTICLES[state.index+1];if(nx)ensureFull(nx,null);
     }
     buildProgress();
-    btnUndo.disabled=state.history.length===0;
+    btnUndo.disabled=prevIndex()<0;
     if(window.PAI_arrows)PAI_arrows();
     savedCountEl.textContent=saved.length;
   }
 
-  // the "swipe left to skip" line shows until the first swipe, then never again
+  // the swipe guide line shows until the first swipe, then never again
   try{if(localStorage.getItem('pai_hint_seen'))document.documentElement.classList.add('hint-seen');}catch(e){}
   function hintDone(){document.documentElement.classList.add('hint-seen');try{if(!localStorage.getItem('pai_hint_seen'))localStorage.setItem('pai_hint_seen','1');}catch(e){}}
+  // Swipes only move (2026-12-14, Pradeep: "keep the left and right swipe simple"):
+  // left = next story, right = the story before. Saving is the bookmark on the card.
+  function bounceBack(top){
+    if(top){top.style.transition='transform .35s cubic-bezier(.22,1,.36,1)';top.style.transform='';
+      top.querySelectorAll('.stamp,.tint').forEach(function(n){n.style.opacity=0;});}
+    toast('This is the first story');
+  }
+  function prevIndex(){
+    if(state.history.length)return state.history[state.history.length-1].index;
+    return state.index>0?state.index-1:-1;
+  }
   function decide(dir){
     hintDone();
     var top=deck.querySelector('.pos-0'),a=ARTICLES[state.index];
+    if(dir==='back'||dir==='read'){
+      var pi=prevIndex();
+      if(pi<0){bounceBack(top);return;}
+      if(state.history.length)state.history.pop();
+      ev('swipe_back');
+      var go=function(){state.index=pi;persist();render();slide('in-l');};
+      if(reduce||!top){go();return;}
+      top.style.transition='transform .32s cubic-bezier(.4,0,.2,1),opacity .3s';
+      top.style.transform='translate(560px,-40px) rotate(20deg)';top.style.opacity='0';
+      var sb=top.querySelector('.stamp.read');if(sb)sb.style.opacity='1';
+      setTimeout(go,220);
+      return;
+    }
     if(!a)return;
-    state.history.push({index:state.index,dir:dir,wasSaved:isSaved(a.url)});
-    if(dir==='read'&&!a._sub){
-      if(!isSaved(a.url)){saved.unshift(a);persistSaved();acctNudge();}
-      ev('swipe_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
-    }else if(!a._sub){ev('swipe_skip');}
+    state.history.push({index:state.index,dir:'next',wasSaved:isSaved(a.url)});
+    if(!a._sub)ev('swipe_next');
     state.index++;persist();
     if(reduce||!top){render();return;}
-    var dx=dir==='read'?560:-560;
     top.style.transition='transform .42s cubic-bezier(.4,0,.2,1),opacity .4s';
-    top.style.transform='translate('+dx+'px,-50px) rotate('+(dir==='read'?22:-22)+'deg)';
+    top.style.transform='translate(-560px,-50px) rotate(-22deg)';
     top.style.opacity='0';
-    var stamp=top.querySelector('.stamp.'+(dir==='read'?'read':'skip'));if(stamp)stamp.style.opacity='1';
+    var stamp=top.querySelector('.stamp.skip');if(stamp)stamp.style.opacity='1';
     var p1=deck.querySelector('.pos-1');if(p1){p1.className='swipe-card';p1.style.transform='translateY(0) scale(1)';p1.style.zIndex=25;}
     var p2=deck.querySelector('.pos-2');if(p2){p2.className='swipe-card pos-1';}
     setTimeout(render,300);
@@ -1296,7 +1327,7 @@
       if(axis===null){if(active){active=false;var _t=e.target;if(_t&&_t.closest&&(_t.closest('[data-fulllink]')||_t.closest('.sub-form')||_t.closest('[data-cardact]')||_t.closest('[data-play]')||_t.closest('[data-slide]')||_t.closest('.vid')))return;if(_t&&_t.closest&&_t.closest('.card-pic .slides')&&!card.classList.contains('expanded')){showSlide(card,(card._slide||0)+1);startSlides(card);return;}var _a=ARTICLES[state.index];if(_a&&_a._sub)return;expandCard(card,_a);}return;}
       active=false;
       var dx=e.clientX-sx;
-      if(Math.abs(dx)>105){decide(dx>0?'read':'skip');return;}
+      if(Math.abs(dx)>105){decide(dx>0?'back':'next');return;}
       card.style.transition='transform .35s cubic-bezier(.22,1,.36,1)';
       card.style.transform='';
       rd.style.opacity=0;sk.style.opacity=0;tr.style.opacity=0;tk.style.opacity=0;
@@ -1318,8 +1349,8 @@
       saved.forEach(function(a,i){html+='<a class="rl-item" role="button" tabindex="0" data-rl-idx="'+i+'">'+favHTML(a,'fav')+'<div><h4>'+esc(a.title)+'</h4><span>'+esc(srcName(a))+'</span></div></a>';});
       rl.innerHTML=html;
     }else{
-      sub.textContent='You skipped everything today — nothing saved.';
-      rl.innerHTML='<div class="rl-empty">No saved stories. Swipe right next time to build your reading list.</div>';
+      sub.textContent='Nothing saved today.';
+      rl.innerHTML='<div class="rl-empty">No saved stories. Tap the bookmark on a card to build your reading list.</div>';
     }
   }
   function showDone(){
@@ -1333,26 +1364,19 @@
   }
   // tapping the saved pill peeks the reading list without ending the deck
   function showSaved(){
-    if(!saved.length){toast('No saved stories yet — swipe right to save');return;}
+    if(!saved.length){toast('No saved stories yet. Tap the bookmark on a card to save one.');return;}
     var dh=ovDone.querySelector('h2');if(dh)dh.textContent='Your saved stories';
     buildList(true);
     ovDone.classList.add('browse','show');
   }
 
   /* ── controls ── */
-  document.getElementById('btn-read').addEventListener('click',function(){decide('read');});
-  document.getElementById('btn-skip').addEventListener('click',function(){decide('skip');});
+  document.getElementById('btn-skip').addEventListener('click',function(){decide('next');});
   document.getElementById('btn-open').addEventListener('click',function(){var top=deck.querySelector('.pos-0');expandCard(top,ARTICLES[state.index]);});
   document.getElementById('saved-btn').addEventListener('click',showSaved);
   document.getElementById('done-close').addEventListener('click',function(){ovDone.classList.remove('show','browse');});
   document.getElementById('load-more').addEventListener('click',onLoadMore);
-  btnUndo.addEventListener('click',function(){
-    if(!state.history.length)return;
-    var last=state.history.pop();state.index=last.index;
-    var a=ARTICLES[state.index];
-    if(last.dir==='read'&&a&&!last.wasSaved){var i=saved.findIndex(function(x){return x.url===a.url;});if(i>=0){saved.splice(i,1);persistSaved();}}
-    persist();render();
-  });
+  btnUndo.addEventListener('click',function(){decide('back');});
   document.getElementById('restart').addEventListener('click',function(){
     if(!confirm('Start today\u2019s deck over? Your progress for today will be reset (saved stories are kept).'))return;
     state={day:todayKey,index:0,history:[]};persist();ovDone.classList.remove('show','browse');render();
@@ -1373,7 +1397,7 @@
           ev('subscribe_success');
           try{localStorage.setItem('pai_subscribed','1');}catch(_){}
           toast(j.message||'You\u2019re in! Your first briefing is on its way.');
-          setTimeout(function(){decide('skip');},700);
+          setTimeout(function(){decide('next');},700);
         }else{btn.disabled=false;btn.textContent='Subscribe free';toast((j&&j.error)||'Something went wrong \u2014 try again');}
       })
       .catch(function(){btn.disabled=false;btn.textContent='Subscribe free';toast('Network error \u2014 try again');});
@@ -1475,10 +1499,10 @@
     if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}ovDone.classList.remove('show','browse');return;}
     if(ovDone.classList.contains('browse'))return;
     if(state.index>=ARTICLES.length)return;
-    if(e.key==='ArrowRight')decide('read');
-    else if(e.key==='ArrowLeft')decide('skip');
+    if(e.key==='ArrowRight')decide('next');
+    else if(e.key==='ArrowLeft')decide('back');
     else if(e.key==='Enter'){e.preventDefault();var top=deck.querySelector('.pos-0');expandCard(top,ARTICLES[state.index]);}
-    else if((e.key==='z'||e.key==='Z')&&!btnUndo.disabled)btnUndo.click();
+    else if((e.key==='z'||e.key==='Z')&&!btnUndo.disabled)decide('back');
   });
 
   /* ── data load: live feed first, sample fallback ── */
@@ -1540,14 +1564,14 @@
   /* ══════════════════════════════════════════════════════════════════
      LAPTOP CAROUSEL (2026-12-11) — see the matching block in <style>.
      Hover arrows = previous / next story · two-finger trackpad swipe ·
-     J skip · S save · K back.
+     J next · S save (bookmark) · K back.
      Phones never get html.desk, so none of this changes the mobile deck.
      ══════════════════════════════════════════════════════════════════ */
   var root=document.documentElement,deckWrap=document.getElementById('deck-wrap');
   var DESK_MQ=matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)');
   function isDesk(){return root.classList.contains('desk');}
 
-  // ‹ Previous / Next › arrows: move through stories without saving or skipping.
+  // ‹ Previous / Next › arrows: move through stories (saving is the bookmark).
   // Back returns to the story before (a save made there stays saved).
   var hbPrev=document.getElementById('hb-prev'),hbNext=document.getElementById('hb-next');
   function slide(cls){var t=deck.querySelector('.pos-0');if(t&&!reduce){t.classList.add(cls);setTimeout(function(){t.classList.remove(cls);},320);}}
@@ -1557,12 +1581,13 @@
     state.index++;persist();render();slide('in-r');
   }
   function goBack(){
-    if(!state.history.length)return;
-    var last=state.history.pop();state.index=last.index;persist();render();slide('in-l');
+    var pi=prevIndex();if(pi<0)return;
+    if(state.history.length)state.history.pop();
+    state.index=pi;persist();render();slide('in-l');
   }
   hbPrev.addEventListener('click',goBack);
   hbNext.addEventListener('click',goNext);
-  window.PAI_arrows=function(){hbPrev.disabled=!state.history.length;hbNext.disabled=state.index>=ARTICLES.length;};
+  window.PAI_arrows=function(){hbPrev.disabled=prevIndex()<0;hbNext.disabled=state.index>=ARTICLES.length;};
 
   // two-finger trackpad swipe on the deck (one gesture = one card)
   var wAcc=0,wIdle=0,wBlocked=false,wUnblock=0;
@@ -1587,22 +1612,22 @@
       if(rd&&sk&&tr&&tk){if(dx>0){rd.style.opacity=k;tr.style.opacity=k*.9;sk.style.opacity=0;tk.style.opacity=0;}else{sk.style.opacity=k;tk.style.opacity=k*.9;rd.style.opacity=0;tr.style.opacity=0;}}
     }
     if(Math.abs(wAcc)>105){
-      var dir=wAcc>0?'skip':'read';wAcc=0;wBlocked=true;
+      var dir=wAcc>0?'next':'back';wAcc=0;wBlocked=true;
       clearTimeout(wUnblock);wUnblock=setTimeout(function(){wBlocked=false;},260);
       decide(dir);return;
     }
     wIdle=setTimeout(function(){wheelReset(deck.querySelector('.pos-0'));},170);
   },{passive:false});
 
-  // extra laptop keys: J skip · S save · K back (arrows, Enter, Z already work)
+  // extra laptop keys: J next · S save · K back (arrows, Enter, Z already work)
   document.addEventListener('keydown',function(e){
     if(!isDesk()||e.metaKey||e.ctrlKey||e.altKey)return;
     var tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
     if(document.getElementById('sheet').classList.contains('open'))return;
     if(readerEl.classList.contains('open')||ovDone.classList.contains('show')||state.index>=ARTICLES.length)return;
     var k=e.key;
-    if(k==='j'||k==='J')decide('skip');
-    else if(k==='s'||k==='S')decide('read');
+    if(k==='j'||k==='J')decide('next');
+    else if(k==='s'||k==='S'){var tc=deck.querySelector('.swipe-card.pos-0');if(tc)cardAct(tc,'save');}
     else if(k==='k'||k==='K'){goBack();}
     else return;
     e.preventDefault();
@@ -1764,10 +1789,10 @@
   try{
     if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
     var h=document.getElementById('hint');
-    if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for its AI summary';
+    if(h) h.textContent='\u2192 next \u00b7 \u2190 back \u00b7 S or the bookmark saves \u00b7 click a card for its AI summary';
     var ch=document.getElementById('coach-h'),cs=document.getElementById('coach-s');
-    if(ch) ch.textContent='Press \u2190 to skip, \u2192 to save';
-    if(cs) cs.textContent='Or drag a card. Click it for the full story.';
+    if(ch) ch.textContent='Press \u2192 for the next story';
+    if(cs) cs.textContent='\u2190 goes back. Click the bookmark to save a story.';
   }catch(e){}
 })();
 </script>
