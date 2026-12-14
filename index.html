@@ -774,6 +774,23 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .pi-card .t{font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .pi-card.read .t{color:var(--text-3);}
   html.pai-tr-boot .app{visibility:hidden;}
+
+  /* ── INSHORTS-STYLE PHONE SCREEN (15 Dec 2026) ─────────────────────
+     Pradeep: "Make the site as much possible as inshorts app ... all other
+     extra things we will have in the more icon just keep card option only
+     in the app and mobile version". On phones and in the Android app
+     (html.pai-ph, set in the head) this page is one screen: a slim top bar
+     with the logo, the day line and a More button, then the card. Language,
+     Saved, Sign in, theme and Full site move into More (pai-nav.js), and
+     the headlines/About section under the deck is left out (it is in More). */
+  #more-btn{display:none;}
+  html.pai-ph #more-btn{display:flex;gap:6px;padding:0 13px 0 11px;height:34px;font-size:.84rem;color:var(--text);}
+  html.pai-ph #more-btn svg{width:18px;height:18px;fill:var(--accent);}
+  html.pai-ph .appbar .pl,html.pai-ph #saved-btn,html.pai-ph #signin-btn,html.pai-ph #avatar-btn,html.pai-ph #theme-btn,html.pai-ph #full-site{display:none!important;}
+  html.pai-ph #below-fold{display:none!important;}
+  html.pai-ph,html.pai-ph body{overscroll-behavior-y:none;}
+  html.pai-ph .swipe-tip{bottom:calc(26px + env(safe-area-inset-bottom));}
+  html.pai-ph .acct-nudge{bottom:calc(16px + env(safe-area-inset-bottom));}
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
@@ -785,6 +802,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 (function(){try{var l=localStorage.getItem('pai_lang');if(l&&l!=='en'){var h=document.documentElement;h.classList.add('pai-tr-boot');setTimeout(function(){h.classList.remove('pai-tr-boot');},900);}}catch(e){}})();
 /* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
 (function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
+/* phones and the Android app: Inshorts-style single card screen, everything else under More (pai-nav.js keeps this in step) */
+(function(){try{var h=document.documentElement;if(!h.classList.contains('desk')&&(/PromptAIAndroid\//.test(navigator.userAgent)||matchMedia('(max-width:640px)').matches))h.classList.add('pai-ph');}catch(e){}})();
 </script>
 
 <div class="app" id="app">
@@ -802,6 +821,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site" aria-label="Full site">Full site
       <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
     </a>
+    <button type="button" class="ab-btn" id="more-btn" aria-label="More: search, saved, language, learn and more" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg><span>More</span></button>
   </div>
 
   <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="count" id="deck-count" aria-live="polite"></span><span class="date" id="date"></span></div>
@@ -1368,7 +1388,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var b=card.querySelector('[data-cardact="save"]');
       var wasNew=false;
       if(isSaved(a.url)){saved=saved.filter(function(x){return x.url!==a.url;});toast('Removed from your reading list');}
-      else{saved.unshift(a);wasNew=true;toast('Saved to your reading list');ev('card_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}}
+      else{saved.unshift(a);wasNew=true;toast(document.documentElement.classList.contains('pai-ph')?'Saved. Find it under More.':'Saved to your reading list');ev('card_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}}
       persistSaved();savedCountEl.textContent=saved.length;
       if(b)paintSaveBtn(b,isSaved(a.url));
       if(wasNew)acctNudge();
@@ -1475,7 +1495,14 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var top=deck.querySelector('.pos-0'),a=ARTICLES[state.index];
     if(dir==='back'||dir==='read'){
       var pi=prevIndex();
-      if(pi<0){bounceBack(top);return;}
+      if(pi<0){
+        // Inshorts style: on phones, swiping right on the first story opens More
+        if(document.documentElement.classList.contains('pai-ph')&&typeof window.PAI_openMore==='function'){
+          if(top){top.style.transition='transform .35s cubic-bezier(.22,1,.36,1)';top.style.transform='';top.querySelectorAll('.stamp,.tint').forEach(function(n){n.style.opacity=0;});}
+          ev('swipe_more');window.PAI_openMore();return;
+        }
+        bounceBack(top);return;
+      }
       if(state.history.length)state.history.pop();
       ev('swipe_back');
       var go=function(){state.index=pi;persist();render();slide('in-l');};
@@ -1635,7 +1662,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!_readerArt||_readerArt._sub)return;
     var i=saved.findIndex(function(x){return x.url===_readerArt.url;});
     if(i>=0){saved.splice(i,1);toast('Removed from your reading list');}
-    else{saved.unshift(_readerArt);toast('Saved to your reading list');ev('swipe_save');}
+    else{saved.unshift(_readerArt);toast(document.documentElement.classList.contains('pai-ph')?'Saved. Find it under More.':'Saved to your reading list');ev('swipe_save');}
     persistSaved();paintReaderSave();syncCardSaves();
     savedCountEl.textContent=saved.length;
     if(ovDone.classList.contains('show'))buildList(ovDone.classList.contains('browse'));
