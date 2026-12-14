@@ -1,12 +1,12 @@
 /* ════════════════════════════════════════════════════════════════════
-   PromptAI — phone navigation (Dec 2026 ease-of-use review)
+   PromptAI - phone navigation (Dec 2026 ease-of-use review)
    On phones the top bar had 6 round buttons and a row of 8 section tabs
    that ran off the screen. This file gives every full-site page the same
    calm layout on phones:
-     • top bar: logo, search, language, Subscribe, account
-     • a bottom bar with the 4 places a reader needs:
-       Briefing (/home) · Cards (the swipe deck at /) · Learn · More
-     • "More" opens a sheet with the other sections, the archive, past
+     - top bar: logo, search, language, Subscribe, account
+     - a bottom bar with the 4 places a reader needs:
+       Briefing (/home) | Cards (the swipe deck at /) | Learn | More
+     - "More" opens a sheet with the other sections, the archive, past
        issues and the dark/light theme switch.
    Computers keep the full top bar and tabs. Not used on the swipe page
    (it has its own Skip / Undo / Save bar) or inside the widget.
@@ -43,7 +43,7 @@
         'border-top:1px solid var(--border-soft,#e5e1d8);padding:4px 4px calc(4px + env(safe-area-inset-bottom));' +
         'box-shadow:0 -2px 10px rgba(0,0,0,.05)}' +
       '.pai-bnav a,.pai-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
-        'min-height:52px;border:0;background:none;color:var(--text-2,#57534e);font:600 11.5px/1.1 inherit;font-family:inherit;' +
+        'min-height:52px;border:0;background:none;color:var(--text-2,#57534e);font-size:11.5px;font-weight:600;line-height:1.1;font-family:inherit;' +
         'text-decoration:none;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}' +
       '.pai-bnav svg{width:22px;height:22px;fill:currentColor}' +
       '.pai-bnav .on{color:var(--accent,#0f766e)}' +
@@ -54,7 +54,7 @@
       '.pai-more h4{margin:4px 4px 10px;font-size:13px;font-weight:700;color:var(--text-3,#6f6a64)}' +
       '.pai-more .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
       '.pai-more a,.pai-more button.row{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;' +
-        'background:var(--bg-subtle,#edeae3);color:var(--text,#1c1917);font:600 14.5px/1.2 inherit;font-family:inherit;' +
+        'background:var(--bg-subtle,#edeae3);color:var(--text,#1c1917);font-size:14.5px;font-weight:600;line-height:1.2;font-family:inherit;' +
         'text-decoration:none;border:0;text-align:left;cursor:pointer}' +
       '.pai-more .wide{grid-column:1/-1}' +
       '.pai-more .close{float:right;border:0;background:none;font-size:22px;line-height:1;color:var(--text-2,#57534e);' +
@@ -83,7 +83,7 @@
     var sec = function (h, label) { return onHome ? '#' + h : '/home#' + h; };
     var hasTheme = !!document.querySelector('[data-act="toggleThemeMenu"]');
     sheet.innerHTML =
-      '<button type="button" class="close" aria-label="Close">×</button><h4>More from PromptAI</h4>' +
+      '<button type="button" class="close" aria-label="Close">\u00d7</button><h4>More from PromptAI</h4>' +
       '<div class="grid">' +
         '<a href="' + sec('news') + '">News</a>' +
         '<a href="' + sec('deepdives') + '">Deep dives</a>' +

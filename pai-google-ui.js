@@ -81,8 +81,11 @@
     };
   }
   // Visible cue that tapping a card opens the full AI summary.
-  const CUE_VERB = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches ? 'Click' : 'Tap'; } catch (e) { return 'Tap'; } })();
-  const sumCue = () => `<span class="sum-cue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>${CUE_VERB} for full AI summary<span class="sum-cue-arr" aria-hidden="true">→</span></span>`;
+  // One wording for touch and mouse ("Read", not "Click"/"Tap"). Review item 4.
+  const sumCue = () => `<span class="sum-cue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Read the full AI summary<span class="sum-cue-arr" aria-hidden="true">→</span></span>`;
+  // The source goes last and small, at the end of the time line (his rule:
+  // "the user will choose that at last").
+  const byLine = s => `<span class="by"><img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>${esc(P.srcLabel(s.src))}</span>`;
   // Clean excerpt → '' when the source 'description' is really just a URL / junk.
   function goodExcerpt(desc, words) {
     const t = P.summarizeContent(desc, words || 34);
@@ -153,20 +156,14 @@
     const c = el('article', 'card');
     const img = (s.image && !opts.noThumb)
       ? `<img class="card-thumb" src="${thumb(s.image)}" alt="" width="128" height="96" loading="lazy" decoding="async" data-onerror="remove"/>` : '';
-    const topic = (s.topic && s.topic !== 'General')
-      ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : '';
     const time = P.timeAgo(P.storyMs(s));
     c.innerHTML =
-      `<div class="card-src">
-         <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
-         <span class="name">${esc(P.srcLabel(s.src))}</span>${topic}
-       </div>
-       <div class="card-row">
+      `<div class="card-row">
          <div class="card-body">
            <h3>${esc(s.title)}</h3>
            ${goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
            ${sumCue()}
-           <div class="card-meta">${time ? `<span>${time}</span>` : ''}${s.score ? `<span>▲ ${s.score}</span>` : ''}</div>
+           <div class="card-meta">${time ? `<span>${time}</span>` : ''}${byLine(s)}</div>
          </div>
          ${img}
        </div>`;
@@ -183,14 +180,9 @@
     c.innerHTML =
       `<img class="vis-img" src="${thumb(s.image, 520, 290)}" alt="" width="520" height="290" loading="lazy" decoding="async" data-direct="${esc(s.image)}" data-onerror="fallback"/>
        <div class="vis-body">
-         <div class="card-src">
-           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
-           <span class="name">${esc(P.srcLabel(s.src))}</span>
-           ${s.topic && s.topic !== 'General' ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : ''}
-         </div>
          <h3>${esc(s.title)}</h3>
          ${sumCue()}
-         <div class="card-meta">${time ? `<span>${time}</span>` : ''}</div>
+         <div class="card-meta">${time ? `<span>${time}</span>` : ''}${byLine(s)}</div>
        </div>`;
     actionable(c, () => openModal(s), s.title);
     return c;
@@ -206,15 +198,10 @@
       media +
       `<div class="lead-body">
          ${s.top ? `<div class="top-label">Top story${(s.also || []).length ? ` · covered by ${(s.also || []).length + 1} sources` : ''}</div>` : ''}
-         <div class="card-src">
-           <img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>
-           <span class="name">${esc(P.srcLabel(s.src))}</span>
-           ${s.topic && s.topic !== 'General' ? `<span class="dot"></span><span class="topic">${esc(s.topic)}</span>` : ''}
-         </div>
          <h2>${esc(s.title)}</h2>
          ${goodExcerpt(s.desc, 46) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 46))}</p>` : ''}
          ${sumCue()}
-         <div class="card-meta">${P.timeAgo(P.storyMs(s)) ? `<span>${P.timeAgo(P.storyMs(s))}</span>` : ''}</div>
+         <div class="card-meta">${P.timeAgo(P.storyMs(s)) ? `<span>${P.timeAgo(P.storyMs(s))}</span>` : ''}${byLine(s)}</div>
        </div>`;
     actionable(c, () => openModal(s), s.title);
     return c;
@@ -397,11 +384,13 @@
       const ssr = document.getElementById('ssr-home'); if (ssr) ssr.remove();
       const li = pickLead(_news);
       const lb = $('#home-lead'); lb.innerHTML = ''; lb.appendChild(leadCard(_news[li]));
-      fill($('#home-top'), _news.filter((_, i) => i !== li).slice(0, 5), s => storyCard(s));
+      // "Top 5 today": the lead plus four more (review item 4)
+      fill($('#home-top'), _news.filter((_, i) => i !== li).slice(0, 4), s => storyCard(s));
       renderNewSince();
     }
-    if (_papers.length) fill($('#home-research'), _papers.slice(0, 3), paperCard);
-    if (_blogs.length) fill($('#home-learn'), _blogs.slice(0, 3), s => storyCard(s));
+    // Papers and tools moved off the home page (they live under Research and Tools).
+    if (_papers.length && $('#home-research')) fill($('#home-research'), _papers.slice(0, 3), paperCard);
+    if (_blogs.length && $('#home-learn')) fill($('#home-learn'), _blogs.slice(0, 1), s => storyCard(s));
     const ht = $('#home-tools');
     if (ht && !ht.children.length) fill(ht, TOOLS.slice(0, 4), toolCard);
   }
@@ -1055,22 +1044,24 @@
     P.bumpReadCount(s.url);
     P.event && P.event('modal_open');
     if (window.paiAccount) window.paiAccount.record('history', { url: s.url, title: s.title, src: P.srcLabel(s.src) });
-    $('#m-src').innerHTML = `<img src="${P.srcFavicon(s.src, s.url)}" alt="" data-onerror="hide"/> ${esc(P.srcLabel(s.src))}`;
-    const pill = $('#m-pill');
-    if (s.topic && s.topic !== 'General') { pill.style.display = 'inline-block'; pill.className = 'pill cat-ai'; pill.textContent = s.topic; }
-    else pill.style.display = 'none';
+    // Story sheet (review item 5): the topic sits in the top bar; the source
+    // is named once, last and small, under the buttons.
+    $('#m-src').textContent = (s.topic && s.topic !== 'General') ? s.topic : 'Story';
+    const pill = $('#m-pill'); if (pill) pill.style.display = 'none';
     $('#m-title').textContent = s.title;
     const _ms = P.storyMs(s); const time = P.timeAgo(_ms);
-    $('#m-meta').innerHTML = (s.score ? `<span>▲ ${s.score} points</span>` : '') + (time ? `<time datetime="${_ms ? new Date(_ms).toISOString() : ''}">🕐 ${time}</time>` : '') + `<span>🌐 ${P.domainOf(s.url)}</span>`;
-    $('#m-text').innerHTML = goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.';
+    $('#m-meta').innerHTML = time ? `<time datetime="${_ms ? new Date(_ms).toISOString() : ''}">${time}</time>` : '';
+    { const w = $('#m-why'), wt = $('#m-why-t'); if (w && wt) { wt.textContent = s.why || ''; w.hidden = !s.why; } }
+    $('#m-text').innerHTML = s.brief ? '<p>' + esc(s.brief) + '</p>'
+      : (goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.');
     $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).`;
     $('#m-read').href = s.url;
-    $('#m-read').textContent = `Read the original story at ${P.srcLabel(s.src)} ↗`;
+    $('#m-read').textContent = `Read the original at ${P.srcLabel(s.src)} ↗`;
     const su = encodeURIComponent(s.url), st = encodeURIComponent(s.title + ' via @promptai_in');
     $('#m-x').href = `https://twitter.com/intent/tweet?url=${su}&text=${st}`;
     $('#m-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${su}`;
     { const wa = $('#m-wa'); if (wa) wa.href = `https://wa.me/?text=${st}%20${su}`; const tg = $('#m-tg'); if (tg) tg.href = `https://t.me/share/url?url=${su}&text=${st}`; }
-    { const _cl = document.querySelector('#m-copy .lbl'); if (_cl) _cl.textContent = 'Copy'; }
+    { const _cl = document.querySelector('#m-copy .lbl'); if (_cl) _cl.textContent = 'Share'; }
     // save / like state (R28)
     const ms = $('#m-save'), ml = $('#m-like');
     if (ms) { const on = inList('saved', s.url); ms.classList.toggle('on', on); ms.setAttribute('aria-pressed', on); ms.onclick = () => { window.paiToggle('saved', ms, s); ms.setAttribute('aria-pressed', ms.classList.contains('on')); }; }
@@ -1088,7 +1079,9 @@
         ex.appendChild(b);
       }
     }
-    loadModalSummary(s); // ~100-word AI summary for any item (news, research, blogs…)
+    // The 60-word brief, when the feed has one, is the story; otherwise the AI summary.
+    if (s.brief) { const n = $('#m-note'); if (n) n.innerHTML = `AI summary · source: <strong>${esc(P.srcLabel(s.src))}</strong>`; }
+    else loadModalSummary(s); // ~100-word AI summary for any item (news, research, blogs…)
     renderModalNext(s);  // "Up next" — related reads to keep the session going
     renderContinue();    // reflect this open in the "Recently read" rail
     $('#modal').classList.add('open'); document.body.style.overflow = 'hidden';
@@ -1103,7 +1096,7 @@
   function showSummary(s, summary) {
     $('#m-text').innerHTML = summary.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(summary);
     const note = $('#m-note');
-    if (note) note.innerHTML = `✨ AI summary — may miss nuance · source: <strong>${P.domainOf(s.url)}</strong>`;
+    if (note) note.innerHTML = `AI summary, may miss nuance · source: <strong>${esc(P.srcLabel(s.src))}</strong>`;
   }
   async function loadModalSummary(s) {
     if (!s || !s.url || !/^https?:/.test(s.url)) return;
@@ -1177,7 +1170,7 @@
       navigator.share({ title: title, url: url }).then(() => { P.event && P.event('web_share'); }).catch(() => {});
       return;
     }
-    navigator.clipboard.writeText(url).then(() => { if (lbl) { lbl.textContent = 'Copied'; setTimeout(() => { lbl.textContent = 'Copy'; }, 1800); } }).catch(() => toast('Copy failed'));
+    navigator.clipboard.writeText(url).then(() => { if (lbl) { lbl.textContent = 'Link copied'; setTimeout(() => { lbl.textContent = 'Share'; }, 1800); } }).catch(() => toast('Copy failed'));
   };
   // n / → opens the first "Up next" related read (keeps the session going)
   document.addEventListener('keydown', e => {

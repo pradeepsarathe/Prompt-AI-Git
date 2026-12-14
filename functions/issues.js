@@ -6,9 +6,27 @@ import { pageShell, htmlResponse } from './lib/page.js';
 import { esc } from './lib/feedlib.js';
 import { readIssueIndex } from './lib/issueindex.js';
 
+function shortDay(d) {
+  try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return d; }
+}
+function monthName(d) {
+  try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch (e) { return d.slice(0, 7); }
+}
+// Issues grouped by month, newest first (review item 6).
+function groupedList(days, leads) {
+  const groups = [];
+  days.forEach(d => {
+    const m = d.slice(0, 7);
+    if (!groups.length || groups[groups.length - 1].m !== m) groups.push({ m, label: monthName(d), days: [] });
+    groups[groups.length - 1].days.push(d);
+  });
+  return groups.map(g => `<h2 class="month">${esc(g.label)}</h2><ul class="issue-list">${g.days.map(d =>
+    `<li><span class="d">${esc(shortDay(d))}</span><a href="/issue/${d}">${leads[d] ? esc(leads[d]) : 'AI briefing, ' + esc(prettyDate(d))}</a></li>`).join('')}</ul>`).join('');
+}
+
 function prettyDate(d) {
   try {
-    return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   } catch (e) { return d; }
 }
 
@@ -27,20 +45,20 @@ export async function onRequest(context) {
   days = days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
 
   const body = `
-    <h1>Briefing issues</h1>
-    <p class="lede">Every PromptAI daily briefing, archived. The same thing subscribers get by email — the top story, the headlines, and one new paper.</p>
+    <h1>Past issues</h1>
+    <p class="lede">Every PromptAI daily briefing, the same one subscribers get by email. Tap a day to read it.</p>
     <div class="topics">
       ${['LLMs', 'Agents', 'Business', 'Tools', 'Policy', 'Security', 'Science', 'Research', 'Vision', 'Robotics'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
     </div>
     ${days.length
-      ? `<ul class="issue-list">${days.map(d => `<li><span class="d">${d}</span><a href="/issue/${d}">${leads[d] ? esc(leads[d]) : 'AI Briefing — ' + prettyDate(d)}</a></li>`).join('')}</ul>`
-      : '<p class="lede">The first issue lands soon — <a href="/#newsletter">subscribe</a> to get it in your inbox.</p>'}`;
+      ? groupedList(days, leads)
+      : '<p class="lede">The first issue lands soon. Subscribe below to get it in your inbox.</p>'}`;
 
   const html = pageShell({
     title: 'Briefing issues',
     description: 'The PromptAI daily AI briefing, issue by issue — AI news, research papers and deep dives, archived and readable on the web.',
     canonical: 'https://promptai.in/issues',
-    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Issues' }],
+    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues' }],
     body,
   });
   return htmlResponse(html, 1800);

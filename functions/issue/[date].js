@@ -15,7 +15,7 @@ import { readIssueIndex } from '../lib/issueindex.js';
 
 function prettyDate(d) {
   try {
-    return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
   } catch (e) { return d; }
 }
 
@@ -66,24 +66,21 @@ export async function onRequest(context) {
     <p class="lede">What mattered in AI on ${esc(nice)} — curated from ${5 + (issue.news || []).length}+ sources.</p>
     ${summaryBlock}
     <h2>Top stories</h2>
-    <div class="h2-sub">${(issue.news || []).length} stories</div>
     ${(issue.news || []).map(storyRow).join('')}
     ${(issue.blogs || []).length ? `<h2>Deep dives worth reading</h2>${issue.blogs.map(storyRow).join('')}` : ''}
-    ${issue.paper ? `<h2>Research paper of the day</h2>${storyRow(issue.paper)}` : ''}
+    ${issue.paper ? `<h2>One research paper</h2>${storyRow(issue.paper)}` : ''}
     <nav aria-label="Issue navigation" style="margin-top:34px;padding-top:18px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.9rem">
       <span>${prevDate ? `<a href="/issue/${prevDate}">← ${esc(prettyDate(prevDate))}</a>` : ''}</span>
-      <span style="text-align:center"><a href="/issues">All issues</a></span>
+      <span style="text-align:center"><a href="/issues">All past issues</a></span>
       <span>${nextDate ? `<a href="/issue/${nextDate}">${esc(prettyDate(nextDate))} →</a>` : ''}</span>
     </nav>
-    <p style="margin-top:18px;font-size:.85rem;color:var(--text-3)">
-      Forwarded this? <a href="/#newsletter">Get your own copy</a>.
-    </p>`;
+`;
 
   const html = pageShell({
     title,
     description,
     canonical: `https://promptai.in/issue/${date}`,
-    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Issues', href: '/issues' }, { label: nice }],
+    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues', href: '/issues' }, { label: nice }],
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'NewsArticle',

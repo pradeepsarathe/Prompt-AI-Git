@@ -5,6 +5,21 @@
 // them. (No onRequest — not a route.)
 
 import { esc } from './feedlib.js';
+import { SRC_META } from './sources.js';
+
+// New logo (same mark as the rest of the site).
+const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+// Readable source name: "TechCrunch", not "tc". Hacker News links name the publisher.
+export function srcName(s) {
+  const k = String((s && s.src) || '');
+  let host = '';
+  try { host = new URL(s.url).hostname.replace(/^www\./, ''); } catch (e) {}
+  if (k === 'hn' && host && host !== 'news.ycombinator.com') return host;
+  if (SRC_META[k]) return SRC_META[k].label;
+  if (k) return k.charAt(0).toUpperCase() + k.slice(1);
+  return host;
+}
 
 export function pageShell({ title, description, canonical, body, breadcrumbs, jsonLd, scripts }) {
   const crumbs = (breadcrumbs || []).map((c, i) =>
@@ -39,22 +54,25 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet"/>
 <style>
-  :root{--accent:#1a73e8;--accent-2:#1967d2;--accent-subtle:#e8f0fe;--bg:#ffffff;--bg-subtle:#f1f3f4;
-    --text:#202124;--text-2:#5f6368;--text-3:#6b7177;--border-soft:#e8eaed;--card:#ffffff;
+  :root{--accent:#0f766e;--accent-2:#0d5d57;--accent-subtle:#d8efe9;--bg:#f7f5f1;--bg-subtle:#edeae3;
+    --text:#1c1917;--text-2:#57534e;--text-3:#6f6a64;--border-soft:#e5e1d8;--card:#fffefb;
     --serif:'Roboto Serif',Georgia,serif;}
-  @media (prefers-color-scheme:dark){:root{--accent:#8ab4f8;--accent-2:#aecbfa;--accent-subtle:#1f3658;
-    --bg:#17181c;--bg-subtle:#222327;--text:#e8eaed;--text-2:#9aa0a6;--text-3:#969ba2;
+  @media (prefers-color-scheme:dark){:root{--accent:#5fd0c0;--accent-2:#8fe0d4;--accent-subtle:#14332f;
+    --bg:#17181c;--bg-subtle:#222327;--text:#e8eaed;--text-2:#a8adb3;--text-3:#969ba2;
     --border-soft:#2d2f33;--card:#1e1f24;}}
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:'Roboto',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
-  .top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border-soft);padding:14px 20px;display:flex;align-items:center;gap:18px;z-index:10}
-  .brand{font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:8px}
+  .topbar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border-soft);padding:12px 20px;display:flex;align-items:center;gap:18px;z-index:10}
+  .brand{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:9px}
+  .brand:hover{text-decoration:none}
   .brand b{color:var(--accent);font-weight:600}
-  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
-  .top nav{display:flex;gap:16px;font-size:.9rem;margin-left:auto}
-  .top nav a{color:var(--text-2)}
+  .topbar nav{display:flex;gap:16px;font-size:.9rem;margin-left:auto;align-items:center}
+  .topbar nav a{color:var(--text-2)}
+  .topbar nav a.sub{background:var(--accent);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600}
+  .topbar nav a.sub:hover{text-decoration:none;background:var(--accent-2)}
+  @media (max-width:640px){.topbar nav a:not(.sub){display:none}}
   main{max-width:720px;margin:0 auto;padding:34px 20px 80px}
   .crumbs{font-size:.8rem;color:var(--text-3);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
   .crumbs .sep{color:var(--text-3)}
@@ -64,10 +82,12 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .h2-sub{font-size:.82rem;color:var(--text-3);margin-bottom:14px}
   .story{padding:14px 0;border-bottom:1px solid var(--border-soft)}
   .story:last-child{border-bottom:none}
-  .story .src{font-size:.76rem;color:var(--text-3);font-weight:500;text-transform:uppercase;letter-spacing:.06em}
-  .story h3{font-family:var(--serif);font-size:1.05rem;line-height:1.35;font-weight:500;margin:3px 0 4px}
+  .story h3{font-family:var(--serif);font-size:1.05rem;line-height:1.35;font-weight:500;margin:0 0 5px}
   .story h3 a{color:var(--text)}
-  .story p{font-size:.88rem;color:var(--text-2)}
+  .story p{font-size:.9rem;color:var(--text-2)}
+  .story p.why b{color:var(--accent);font-weight:600}
+  .story .src{font-size:.74rem;color:var(--text-3);margin-top:6px}
+  .month{font-family:var(--serif);font-size:1.05rem;font-weight:600;margin:28px 0 4px;color:var(--text)}
   .summary{background:var(--accent-subtle);border-radius:14px;padding:20px 22px;margin:0 0 10px}
   .summary .k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
   .summary ul{list-style:none}
@@ -77,11 +97,15 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .cta{background:var(--card);border:1px solid var(--border-soft);border-radius:14px;padding:22px;margin-top:40px;text-align:center}
   .cta h4{font-family:var(--serif);font-size:1.15rem;margin-bottom:6px}
   .cta p{font-size:.86rem;color:var(--text-2);margin-bottom:14px}
-  .cta a.btn{display:inline-block;background:var(--accent);color:#fff;padding:11px 26px;border-radius:10px;font-weight:600;font-size:.9rem}
-  .cta a.btn:hover{text-decoration:none;background:var(--accent-2)}
+  .cta form{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .cta input{flex:1 1 220px;max-width:320px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--border-soft);background:var(--bg);color:var(--text);font:inherit}
+  .cta button,.cta a.btn{display:inline-flex;align-items:center;min-height:44px;background:var(--accent);color:#fff;padding:0 22px;border:0;border-radius:10px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+  .cta button:hover,.cta a.btn:hover{text-decoration:none;background:var(--accent-2)}
+  .cta .msg{font-size:.85rem;color:var(--text-2);margin-top:10px;min-height:1.2em}
+  .cta .wa{display:block;margin-top:10px;font-size:.85rem}
   .issue-list{list-style:none}
   .issue-list li{padding:13px 0;border-bottom:1px solid var(--border-soft);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
-  .issue-list .d{font-size:.8rem;color:var(--text-3);flex:none;width:110px}
+  .issue-list .d{font-size:.8rem;color:var(--text-3);flex:none;width:92px}
   .issue-list a{font-family:var(--serif);font-size:1rem;color:var(--text);font-weight:500}
   .topics{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
   .topics a{font-size:.8rem;border:1px solid var(--border-soft);border-radius:16px;padding:5px 14px;color:var(--text-2)}
@@ -94,24 +118,33 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/home.html"><span class="dot"></span>Prompt<b>AI</b></a>
-  <nav>
-    <a href="/home.html#news">News</a>
-    <a href="/home.html#research">Research</a>
-    <a href="/issues">Issues</a>
-    <a href="/prompts.html">Prompts</a>
-    <a href="/education.html">Learn AI</a>
+<header class="topbar">
+  <a class="brand" href="/home" aria-label="PromptAI home" data-no-translate>${LOGO}<span>Prompt<b>AI</b></span></a>
+  <nav aria-label="Site">
+    <a href="/home">Briefing</a>
+    <a href="/">Cards</a>
+    <a href="/education">Learn AI</a>
+    <a href="/issues">Past issues</a>
+    <a class="sub" href="#get-briefing">Subscribe</a>
   </nav>
 </header>
 <main>
   ${crumbs ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>` : ''}
   ${body}
-  <div class="cta">
+  <div class="cta" id="get-briefing">
     <h4>Get the briefing</h4>
-    <p>Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, free.</p>
-    <a class="btn" href="/home.html#newsletter">Subscribe free</a>
+    <p>The 60-second AI brief for working professionals in India, in your inbox. Free.</p>
+    <form id="cta-form"><input type="email" name="email" placeholder="you@example.com" aria-label="Email" required/><button type="submit">Subscribe free</button></form>
+    <div class="msg" id="cta-msg" role="status"></div>
+    <a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">Or follow on WhatsApp</a>
   </div>
+  <script>
+  (function(){var f=document.getElementById('cta-form'),m=document.getElementById('cta-msg');if(!f)return;
+    f.addEventListener('submit',function(e){e.preventDefault();var em=(f.email.value||'').trim();if(!em)return;m.textContent='Subscribing…';
+      fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,frequency:'daily'})})
+        .then(function(r){return r.json();}).then(function(d){m.textContent=(d&&d.message)||(d&&d.success?'Check your inbox to confirm.':((d&&d.error)||'That did not work. Please try again.'));f.reset();})
+        .catch(function(){m.textContent='That did not work. Please try again.';});});})();
+  </script>
 </main>
 <footer>
   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
@@ -129,16 +162,20 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 <script src="/pai-metrics.js" defer></script>
 <script src="/pai-app.js" defer></script>
 <script src="/pai-lang.js" defer></script>
+<script src="/pai-nav.js" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;
 }
 
 export function storyRow(s) {
+  // Title, then why it matters (or the short summary), then the source last and small.
+  const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(s.why)}</p>` : (s.desc ? `<p>${esc(s.desc)}</p>` : '');
+  const meta = [s.topic && s.topic !== 'General' ? esc(s.topic) : '', esc(srcName(s))].filter(Boolean).join(' · ');
   return `<article class="story">
-    <div class="src">${esc(s.src || '')}${s.topic ? ' · ' + esc(s.topic) : ''}</div>
     <h3><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></h3>
-    ${s.desc ? `<p>${esc(s.desc)}</p>` : ''}
+    ${why}
+    ${meta ? `<div class="src">${meta}</div>` : ''}
   </article>`;
 }
 
@@ -157,7 +194,7 @@ export function notFound(msg) {
     title: 'Not found',
     description: 'Page not found.',
     canonical: 'https://promptai.in/',
-    breadcrumbs: [{ label: 'Home', href: '/home.html' }, { label: 'Not found' }],
-    body: `<h1>Not found</h1><p class="lede">${esc(msg || "This page doesn't exist (yet).")} <a href="/home.html">Back to the briefing →</a></p>`,
+    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Not found' }],
+    body: `<h1>Not found</h1><p class="lede">${esc(msg || "This page doesn't exist (yet).")} <a href="/home">Back to the briefing →</a></p>`,
   }), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

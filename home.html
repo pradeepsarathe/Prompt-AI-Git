@@ -492,6 +492,17 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .summary-note { font-size:0.7rem; color:var(--text-3); margin-top:8px; }
 
   /* ════ EDITOR'S TAKE (review item 16). Filled from /editors-take.json ════ */
+  /* Home, shorter (review item 4): source last and small, short Editor's take, subscribe box */
+  .card-meta .by { display:inline-flex; align-items:center; gap:5px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .card-meta .by img { width:13px; height:13px; border-radius:3px; flex:none; }
+  .take-toggle { border:0; background:none; padding:2px 0; margin:0 0 8px; color:var(--accent); font:inherit; font-size:0.86rem; font-weight:700; cursor:pointer; }
+  .home-sub { margin:26px 0 8px; padding:18px; border-radius:14px; background:var(--accent-subtle); border:1px solid color-mix(in srgb, var(--accent) 25%, transparent); }
+  .home-sub h2 { font-size:1.08rem; margin:0 0 4px; color:var(--text); }
+  .home-sub p { font-size:0.9rem; color:var(--text-2); margin:0 0 12px; }
+  .home-sub-row { display:flex; flex-wrap:wrap; gap:10px; }
+  .home-sub-btn, .home-sub-wa { display:inline-flex; align-items:center; min-height:42px; padding:0 16px; border-radius:999px; font:inherit; font-size:0.9rem; font-weight:700; text-decoration:none; cursor:pointer; }
+  .home-sub-btn { border:0; background:var(--accent); color:#fff; }
+  .home-sub-wa { border:1px solid var(--border-soft); background:var(--card); color:var(--text); }
   .take-card { border:1px solid var(--border-soft); border-left:3px solid var(--accent); border-radius:12px; padding:16px 18px; margin:0 0 22px; background:var(--card); }
   .take-k { font-size:0.72rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--accent); margin-bottom:6px; }
   .take-card h2 { font-size:1.08rem; line-height:1.35; margin:0 0 8px; color:var(--text); }
@@ -501,6 +512,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .take-card li { font-size:0.9rem; line-height:1.55; margin:2px 0; color:var(--text); }
   .take-src { font-size:0.75rem; color:var(--text-3); line-height:1.5; }
   .take-src a { color:var(--accent); }
+  #view-home .take-card { margin:22px 0; }
 
   /* ════ SAVE / LIKE buttons on cards (R28) ════ */
   .card-act { display:flex; gap:2px; margin-left:auto; flex:none; }
@@ -571,6 +583,14 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .modal-share a, .modal-share button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; padding:10px; border-radius:10px; border:1px solid var(--border-soft); background:var(--bg); font-size:0.8rem; font-weight:500; color:var(--text-2); transition:background .15s; }
   .modal-share a:hover, .modal-share button:hover { background:var(--bg-subtle); }
   .modal-share .ico { width:16px; height:16px; fill:currentColor; flex:none; }
+  /* Story sheet (review item 5) */
+  .m-why { margin:0 0 14px; padding:14px 16px; border-radius:12px; background:var(--accent-subtle); border-left:3px solid var(--accent); font-size:0.98rem; line-height:1.55; color:var(--text); }
+  .m-why b { display:block; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:4px; }
+  #m-like { display:none; }
+  .md-btn[hidden] { display:none; }
+  @media (hover:none) { .modal-social { display:none; } }
+  .modal-note { margin:14px 0 0; }
+  .modal-read { margin-top:6px; }
   .modal-social { display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
   .modal-social .ms-lbl { font-size:0.78rem; color:var(--text-3); font-weight:500; margin-right:2px; }
   .modal-social .ms-ic { width:38px; height:38px; flex:none; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; border:1px solid var(--border-soft); background:var(--bg); color:var(--text-2); transition:color .15s, border-color .15s; }
@@ -881,14 +901,22 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <h1 class="sec-title"><span class="bar"></span> Your briefing</h1>
         <p class="sec-sub"><strong>The 60-second AI brief for working professionals in India</strong>, in English or <span data-no-translate>हिंदी</span>. Free, no paywall.</p>
         <div id="home-summary"></div>
+        <!--SSR:HOME-->
+        <div id="home-lead"></div>
+        <div class="sec-divider"><div class="sec-kick">News</div><div class="sec-row"><h2>More top stories</h2><div class="line"></div><a href="#" data-act="go" data-arg="news" data-prevent="1">All news →</a></div></div>
+        <div class="stack" id="home-top"></div>
         <!-- Editor's take (review item 16). Filled from /editors-take.json; hidden
              when the file is missing or older than its showDays. -->
         <article class="take-card" id="editors-take" hidden>
           <div class="take-k" id="take-k">Editor's take</div>
           <h2 id="take-title"></h2>
           <div id="take-body"></div>
-          <div class="take-do" id="take-do-h" hidden>What this means for you</div>
-          <ul id="take-do"></ul>
+          <div id="take-more" hidden>
+            <div id="take-rest"></div>
+            <div class="take-do" id="take-do-h" hidden>What this means for you</div>
+            <ul id="take-do"></ul>
+          </div>
+          <button type="button" class="take-toggle" id="take-toggle" aria-expanded="false" aria-controls="take-more" hidden>Read the full take</button>
           <div class="take-src" id="take-src"></div>
         </article>
         <script>
@@ -900,40 +928,32 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
             var $=function(id){return document.getElementById(id);};
             $('take-k').textContent="Editor's take \u00b7 "+d.toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
             $('take-title').textContent=String(t.title);
-            var b=$('take-body');t.paras.forEach(function(x){var p=document.createElement('p');p.textContent=String(x);b.appendChild(p);});
+            // Short by default (review item 4): the first paragraph shows, the rest opens on tap.
+            var b=$('take-body'),r=$('take-rest');t.paras.forEach(function(x,i){var p=document.createElement('p');p.textContent=String(x);(i?r:b).appendChild(p);});
             if(Array.isArray(t.takeaways)&&t.takeaways.length){$('take-do-h').hidden=false;var u=$('take-do');t.takeaways.forEach(function(x){var li=document.createElement('li');li.textContent=String(x);u.appendChild(li);});}
             var s=$('take-src');
             (t.sources||[]).forEach(function(x,i){if(!/^https:\/\//.test(String(x.url||'')))return;if(s.childNodes.length)s.appendChild(document.createTextNode(' \u00b7 '));else s.appendChild(document.createTextNode('Sources: '));var a=document.createElement('a');a.href=x.url;a.target='_blank';a.rel='noopener';a.textContent=String(x.name||x.url);s.appendChild(a);});
             if(t.note){if(s.childNodes.length)s.appendChild(document.createElement('br'));s.appendChild(document.createTextNode(String(t.note)));}
+            if(t.paras.length>1||(Array.isArray(t.takeaways)&&t.takeaways.length)){var tg=$('take-toggle'),mo=$('take-more');tg.hidden=false;tg.onclick=function(){var open=mo.hidden;mo.hidden=!open;tg.setAttribute('aria-expanded',String(open));tg.textContent=open?'Show less':'Read the full take';};}
             $('editors-take').hidden=false;
           }).catch(function(){});
         })();
         </script>
-        <!--SSR:HOME-->
-        <div id="home-lead"></div>
-        <div class="sec-divider"><div class="sec-kick">News</div><div class="sec-row"><h2>Top stories</h2><div class="line"></div><a href="#" data-act="go" data-arg="news" data-prevent="1">Full feed →</a></div></div>
-        <div class="stack" id="home-top"></div>
-        <div class="sec-divider"><div class="sec-kick">Papers</div><div class="sec-row"><h2>Fresh from research</h2><div class="line"></div><a href="#" data-act="go" data-arg="research" data-prevent="1">All papers →</a></div></div>
-        <div class="stack" id="home-research"></div>
-        <div class="sec-divider"><div class="sec-kick">Deep dives</div><div class="sec-row"><h2>Worth learning</h2><div class="line"></div><a href="#" data-act="go" data-arg="deepdives" data-prevent="1">All explainers →</a></div></div>
+        <div class="sec-divider"><div class="sec-kick">Learn one thing</div><div class="sec-row"><h2>Worth a few minutes today</h2><div class="line"></div><a href="education.html">Learn AI →</a></div></div>
         <div class="stack" id="home-learn"></div>
-        <div class="sec-divider"><div class="sec-kick">Tools</div><div class="sec-row"><h2>Tools to try</h2><div class="line"></div><a href="#" data-act="go" data-arg="tools" data-prevent="1">All tools →</a></div></div>
-        <div class="tools-grid" id="home-tools"></div>
-        <div class="sec-divider"><div class="sec-kick">Learn AI</div><div class="sec-row"><h2>Start learning</h2><div class="line"></div><a href="education.html">Open Learn AI →</a></div></div>
-        <div class="stack" id="home-edu">
-          <a class="card" href="education.html#courses" style="display:block">
-            <div class="card-src"><span class="name">🎓 Free courses</span><span class="dot"></span><span class="topic">12 picks</span></div>
-            <div class="card-body"><h4>Learn AI at every level — from Elements of AI to Karpathy's Zero to Hero</h4><p class="excerpt">Vetted courses from top universities and AI labs, filterable by level. Most are free to audit.</p></div>
-          </a>
-          <a class="card" href="education.html#paths" style="display:block">
-            <div class="card-src"><span class="name">🧭 Learning paths</span><span class="dot"></span><span class="topic">3 tracks</span></div>
-            <div class="card-body"><h4>Pick your direction: use AI productively, build apps, or do research</h4><p class="excerpt">Step-by-step sequences with time estimates — from 20-hour starter tracks to deep research prep.</p></div>
-          </a>
-          <a class="card" href="education.html#prompting" style="display:block">
-            <div class="card-src"><span class="name">⌨️ Prompt engineering</span><span class="dot"></span><span class="topic">4 guides</span></div>
-            <div class="card-body"><h4>Get more from Claude, ChatGPT and Gemini with structured prompting</h4><p class="excerpt">Official guides from Anthropic and OpenAI plus the best community resources.</p></div>
-          </a>
-        </div>
+        <section class="home-sub" aria-label="Get the briefing">
+          <h2>Get this every morning</h2>
+          <p>The 60-second AI brief in your inbox or on WhatsApp. Free.</p>
+          <div class="home-sub-row">
+            <button type="button" class="home-sub-btn" id="home-sub-btn">Get it by email</button>
+            <a class="home-sub-wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">Follow on WhatsApp</a>
+          </div>
+        </section>
+        <script>
+        (function(){var b=document.getElementById('home-sub-btn');if(!b)return;b.addEventListener('click',function(){
+          // Opens the same email box as the Subscribe button at the top of the page.
+          setTimeout(function(){var t=document.getElementById('subscribe-btn');if(t)t.click();},0);});})();
+        </script>
       </section>
 
       <!-- NEWS -->
@@ -1121,19 +1141,20 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
       <button class="modal-x" data-act="closeModal" aria-label="Close">✕</button>
     </div>
     <div class="modal-body">
-      <span class="pill" id="m-pill"></span>
+      <span class="pill" id="m-pill" style="display:none"></span>
       <h2 id="m-title"></h2>
       <div class="modal-meta" id="m-meta"></div>
+      <!-- Story sheet, simpler (review item 5): Why it matters first, then the
+           short story, three buttons, and the source last and small. -->
+      <div class="m-why" id="m-why" hidden><b>Why it matters</b><span id="m-why-t"></span></div>
       <div class="m-readtime" id="m-time" hidden></div>
       <div class="modal-text" id="m-text"></div>
-      <div class="modal-note" id="m-note"></div>
-      <button id="m-md" class="md-btn" type="button">⧉ Copy as Markdown</button>
       <div id="m-explain" style="display:none"></div>
       <div class="modal-share">
         <button id="m-listen" type="button" aria-label="Listen to the summary"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12z"/></svg><span class="lbl">Listen</span></button>
         <button id="m-save" aria-label="Save this story" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg><span class="lbl">Save</span></button>
         <button id="m-like" aria-label="Like this story" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.64-10-9.3C.62 8.45 2 5 5.3 5c2 0 3.31 1.12 4.2 2.4l.5.72.5-.72C11.39 6.12 12.7 5 14.7 5 18 5 19.38 8.45 22 11.7 19.5 16.36 12 21 12 21z"/></svg><span class="lbl">Like</span></button>
-        <button data-act="copyLink" id="m-copy" aria-label="Copy or share link to this story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span class="lbl">Copy</span></button>
+        <button data-act="copyLink" id="m-copy" aria-label="Copy or share link to this story"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v12h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span class="lbl">Share</span></button>
       </div>
       <div class="modal-social" aria-label="Share this story">
         <span class="ms-lbl">Share</span>
@@ -1142,7 +1163,9 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
         <a id="m-wa" target="_blank" rel="noopener" aria-label="Share on WhatsApp" class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51l-.57-.01c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.89 1.22 3.09.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35m-5.42 7.4h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.89 7c0 5.45-4.44 9.88-9.9 9.88m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.94L.06 24l6.33-1.66a11.88 11.88 0 0 0 5.66 1.44h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41z"/></svg></a>
         <a id="m-tg" target="_blank" rel="noopener" aria-label="Share on Telegram" class="ms-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.94 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.06 0zm4.96 7.22c.1 0 .32.02.46.14a.5.5 0 0 1 .17.33c.02.1.04.32.02.5-.18 1.9-.96 6.5-1.36 8.63-.17.9-.5 1.2-.82 1.23-.7.06-1.23-.46-1.9-.9-1.06-.7-1.66-1.13-2.69-1.81-1.19-.78-.42-1.21.26-1.91.18-.18 3.25-2.98 3.31-3.23a.24.24 0 0 0-.06-.21c-.07-.06-.17-.04-.25-.02-.1.02-1.79 1.14-5.06 3.35-.48.33-.91.49-1.3.48-.43-.01-1.25-.24-1.86-.44-.75-.24-1.34-.37-1.29-.79.03-.22.33-.44.9-.68 3.55-1.55 5.91-2.57 7.1-3.06 3.38-1.41 4.08-1.65 4.54-1.66z"/></svg></a>
       </div>
+      <button id="m-md" class="md-btn" type="button" hidden>⧉ Copy as Markdown</button>
       <div class="modal-next" id="m-next"></div>
+      <div class="modal-note" id="m-note"></div>
       <a class="modal-read" id="m-read" href="#" target="_blank" rel="noopener">Read the original story ↗</a>
     </div>
   </div>

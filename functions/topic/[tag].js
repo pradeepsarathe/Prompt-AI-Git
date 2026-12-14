@@ -30,7 +30,10 @@ export async function onRequest(context) {
     try {
       const arch = JSON.parse(await env.STATS.get('arch:all') || '[]');
       if (Array.isArray(arch)) {
-        items = arch.filter(i => (i.topic || '') === topic || (topic === 'Research' && i.type === 'paper')).slice(0, 60);
+        items = arch.filter(i => (i.topic || '') === topic || (topic === 'Research' && i.type === 'paper'));
+        // News first, papers after (papers only lead on the Research hub).
+        if (topic !== 'Research') items = items.filter(i => i.type !== 'paper').concat(items.filter(i => i.type === 'paper'));
+        items = items.slice(0, 60);
       }
     } catch (e) {}
   }
@@ -46,13 +49,13 @@ export async function onRequest(context) {
     ${items.length
       ? items.map(storyRow).join('')
       : '<p class="lede">Stories are being gathered — check back shortly or browse the <a href="/archive.html">full archive</a>.</p>'}
-    <p style="margin-top:30px;font-size:.85rem;color:var(--text-3)"><a href="/issues">Browse briefing issues →</a></p>`;
+    <p style="margin-top:30px;font-size:.85rem;color:var(--text-3)"><a href="/issues">Browse past issues →</a></p>`;
 
   const html = pageShell({
     title: `${topic} — AI news & research`,
     description: `${BLURBS[topic] || ''} Curated ${topic} coverage from PromptAI.`.slice(0, 158),
     canonical: `https://promptai.in/topic/${slug}`,
-    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Topics', href: '/issues' }, { label: topic }],
+    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues', href: '/issues' }, { label: topic }],
     body,
   });
   return htmlResponse(html, 1800);
