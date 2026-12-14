@@ -335,7 +335,13 @@
     const leadsP = Promise.race([
       fetch('/api/issues-recent?n=7&exclude=' + new Date().toISOString().slice(0, 10))
         .then(r => r.ok ? r.json() : { issues: [] })
-        .then(j => (j && Array.isArray(j.issues) ? j.issues : []).slice(0, 2).map(x => (x && x.lead) || ''))
+        .then(j => {
+          // same past leads as the swipe cards: issues before today (India time)
+          const ist = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+          return (j && Array.isArray(j.issues) ? j.issues : [])
+            .filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && x.date !== ist)
+            .slice(0, 2).map(x => x.lead || '');
+        })
         .catch(() => []),
       new Promise(r => setTimeout(() => r([]), 2500)),
     ]);
@@ -346,7 +352,9 @@
     _news = P.rankStories(stories, _popular);
     try {
       const pastLeads = await leadsP;
-      const deck = P.rankStories(_news.slice(), _popular, { deck: true, pastLeads });
+      // the cards skip stories with under 12 words of summary and don't reorder by reads
+      const words = t => (t || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
+      const deck = P.rankStories(_news.filter(x => x && x.desc && words(x.desc) >= 12), {}, { deck: true, pastLeads });
       _leadUrl = deck[0] && !deck[0].top ? deck[0].url : '';
       _news.forEach(x => { if (x) x.earlier = false; });
     } catch (e) { _leadUrl = ''; }
