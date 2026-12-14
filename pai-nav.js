@@ -201,6 +201,7 @@
       try {
         var c = document.getElementById('saved-count');
         if (c) n = parseInt(c.textContent, 10) || 0;
+        else { var a = JSON.parse(localStorage.getItem('pai_swipe_saved') || '[]'); n = Array.isArray(a) ? a.length : 0; }
       } catch (e) {}
       var nb = sheet.querySelector('.pm-quick .n'); if (nb) { nb.textContent = n; nb.hidden = !n; }
       var ab = document.getElementById('avatar-btn');

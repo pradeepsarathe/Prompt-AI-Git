@@ -1605,8 +1605,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!saved.length){toast('No saved stories yet. Tap the bookmark on a card to save one.');return;}
     var dh=ovDone.querySelector('h2');if(dh)dh.textContent='Your saved stories';
     buildList(true);
-    ovDone.classList.add('browse','show');
+    ovDone.classList.add('browse','show');pushLayer('saved');
   }
+  function closeSavedList(){var was=ovDone.classList.contains('browse');ovDone.classList.remove('show','browse');if(was)popLayer('saved');}
 
   /* ── controls ── */
   document.getElementById('btn-skip').addEventListener('click',function(){decide('next');});
@@ -1614,7 +1615,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('saved-btn').addEventListener('click',showSaved);
   // /?saved=1 (Saved stories in the phone More menu) opens the reading list
   try{if(new URLSearchParams(location.search).get('saved')==='1')setTimeout(showSaved,300);}catch(e){}
-  document.getElementById('done-close').addEventListener('click',function(){ovDone.classList.remove('show','browse');});
+  document.getElementById('done-close').addEventListener('click',closeSavedList);
   document.getElementById('load-more').addEventListener('click',onLoadMore);
   btnUndo.addEventListener('click',function(){decide('back');});
   document.getElementById('restart').addEventListener('click',function(){
@@ -1677,7 +1678,18 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(navigator.share){navigator.share({title:t,text:t+' \u2014 via PromptAI',url:u}).catch(function(){});return;}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied \u2014 share it anywhere');},function(){toast('Copy failed \u2014 copy the address bar URL');});
   });
-  function closeReader(){readerEl.classList.remove('open');readerEl.setAttribute('aria-hidden','true');document.body.classList.remove('reader-open');}
+  // phones: Back closes the summary or the saved list (like Inshorts) instead of leaving the cards
+  var phLayers=document.documentElement.classList.contains('pai-ph');
+  function layerNow(){try{return history.state&&history.state.paiLayer||'';}catch(e){return '';}}
+  function pushLayer(n){if(!phLayers||layerNow()===n)return;try{history.pushState({paiLayer:n},'');}catch(e){}}
+  function popLayer(n){if(!phLayers||layerNow()!==n)return;try{history.back();}catch(e){}}
+  window.addEventListener('popstate',function(){
+    var s=layerNow();
+    if(readerEl.classList.contains('open')&&s!=='reader')shutReader();
+    if(ovDone.classList.contains('browse')&&s!=='saved'&&s!=='reader')ovDone.classList.remove('show','browse');
+  });
+  function shutReader(){readerEl.classList.remove('open');readerEl.setAttribute('aria-hidden','true');document.body.classList.remove('reader-open');}
+  function closeReader(){var was=readerEl.classList.contains('open');shutReader();if(was)popLayer('reader');}
   function openReader(a){
     if(!a)return;
     readerSrc.innerHTML='<span>'+esc(topicOf(a)||'Today in AI')+'</span>';
@@ -1697,7 +1709,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       (a.full?'':'<div id="reader-sum" class="r-sum-wait">Getting the full PromptAI summary\u2026</div>')+
       '<div class="r-source">'+(a.orig&&a.orig!==a.title?'<span>Original headline: '+esc(a.orig)+'</span>':'')+
         '<a href="'+esc(a.url)+'" target="_blank" rel="noopener" data-act="track" data-arg="reader_open_source">Source: '+esc(srcName(a))+' \u2197</a>'+alsoHTML(a)+'</div>';
-    readerEl.classList.add('open');readerEl.setAttribute('aria-hidden','false');document.body.classList.add('reader-open');
+    readerEl.classList.add('open');readerEl.setAttribute('aria-hidden','false');document.body.classList.add('reader-open');pushLayer('reader');
     _readerArt=a;paintReaderSave();
     ev('reader_open');
     if(!a.full){
@@ -1740,7 +1752,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 
   document.addEventListener('keydown',function(e){
     var _t=e.target;if(_t&&(_t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(_t.tagName)))return;
-    if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}ovDone.classList.remove('show','browse');return;}
+    if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}if(ovDone.classList.contains('browse')){closeSavedList();return;}ovDone.classList.remove('show','browse');return;}
     if(ovDone.classList.contains('browse'))return;
     if(readerEl.classList.contains('open'))return;
     if(state.index>=ARTICLES.length)return;
@@ -2117,6 +2129,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 
 <script src="/pai-lang.js" defer></script>
 <script src="/pai-app.js" defer></script>
-<script src="/pai-nav.js?v=20261215b" defer></script>
+<script src="/pai-nav.js?v=20261215c" defer></script>
 </body>
 </html>
