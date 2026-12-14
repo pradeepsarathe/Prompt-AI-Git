@@ -342,5 +342,14 @@
       if (!root.classList.contains('pai-ph') && isOpen()) close();
     });
   }
+  // Phones and the app: the cards are home, so the logo and the "Home" crumb lead back to them
+  window.addEventListener('click', function (e) {
+    if (!root.classList.contains('pai-ph') || onSwipe) return;
+    if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a.brand, .crumbs a:first-child, nav[aria-label="Breadcrumb"] a:first-child') : null;
+    if (!a || a.closest('.pai-more')) return;
+    e.preventDefault(); e.stopPropagation();
+    location.href = '/';
+  }, true);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
