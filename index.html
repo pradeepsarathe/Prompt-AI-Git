@@ -366,6 +366,15 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .swipe-card .card-pic.nopic{flex:1 0 52px;height:auto;max-height:60%;}
   .swipe-card .card-pic.nopic .ban{justify-content:center;}
   .card-pic.nopic .ban{flex-direction:row;justify-content:flex-start;padding:0 16px;gap:8px;background:linear-gradient(135deg,#0f766e,#115e59);}
+  /* Smaller cards (14 Dec, Pradeep: "The card became a little big let's make them little smaller"):
+     on phones the card is only as tall as its story, with a set photo height, instead of
+     stretching the photo to fill the screen. A long story still scrolls inside the card. */
+  html:not(.desk) .swipe-card{bottom:auto;max-height:100%;}
+  html:not(.desk) .swipe-card .card-pic{flex:0 0 clamp(150px,27vh,230px);height:auto;max-height:none;}
+  html:not(.desk) .swipe-card .card-pic.nopic{flex:0 0 clamp(78px,11vh,110px);}
+  @media (max-height:640px){html:not(.desk) .swipe-card .card-pic{flex-basis:clamp(120px,24vh,170px);}}
+  html:not(.desk) .swipe-card.expanded{bottom:0;}
+  html:not(.desk) .swipe-card.expanded .card-pic{flex-basis:0;}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
   .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
@@ -1418,6 +1427,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       ensureFull(topA,top);
       var nx=ARTICLES[state.index+1];if(nx)ensureFull(nx,null);
     }
+    syncStack(top);
     buildProgress();
     btnUndo.disabled=prevIndex()<0;
     if(window.PAI_arrows)PAI_arrows();
@@ -1425,6 +1435,19 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     armTip();
   }
   var armTip=function(){};
+  // Cards behind the top one take its height, so the stack stays even now that
+  // cards are only as tall as their story (phones only).
+  var stackRO=null;
+  function syncStack(top){
+    if(stackRO){stackRO.disconnect();stackRO=null;}
+    var backs=deck.querySelectorAll('.swipe-card.pos-1,.swipe-card.pos-2');
+    function fit(){
+      if(document.documentElement.classList.contains('desk')||!top||!top.isConnected){backs.forEach(function(b){b.style.height='';});return;}
+      var h=top.offsetHeight;backs.forEach(function(b){b.style.height=h?h+'px':'';});
+    }
+    fit();
+    if(top&&window.ResizeObserver){stackRO=new ResizeObserver(fit);stackRO.observe(top);}
+  }
 
   // the swipe guide line shows until the first swipe, then never again
   try{if(localStorage.getItem('pai_hint_seen'))document.documentElement.classList.add('hint-seen');}catch(e){}
