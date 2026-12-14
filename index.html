@@ -921,7 +921,7 @@
   var askedThisVisit=false;
   // only one ask per visit: once the account offer shows, the email card ahead goes
   function dropSubCardAhead(){
-    askedThisVisit=true;
+    askedThisVisit=true;try{sessionStorage.setItem('pai_asked','account');}catch(e){}
     try{
       var at=-1;for(var i=state.index+1;i<POOL.length;i++){if(POOL[i]&&POOL[i]._sub){at=i;break;}}
       if(at<=state.index+2)return; // already on screen behind this card: leave it
@@ -1293,6 +1293,7 @@
       deck.appendChild(el);
     }
     var top=deck.querySelector('.pos-0');
+    if(ARTICLES[state.index]&&ARTICLES[state.index]._sub){try{sessionStorage.setItem('pai_asked','email');}catch(e){}}
     clearInterval(slideTimer);slideTimer=null;
     if(top){attachDrag(top);startSlides(top);
       var topA=ARTICLES[state.index];
@@ -1581,7 +1582,8 @@
     // one subscribe card mid-deck (highest-engagement moment) — skip for confirmed subscribers
     var isSub=false;try{isSub=!!localStorage.getItem('pai_subscribed');}catch(e){}
     var visitDays=0;try{visitDays=(JSON.parse(localStorage.getItem('pai_swipe_days')||'[]')||[]).length;}catch(e){}
-    if(visitDays<2||askedThisVisit)isSub=true; // first day: let them read; the end screen still offers the email
+    var askedAlready=false;try{askedAlready=!!sessionStorage.getItem('pai_asked');}catch(e){}
+    if(visitDays<2||askedThisVisit||askedAlready)isSub=true; // first day: let them read; the end screen still offers the email
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     shown=Math.min(10,POOL.length);ARTICLES=POOL.slice(0,shown);
     ovLoading.classList.remove('show');ovError.classList.remove('show');

@@ -83,6 +83,7 @@
     addCss();
     if (card) closeCard(false);
     card = document.createElement('div');
+    try { sessionStorage.setItem('pai_asked', 'app'); } catch (e) {}
     card.className = 'pai-ia'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Install PromptAI');
     var body = iosSteps
       ? '<b>Add PromptAI to your Home Screen</b><p>Two taps in Safari:</p>' +
@@ -164,6 +165,8 @@
     if (ls(LS_DONE) === '1') return;
     // never in the same visit as the first-visit language card (pai-lang.js)
     try { if (sessionStorage.getItem('pai_lang_prompted')) return; } catch (e) {}
+    // one ask per visit: not after the account offer or the in-deck email card
+    try { if (sessionStorage.getItem('pai_asked')) return; } catch (e) {}
     var d = parseInt(ls(LS_DISMISS) || '0', 10) || 0;
     if (d && Date.now() - d < 30 * 864e5) return;
     if (popupOpen()) { setTimeout(maybeCard, 15000); return; }

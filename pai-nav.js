@@ -39,7 +39,7 @@
       /* swipe page: the card stops above the bar; account, theme and Full site move into More */
       'html.has-bnav .app{height:calc(100dvh / .9 - 62px - env(safe-area-inset-bottom))!important;padding-bottom:0!important}' +
       'html.has-bnav .appbar #signin-btn,html.has-bnav .appbar #avatar-btn,html.has-bnav .appbar #theme-btn,html.has-bnav .appbar #full-site{display:none!important}' +
-      'html.has-bnav .acct-nudge{bottom:calc(122px + env(safe-area-inset-bottom))!important}' +
+      'html.has-bnav .acct-nudge,html.has-bnav .app ~ .pai-ia{bottom:calc(122px + env(safe-area-inset-bottom))!important}' +
       /* things that sit at the bottom of the screen move above the bar */
       'html.has-bnav #to-top{bottom:calc(76px + env(safe-area-inset-bottom))!important}' +
       'html.has-bnav #toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}' +
