@@ -615,6 +615,12 @@ export function digestHtml({ news = [], blogs = [], paper = null, summary = null
       </td></tr></table>
       <div style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;padding-top:7px;">The 60-second AI brief, once a day, on WhatsApp and LinkedIn.</div></td></tr>
 
+    <tr><td align="center" style="padding:14px 36px 0;">
+      <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#0f766e;border-radius:20px;">
+        <a href="https://promptai.in/app?utm_source=email&amp;utm_medium=email&amp;utm_campaign=daily_brief" style="display:inline-block;padding:11px 22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;color:#ffffff;text-decoration:none;">📲 Install the PromptAI app →</a>
+      </td></tr></table>
+      <div style="font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#80868b;padding-top:7px;">Free. Today's brief in one tap from your home screen.</div></td></tr>
+
     <tr><td align="center" style="padding:18px 36px 0;font-family:Helvetica,Arial,sans-serif;font-size:12px;color:#5f6368;">
       <a href="https://promptai.in/#news" style="color:#1a73e8;text-decoration:none;font-weight:bold;">News</a> &nbsp;·&nbsp;
       <a href="https://promptai.in/#research" style="color:#1a73e8;text-decoration:none;font-weight:bold;">Research</a> &nbsp;·&nbsp;
@@ -707,6 +713,7 @@ export function digestText({ news = [], blogs = [], paper = null, summary = null
   lines.push('Forwarded this? Get your own copy: https://promptai.in/#newsletter');
   lines.push('Follow PromptAI on WhatsApp: https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s');
   lines.push('Follow PromptAI on LinkedIn: https://www.linkedin.com/company/promptai-in');
+  lines.push('Install the PromptAI app (free): https://promptai.in/app?utm_source=email&utm_medium=email&utm_campaign=daily_brief');
   lines.push('');
   lines.push("You're getting this because you subscribed at promptai.in.");
   lines.push('Unsubscribe: ' + unsub);
