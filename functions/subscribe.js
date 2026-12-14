@@ -1,5 +1,9 @@
 // functions/subscribe.js
-// Cloudflare Pages Function — Newsletter subscribe endpoint (double opt-in).
+// Cloudflare Pages Function — Newsletter subscribe endpoint.
+//
+// Dec 2026: single opt-in. A new address is active at once and gets the first
+// briefing; /confirm still works for old pending links. Account sign-up
+// (functions/auth.js) uses activateSubscriber() when its box is ticked.
 //
 // June 2026: switched from "add + send briefing immediately" to DOUBLE OPT-IN:
 //   1. POST /subscribe { email } → stores a pending record + emails a
@@ -136,49 +140,34 @@ export async function onRequest(context) {
         message: 'You’re already subscribed — see you in your inbox!' });
     }
 
-    // ── Pending or new → (re)issue the confirmation link ──
-    let token = '';
-    try {
-      const rawPending = await env.SUBSCRIBERS.get('pending:' + email);
-      if (rawPending) token = (JSON.parse(rawPending).token || '');
-    } catch (e) {}
-    if (!token) token = crypto.randomUUID().replace(/-/g, '');
-    await env.SUBSCRIBERS.put('pending:' + email,
-      JSON.stringify({ token, at: new Date().toISOString(), frequency }),
-      { expirationTtl: PENDING_TTL });
-
-    let emailSent = false;
-    let emailError = null;
-    if (canEmail) {
-      const confirmUrl = 'https://promptai.in/confirm?email=' + encodeURIComponent(email) + '&token=' + token;
-      try {
-        const resp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            from: env.FROM_EMAIL,
-            to: [email],
-            subject: 'Confirm your PromptAI subscription',
-            html: confirmHtml(confirmUrl, frequency),
-            text: confirmText(confirmUrl, frequency),
-          }),
-        });
-        if (resp.ok) emailSent = true;
-        else emailError = (await resp.text()).slice(0, 300);
-      } catch (e) { emailError = e.message; }
-    } else {
-      emailError = 'RESEND_API_KEY / FROM_EMAIL not configured';
-    }
-
-    return json({ success: true, pending: true, emailSent, emailError,
-      message: 'Almost done — check your inbox to confirm.' });
+    // ── New → active straight away (single opt-in, Dec 2026: Pradeep asked to
+    // drop the confirm-by-email step). The first briefing goes out now; every
+    // email carries a one-click unsubscribe. Honeypot + 5/hour/IP limit stay.
+    const r = await activateSubscriber(env, email, frequency, 'promptai.in (signup form)');
+    return json({ success: true, subscribed: true, emailSent: r.sent, emailError: r.error,
+      message: r.sent ? 'You’re in! Your first briefing is on its way.' : 'You’re in! Your first briefing comes with the next send.' });
 
   } catch (err) {
     return json({ error: 'Server error', detail: err.message }, 500);
   }
 }
 
-// Used only on the no-KV legacy path; /confirm sends the briefing normally.
+// Make an address an active subscriber (welcome series included) and send the
+// first briefing. Leaves an existing subscriber as it is.
+export async function activateSubscriber(env, email, frequency, source) {
+  if (!env.SUBSCRIBERS) return { sent: false, error: 'no KV' };
+  if (await env.SUBSCRIBERS.get(email)) return { sent: false, error: null, already: true };
+  const nowIso = new Date().toISOString();
+  await env.SUBSCRIBERS.put(email, JSON.stringify({
+    email, subscribedAt: nowIso, confirmedAt: nowIso, source: source || 'promptai.in',
+    frequency: frequency === 'weekly' ? 'weekly' : 'daily',
+    welcome: { enrolledAt: nowIso, sent: [] },
+  }));
+  try { await env.SUBSCRIBERS.delete('pending:' + email); } catch (e) {}
+  if (!(env.RESEND_API_KEY && env.FROM_EMAIL)) return { sent: false, error: 'RESEND_API_KEY / FROM_EMAIL not configured' };
+  return sendFirstBriefing(env, email);
+}
+
 async function sendFirstBriefing(env, email) {
   try {
     const content = await briefingContent(env);

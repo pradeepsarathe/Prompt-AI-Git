@@ -143,7 +143,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   (function(){var f=document.getElementById('cta-form'),m=document.getElementById('cta-msg');if(!f)return;
     f.addEventListener('submit',function(e){e.preventDefault();var em=(f.email.value||'').trim();if(!em)return;m.textContent='Subscribing…';
       fetch('/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,frequency:'daily'})})
-        .then(function(r){return r.json();}).then(function(d){m.textContent=(d&&d.message)||(d&&d.success?'Check your inbox to confirm.':((d&&d.error)||'That did not work. Please try again.'));f.reset();})
+        .then(function(r){return r.json();}).then(function(d){m.textContent=(d&&d.message)||(d&&d.success?'You’re in! Your first briefing is on its way.':((d&&d.error)||'That did not work. Please try again.'));f.reset();})
         .catch(function(){m.textContent='That did not work. Please try again.';});});})();
   </script>
 </main>

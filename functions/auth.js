@@ -1,4 +1,5 @@
 // functions/auth.js
+import { activateSubscriber } from './subscribe.js';
 // Cloudflare Pages Function — Cross-device account auth for PromptAI
 // Stores users + sessions in Cloudflare KV so login works on EVERY device.
 //
@@ -157,8 +158,14 @@ export async function onRequest(context) {
       const user = { email, name, salt, hash, iter, joinedAt: new Date().toISOString() };
       await env.USERS.put('user:' + email, JSON.stringify(user));
 
+      // "Email me the daily brief" box on the sign-up form
+      let subscribed = false;
+      if (body && body.subscribe === true && env.SUBSCRIBERS) {
+        try { await activateSubscriber(env, email, 'daily', 'promptai.in (account signup)'); subscribed = true; } catch (e) {}
+      }
+
       const token = await createSession(env, email);
-      return json({ token, user: { email, name } });
+      return json({ token, user: { email, name }, subscribed });
     }
 
     // ── LOG IN ───────────────────────────────────────────

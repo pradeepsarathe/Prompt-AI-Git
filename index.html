@@ -249,7 +249,7 @@
      Bottom part: headline, a 60-word plain summary, then the source last
      and small, and a "Why it matters" strip that opens the AI summary.
      ══════════════════════════════════════════════════════════════════ */
-  .card-pic{position:relative;flex:none;height:calc(clamp(130px,33%,235px) + var(--pic-grow,0px));background:#1f2937;transition:height .3s ease;}
+  .card-pic{position:relative;flex:none;height:clamp(130px,33%,235px);background:#1f2937;transition:height .3s ease;}
   .card-pic .pv{position:absolute;inset:0;overflow:hidden;}
   .card-pic .ps{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;}
   .card-pic .ps.on{opacity:1;}
@@ -280,8 +280,8 @@
   .card-pic .acts button svg{width:18px;height:18px;fill:currentColor;}
   .card-pic .acts button.on{color:var(--read);border-color:var(--read);}
   .swipe-card .card-content.ins{padding:13px 17px 0;}
-  .card-content.ins h2{font-family:inherit;font-size:1.1rem;line-height:1.32;font-weight:700;letter-spacing:-.1px;margin-bottom:7px;}
-  .card-content.ins .card-scroll p{font-size:.9rem;line-height:1.55;color:var(--text-2);margin-bottom:9px;}
+  .card-content.ins h2{font-family:inherit;font-size:1.2rem;line-height:1.3;font-weight:700;letter-spacing:-.1px;margin-bottom:7px;}
+  .card-content.ins .card-scroll p{font-size:1.02rem;line-height:1.58;color:var(--text-2);margin-bottom:9px;}
   .card-content.ins .card-text>p:first-child{color:var(--text);}
   .card-content.ins .scroll-wrap{min-height:40px;}
   .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:4px 0 7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
@@ -299,7 +299,7 @@
   /* opening the summary folds the picture away, so the summary gets the room */
   .swipe-card.expanded .card-pic{height:0;}
   .swipe-card.expanded .card-pic .badge,.swipe-card.expanded .card-pic .acts{display:none;}
-  @media (max-height:640px){.card-pic{height:calc(clamp(110px,29%,190px) + var(--pic-grow,0px));}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
+  @media (max-height:640px){.card-pic{height:clamp(110px,29%,190px);}.card-content.ins h2{font-size:1.08rem;}.card-content.ins .card-scroll p{font-size:.95rem;}}
   :root[data-theme="dark"] .card-strip{background:color-mix(in srgb,var(--accent) 14%,var(--card));}
 
   /* slimmer controls: one row of small labelled buttons instead of four big circles */
@@ -426,6 +426,12 @@
   @keyframes sh{100%{transform:translateX(100%);}}
 
   /* toast */
+  .acct-nudge{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,24px);opacity:0;transition:all .28s;z-index:310;width:min(420px,calc(100vw - 20px));display:flex;align-items:center;gap:10px;background:var(--card);color:var(--text);border:1px solid var(--border-soft);border-radius:16px;box-shadow:0 12px 34px rgba(0,0,0,.22);padding:12px 8px 12px 14px;font-size:.86rem;line-height:1.4;}
+  .acct-nudge.on{opacity:1;transform:translate(-50%,0);}
+  .acct-nudge span{display:block;font-size:.74rem;color:var(--accent);font-weight:600;margin-top:2px;}
+  .acct-nudge .an-go{flex:none;height:36px;padding:0 13px;border-radius:10px;border:none;background:var(--accent);color:#fff;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer;}
+  :root[data-theme="dark"] .acct-nudge .an-go{color:#17181c;}
+  .acct-nudge .an-x{flex:none;width:30px;height:30px;border:none;background:none;color:var(--text-3);font-size:18px;cursor:pointer;border-radius:50%;}
   #toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 20px;border-radius:10px;font-size:.85rem;font-weight:500;opacity:0;pointer-events:none;transition:all .25s;z-index:300;box-shadow:0 8px 28px rgba(0,0,0,.28);}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
@@ -445,16 +451,27 @@
   .coach[hidden]{display:none;}
   .coach.out{opacity:0;transition:opacity .3s;}
   .coach-card{background:var(--card);border:1px solid var(--border-soft);border-radius:20px;box-shadow:var(--shadow-card);padding:22px;width:min(338px,100%);animation:rise .32s cubic-bezier(.22,1,.36,1) both;}
-  .coach-card h3{font-family:var(--serif);font-size:1.2rem;font-weight:600;text-align:center;letter-spacing:-.2px;}
-  .coach-card .sub{font-size:.82rem;color:var(--text-2);text-align:center;margin:5px 0 14px;}
-  .coach-row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--border-soft);}
-  .coach-row .ic{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;}
-  .coach-row .ic svg{width:18px;height:18px;fill:currentColor;}
-  .coach-row.skip .ic{color:var(--skip);background:var(--skip-bg);}
-  .coach-row.save .ic{color:var(--read);background:var(--read-bg);}
-  .coach-row.read .ic{color:var(--accent);background:var(--accent-subtle);}
-  .coach-row b{font-size:.9rem;display:block;}
-  .coach-row span{font-size:.77rem;color:var(--text-3);}
+  .coach-card h3{font-family:var(--serif);font-size:1.22rem;line-height:1.3;font-weight:600;text-align:center;letter-spacing:-.2px;}
+  .coach-card{text-align:center;}
+  .coach-card .sub{font-size:.9rem;color:var(--text-2);text-align:center;margin:6px 0 4px;}
+  .coach-hand{position:relative;height:84px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;}
+  .coach-hand svg{position:absolute;left:50%;top:14px;width:52px;height:52px;margin-left:-26px;fill:var(--accent);animation:chSwipe 2.6s ease-in-out infinite;}
+  .coach-hand span{font-size:.78rem;font-weight:700;letter-spacing:.4px;text-transform:uppercase;padding:5px 10px;border-radius:99px;}
+  .coach-hand .ch-l{color:var(--skip);background:var(--skip-bg);}
+  .coach-hand .ch-r{color:var(--read);background:var(--read-bg);}
+  @keyframes chSwipe{0%,100%{transform:translateX(0)}25%{transform:translateX(-62px) rotate(-12deg)}50%{transform:translateX(0)}75%{transform:translateX(62px) rotate(12deg)}}
+  @media (prefers-reduced-motion:reduce){.coach-hand svg{animation:none;}}
+  .coach.lang-step{background:var(--bg);}
+  .coach.lang-step .coach-card{display:none;}
+  .coach-lang{width:min(360px,100%);text-align:center;animation:rise .32s cubic-bezier(.22,1,.36,1) both;}
+  .coach-lang h3{font-family:var(--serif);font-size:1.45rem;font-weight:600;letter-spacing:-.2px;}
+  .coach-lang .cl-sub{font-size:1rem;color:var(--text-2);margin:4px 0 20px;}
+  .coach-lang .cl-tile{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;margin:0 0 10px;padding:0 18px;border-radius:16px;border:1.5px solid var(--border-soft);background:var(--card);color:var(--text);font:inherit;font-size:1.05rem;font-weight:600;cursor:pointer;text-align:left;box-shadow:var(--shadow-card);}
+  .coach-lang .cl-tile:hover,.coach-lang .cl-tile:focus-visible{border-color:var(--accent);}
+  .coach-lang .cl-tile i{font-style:normal;width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:var(--accent-subtle);color:var(--accent);font-size:1.05rem;}
+  .coach-lang .cl-tile i svg{width:20px;height:20px;fill:currentColor;}
+  .coach-lang .cl-more{margin-top:4px;background:none;border:none;color:var(--accent);font:inherit;font-size:.92rem;font-weight:600;cursor:pointer;padding:8px;}
+  .coach-lang .cl-note{font-size:.78rem;color:var(--text-3);margin-top:12px;}
   .coach-go{margin-top:16px;width:100%;height:46px;border-radius:13px;border:none;background:var(--accent);color:#fff;font-weight:600;font-size:.92rem;cursor:pointer;}
   .coach-go:hover{background:var(--accent-2);}
   :root[data-theme="dark"] .coach-go{color:#17181c;}
@@ -710,12 +727,10 @@
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
     <div class="coach-card">
-      <h3>Today in AI, one card at a time</h3>
-      <p class="sub">Three ways to move through the deck:</p>
-      <div class="coach-row skip"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></span><div><b>Swipe left — Skip</b><span>Not for you? On to the next.</span></div></div>
-      <div class="coach-row save"><span class="ic"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></span><div><b>Swipe right — Save</b><span>Keeps it in your reading list.</span></div></div>
-      <div class="coach-row read"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></span><div><b>Tap a card — Read more</b><span>Opens its full AI summary right on the card.</span></div></div>
-      <button class="coach-go" id="coach-go">Start swiping</button>
+      <div class="coach-hand" aria-hidden="true"><span class="ch-l">Skip</span><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span class="ch-r">Save</span></div>
+      <h3 id="coach-h">Swipe left to skip, right to save</h3>
+      <p class="sub" id="coach-s">Tap a card for the full story.</p>
+      <button class="coach-go" id="coach-go">Start reading</button>
     </div>
   </div>
 
@@ -763,7 +778,7 @@
         <input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" required/>
         <button type="submit">Send it to me</button>
       </form>
-      <span class="dn-note">Daily, free · confirm by email · unsubscribe anytime</span>
+      <span class="dn-note">Always free · No ads · No spam · Unsubscribe anytime</span>
     </div>
     <div class="done-card done-wa done-only" id="done-wa">
       <div class="dc-h"><span>Follow PromptAI</span></div>
@@ -873,6 +888,22 @@
   /* ── toast ── */
   var toastT;function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2400);}
   window.toast=toast; // pai-account.js uses this for sign-in/out confirmations
+  // After a reader's first save (signed out), offer a free account once, so the
+  // save follows them to every device. Never on the first card, never twice.
+  function acctNudge(){
+    try{if(localStorage.getItem('pai_acct_nudged'))return;var u=JSON.parse(localStorage.getItem('pai_user')||'null');if(u&&u.email)return;}catch(e){return;}
+    try{localStorage.setItem('pai_acct_nudged','1');}catch(e){}
+    setTimeout(function(){
+      var n=document.createElement('div');n.className='acct-nudge';n.setAttribute('role','status');
+      n.innerHTML='<div><b>Saved.</b> Keep your saves on every device with a free account.<span>Always free \u00b7 No ads \u00b7 No spam</span></div><button type="button" class="an-go">Create account</button><button type="button" class="an-x" aria-label="Not now">\u00d7</button>';
+      document.body.appendChild(n);
+      function close(){n.classList.remove('on');setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},300);}
+      n.querySelector('.an-go').addEventListener('click',function(){close();ev('acct_nudge_click');if(window.openSignup)window.openSignup();else if(window.openSheet)window.openSheet();});
+      n.querySelector('.an-x').addEventListener('click',close);
+      requestAnimationFrame(function(){n.classList.add('on');});
+      setTimeout(close,9000);
+    },900);
+  }
 
   /* ── helpers ── */
   function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -1009,7 +1040,7 @@
           '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" required/>'+
           '<button type="submit">Subscribe free</button>'+
         '</form>'+
-        '<div class="sub-note">Daily by default \u00b7 double opt-in \u00b7 no spam. Or swipe to keep reading.</div>'+
+        '<div class="sub-note">Always free \u00b7 no ads \u00b7 no spam \u00b7 unsubscribe in one click. Or swipe to keep reading.</div>'+
         '<div class="sc-follow"><span>Or follow us for the 60-second brief</span><span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>WhatsApp</span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>LinkedIn</span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span></div>'+
       '</div>';
   }
@@ -1180,27 +1211,6 @@
     }
   }
 
-  // A short summary used to leave a big blank gap above the source line on
-  // tall phones. Give that spare room to the photo instead (up to about half
-  // the card), and give it back when the text grows (the 60-word summary
-  // arrives a moment later) or the card opens its full AI summary.
-  var fitRO=('ResizeObserver' in window)?new ResizeObserver(function(){fitCards();}):null;
-  function fitCard(card){
-    var pic=card.querySelector('.card-pic'),wrap=card.querySelector('.scroll-wrap'),txt=card.querySelector('.card-text');
-    if(!pic||!wrap||!txt)return;
-    if(card.classList.contains('expanded')){pic.style.removeProperty('--pic-grow');return;}
-    var grow=parseFloat(pic.style.getPropertyValue('--pic-grow'))||0;
-    var slack=wrap.clientHeight-txt.scrollHeight-18;
-    var next=Math.max(0,Math.min(grow+slack,card.clientHeight*0.22));
-    if(Math.abs(next-grow)>4)pic.style.setProperty('--pic-grow',Math.round(next)+'px');
-  }
-  function fitCards(){
-    if(!deck)return;
-    deck.querySelectorAll('.swipe-card').forEach(function(c){
-      fitCard(c);
-      if(fitRO&&!c._fit){c._fit=1;var t=c.querySelector('.card-text');if(t)fitRO.observe(t);fitRO.observe(c);}
-    });
-  }
   function render(){
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     var dw=document.getElementById('deck-wrap');if(dw)dw.classList.toggle('done',state.index>=ARTICLES.length);
@@ -1221,7 +1231,6 @@
       ensureFull(topA,top);
       var nx=ARTICLES[state.index+1];if(nx)ensureFull(nx,null);
     }
-    fitCards();
     buildProgress();
     btnUndo.disabled=state.history.length===0;
     if(window.PAI_arrows)PAI_arrows();
@@ -1237,7 +1246,7 @@
     if(!a)return;
     state.history.push({index:state.index,dir:dir,wasSaved:isSaved(a.url)});
     if(dir==='read'&&!a._sub){
-      if(!isSaved(a.url)){saved.unshift(a);persistSaved();}
+      if(!isSaved(a.url)){saved.unshift(a);persistSaved();acctNudge();}
       ev('swipe_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}
     }else if(!a._sub){ev('swipe_skip');}
     state.index++;persist();
@@ -1363,7 +1372,7 @@
         if(j&&j.success){
           ev('subscribe_success');
           try{localStorage.setItem('pai_subscribed','1');}catch(_){}
-          toast(j.message||'Check your inbox to confirm!');
+          toast(j.message||'You\u2019re in! Your first briefing is on its way.');
           setTimeout(function(){decide('skip');},700);
         }else{btn.disabled=false;btn.textContent='Subscribe free';toast((j&&j.error)||'Something went wrong \u2014 try again');}
       })
@@ -1702,7 +1711,7 @@
       .then(function(r){return r.json();})
       .then(function(j){
         if(j&&j.success){ev('subscribe_success');try{localStorage.setItem('pai_subscribed','1');}catch(x){}
-          document.getElementById('done-news').innerHTML='<div class="dc-h"><span>Tomorrow’s briefing</span></div><p style="margin:0">Almost done — check your inbox to confirm.</p>';}
+          document.getElementById('done-news').innerHTML='<div class="dc-h"><span>Tomorrow’s briefing</span></div><p style="margin:0">'+esc(j.message||'You’re in! Your first briefing is on its way.')+'</p>';}
         else{btn.disabled=false;btn.textContent='Send it to me';toast((j&&j.error)||'Something went wrong — try again');}
       })
       .catch(function(){btn.disabled=false;btn.textContent='Send it to me';toast('Network error — try again');});
@@ -1744,7 +1753,7 @@
   coach.hidden=false;
   function dismiss(){coach.classList.add('out');try{localStorage.setItem(KEY,'1');}catch(e){}setTimeout(function(){coach.hidden=true;},300);}
   document.getElementById('coach-go').addEventListener('click',dismiss);
-  coach.addEventListener('click',function(e){if(e.target===coach)dismiss();});
+  coach.addEventListener('click',function(e){if(e.target===coach&&!coach.classList.contains('lang-step'))dismiss();});
 })();
 </script>
 
@@ -1756,12 +1765,9 @@
     if(!matchMedia('(hover: hover) and (pointer: fine)').matches) return; // touch devices keep the swipe wording
     var h=document.getElementById('hint');
     if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for its AI summary';
-    [['.coach-row.skip b','Swipe left on the trackpad, or press \u2190 \u2014 Skip'],
-     ['.coach-row.save b','Swipe right on the trackpad, or press \u2192 \u2014 Save'],
-     ['.coach-row.read b','Click a card \u2014 Read more']].forEach(function(m){
-      var el=document.querySelector(m[0]); if(el) el.textContent=m[1];
-    });
-    var sub=document.querySelector('#coach .sub'); if(sub) sub.textContent='Three ways to move through the deck \u2014 drag, click, or arrow keys:';
+    var ch=document.getElementById('coach-h'),cs=document.getElementById('coach-s');
+    if(ch) ch.textContent='Press \u2190 to skip, \u2192 to save';
+    if(cs) cs.textContent='Or drag a card. Click it for the full story.';
   }catch(e){}
 })();
 </script>

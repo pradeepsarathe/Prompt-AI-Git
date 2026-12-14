@@ -105,7 +105,7 @@ export function welcomeEmail(step, ctx) {
         preheader: 'How to get the most out of your AI briefing — in 30 seconds.',
         kicker: 'Welcome · 1 of 3',
         title: "You're in. Here's how to get the most out of PromptAI.",
-        intro: `<p style="margin:0 0 6px;">Thanks for confirming — your first briefing is already on its way. Here's the 30-second orientation so PromptAI earns its spot in your week.</p>`,
+        intro: `<p style="margin:0 0 6px;">Thanks for signing up — your first briefing is already on its way. Here's the 30-second orientation so PromptAI earns its spot in your week.</p>`,
         rowsHtml:
           row('⭐', 'Never miss it', 'Move <b>hello@promptai.in</b> to your Primary tab (or add it to your contacts). A great briefing is useless in the Promotions folder.') +
           row('🔴', 'The feed is live all day', 'The briefing is the highlight reel — but <b>promptai.in</b> updates continuously. Bookmark it for the moment news breaks.') +
@@ -117,7 +117,7 @@ export function welcomeEmail(step, ctx) {
       }),
       text: [
         'WELCOME TO PROMPTAI', '===================', '',
-        "You're in. Thanks for confirming — your first briefing is on its way.",
+        "You're in. Thanks for signing up — your first briefing is on its way.",
         'Here is the 30-second orientation:', '',
         '1. NEVER MISS IT — move hello@promptai.in to your Primary tab / contacts.',
         '2. THE FEED IS LIVE ALL DAY — bookmark https://promptai.in for breaking news.',

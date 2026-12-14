@@ -205,11 +205,13 @@
           '<button class="acct-tab active" id="acct-tab-login" data-act="acctMode" data-arg="login">Sign in</button>' +
           '<button class="acct-tab" id="acct-tab-signup" data-act="acctMode" data-arg="signup">Create account</button>' +
         '</div>' +
+        '<p class="acct-free" style="margin:10px 0 4px;font-size:0.84rem;font-weight:600;color:var(--accent)">✓ Always free · No ads · No spam</p>' +
         '<p class="lead-copy" id="acct-copy">Welcome back — your saved learning and reading history sync to every device.</p>' +
         '<form data-act-submit="doSignIn">' +
           '<div class="field" id="f-name" style="display:none"><label>Name</label><input id="si-name" type="text" placeholder="Your name" autocomplete="name"/></div>' +
           '<div class="field"><label>Email</label><input id="si-email" type="email" placeholder="you@example.com" required autocomplete="email"/></div>' +
           '<div class="field"><label>Password</label><input id="si-pass" type="password" placeholder="At least 8 characters" required minlength="8" autocomplete="current-password"/></div>' +
+          '<label class="acct-sub" id="f-sub" style="display:none;align-items:flex-start;gap:9px;margin:4px 0 12px;font-size:0.86rem;line-height:1.45;color:var(--text-2);cursor:pointer"><input id="si-sub" type="checkbox" checked style="width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--accent)"/><span>Email me the free 60-second AI brief every morning. Unsubscribe in one click.</span></label>' +
           '<div class="acct-err" id="acct-err"></div>' +
           '<button class="sheet-btn" type="submit" id="si-submit">Sign in</button>' +
           '<p class="acct-forgot" id="acct-forgot" style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" data-act="acctForgot" data-prevent="1" style="color:var(--accent)">Forgot password?</a></p>' +
@@ -217,6 +219,8 @@
     }
     $('#sheet').classList.add('open'); $('#sheet-overlay').classList.add('open');
   };
+  // open straight on "Create account" (used by the swipe page's save nudge)
+  window.openSignup = function () { window.openSheet(); if ($('#acct-tab-signup')) window.acctMode('signup'); };
   window.closeSheet = function () {
     const s = $('#sheet'), o = $('#sheet-overlay');
     if (s) s.classList.remove('open'); if (o) o.classList.remove('open');
@@ -229,6 +233,7 @@
     $('#acct-tab-login').classList.toggle('active', login);
     $('#acct-tab-signup').classList.toggle('active', !login);
     $('#f-name').style.display = login ? 'none' : 'block';
+    const fs = $('#f-sub'); if (fs) fs.style.display = login ? 'none' : 'flex';
     $('#si-name') && ($('#si-name').required = !login);
     $('#si-submit').textContent = login ? 'Sign in' : 'Create account';
     const fg = $('#acct-forgot'); if (fg) fg.style.display = login ? 'block' : 'none';
@@ -248,13 +253,13 @@
     if (!email || !pass) return false;
     btn.disabled = true; btn.textContent = 'One moment…';
     api(_mode === 'signup'
-      ? { action: 'signup', email, password: pass, name }
+      ? { action: 'signup', email, password: pass, name, subscribe: !!($('#si-sub') && $('#si-sub').checked) }
       : { action: 'login', email, password: pass })
       .then(r => {
         if (r && r.token && r.user) {
           setSession({ email: r.user.email, name: r.user.name || name }, r.token);
           closeSheet();
-          say('Signed in — welcome' + (r.user.name ? ', ' + r.user.name : '') + '!');
+          say('Signed in — welcome' + (r.user.name ? ', ' + r.user.name : '') + '!' + (r.subscribed ? ' Your first brief is on its way.' : ''));
           pullData();
         } else if (r && r.offline) {
           // backend not configured → device-only fallback

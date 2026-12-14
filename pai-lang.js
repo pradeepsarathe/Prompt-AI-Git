@@ -287,8 +287,34 @@
       var card = onb.querySelector('.onb-card'), p = card && card.querySelector('p');
       if (card) { addRow(card, p && p.nextSibling, 'Read PromptAI in · भाषा चुनें'); return; }
     }
+    // Swipe page: like a news-card app, the first open asks for the language on a
+    // screen of its own, then shows the short swipe guide.
     var coach = document.getElementById('coach'), cc = coach && !coach.hidden && coach.querySelector('.coach-card');
-    if (cc) { addRow(cc, cc.querySelector('.coach-go'), 'Read in · भाषा चुनें'); return; }
+    if (cc) {
+      var sug = suggested();
+      var ls = document.createElement('div'); ls.className = 'coach-lang'; ls.setAttribute('data-no-translate', '');
+      ls.setAttribute('role', 'dialog'); ls.setAttribute('aria-label', 'Choose your language');
+      ls.innerHTML = '<h3>Choose your language</h3><p class="cl-sub" lang="hi">अपनी भाषा चुनें</p>' +
+        '<button type="button" class="cl-tile" data-fl="en"><i>Aa</i>English</button>' +
+        '<button type="button" class="cl-tile" data-fl="hi" lang="hi"><i>अ</i>हिन्दी</button>' +
+        (sug ? '<button type="button" class="cl-tile" data-fl="' + sug[0] + '" lang="' + sug[0] + '"><i>' + GLOBE + '</i>' + sug[1] + '</button>' : '') +
+        '<button type="button" class="cl-more" data-fl="more">More languages</button>' +
+        '<p class="cl-note">You can change it anytime with the ' + '\u{1F310}' + ' button at the top.</p>';
+      coach.insertBefore(ls, coach.firstChild);
+      coach.classList.add('lang-step');
+      lsSet('pai_lang_asked', String(Date.now()));
+      ls.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fl]'); if (!b) return;
+        e.stopPropagation();
+        var c = b.getAttribute('data-fl');
+        if (ls.parentNode) ls.parentNode.removeChild(ls);
+        coach.classList.remove('lang-step');
+        if (c === 'more') { openMenu(); return; }
+        pickFirst(c);
+      });
+      var t = ls.querySelector('.cl-tile'); if (t) try { t.focus({ preventScroll: true }); } catch (e) {}
+      return;
+    }
 
     // Every other page: a small card of its own.
     var tries = 0;
