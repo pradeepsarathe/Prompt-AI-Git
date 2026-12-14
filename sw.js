@@ -19,11 +19,11 @@
 //   • The embeddable widget (/embed/*, /widget.js, /api/widget) is left to
 //     the network: it runs on other people's sites.
 // Bump VERSION whenever cached assets change shape (purges old caches on activate).
-const VERSION = 'pai-v31';
+const VERSION = 'pai-v32';
 const PAGES = ['/', '/home', '/archive', '/education', '/prompts', '/glossary', '/methodology', '/app'];
 const ASSETS = [
   '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js', '/pai-playground.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js', '/pai-lang.js', '/pai-app.js',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js', '/pai-lang.js', '/pai-app.js', '/pai-nav.js',
   '/manifest.webmanifest', '/icon-192.png?v=3', '/icon-512.png?v=3', '/icon-maskable-192.png', '/apple-touch-icon.png',
 ];
 
