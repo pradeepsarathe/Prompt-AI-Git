@@ -1514,18 +1514,28 @@
       u = q.get('story') || ''; t = (q.get('t') || '').slice(0, 300); src = (q.get('src') || '').slice(0, 40);
     } catch (e) { return; }
     if (!/^https:\/\//i.test(u)) return;
+    const open = (s) => {
+      try { P.event && P.event('email_story_open'); } catch (e) {}
+      window.openModal(s);
+      // Drop the parameters so a reload or a shared link doesn't reopen it.
+      try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    };
     let s = findLoaded(u);
-    if (!s) {
-      let dom = '';
-      try { dom = new URL(P.srcFavicon(src) || 'https://x.invalid/').searchParams.get('domain') || ''; } catch (e) {}
-      const host = P.domainOf(u);
-      if (!dom || !t || !(host === dom || host.endsWith('.' + dom))) return;
-      s = { url: u, title: t, src, desc: '', topic: '' };
-    }
-    try { P.event && P.event('email_story_open'); } catch (e) {}
-    window.openModal(s);
-    // Drop the parameters so a reload or a shared link doesn't reopen it.
-    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    if (s) return open(s);
+    let dom = '';
+    try { dom = new URL(P.srcFavicon(src) || 'https://x.invalid/').searchParams.get('domain') || ''; } catch (e) {}
+    const host = P.domainOf(u);
+    if (dom && t && (host === dom || host.endsWith('.' + dom))) return open({ url: u, title: t, src, desc: '', topic: '' });
+    // Older stories from past issues and the archive (Hacker News items and
+    // the like): open only if PromptAI's own story archive holds that link,
+    // and use the archive's own title and text.
+    if (!t) return;
+    fetch('/api/search?q=' + encodeURIComponent(t.slice(0, 120)))
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        const hit = d && (d.results || []).find(x => x && x.url === u);
+        if (hit) open({ url: hit.url, title: hit.title, src: hit.src, desc: hit.desc || '', topic: hit.topic || '', why: hit.why || '' });
+      }).catch(() => {});
   }
   function boot() {
     let saved = 'slate'; // unified site-wide default — matches pai-chrome.js + the swipe deck (was 'auto', which made the homepage differ from every other page)

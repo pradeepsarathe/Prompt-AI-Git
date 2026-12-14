@@ -87,6 +87,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .story p{font-size:.9rem;color:var(--text-2)}
   .story p.why b{color:var(--accent);font-weight:600}
   .story .src{font-size:.74rem;color:var(--text-3);margin-top:6px}
+  .story .src a{color:var(--text-3);text-decoration:underline;text-underline-offset:2px}
   .month{font-family:var(--serif);font-size:1.05rem;font-weight:600;margin:28px 0 4px;color:var(--text)}
   .summary{background:var(--accent-subtle);border-radius:14px;padding:20px 22px;margin:0 0 10px}
   .summary .k{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
@@ -203,14 +204,21 @@ export function dedupeStories(list) {
   return out;
 }
 
+export function storyHref(s) {
+  return '/home?story=' + encodeURIComponent(String(s.url || '')) + '&t=' + encodeURIComponent(plain(String(s.title || '')).slice(0, 200)) + '&src=' + encodeURIComponent(String(s.src || ''));
+}
+
 export function storyRow(s) {
   // Title, then why it matters (or the short summary), then the source last and small.
   const desc = s.desc && !EMPTY_DESC.test(plain(s.desc)) ? s.desc : '';
   const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(plain(s.why))}</p>` : (desc ? `<p>${esc(plain(desc))}</p>` : '');
   const showTopic = s.topic && s.topic !== 'General' && !NO_TOPIC_SRC.has(String(s.src || '').toLowerCase());
-  const meta = [showTopic ? esc(s.topic) : '', esc(srcName(s))].filter(Boolean).join(' · ');
+  // The headline opens PromptAI's own story sheet (summary, why it matters);
+  // the original source is the small link at the end (his rule, 13 Dec 2026).
+  const srcLink = /^https:\/\//i.test(String(s.url || '')) ? `<a href="${esc(s.url)}" rel="noopener" target="_blank">Read at ${esc(srcName(s))} ↗</a>` : esc(srcName(s));
+  const meta = [showTopic ? esc(s.topic) : '', srcLink].filter(Boolean).join(' · ');
   return `<article class="story">
-    <h3><a href="${esc(s.url)}" rel="noopener">${esc(plain(s.title))}</a></h3>
+    <h3><a href="${esc(storyHref(s))}">${esc(plain(s.title))}</a></h3>
     ${why}
     ${meta ? `<div class="src">${meta}</div>` : ''}
   </article>`;

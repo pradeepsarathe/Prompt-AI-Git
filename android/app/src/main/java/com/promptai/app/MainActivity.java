@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         recordCrashes();
+        if (showLastCrash()) return;
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -140,19 +141,19 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (intent.getData() != null) web.loadUrl(startUrl(intent));
+        if (web != null && intent.getData() != null) web.loadUrl(startUrl(intent));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        bar.setVisibility(showBar() ? View.VISIBLE : View.GONE);
+        if (bar != null) bar.setVisibility(showBar() ? View.VISIBLE : View.GONE);
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
     // ── Pull to refresh ──────────────────────────────────────────
@@ -274,7 +275,7 @@ public class MainActivity extends Activity {
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
@@ -422,17 +423,49 @@ public class MainActivity extends Activity {
             } catch (Throwable ignored) { }
             if (prev != null) prev.uncaughtException(t, e);
         });
-        try {
-            final String last = prefs().getString("last_crash", null);
-            if (last != null) {
-                prefs().edit().remove("last_crash").apply();
-                new android.app.AlertDialog.Builder(this)
-                        .setTitle("PromptAI closed last time")
-                        .setMessage("App " + BuildConfigInfo.VERSION + " on Android " + Build.VERSION.RELEASE + "\n\n" + last)
-                        .setPositiveButton("OK", null)
-                        .show();
-            }
-        } catch (Throwable ignored) { }
+    }
+
+    /** After the app closed on its own: a plain screen with the reason, before anything else loads. */
+    private boolean showLastCrash() {
+        final String last;
+        try { last = prefs().getString("last_crash", null); } catch (Throwable e) { return false; }
+        if (last == null) return false;
+        prefs().edit().remove("last_crash").apply();
+        final String report = "PromptAI app " + BuildConfigInfo.VERSION + ", Android " + Build.VERSION.RELEASE
+                + " (" + Build.MANUFACTURER + " " + Build.MODEL + ")\n\n" + last;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), dp(48), dp(20), dp(24));
+        box.setBackgroundColor(Color.WHITE);
+        TextView h = new TextView(this);
+        h.setText("PromptAI closed last time");
+        h.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        h.setTypeface(Typeface.DEFAULT_BOLD);
+        h.setTextColor(Color.BLACK);
+        box.addView(h);
+        TextView t = new TextView(this);
+        t.setText("Please send this to PromptAI with the Share button, then tap Open PromptAI.\n\n" + report);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        t.setTextColor(Color.DKGRAY);
+        t.setTextIsSelectable(true);
+        android.widget.ScrollView sc = new android.widget.ScrollView(this);
+        sc.addView(t);
+        box.addView(sc, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        Button share = new Button(this);
+        share.setText("Share");
+        share.setOnClickListener(v -> {
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, report);
+            try { startActivity(Intent.createChooser(send, "Share")); } catch (ActivityNotFoundException ignored) { }
+        });
+        box.addView(share);
+        Button go = new Button(this);
+        go.setText("Open PromptAI");
+        go.setOnClickListener(v -> recreate());
+        box.addView(go);
+        setContentView(box);
+        return true;
     }
 
     private void saveCrash(String text) {

@@ -427,10 +427,14 @@ function renderCard(item) {
     <div class="card-title">${escH(plainText(item.title, item.type === 'paper'))}</div>
     ${item.desc ? `<div class="card-desc">${escH(plainText(item.desc, item.type === 'paper'))}</div>` : ''}
     <div class="card-footer">
-      <span class="card-domain">${domainOf(item.url)}</span>
-      <span class="card-read">Read →</span>
+      <a class="card-domain card-src" href="${escH(item.url)}" target="_blank" rel="noopener">Read at ${escH(domainOf(item.url))} ↗</a>
+      <span class="card-read">AI summary →</span>
     </div>`;
-  card.onclick = () => window.open(item.url, '_blank', 'noopener');
+  // Tap opens PromptAI's own story sheet first; the source link is last and small.
+  card.onclick = (e) => {
+    if (e.target && e.target.closest && e.target.closest('.card-src')) return;
+    location.href = '/home?story=' + encodeURIComponent(item.url) + '&t=' + encodeURIComponent(plainText(item.title, item.type === 'paper').slice(0, 200)) + '&src=' + encodeURIComponent(item.src || '');
+  };
   return card;
 }
 
