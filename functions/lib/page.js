@@ -163,7 +163,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 </footer>
 <script src="/pai-metrics.js" defer></script>
 <script src="/pai-app.js" defer></script>
-<script src="/pai-lang.js" defer></script>
+<script src="/pai-lang.js?v=20261215e" defer></script>
 <script src="/pai-nav.js?v=20261215e" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
