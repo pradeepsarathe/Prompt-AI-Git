@@ -359,8 +359,9 @@
   .card-content.ins .earlier{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 0 5px;}
   /* 7: no photo: a slim strip with the topic, so the headline shows once */
   .card-pic.nopic{flex:0 0 52px;height:52px;max-height:52px;}
-  /* short story: the teal strip takes some spare room (up to 26%) so the card has no blank end */
-  .swipe-card .card-pic.nopic{flex:1 0 52px;height:auto;max-height:26%;}
+  /* short story: the teal strip takes the spare room (up to 42%) so the card has no blank end */
+  .swipe-card .card-pic.nopic{flex:1 0 52px;height:auto;max-height:42%;}
+  .swipe-card .card-pic.nopic .ban{justify-content:center;}
   .card-pic.nopic .ban{flex-direction:row;justify-content:flex-start;padding:0 16px;gap:8px;background:linear-gradient(135deg,#0f766e,#115e59);}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
