@@ -1277,7 +1277,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       '<div class="tint read"></div><div class="tint skip"></div>'+
       '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
       '<div class="card-pic'+(lead?' has-top':'')+(noPic?' nopic':'')+'">'+picHTML(a)+(lead?'<span class="top-pill">TOP STORY</span>':'')+
-        '<div class="acts"><button class="pic-save'+(sv?' on':'')+'" data-cardact="save" aria-pressed="'+(sv?'true':'false')+'" aria-label="'+(sv?'Saved. Tap to remove':'Save this story')+'" title="'+(sv?'Saved':'Save')+'">'+(sv?ICO.saved:ICO.save)+'</button></div>'+
+        '<div class="acts"><button class="pic-save'+(sv?' on':'')+'" data-cardact="save" data-url="'+esc(a.url).replace(/"/g,'&quot;')+'" aria-pressed="'+(sv?'true':'false')+'" aria-label="'+(sv?'Saved. Tap to remove':'Save this story')+'" title="'+(sv?'Saved':'Save')+'">'+(sv?ICO.saved:ICO.save)+'</button></div>'+
       '</div>'+
       '<div class="card-content ins">'+
         (a.earlier?'<span class="earlier">Earlier this week</span>':'')+
@@ -1359,6 +1359,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     v.innerHTML='';v.appendChild(f);ev('card_video_play');
   }
   function storyLink(a){return 'https://promptai.in/home?story='+encodeURIComponent(a.url)+'&t='+encodeURIComponent(String(a.title||'').slice(0,200))+'&src='+encodeURIComponent(a.src||'');}
+  function paintSaveBtn(b,on){b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Saved. Tap to remove':'Save this story');b.title=on?'Saved':'Save';}
+  // A save made in the story sheet shows on the card's bookmark too (pre-launch test, 14 Dec).
+  function syncCardSaves(){document.querySelectorAll('[data-cardact="save"][data-url]').forEach(function(b){paintSaveBtn(b,isSaved(b.getAttribute('data-url')));});}
   function cardAct(card,act){
     var a=ARTICLES[state.index];if(!a||a._sub||!card)return;
     if(act==='save'){
@@ -1367,7 +1370,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       if(isSaved(a.url)){saved=saved.filter(function(x){return x.url!==a.url;});toast('Removed from your reading list');}
       else{saved.unshift(a);wasNew=true;toast('Saved to your reading list');ev('card_save');try{if(window.PAI&&PAI.bumpReadCount)PAI.bumpReadCount(a.url);}catch(e){}}
       persistSaved();savedCountEl.textContent=saved.length;
-      if(b){var on=isSaved(a.url);b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Saved. Tap to remove':'Save this story');b.title=on?'Saved':'Save';}
+      if(b)paintSaveBtn(b,isSaved(a.url));
       if(wasNew)acctNudge();
     }else if(act==='share'){
       var u=storyLink(a),t=a.title;ev('card_share');
@@ -1583,7 +1586,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('restart').addEventListener('click',function(){
     state={day:todayKey,index:0,history:[]};persist();ovDone.classList.remove('show','browse');render();toast('Back to the first story. Your saved stories are kept.');
   });
-  document.getElementById('retry-btn').addEventListener('click',function(){ovError.classList.remove('show');boot();});
+  document.getElementById('retry-btn').addEventListener('click',function(){location.reload();});
   /* in-deck subscribe form */
   deck.addEventListener('submit',function(e){
     var f=e.target&&e.target.closest?e.target.closest('.sub-form'):null;if(!f)return;
@@ -1629,7 +1632,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var i=saved.findIndex(function(x){return x.url===_readerArt.url;});
     if(i>=0){saved.splice(i,1);toast('Removed from your reading list');}
     else{saved.unshift(_readerArt);toast('Saved to your reading list');ev('swipe_save');}
-    persistSaved();paintReaderSave();
+    persistSaved();paintReaderSave();syncCardSaves();
     savedCountEl.textContent=saved.length;
     if(ovDone.classList.contains('show'))buildList(ovDone.classList.contains('browse'));
   });
@@ -1754,15 +1757,20 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       else{toast('That’s everything for today');noMoreFetch=true;paintLoadMore();}
     });
   }
+  function showLoadError(){ovLoading.classList.remove('show');ovDone.classList.remove('show');ovError.classList.add('show');}
   function boot(){
     ovError.classList.remove('show');ovDone.classList.remove('show');
-    if(!window.PAI||!PAI.fetchTech){startWith(normalize(SAMPLE));return;}
+    // Pre-launch test (14 Dec): never show the built-in example stories as if
+    // they were today's news. Slow phone: say so and keep waiting; no stories
+    // after 25 seconds or a failed load: the "Couldn't load" screen with Try again.
+    if(!window.PAI||!PAI.fetchTech){showLoadError();return;}
     var done=false;
-    var timeout=setTimeout(function(){if(done)return;done=true;startWith(normalize(SAMPLE));},9000);
+    var slow=setTimeout(function(){if(done)return;var p=ovLoading.querySelector('p'),h=ovLoading.querySelector('h2');if(h)h.textContent='Still loading today\u2019s stories';if(p)p.textContent='Your connection looks slow. Hang on a few more seconds\u2026';ovLoading.classList.add('show');},9000);
+    var timeout=setTimeout(function(){if(done)return;done=true;clearTimeout(slow);showLoadError();},25000);
     // round 3, idea 4: yesterday's lead does not lead again
     var leadsP=Promise.race([recentIssues(),new Promise(function(r){setTimeout(function(){r([]);},2500);})]);
     Promise.allSettled([PAI.fetchTech(),PAI.fetchHN?PAI.fetchHN():Promise.resolve([]),leadsP]).then(function(res){
-      if(done)return;done=true;clearTimeout(timeout);
+      if(done)return;done=true;clearTimeout(timeout);clearTimeout(slow);
       var pastLeads=[];try{if(res[2].status==='fulfilled'&&Array.isArray(res[2].value)){var today=new Date(Date.now()+19800000).toISOString().slice(0,10);pastLeads=res[2].value.filter(function(x){return x&&x.date!==today;}).slice(0,2).map(function(x){return x.lead||'';});}}catch(e){}
       res=res.slice(0,2);
       var merged=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))merged=merged.concat(r.value);});
@@ -1771,9 +1779,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
         try{merged=window.PAI&&PAI.rankStories?PAI.rankStories(merged,{},{deck:true,pastLeads:pastLeads}):merged;}catch(e){}
         startWith(merged);ev('swipe_start');
       }else{
-        startWith(normalize(SAMPLE)); // feed thin/empty → still give the experience
+        showLoadError(); // feed thin/empty: say so, never show example stories
       }
-    }).catch(function(){if(done)return;done=true;clearTimeout(timeout);startWith(normalize(SAMPLE));});
+    }).catch(function(){if(done)return;done=true;clearTimeout(timeout);clearTimeout(slow);showLoadError();});
   }
 
 

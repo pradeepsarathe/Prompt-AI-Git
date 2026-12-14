@@ -298,7 +298,6 @@
       { url: 'https://openai.com/news/rss.xml',                               src: 'openai' },
       { url: 'https://www.marktechpost.com/feed/',                            src: 'marktechpost' },
       { url: 'https://research.google/blog/rss/',                             src: 'google' },
-      { url: 'https://www.databricks.com/feed',                               src: 'databricks' },
       { url: 'https://news.mit.edu/rss/topic/artificial-intelligence2',      src: 'mit' },
     ];
     const settled = await Promise.allSettled(feeds.map(f => fetchRSS(f.url, f.src, 8, CACHE_TTL_NEWS)));
