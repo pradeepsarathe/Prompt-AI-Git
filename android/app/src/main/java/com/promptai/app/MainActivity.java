@@ -41,6 +41,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        recordCrashes();
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -90,6 +91,14 @@ public class MainActivity extends Activity {
                 stopSpinner();
             }
 
+            /** If the page's renderer dies, start a fresh view instead of letting Android close the app. */
+            @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
+                saveCrash("Page renderer stopped (" + (detail.didCrash() ? "crash" : "out of memory") + ")");
+                recreate();
+                return true;
+            }
+
             /** No internet: our own "You're offline" screen instead of Android's error page. */
             @Override
             public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
@@ -122,7 +131,6 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
-        registerBackCallback();
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(startUrl(getIntent()));
@@ -263,25 +271,11 @@ public class MainActivity extends Activity {
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
 
-    /** Back: previous page in the app, or leave the app from the first page. */
-    private void goBackOrLeave() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else finish();
-    }
-
-    // Android 12L and older call this. From Android 13 the manifest opts in to
-    // the newer back callback below, and on Android 16 this is never called.
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        goBackOrLeave();
-    }
-
-    /** Android 13 and newer (and every Android 16 phone): Back goes to the previous page. */
-    private void registerBackCallback() {
-        if (Build.VERSION.SDK_INT < 33) return;
-        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
-                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBackOrLeave);
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
     }
 
     /** Bars in the page colour, with dark icons in light mode and light icons in dark mode. */
@@ -411,6 +405,38 @@ public class MainActivity extends Activity {
             asked = mgr.requestPinAppWidget(new ComponentName(this, BriefWidget.class), null, null);
         }
         if (!asked) Toast.makeText(this, R.string.pin_manual, Toast.LENGTH_LONG).show();
+    }
+
+    // ── Crash note ───────────────────────────────────────────────
+    // If the app stops on its own, the reason is kept and shown once on the next
+    // open, so it can be read out and fixed (app 0.5 closed on start, Dec 2026).
+
+    private void recordCrashes() {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                e.printStackTrace(new java.io.PrintWriter(sw));
+                String trace = sw.toString();
+                saveCrash(trace.length() > 1500 ? trace.substring(0, 1500) : trace);
+            } catch (Throwable ignored) { }
+            if (prev != null) prev.uncaughtException(t, e);
+        });
+        try {
+            final String last = prefs().getString("last_crash", null);
+            if (last != null) {
+                prefs().edit().remove("last_crash").apply();
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("PromptAI closed last time")
+                        .setMessage("App " + BuildConfigInfo.VERSION + " on Android " + Build.VERSION.RELEASE + "\n\n" + last)
+                        .setPositiveButton("OK", null)
+                        .show();
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    private void saveCrash(String text) {
+        try { prefs().edit().putString("last_crash", text).commit(); } catch (Throwable ignored) { }
     }
 
     private int dp(int v) {
