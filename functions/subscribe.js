@@ -80,8 +80,11 @@ export async function onRequest(context) {
       honeypot = params.get('website') || '';
       frequency = params.get('frequency') || '';
     }
-    // Frequency choice (review #3/#8): 'daily' or 'weekly'; anything else → weekly.
-    frequency = frequency === 'daily' ? 'daily' : 'weekly';
+    // Frequency choice (review #3/#8): 'daily' or 'weekly'. A form that sends
+    // no choice (pre-launch test, 14 Dec) signs new people up for the daily
+    // brief the site promises and leaves an existing subscriber's choice alone.
+    const chose = frequency === 'daily' || frequency === 'weekly';
+    frequency = frequency === 'weekly' ? 'weekly' : 'daily';
 
     // ── Honeypot: real users never fill the hidden "website" field. If it's
     // populated, silently pretend success so the bot gets no signal. ──
@@ -126,7 +129,7 @@ export async function onRequest(context) {
       let rec = {};
       try { rec = JSON.parse(active) || {}; } catch (e) {}
       const cur = rec.frequency === 'daily' ? 'daily' : 'weekly';
-      if (frequency !== cur) {
+      if (chose && frequency !== cur) {
         rec.frequency = frequency;
         rec.frequencyUpdatedAt = new Date().toISOString();
         if (!rec.email) rec.email = email;

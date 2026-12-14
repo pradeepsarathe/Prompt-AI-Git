@@ -29,6 +29,10 @@ export function decodeEntities(s) {
     .replace(/&quot;/g, '"').replace(/&#0*39;|&apos;/g, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    // Feeds that escape their HTML (e.g. &lt;/h2&gt;&lt;p&gt;) leave real tags
+    // after decoding; strip those with a space too, or a heading and the next
+    // sentence run together ("telco AIMost"). Pre-launch test, 14 Dec 2026.
+    .replace(/<\/?[a-z][a-z0-9]*\b[^>]*>/gi, ' ')
     .replace(/\s+/g, ' ').trim();
 }
 export function truncate(s, n) { s = s || ''; return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; }

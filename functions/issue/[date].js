@@ -9,7 +9,7 @@
 // /issue/latest redirects to the newest issue.
 // ═══════════════════════════════════════════════════════════════════
 
-import { pageShell, storyRow, htmlResponse, notFound } from '../lib/page.js';
+import { pageShell, storyRow, htmlResponse, notFound, dedupeStories } from '../lib/page.js';
 import { esc } from '../lib/feedlib.js';
 import { readIssueIndex } from '../lib/issueindex.js';
 
@@ -37,6 +37,7 @@ export async function onRequest(context) {
   let issue = null;
   try { issue = JSON.parse(await env.STATS.get('issue:' + date) || 'null'); } catch (e) {}
   if (!issue) return notFound(`No issue was published on ${esc(date)}. Browse all issues at /issues.`);
+  issue.news = dedupeStories(issue.news);
 
   // Neighbouring issues for prev/next navigation (older ← → newer) — gives the
   // daily corpus internal links so it compounds, and lets readers walk the run.

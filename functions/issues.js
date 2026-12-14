@@ -40,6 +40,30 @@ export async function onRequest(context) {
       const idx = await readIssueIndex(env.STATS);
       days.push(...idx.days);
       Object.assign(leads, idx.leads);
+      // Some older issues were saved before their headline was kept in the
+      // index, so the list showed "AI briefing, <date>". Read those issues'
+      // lead story once (ordinary reads, capped) and save them into the index
+      // with one write, so later visits need no extra reads.
+      const missing = idx.days.filter(d => !leads[d]).slice(-20);
+      if (missing.length) {
+        let found = 0;
+        for (const d of missing) {
+          try {
+            const it = JSON.parse(await env.STATS.get('issue:' + d) || 'null');
+            const t = it && it.news && it.news[0] && it.news[0].title;
+            if (t) { leads[d] = String(t).slice(0, 140); found++; }
+          } catch (e) {}
+        }
+        if (found) {
+          try {
+            const fresh = JSON.parse(await env.STATS.get('meta:issueIndex') || 'null');
+            if (fresh && Array.isArray(fresh.days)) {
+              fresh.leads = Object.assign({}, leads, fresh.leads || {});
+              await env.STATS.put('meta:issueIndex', JSON.stringify(fresh));
+            }
+          } catch (e) {}
+        }
+      }
     } catch (e) {}
   }
   days = days.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();

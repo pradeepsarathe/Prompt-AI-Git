@@ -69,6 +69,12 @@ export async function onRequest(context) {
     try { media = await attachMedia(env.STATS, payload); } catch (e) { media = 'failed'; }
     // Everyday stories first, in plain headlines (Dec 2026 review, idea 1 and 2).
     payload.news = plainFirst(payload.news);
+    // A story that led yesterday's or the day before's issue doesn't lead
+    // again (the swipe cards already did this; now the issue page, the email
+    // and the Briefing page agree). Pre-launch test, 14 Dec 2026.
+    try { avoidRepeatLead(payload.news, await pastIssueLeads(env.STATS, 2)); } catch (e) {}
+    // "Today in 60 seconds" opens with the lead story when one bullet is about it.
+    try { leadBulletFirst(payload); } catch (e) {}
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a
@@ -198,6 +204,53 @@ function issueMeta(it) {
   return { lead: String(lead).slice(0, 140), n: (it.news || []).length + (it.blogs || []).length + (it.paper ? 1 : 0) };
 }
 
+const normT = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Leads of the last `n` issues before today: [{ url, title }].
+async function pastIssueLeads(kv, n) {
+  const out = [];
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10);
+    try {
+      const raw = await kv.get('issue:' + d);
+      const it = raw && JSON.parse(raw);
+      const lead = it && it.news && it.news[0];
+      if (lead) out.push({ url: lead.url || '', title: normT(lead.title), orig: normT(lead.orig) });
+    } catch (e) {}
+  }
+  return out;
+}
+
+// If the first story led a recent issue (same link or same headline), the
+// next story that didn't leads and the repeat moves to second place. The
+// repeat loses its "top story" mark, so pages don't put it back on top.
+function avoidRepeatLead(news, past) {
+  if (!news || news.length < 2 || !past.length) return;
+  const led = s => s && past.some(p => (p.url && p.url === s.url)
+    || [normT(s.title), normT(s.orig)].some(t => t && (t === p.title || t === p.orig)));
+  if (!led(news[0])) return;
+  const j = news.findIndex((s, i) => i > 0 && !led(s));
+  if (j < 0) return;
+  const repeat = news.shift();
+  if (repeat.top) { repeat.top = false; repeat.wasTop = true; }
+  const next = news.splice(j - 1, 1)[0];
+  news.unshift(next);
+  news.splice(1, 0, repeat);
+}
+
+// Moves the "60 seconds" bullet that shares the most words with the lead
+// headline to the top, so the Briefing page's lead and first bullet match.
+function leadBulletFirst(payload) {
+  const b = payload.summary && payload.summary.bullets;
+  const lead = payload.news && payload.news[0];
+  if (!Array.isArray(b) || b.length < 2 || !lead) return;
+  const words = t => new Set(normT(t).split(' ').filter(w => w.length > 3));
+  const lw = new Set([...words(lead.title), ...words(lead.orig), ...words(lead.desc).values()].slice(0, 80));
+  let best = -1, bestN = 1; // at least two shared words
+  b.forEach((x, i) => { let n = 0; words(x).forEach(w => { if (lw.has(w)) n++; }); if (n > bestN) { bestN = n; best = i; } });
+  if (best > 0) b.unshift(b.splice(best, 1)[0]);
+}
+
 function pickIssueFields(s) {
-  return { title: s.title, url: s.url, desc: (s.desc || '').slice(0, 240), src: s.src, topic: s.topic || s.cat || '', why: s.why || '' };
+  return { title: s.title, orig: s.orig || '', url: s.url, desc: (s.desc || '').slice(0, 240), src: s.src, topic: s.topic || s.cat || '', why: s.why || '' };
 }

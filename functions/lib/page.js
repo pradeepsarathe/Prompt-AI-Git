@@ -181,10 +181,34 @@ export function plain(t) {
     .replace(/&amp;/g, '&');
 }
 
+// Company blogs: their posts are about the company's own product, so a topic
+// label such as "Policy" read wrong on them (pre-launch test, 14 Dec 2026).
+const NO_TOPIC_SRC = new Set(['databricks', 'cohere', 'langchain', 'marktechpost']);
+// Summaries that say nothing about the story (Hacker News and Reddit items).
+const EMPTY_DESC = /^\s*(discussion on hacker news|comments|article url|points?\b|\[link\]|submitted by)/i;
+
+// Older saved issues can hold the same story twice (same link, or the same
+// headline from two sources). Keep the first of each.
+export function dedupeStories(list) {
+  const seenU = new Set(), seenT = new Set(), out = [];
+  for (const s of list || []) {
+    if (!s || !s.title) continue;
+    const u = String(s.url || '').replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+    const t = plain(s.title).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(w => w.length > 2).slice(0, 6).join(' ');
+    if ((u && seenU.has(u)) || (t && seenT.has(t))) continue;
+    if (u) seenU.add(u);
+    if (t) seenT.add(t);
+    out.push(s);
+  }
+  return out;
+}
+
 export function storyRow(s) {
   // Title, then why it matters (or the short summary), then the source last and small.
-  const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(plain(s.why))}</p>` : (s.desc ? `<p>${esc(plain(s.desc))}</p>` : '');
-  const meta = [s.topic && s.topic !== 'General' ? esc(s.topic) : '', esc(srcName(s))].filter(Boolean).join(' · ');
+  const desc = s.desc && !EMPTY_DESC.test(plain(s.desc)) ? s.desc : '';
+  const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(plain(s.why))}</p>` : (desc ? `<p>${esc(plain(desc))}</p>` : '');
+  const showTopic = s.topic && s.topic !== 'General' && !NO_TOPIC_SRC.has(String(s.src || '').toLowerCase());
+  const meta = [showTopic ? esc(s.topic) : '', esc(srcName(s))].filter(Boolean).join(' · ');
   return `<article class="story">
     <h3><a href="${esc(s.url)}" rel="noopener">${esc(plain(s.title))}</a></h3>
     ${why}
