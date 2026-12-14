@@ -641,6 +641,21 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .news-promo .freq-row label { color:rgba(255,255,255,0.92); border-color:rgba(255,255,255,0.5); background:transparent; }
   .news-promo .freq-row label:hover { border-color:#fff; color:#fff; }
   .news-promo .freq-row label:has(input:checked) { background:#fff; border-color:#fff; color:var(--accent); box-shadow:0 3px 12px rgba(0,0,0,0.20); }
+  /* Briefing panel readability (14 Dec 2026). The panel is filled with the accent
+     colour, so anything coloured with the accent (the "Read a sample issue" link,
+     the outline "Get the app" button) vanished into it, the follow line used grey
+     body text, and in Dark mode the light-blue fill made the white text hard to
+     read. Everything inside the panel is now white on a strong fill. */
+  .news-promo a:not(.wa-follow):not(.li-follow):not(.app-get) { color:#fff !important; text-decoration:underline; text-underline-offset:2px; font-weight:600; }
+  .news-promo .note { opacity:0.95; }
+  .news-promo p { opacity:1; }
+  .news-promo .wa-row { color:rgba(255,255,255,0.95); border-top-color:rgba(255,255,255,0.3); }
+  .news-promo .app-get { border-color:#fff; color:#fff !important; }
+  .news-promo .app-get:hover { background:rgba(255,255,255,0.16); }
+  .news-promo .wa-follow, .news-promo .li-follow { box-shadow:0 0 0 1.5px rgba(255,255,255,0.55); }
+  :root[data-theme="dark"] .news-promo { background:linear-gradient(150deg,#1d4f9c,#163a73); color:#fff; }
+  :root[data-theme="dark"] .news-promo button, :root[data-theme="dark"] .news-promo .freq-row label:has(input:checked) { color:#163a73; }
+  :root[data-theme="dark"] .news-promo input { background:#fff; color:#202124; }
   .search-suggest { display:none; position:absolute; top:50px; left:0; right:0; background:var(--card); border:1px solid var(--border-soft); border-radius:14px; box-shadow:var(--shadow-hover); padding:6px; z-index:70; }
   .search-suggest.open { display:flex; flex-direction:column; }
   .search-suggest button { display:flex; align-items:center; gap:9px; width:100%; padding:9px 12px; border:none; background:none; border-radius:9px; text-align:left; font-size:0.88rem; color:var(--text); cursor:pointer; }
