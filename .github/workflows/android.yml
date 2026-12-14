@@ -1,0 +1,49 @@
+name: Android test app
+
+# Builds the PromptAI Android app (home-screen widget + app) from android/
+# and puts the test APK on the prerelease "android-latest" for sideloading.
+# It is a debug build: each build is signed with a new key, so to update the
+# app on a phone, uninstall the old one first.
+
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Build the test APK
+        run: gradle -p android assembleDebug --no-daemon
+
+      - name: Publish it as the android-latest prerelease
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          cp android/app/build/outputs/apk/debug/app-debug.apk promptai-widget-test.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest promptai-widget-test.apk \
+            --prerelease \
+            --title "PromptAI Android test app" \
+            --notes "Test build of the PromptAI Android app with the Today in AI home-screen widget. Built from ${GITHUB_SHA::7}. Install by opening this file on an Android phone (allow installs from your browser when asked). To update, uninstall the old version first."

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#1E1F23</color>
+    <color name="w_border">#2D2F33</color>
+    <color name="w_ink">#E8EAED</color>
+    <color name="w_muted">#A8A29E</color>
+    <color name="w_teal">#5EEAD4</color>
+    <color name="w_lead_bg">#26282D</color>
+    <color name="page_bg">#141517</color>
+</resources>

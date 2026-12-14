@@ -123,12 +123,31 @@
     });
     document.querySelectorAll('[data-pai-installed]').forEach(function (el) { el.hidden = !inst; });
     document.querySelectorAll('[data-pai-ios]').forEach(function (el) { el.hidden = !isIOS; });
+    // 'Get the app' beside the follow buttons: not needed once it's installed
+    document.querySelectorAll('.app-get').forEach(function (el) { el.style.display = inst ? 'none' : ''; });
   }
 
   // ── the once-a-month card ────────────────────────────
   var isMain = path === '/' || path === '/index.html' || path === '/home' || path === '/home.html';
   var visits = (parseInt(ls(LS_VISITS) || '0', 10) || 0);
   try { if (!sessionStorage.getItem('pai_app_counted')) { sessionStorage.setItem('pai_app_counted', '1'); visits++; ls(LS_VISITS, String(visits)); } } catch (e) {}
+  // true only when a pop-up is really on screen: dialogs on the full site
+  // stay in the page with aria-modal while closed (hidden by CSS), so the
+  // attribute alone isn't enough.
+  function popupOpen() {
+    var els = document.querySelectorAll('.modal.open, .reader.open, [aria-modal="true"]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (el.hidden || el.closest('[hidden]')) continue;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (r.right <= 0 || r.bottom <= 0 || r.left >= innerWidth || r.top >= innerHeight) continue;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.opacity === '0') continue;
+      return true;
+    }
+    return false;
+  }
   function maybeCard() {
     if (!isMain || !canInstall() || card) return;
     if (ls(LS_DONE) === '1') return;
@@ -136,7 +155,7 @@
     try { if (sessionStorage.getItem('pai_lang_prompted')) return; } catch (e) {}
     var d = parseInt(ls(LS_DISMISS) || '0', 10) || 0;
     if (d && Date.now() - d < 30 * 864e5) return;
-    if (document.querySelector('.modal.open, .reader.open, [aria-modal="true"]:not([hidden])')) { setTimeout(maybeCard, 15000); return; }
+    if (popupOpen()) { setTimeout(maybeCard, 15000); return; }
     showCard(false);
   }
 

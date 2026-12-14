@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PromptAI</string>
+    <string name="widget_name">Today in AI</string>
+    <string name="widget_desc">Today\'s lead AI story and the 60-second brief from PromptAI</string>
+    <string name="label_lead">TODAY IN AI · LEAD STORY</string>
+    <string name="label_60">IN 60 SECONDS</string>
+    <string name="loading">Getting today\'s AI brief…</string>
+    <string name="updating">Updating…</string>
+    <string name="ai_note">60-second lines are AI-written</string>
+    <string name="offline">Couldn\'t update. Tap ↻ to try again.</string>
+    <string name="refresh">Refresh</string>
+    <string name="add_widget_text">Put today\'s AI brief on your home screen</string>
+    <string name="add_widget_btn">Add widget</string>
+    <string name="dismiss">Close</string>
+    <string name="pin_manual">Long-press an empty spot on your home screen, tap Widgets, then find PromptAI.</string>
+</resources>
