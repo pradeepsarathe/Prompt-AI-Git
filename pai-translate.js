@@ -176,14 +176,17 @@
   var HOLD_IN = '.swipe-card, .reader, #modal, .modal';
   (function () {
     var st = document.createElement('style');
-    st.textContent = '.pai-trw{opacity:.55;transition:opacity .2s;}';
+    st.textContent = '.pai-trw:not(.stamp){opacity:.55;transition:opacity .2s;}';
     (document.head || document.documentElement).appendChild(st);
   })();
   function hold(nodes) {
     var els = [];
     nodes.forEach(function (n) {
       var p = n.parentElement;
-      if (p && p.closest && p.closest(HOLD_IN) && !p.classList.contains('pai-trw')) { p.classList.add('pai-trw'); els.push(p); }
+      if (!p || !p.closest || !p.closest(HOLD_IN) || p.classList.contains('pai-trw')) return;
+      // never fade in something that is meant to be invisible (the swipe stamps)
+      try { if (getComputedStyle(p).opacity === '0') return; } catch (e) {}
+      p.classList.add('pai-trw'); els.push(p);
     });
     if (els.length) setTimeout(function () { release(els); }, 2500);
     return els;
