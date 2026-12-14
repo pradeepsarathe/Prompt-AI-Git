@@ -246,7 +246,12 @@
     '.fl-onb{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle,#f1f3f4);}' +
     '.fl-onb .fl-lbl{display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text-2,#5f6368);}' +
     '.fl-onb .fl-btn{flex:1 1 auto;min-height:38px;font-size:14px;background:var(--card,#fff);}' +
-    '.fl-onb .fl-btn[aria-pressed="true"]{border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);}';
+    '.fl-onb .fl-btn[aria-pressed="true"]{border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);}' +
+    '.coach-card .fl-onb{margin:12px 0 0;padding:10px 10px 10px;}' +
+    '.coach-card .fl-onb .fl-lbl{font-size:12px;margin-bottom:7px;}' +
+    '.coach-card .fl-onb .fl-row{flex-wrap:nowrap;gap:6px;}' +
+    '.coach-card .fl-onb .fl-btn{flex:1 1 0;min-width:0;min-height:36px;padding:0 6px;font-size:13.5px;}' +
+    '.coach-card .fl-onb .fl-btn svg{width:14px;height:14px;}';
 
   function isBot() {
     return !!navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
@@ -259,27 +264,31 @@
     var fst = document.createElement('style'); fst.textContent = firstCss; document.head.appendChild(fst);
     try { sessionStorage.setItem('pai_lang_prompted', '1'); } catch (e) {}
 
-    // Full site: add a row to the existing welcome card if it is about to open.
+    // A row inside a card that is already open, so a new reader sees one card, not two:
+    // the full site's "Welcome to PromptAI" card, or the swipe page's first-run guide.
+    function addRow(card, before, label) {
+      var row = document.createElement('div'); row.className = 'fl-onb'; row.setAttribute('data-no-translate', '');
+      row.innerHTML = '<span class="fl-lbl">' + label + '</span><div class="fl-row">' + choiceButtons('fl-btn') + '</div>';
+      if (before) card.insertBefore(row, before); else card.appendChild(row);
+      lsSet('pai_lang_asked', String(Date.now()));
+      row.querySelectorAll('[data-fl]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-fl') === 'en' ? 'true' : 'false'); });
+      row.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-fl]'); if (!b) return;
+        e.stopPropagation(); // keep the page's own click handlers (and the menu's outside-click close) out of it
+        var c = b.getAttribute('data-fl');
+        if (c === 'more') { openMenu(); return; }
+        row.querySelectorAll('[data-fl]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        pickFirst(c);
+      });
+    }
     var onb = document.getElementById('onboard');
     var onbWillOpen = onb && !lsGet('pai_onboarded') && !(function () { try { return (JSON.parse(localStorage.getItem('pai_interests') || '[]') || []).length; } catch (e) { return 0; } })();
     if (onbWillOpen) {
       var card = onb.querySelector('.onb-card'), p = card && card.querySelector('p');
-      if (card) {
-        var row = document.createElement('div'); row.className = 'fl-onb'; row.setAttribute('data-no-translate', '');
-        row.innerHTML = '<span class="fl-lbl">Read PromptAI in · भाषा चुनें</span><div class="fl-row">' + choiceButtons('fl-btn') + '</div>';
-        if (p && p.nextSibling) card.insertBefore(row, p.nextSibling); else card.appendChild(row);
-        lsSet('pai_lang_asked', String(Date.now()));
-        row.querySelectorAll('[data-fl]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-fl') === 'en' ? 'true' : 'false'); });
-        row.addEventListener('click', function (e) {
-          var b = e.target.closest('[data-fl]'); if (!b) return;
-          var c = b.getAttribute('data-fl');
-          if (c === 'more') { openMenu(); return; }
-          row.querySelectorAll('[data-fl]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-          pickFirst(c);
-        });
-        return;
-      }
+      if (card) { addRow(card, p && p.nextSibling, 'Read PromptAI in · भाषा चुनें'); return; }
     }
+    var coach = document.getElementById('coach'), cc = coach && !coach.hidden && coach.querySelector('.coach-card');
+    if (cc) { addRow(cc, cc.querySelector('.coach-go'), 'Read in · भाषा चुनें'); return; }
 
     // Every other page: a small card of its own.
     var tries = 0;
@@ -298,6 +307,7 @@
       c.addEventListener('click', function (e) {
         if (e.target.closest('.fl-x')) { pickFirst('en'); close(); return; }
         var b = e.target.closest('[data-fl]'); if (!b) return;
+        e.stopPropagation();
         var code = b.getAttribute('data-fl');
         close();
         if (code === 'more') { lsSet('pai_lang_asked', String(Date.now())); openMenu(); return; }
@@ -308,7 +318,11 @@
     })();
   }
 
-  function start() { place(); setTimeout(firstVisit, 1200); }
+  function start() {
+    place();
+    var co = document.getElementById('coach');
+    if (co && !co.hidden) firstVisit(); else setTimeout(firstVisit, 1200);
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.paiLangOpen = openMenu;
 })();

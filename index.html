@@ -148,6 +148,7 @@
   .title-row .k{font-size:.64rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap;}
   .title-row h1{font-family:var(--serif);font-size:1.32rem;font-weight:600;letter-spacing:-.4px;white-space:nowrap;}
   .promise{padding:0 18px 8px;margin:-4px 0 0;font-size:.74rem;color:var(--text-2);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  @media (max-width:600px){.title-row .k,.title-row .date,.promise{display:none;}.title-row{padding:2px 18px 7px;}}
   .title-row .date{margin-left:auto;font-family:var(--mono);font-size:.68rem;color:var(--text-3);white-space:nowrap;}
 
   .progress{display:flex;gap:4px;padding:0 18px 11px;flex:none;}
@@ -245,7 +246,7 @@
      Bottom part: headline, a 60-word plain summary, then the source last
      and small, and a "Why it matters" strip that opens the AI summary.
      ══════════════════════════════════════════════════════════════════ */
-  .card-pic{position:relative;flex:none;height:clamp(140px,41%,290px);background:#1f2937;transition:height .3s ease;}
+  .card-pic{position:relative;flex:none;height:clamp(130px,33%,235px);background:#1f2937;transition:height .3s ease;}
   .card-pic .pv{position:absolute;inset:0;overflow:hidden;}
   .card-pic .ps{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;}
   .card-pic .ps.on{opacity:1;}
@@ -275,24 +276,27 @@
   .card-pic .acts button{width:36px;height:36px;border-radius:50%;border:1px solid var(--border-soft);background:var(--card);color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.14);}
   .card-pic .acts button svg{width:18px;height:18px;fill:currentColor;}
   .card-pic .acts button.on{color:var(--read);border-color:var(--read);}
-  .swipe-card .card-content.ins{padding:20px 17px 0;}
+  .swipe-card .card-content.ins{padding:13px 17px 0;}
   .card-content.ins h2{font-family:inherit;font-size:1.1rem;line-height:1.32;font-weight:700;letter-spacing:-.1px;margin-bottom:7px;}
   .card-content.ins .card-scroll p{font-size:.9rem;line-height:1.55;color:var(--text-2);margin-bottom:9px;}
   .card-content.ins .card-text>p:first-child{color:var(--text);}
   .card-content.ins .scroll-wrap{min-height:40px;}
-  .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:6px 0 9px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:4px 0 7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
   .card-meta a{color:var(--accent-2);text-decoration:none;font-weight:600;}
   .card-meta a:hover{text-decoration:underline;}
-  .card-strip{flex:none;display:block;padding:9px 17px 11px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-top:1px solid var(--accent-subtle);cursor:pointer;font-size:.8rem;line-height:1.38;color:var(--text);}
+  .card-meta .meta-share{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--border-soft);background:var(--card);color:var(--text-2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .card-meta .meta-share svg{width:16px;height:16px;fill:currentColor;}
+  .card-strip{flex:none;display:block;padding:8px 17px 10px;background:color-mix(in srgb,var(--accent) 9%,var(--card));border-top:1px solid var(--accent-subtle);cursor:pointer;font-size:.8rem;line-height:1.38;color:var(--text);}
   .card-strip b{font-weight:700;}
-  .card-strip .why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .card-strip .why{display:block;}
+  .card-strip .why .cue-t{display:inline-flex;margin:0 0 0 4px;vertical-align:baseline;white-space:nowrap;}
   .card-strip .cue-t{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:.76rem;font-weight:700;color:var(--accent-2);}
   .card-strip .cue-t svg{width:13px;height:13px;fill:currentColor;flex:none;}
   .card-strip.cue-done .cue-t{color:var(--text-3);font-weight:600;}
   /* opening the summary folds the picture away, so the summary gets the room */
   .swipe-card.expanded .card-pic{height:0;}
   .swipe-card.expanded .card-pic .badge,.swipe-card.expanded .card-pic .acts{display:none;}
-  @media (max-height:640px){.card-pic{height:clamp(120px,36%,220px);}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
+  @media (max-height:640px){.card-pic{height:clamp(110px,29%,190px);}.card-content.ins h2{font-size:1.02rem;}.card-content.ins .card-scroll p{font-size:.86rem;}}
   :root[data-theme="dark"] .card-strip{background:color-mix(in srgb,var(--accent) 14%,var(--card));}
 
   /* slimmer controls: one row of small labelled buttons instead of four big circles */
@@ -440,7 +444,7 @@
   .coach-card{background:var(--card);border:1px solid var(--border-soft);border-radius:20px;box-shadow:var(--shadow-card);padding:22px;width:min(338px,100%);animation:rise .32s cubic-bezier(.22,1,.36,1) both;}
   .coach-card h3{font-family:var(--serif);font-size:1.2rem;font-weight:600;text-align:center;letter-spacing:-.2px;}
   .coach-card .sub{font-size:.82rem;color:var(--text-2);text-align:center;margin:5px 0 14px;}
-  .coach-row{display:flex;align-items:center;gap:13px;padding:11px 2px;border-top:1px solid var(--border-soft);}
+  .coach-row{display:flex;align-items:center;gap:12px;padding:9px 2px;border-top:1px solid var(--border-soft);}
   .coach-row .ic{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;}
   .coach-row .ic svg{width:18px;height:18px;fill:currentColor;}
   .coach-row.skip .ic{color:var(--skip);background:var(--skip-bg);}
@@ -707,7 +711,7 @@
       <p class="sub">Three ways to move through the deck:</p>
       <div class="coach-row skip"><span class="ic"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.29 19.7 2.88 18.3 9.17 12 2.88 5.71 4.29 4.3l6.3 6.29 6.3-6.29z"/></svg></span><div><b>Swipe left — Skip</b><span>Not for you? On to the next.</span></div></div>
       <div class="coach-row save"><span class="ic"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg></span><div><b>Swipe right — Save</b><span>Keeps it in your reading list.</span></div></div>
-      <div class="coach-row read"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></span><div><b>Tap a card — Read</b><span>Opens the full story inline.</span></div></div>
+      <div class="coach-row read"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9zM8 13h8v2H8zm0 4h8v2H8zm0-8h3v2H8z"/></svg></span><div><b>Tap a card — Read more</b><span>Opens its full AI summary right on the card.</span></div></div>
       <button class="coach-go" id="coach-go">Start swiping</button>
     </div>
   </div>
@@ -923,7 +927,7 @@
   function srcLine(a){return '<p class="src-line"><a data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener">Read the original story at '+esc(srcName(a))+' \u2197</a></p>';}
   function summaryHTML(ps){return '<div class="r-sum"><h4>PromptAI summary</h4>'+ps.map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'</div>';}
   function capWords(ps,max){var out=[],used=0;for(var i=0;i<ps.length;i++){var w=(ps[i]||'').split(/\s+/).filter(Boolean);if(!w.length)continue;if(used+w.length<=max){out.push('<p>'+esc(ps[i])+'</p>');used+=w.length;}else{var rem=max-used;if(rem>12)out.push('<p>'+esc(w.slice(0,rem).join(' '))+'…</p>');break;}}return out.join('');}
-  var CUE_TXT=(function(){try{return matchMedia('(hover: hover) and (pointer: fine)').matches?'Click for full AI summary':'Tap for full AI summary';}catch(e){return 'Tap for full AI summary';}})();
+  var CUE_TXT=(function(){try{return matchMedia('(hover: hover) and (pointer: fine)').matches?'Full AI summary':'Full AI summary';}catch(e){return 'Full AI summary';}})();
   function expandCard(cardEl,a){
     if(!cardEl||!a||a._sub||cardEl.dataset.expanded)return;
     var sc=cardEl.querySelector('.card-scroll');
@@ -1075,18 +1079,16 @@
       '<div class="tint read"></div><div class="tint skip"></div>'+
       '<div class="stamp read">SAVE</div><div class="stamp skip">SKIP</div>'+
       '<div class="card-pic'+(a.top?' has-top':'')+'">'+picHTML(a)+(a.top?'<span class="top-pill">TOP STORY</span>':'')+
-        '<span class="badge">'+favHTML(a,'fav')+'<span class="nm">'+esc(srcName(a))+'</span></span>'+
-        '<span class="acts"><button data-cardact="save" class="'+(sv?'on':'')+'" aria-label="'+(sv?'Saved':'Save this story')+'" title="Save">'+(sv?ICO.saved:ICO.save)+'</button>'+
-        '<button data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></span>'+
       '</div>'+
       '<div class="card-content ins">'+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div></div><div class="scroll-fade"></div></div>'+
         '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Read at '+esc(srcName(a))+' ↗</a></div>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Read at '+esc(srcName(a))+' ↗</a>'+
+          '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>'+
       '</div>'+
-      '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(a.why)+'</div>':'')+
-        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span></div>';
+      '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(a.why)+' ':'')+
+        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span>'+(a.why?'</div>':'')+'</div>';
   }
 
   // photo slideshow on the top card: next photo every 3.5 s, tap a dot or
@@ -1201,7 +1203,7 @@
 
   // the "swipe left to skip" line shows until the first swipe, then never again
   try{if(localStorage.getItem('pai_hint_seen'))document.documentElement.classList.add('hint-seen');}catch(e){}
-  function hintDone(){try{if(!localStorage.getItem('pai_hint_seen'))localStorage.setItem('pai_hint_seen','1');}catch(e){}}
+  function hintDone(){document.documentElement.classList.add('hint-seen');try{if(!localStorage.getItem('pai_hint_seen'))localStorage.setItem('pai_hint_seen','1');}catch(e){}}
   function decide(dir){
     hintDone();
     var top=deck.querySelector('.pos-0'),a=ARTICLES[state.index];
@@ -1729,7 +1731,7 @@
     if(h) h.textContent='\u2190 skip \u00b7 \u2192 save \u00b7 click a card for its AI summary';
     [['.coach-row.skip b','Swipe left on the trackpad, or press \u2190 \u2014 Skip'],
      ['.coach-row.save b','Swipe right on the trackpad, or press \u2192 \u2014 Save'],
-     ['.coach-row.read b','Click a card \u2014 Read']].forEach(function(m){
+     ['.coach-row.read b','Click a card \u2014 Read more']].forEach(function(m){
       var el=document.querySelector(m[0]); if(el) el.textContent=m[1];
     });
     var sub=document.querySelector('#coach .sub'); if(sub) sub.textContent='Three ways to move through the deck \u2014 drag, click, or arrow keys:';
