@@ -498,7 +498,7 @@
     const s = Math.floor((Date.now() - ms) / 1000);
     if (s < 60) return 'just now';
     if (s < 3600) return Math.floor(s / 60) + ' min ago';
-    if (s < 86400) return Math.floor(s / 3600) + ' hours ago';
+    if (s < 86400) { const h = Math.floor(s / 3600); return h === 1 ? '1 hour ago' : h + ' hours ago'; }
     const d = Math.floor(s / 86400);
     return d === 1 ? 'Yesterday' : d + ' days ago';
   }

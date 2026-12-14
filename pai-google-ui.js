@@ -8,7 +8,7 @@
   const P = window.PAI;
 
   // ── STATE ─────────────────────────────────────────────
-  let _news = [], _papers = [], _blogs = [], _popular = {};
+  let _news = [], _papers = [], _blogs = [], _popular = {}, _leadUrl = '';
   let _loaded = { news: false, research: false, deepdives: false };
   let _newsTopic = 'All', _researchCat = 'all', _toolCat = 'all';
   let _view = 'home', _query = '', _prevView = 'home';
@@ -209,6 +209,9 @@
   // Among the freshest stories, lead with the first one that has an image so
   // the big card never opens on a bare gradient.
   function pickLead(list) {
+    // same lead as the swipe cards: when the day's top story already led an
+    // earlier issue, the cards' first story leads here too (final review, 14 Dec)
+    if (_leadUrl) { const d = list.findIndex(s => s.url === _leadUrl); if (d >= 0) return d; }
     const t = list.findIndex(s => s.top);
     if (t >= 0) return t; // the day's top story always leads
     const k = list.slice(0, 8).findIndex(s => s.image);
@@ -329,11 +332,24 @@
       if (hn.status === 'fulfilled') stories.push(...hn.value);
       if (tech.status === 'fulfilled') stories.push(...tech.value);
     } catch (e) {}
+    const leadsP = Promise.race([
+      fetch('/api/issues-recent?n=7&exclude=' + new Date().toISOString().slice(0, 10))
+        .then(r => r.ok ? r.json() : { issues: [] })
+        .then(j => (j && Array.isArray(j.issues) ? j.issues : []).slice(0, 2).map(x => (x && x.lead) || ''))
+        .catch(() => []),
+      new Promise(r => setTimeout(() => r([]), 2500)),
+    ]);
     try { const r = await fetch('/stats'); const d = await r.json(); if (d && d.popular) _popular = d.popular; } catch (e) {}
     // dedupe by url
     const seen = new Set();
     stories = stories.filter(s => s.url && !seen.has(s.url) && seen.add(s.url));
     _news = P.rankStories(stories, _popular);
+    try {
+      const pastLeads = await leadsP;
+      const deck = P.rankStories(_news.slice(), _popular, { deck: true, pastLeads });
+      _leadUrl = deck[0] && !deck[0].top ? deck[0].url : '';
+      _news.forEach(x => { if (x) x.earlier = false; });
+    } catch (e) { _leadUrl = ''; }
     _loaded.news = true;
     archiveStories(_news, 'news');
     renderNews(); renderHome(); renderTrending(); renderMostRead(); renderForYou(); renderContinue();

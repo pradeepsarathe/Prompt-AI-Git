@@ -44,7 +44,7 @@
       'Saved stories': 'सेव की गई ख़बरें', 'Past issues': 'पिछले अंक', 'Archive': 'पुरानी ख़बरें', 'Full site': 'पूरी साइट',
       'News': 'ख़बरें', 'Deep dives': 'विस्तार से', 'Tools': 'टूल्स', 'Prompts': 'प्रॉम्प्ट', 'Glossary': 'शब्दकोश',
       'Research papers': 'रिसर्च पेपर', 'Get the app': 'ऐप पाएं', 'Your account': 'आपका अकाउंट', 'Sign in': 'साइन इन करें',
-      'Why it matters': 'यह क्यों ज़रूरी है', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
+      'Why it matters': 'यह क्यों ज़रूरी है', 'In short': 'संक्षेप में', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
       'Today in AI': 'आज AI में', 'Top story': 'मुख्य ख़बर', 'TOP STORY': 'मुख्य ख़बर', 'Subscribe': 'सब्सक्राइब करें',
       'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'Prompt library'
     }
