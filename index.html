@@ -333,6 +333,66 @@
   .controls.slim .ctl-cap{display:none;}
   html.hint-seen .hint{display:none;}
 
+
+  /* ── ROUND 3 (14 Dec 2026, phone review) ─────────────────────────────
+     10: one top row on phones: logo, PromptAI, and under it the day line;
+         the "Today in AI" row folds away and the counter sits by the bar.
+      1: the day line says the date, how many stories and how long it takes. */
+  .brand-stack{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1;}
+  .brand-stack .brand-name{display:none;}
+  .top-sub{display:none;font-size:.68rem;font-weight:600;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .prog-row{display:flex;align-items:center;gap:10px;padding:0 18px 11px;flex:none;}
+  .prog-row .progress{flex:1;padding:0;}
+  .prog-row .count2{display:none;font-family:var(--mono);font-size:.66rem;color:var(--text-3);white-space:nowrap;}
+  .title-row .date{font-family:inherit;}
+  @media (max-width:600px){
+    .appbar>.brand>b{display:none;}
+    .brand-stack .brand-name{display:flex;}
+    .brand-stack .brand-name b{font-size:1.06rem;}
+    .top-sub{display:block;margin-top:2px;}
+    .title-row{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;}
+    .prog-row{padding:2px 16px 9px;}
+    .prog-row .count2{display:block;}
+  }
+  @media (max-width:389px){.brand-stack .brand-name b{display:inline;font-size:.98rem;}.top-sub{font-size:.62rem;}}
+  /* 3: stories older than two days carry a small "Earlier this week" line */
+  .card-content.ins .earlier{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 0 5px;}
+  /* 7: no photo: a slim strip with the topic, so the headline shows once */
+  .swipe-card .card-pic.nopic,.card-pic.nopic{flex:0 0 52px;height:52px;max-height:52px;}
+  .card-pic.nopic .ban{flex-direction:row;justify-content:flex-start;padding:0 16px;gap:8px;background:linear-gradient(135deg,#0f766e,#115e59);}
+  .card-pic.nopic .ban .lbl{display:none;}
+  .card-pic.nopic .ban .ban-k{font-size:.74rem;}
+  .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
+  .card-pic.nopic .acts{bottom:-17px;}
+  /* 6: a wide photo shows whole: the photo area takes the photo's own shape */
+  .swipe-card .card-pic.wide{flex:0 0 auto;}
+  /* 11: phones swipe; no Back and Next buttons and no help line under the card.
+     A one-time tip appears if the reader does nothing for 5 seconds. */
+  @media (max-width:700px),(pointer:coarse){
+    html:not(.desk) #controls,html:not(.desk) #hint{display:none!important;}
+    html:not(.desk) .deck-wrap{margin-bottom:10px;}
+  }
+  .swipe-tip{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;display:flex;align-items:center;gap:10px;
+    padding:11px 18px 11px 14px;border-radius:999px;border:none;background:var(--text);color:var(--bg);font:inherit;font-size:.92rem;font-weight:700;
+    box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap;}
+  .swipe-tip.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
+  .swipe-tip svg{width:24px;height:24px;fill:currentColor;animation:tipSwipe 1.6s ease-in-out infinite;}
+  @keyframes tipSwipe{0%,100%{transform:translateX(6px)}50%{transform:translateX(-8px) rotate(-10deg)}}
+  @media (prefers-reduced-motion:reduce){.swipe-tip svg{animation:none;}}
+  /* 10: on the language screen the logo and promise sit high and large */
+  .coach.lang-step{align-items:flex-start;padding-top:max(34px,7vh);overflow-y:auto;}
+  .coach.lang-step .coach-lang .cl-brand{flex-direction:column;gap:10px;margin-bottom:10px;}
+  .coach.lang-step .coach-lang .cl-logo{width:64px;height:64px;}
+  .coach.lang-step .coach-lang .cl-brand b{font-size:2.1rem;}
+  .coach.lang-step .coach-lang .cl-promise{font-size:1.12rem;font-weight:500;color:var(--text);margin:0 0 30px;}
+  .coach.no-guide:not(.lang-step){visibility:hidden;pointer-events:none;}
+  /* 8: the end screen keeps five blocks; the rest sits behind "More" */
+  .done-more{width:100%;}
+  .done-more>summary{list-style:none;cursor:pointer;text-align:center;font-size:.86rem;font-weight:600;color:var(--accent);padding:6px 0;}
+  .done-more>summary::-webkit-details-marker{display:none;}
+  .done-more[open]>summary{margin-bottom:10px;}
+  .done-more .dm-body{display:flex;flex-direction:column;gap:12px;align-items:center;}
+
   /* ── CONTROLS ── */
   .controls{display:flex;align-items:center;justify-content:center;gap:16px;padding:13px 0 2px;flex:none;}
   .ctl{border:1px solid var(--border-soft);background:var(--card);box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s,color .15s,border-color .15s;color:var(--text-2);}
@@ -714,6 +774,7 @@
       <svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
       <b>Prompt<i>AI</i></b>
     </a>
+    <div class="brand-stack"><a class="brand brand-name" href="/" tabindex="-1" aria-hidden="true"><b>Prompt<i>AI</i></b></a><span class="top-sub" id="top-sub"></span></div>
     <span class="sp"></span>
     <button class="ab-btn ab-icon" id="signin-btn" aria-label="Sign in" title="Sign in" data-act="openSheet"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5z"/></svg></button>
     <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" data-act="openSheet"></button>
@@ -727,7 +788,7 @@
   <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="count" id="deck-count" aria-live="polite"></span><span class="date" id="date"></span></div>
   <p class="promise">The 60-second AI brief for working professionals in India</p>
 
-  <div class="progress" id="progress"></div>
+  <div class="prog-row"><div class="progress" id="progress"></div><span class="count2" id="deck-count2" aria-hidden="true"></span></div>
 
   <div class="deck-wrap" id="deck-wrap">
   <div class="deck" id="deck">
@@ -751,6 +812,7 @@
     <div class="ctl-col"><button class="ctl skip nav-next" data-cap="Next" id="btn-skip" aria-label="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button><span class="ctl-cap">Next</span></div>
   </div>
   <div class="hint" id="hint">Swipe left for the next story · right to go back · tap the bookmark to save</div>
+  <button type="button" class="swipe-tip" id="swipe-tip" aria-live="polite" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span>Swipe left for the next story</span></button>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
@@ -808,17 +870,19 @@
       </form>
       <span class="dn-note">Always free · No ads · No spam · Unsubscribe anytime</span>
     </div>
-    <div class="done-card done-wa done-only" id="done-wa">
+    <div class="done-card done-wa done-only" id="done-wa" hidden>
       <div class="dc-h"><span>Follow PromptAI</span></div>
       <p>The 60-second AI brief, once a day, on <span data-no-translate>WhatsApp</span> and <span data-no-translate>LinkedIn</span>.</p>
       <span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>Follow on <span data-no-translate>LinkedIn</span></span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span>
     </div>
+    <details class="done-more done-only" id="done-more"><summary>More: most read, rate today, share</summary><div class="dm-body">
     <div class="done-card mr-card done-only" id="mostread-list" hidden></div>
     <div class="done-card done-fb done-only" id="done-fb">
       <span id="fb-text">How was today's briefing?</span>
       <span class="fb-btns" id="fb-btns"><button type="button" data-fb="up" aria-label="Good briefing" title="Good"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></button><button type="button" data-fb="down" aria-label="Could be better" title="Could be better"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg></button></span>
     </div>
     <button class="done-share done-only" id="done-share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11A2.99 2.99 0 0 0 21 5a3 3 0 1 0-5.91.7L8.04 9.81A2.99 2.99 0 0 0 3 12a3 3 0 0 0 5.04 2.19l7.12 4.16c-.05.21-.08.43-.08.65A2.92 2.92 0 1 0 18 16.08z"/></svg>Share today's briefing with a colleague</button>
+    </div></details>
    </div>
   </div>
 
@@ -911,7 +975,15 @@
       hintEl=document.getElementById('hint'),btnUndo=document.getElementById('btn-undo'),
       ovLoading=document.getElementById('ov-loading'),ovError=document.getElementById('ov-error'),ovDone=document.getElementById('ov-done');
 
-  document.getElementById('date').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  var DAY_TXT=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('date').textContent=DAY_TXT;
+  // round 3, idea 1: the day line (date, how many stories, how long)
+  function paintDayLine(n){
+    var t=DAY_TXT+(n?' \u00b7 '+n+' stories \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min':'');
+    var a=document.getElementById('top-sub');if(a)a.textContent=t;
+    document.getElementById('date').textContent=t;
+  }
+  paintDayLine(0);
 
   /* ── toast ── */
   var toastT;function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},2400);}
@@ -1151,7 +1223,8 @@
   function bannerHTML(a){
     var t=topicOf(a)||(a.src==='arxiv'?'Research':'Today in AI');
     var h=String((a&&a.title)||'');if(h.length>90)h=h.slice(0,88).replace(/\s+\S*$/,'')+'\u2026';
-    return '<div class="ban" style="--tc:'+esc(srcColorOf(a))+'"><span class="lbl">PROMPTAI</span><div class="ban-k">'+ICO.spark+'<span>'+esc(t)+'</span></div>'+(h?'<div class="big hl">'+esc(h)+'</div>':'<div class="big">'+esc(t)+'</div>')+'</div>';
+    // round 3, idea 7: a slim strip with the topic; the headline shows once, below it
+    return '<div class="ban" style="--tc:'+esc(srcColorOf(a))+'"><span class="lbl">PROMPTAI</span><div class="ban-k">'+ICO.spark+'<span>'+esc(t)+'</span></div></div>';
   }
   function picHTML(a){
     var yt=(typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))?a.yt:'';
@@ -1179,13 +1252,16 @@
   function cardHTML(a){
     if(a._sub)return subCardHTML();
     var sv=isSaved(a.url);
+    var lead=!!(a.top&&ARTICLES[0]===a);
+    var noPic=!((typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))||picsOf(a).length);
     return ''+
       '<div class="tint read"></div><div class="tint skip"></div>'+
       '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
-      '<div class="card-pic'+(a.top?' has-top':'')+'">'+picHTML(a)+(a.top?'<span class="top-pill">TOP STORY</span>':'')+
+      '<div class="card-pic'+(lead?' has-top':'')+(noPic?' nopic':'')+'">'+picHTML(a)+(lead?'<span class="top-pill">TOP STORY</span>':'')+
         '<div class="acts"><button class="pic-save'+(sv?' on':'')+'" data-cardact="save" aria-pressed="'+(sv?'true':'false')+'" aria-label="'+(sv?'Saved. Tap to remove':'Save this story')+'" title="'+(sv?'Saved':'Save')+'">'+(sv?ICO.saved:ICO.save)+'</button></div>'+
       '</div>'+
       '<div class="card-content ins">'+
+        (a.earlier?'<span class="earlier">Earlier this week</span>':'')+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
         '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
@@ -1227,9 +1303,24 @@
     var left=pv.querySelectorAll('.ps');
     var dots=card&&card.querySelector('.card-pic .dots');
     if(dots){if(left.length<2)dots.parentNode.removeChild(dots);else dots.lastChild&&dots.removeChild(dots.lastChild);}
-    if(!left.length){var a=null;for(var i=0;i<ARTICLES.length;i++){if(card&&card._url===ARTICLES[i].url){a=ARTICLES[i];break;}}pv.innerHTML=bannerHTML(a||{});}
+    if(!left.length){var a=null;for(var i=0;i<ARTICLES.length;i++){if(card&&card._url===ARTICLES[i].url){a=ARTICLES[i];break;}}pv.innerHTML=bannerHTML(a||{});var cp=pv.closest('.card-pic');if(cp){cp.classList.add('nopic');cp.classList.remove('wide');cp.style.height='';}}
     else if(!pv.querySelector('.ps.on')){left[0].classList.add('on');if(card)card._slide=0;}
   },true);
+  // round 3, idea 6: a photo much wider than the photo area is shown whole:
+  // the area takes the photo's own shape (never shorter than 140px), and the
+  // text below gets the room that is left. Only the first photo decides.
+  deck.addEventListener('load',function(e){
+    var im=e.target;if(!im||!im.classList||!im.classList.contains('pic-img'))return;
+    var ps=im.closest('.ps'),cp=im.closest('.card-pic');if(!ps||!cp||cp.classList.contains('nopic'))return;
+    if(ps.parentNode.querySelector('.ps')!==ps)return;
+    fitWide(cp,im);
+  },true);
+  function fitWide(cp,im){
+    var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;
+    var bw=cp.clientWidth,bh=cp.clientHeight;if(!bw||!bh)return;
+    var r=w/h,br=bw/bh;
+    if(r>br*1.3){var nh=Math.max(140,Math.round(bw/r));if(nh<bh){cp.classList.add('wide');cp.style.height=nh+'px';}}
+  }
   function playVideo(card){
     var v=card&&card.querySelector('.card-pic .vid');if(!v||v.querySelector('iframe'))return;
     var id=v.getAttribute('data-yt');if(!/^[A-Za-z0-9_-]{11}$/.test(id||''))return;
@@ -1275,7 +1366,9 @@
     progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
     progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
     progressEl.innerHTML='';
-    var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(state.index+1)+' of '+ARTICLES.length):'';
+    var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(state.index+1)+' of '+ARTICLES.length):'';
+    var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=cTxt;
+    var c2=document.getElementById('deck-count2');if(c2)c2.textContent=cTxt;
     for(var i=0;i<ARTICLES.length;i++){
       var b=document.createElement('i');
       if(i<state.index)b.className='done';else if(i===state.index)b.className='cur';
@@ -1298,6 +1391,7 @@
     var top=deck.querySelector('.pos-0');
     if(ARTICLES[state.index]&&ARTICLES[state.index]._sub){try{sessionStorage.setItem('pai_asked','email');}catch(e){}}
     clearInterval(slideTimer);slideTimer=null;
+    deck.querySelectorAll('.swipe-card .card-pic').forEach(function(cp){var im=cp.querySelector('.ps img.pic-img');if(im&&im.complete&&im.naturalWidth)fitWide(cp,im);});
     if(top){attachDrag(top);startSlides(top);
       var topA=ARTICLES[state.index];
       // footer "Read full article" is a plain external link to the source now
@@ -1308,7 +1402,9 @@
     btnUndo.disabled=prevIndex()<0;
     if(window.PAI_arrows)PAI_arrows();
     savedCountEl.textContent=saved.length;
+    armTip();
   }
+  var armTip=function(){};
 
   // the swipe guide line shows until the first swipe, then never again
   try{if(localStorage.getItem('pai_hint_seen'))document.documentElement.classList.add('hint-seen');}catch(e){}
@@ -1589,6 +1685,7 @@
     if(visitDays<2||askedThisVisit||askedAlready)isSub=true; // first day: let them read; the end screen still offers the email
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     shown=Math.min(10,POOL.length);ARTICLES=POOL.slice(0,shown);
+    paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
     if(state.index>ARTICLES.length)state.index=ARTICLES.length;
     render();
@@ -1614,12 +1711,16 @@
     if(!window.PAI||!PAI.fetchTech){startWith(normalize(SAMPLE));return;}
     var done=false;
     var timeout=setTimeout(function(){if(done)return;done=true;startWith(normalize(SAMPLE));},9000);
-    Promise.allSettled([PAI.fetchTech(),PAI.fetchHN?PAI.fetchHN():Promise.resolve([])]).then(function(res){
+    // round 3, idea 4: yesterday's lead does not lead again
+    var leadsP=Promise.race([recentIssues(),new Promise(function(r){setTimeout(function(){r([]);},2500);})]);
+    Promise.allSettled([PAI.fetchTech(),PAI.fetchHN?PAI.fetchHN():Promise.resolve([]),leadsP]).then(function(res){
       if(done)return;done=true;clearTimeout(timeout);
+      var pastLeads=[];try{if(res[2].status==='fulfilled'&&Array.isArray(res[2].value))pastLeads=res[2].value.slice(0,2).map(function(x){return x&&x.lead||'';});}catch(e){}
+      res=res.slice(0,2);
       var merged=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))merged=merged.concat(r.value);});
       merged=normalize(merged);
       if(merged.length>=3){
-        try{merged=window.PAI&&PAI.rankStories?PAI.rankStories(merged,{}):merged;}catch(e){}
+        try{merged=window.PAI&&PAI.rankStories?PAI.rankStories(merged,{},{deck:true,pastLeads:pastLeads}):merged;}catch(e){}
         startWith(merged);ev('swipe_start');
       }else{
         startWith(normalize(SAMPLE)); // feed thin/empty → still give the experience
@@ -1770,6 +1871,8 @@
     // tomorrow's briefing (not for subscribers)
     var subd=false;try{subd=!!localStorage.getItem('pai_subscribed');}catch(e){}
     document.getElementById('done-news').hidden=subd;
+    document.getElementById('done-wa').hidden=!subd; // round 3, idea 8: one ask
+    var dm=document.getElementById('done-more');if(dm)dm.open=false;
     // feedback: one vote per day
     var fbKey='pai_brief_fb_'+todayKey,fb=null;try{fb=localStorage.getItem(fbKey);}catch(e){}
     paintFeedback(fb);
@@ -1828,6 +1931,36 @@
   document.getElementById('pi-strip').addEventListener('click',onIssueClick);
   buildPastIssues();
 
+  // round 3, idea 11 (Pradeep, 14 Dec): no Back/Next buttons on phones. If a
+  // reader does nothing for 5 seconds (no tap, swipe or scroll) one tip shows:
+  // "Swipe left for the next story". It shows once per visitor, never to
+  // someone who has already swiped, and goes away at the first touch.
+  (function(){
+    var tip=document.getElementById('swipe-tip');if(!tip)return;
+    var KEY='pai_swipe_tip',timer=0,up=false;
+    function seen(){try{return !!localStorage.getItem(KEY)||!!localStorage.getItem('pai_hint_seen');}catch(e){return true;}}
+    function phone(){try{return getComputedStyle(controlsEl).display==='none';}catch(e){return false;}}
+    function busyNow(){
+      if(!ARTICLES.length||state.index>=ARTICLES.length||document.hidden)return true;
+      var co=document.getElementById('coach');if(co&&!co.hidden&&(co.classList.contains('lang-step')||!co.classList.contains('no-guide')))return true;
+      if(readerEl.classList.contains('open')||ovDone.classList.contains('show')||ovLoading.classList.contains('show'))return true;
+      if(document.querySelector('.sheet.open,.swipe-card.expanded,.fl-card,.pai-ia,.modal.open,.modal-overlay.open,.onb-overlay.open'))return true;
+      return (window.scrollY||0)>40;
+    }
+    function hide(){tip.classList.remove('show');}
+    function fire(){
+      if(up||seen()||!phone())return;
+      if(busyNow()){arm();return;}
+      up=true;tip.classList.add('show');try{localStorage.setItem(KEY,'1');}catch(e){}ev('swipe_tip_shown');
+      setTimeout(hide,10000);
+    }
+    function arm(){clearTimeout(timer);if(up||seen())return;timer=setTimeout(fire,5000);}
+    ['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(t){
+      window.addEventListener(t,function(){if(up)hide();else arm();},{passive:true,capture:true});
+    });
+    armTip=arm;arm();
+  })();
+
   boot();
 })();
 </script>
@@ -1839,6 +1972,15 @@
   try{if(localStorage.getItem(KEY))return;}catch(e){}
   coach.hidden=false;
   function dismiss(){coach.classList.add('out');try{localStorage.setItem(KEY,'1');}catch(e){}setTimeout(function(){coach.hidden=true;},300);}
+  // round 3, idea 11: on phones the coach only carries the first-visit
+  // language screen; the swipe guide card is replaced by the one-time tip.
+  var phone=false;try{phone=(matchMedia('(max-width:700px)').matches||matchMedia('(pointer:coarse)').matches)&&!document.documentElement.classList.contains('desk');}catch(e){}
+  if(phone){
+    coach.classList.add('no-guide');
+    var mo=null,check=function(){if(!coach.classList.contains('lang-step')&&!coach.classList.contains('out')&&!coach.hidden){if(mo)mo.disconnect();dismiss();}};
+    try{mo=new MutationObserver(function(){if(!coach.classList.contains('lang-step'))setTimeout(check,50);});mo.observe(coach,{attributes:true,attributeFilter:['class']});}catch(e){}
+    setTimeout(check,1800);
+  }
   document.getElementById('coach-go').addEventListener('click',dismiss);
   coach.addEventListener('click',function(e){if(e.target===coach&&!coach.classList.contains('lang-step'))dismiss();});
 })();

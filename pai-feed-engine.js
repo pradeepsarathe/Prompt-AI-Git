@@ -521,12 +521,16 @@
     Research: 'Research', Vision: 'Photos and video', Robotics: 'Robots', General: 'AI news',
   };
   function topicLabel(t) { return TOPIC_LABEL[t] || t || ''; }
-  function rankStories(stories, popular) {
+  function rankStories(stories, popular, opts) {
     const pop = popular || {};
+    const o = opts || {};
     // Everyday stories first (Dec 2026 review): the server scores how easily a
     // non-expert reader gets each story (ez 1–5). 4–5 lead, then 3 or unscored,
     // then the specialist ones; reads and time decide within each group.
-    const tier = s => (s.ez >= 4 ? 0 : (s.ez === 3 || !s.ez) ? 1 : 2);
+    // Round 3 (14 Dec 2026): a story the AI pass could not put into plain words
+    // (no plain headline and no "why it matters" line) goes behind all of them.
+    const plain = s => !!(s.why || s.orig);
+    const tier = s => (!plain(s) ? 3 : s.ez >= 4 ? 0 : (s.ez === 3 || !s.ez) ? 1 : 2);
     const sorted = stories.filter(s => !/^(show|ask|tell) hn\b/i.test(s.title || '')).sort((a, b) => {
       const ta = tier(a), tb = tier(b);
       if (ta !== tb) return ta - tb;
@@ -542,10 +546,37 @@
       if (top.length < 10 && (per[k] || 0) < 2) { top.push(s); per[k] = (per[k] || 0) + 1; }
       else rest.push(s);
     });
-    const out = top.concat(rest);
-    // The day's top story (marked by the server: most sources covering it) leads.
+    let out = top.concat(rest);
+    if (!o.deck) {
+      // The day's top story (marked by the server: most sources covering it) leads.
+      const ti = out.findIndex(s => s && s.top);
+      if (ti > 0) out.unshift(out.splice(ti, 1)[0]);
+      return out;
+    }
+    // Swipe deck (round 3, 14 Dec 2026):
+    // 1. Fresh everyday stories (last 2 days) first; everyday stories older than
+    //    that follow under "Earlier this week"; specialist and unplain stories
+    //    last. At least 6 cards stay in the fresh group.
+    const now = Date.now(), FRESH = 48 * 36e5;
+    const isFresh = s => { const ms = storyMs(s); return !ms || now - ms <= FRESH; };
+    out.forEach(s => { if (s) s.earlier = false; });
+    const easy = out.filter(s => tier(s) <= 1), hard = out.filter(s => tier(s) > 1);
+    const fresh = easy.filter(isFresh), old = easy.filter(s => !isFresh(s));
+    while (fresh.length < 6 && old.length) fresh.push(old.shift());
+    old.forEach(s => { s.earlier = true; });
+    out = fresh.concat(old, hard);
+    // 2. The server's top story leads, unless it already led an earlier issue
+    //    or is more than a day and a half old; then the first fresh everyday
+    //    story leads and the top story keeps its place.
+    const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const past = (o.pastLeads || []).map(norm).filter(Boolean);
     const ti = out.findIndex(s => s && s.top);
-    if (ti > 0) out.unshift(out.splice(ti, 1)[0]);
+    if (ti >= 0) {
+      const t = out[ti];
+      const ledBefore = past.includes(norm(t.title)) || (t.orig && past.includes(norm(t.orig)));
+      const stale = storyMs(t) && now - storyMs(t) > 36 * 36e5;
+      if (!ledBefore && !stale) { out.splice(ti, 1); out.unshift(t); t.earlier = false; }
+    }
     return out;
   }
 
