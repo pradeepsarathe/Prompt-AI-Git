@@ -195,6 +195,120 @@
     paint();
     if (cur !== 'en') translator(); // the translator applies the saved language when it loads
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
+  /* ── first visit: ask once which language to read in (2026-12-14) ──
+     Shown once per browser, only when no language was ever chosen
+     (pai_lang unset) and we haven't asked before (pai_lang_asked).
+     • Full site (/home): becomes a row on the existing "Welcome to PromptAI"
+       card, so a new reader sees one welcome, not two pop-ups.
+     • Every other page (swipe page included): a small card of its own.
+     • Waits while a story or dialog is open; never for crawlers.
+     • Sets sessionStorage pai_lang_prompted so the install card (pai-app.js)
+       stays away for the rest of this visit. Browser-only, no server calls. */
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return '1'; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function suggested() {
+    var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+    for (var i = 0; i < langs.length; i++) {
+      var c = String(langs[i] || '').toLowerCase(), base = c.split('-')[0];
+      if (!base || base === 'en' || base === 'hi') continue;
+      for (var j = 0; j < LANGS.length; j++) {
+        var lc = LANGS[j][0].toLowerCase();
+        if (lc === c || lc.split('-')[0] === base) return LANGS[j];
+      }
+    }
+    return null;
+  }
+  function pickFirst(code) {
+    lsSet('pai_lang_asked', String(Date.now()));
+    try { if (window.PAI && PAI.event) PAI.event('lang_first_' + code.toLowerCase()); } catch (e) {}
+    if (code === 'en') { lsSet('pai_lang', 'en'); return; }
+    setLang(code);
+  }
+  function choiceButtons(cls) {
+    var sug = suggested(), b = '<button type="button" class="' + cls + '" data-fl="en">English</button>' +
+      '<button type="button" class="' + cls + '" data-fl="hi" lang="hi">हिन्दी</button>';
+    if (sug) b += '<button type="button" class="' + cls + '" data-fl="' + sug[0] + '" lang="' + sug[0] + '">' + sug[1] + '</button>';
+    return b + '<button type="button" class="' + cls + ' fl-more" data-fl="more">' + GLOBE + 'More</button>';
+  }
+  var firstCss = '' +
+    '.fl-card{position:fixed;z-index:398;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,calc(100vw - 24px));background:var(--card,#fff);color:var(--text,#202124);border:1px solid var(--border-soft,#e3e3e3);border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.2);padding:16px 16px 14px;font-family:inherit;animation:flIn .25s ease-out;}' +
+    '@keyframes flIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}' +
+    '@media (prefers-reduced-motion:reduce){.fl-card{animation:none;}}' +
+    '.fl-card h3{margin:0 28px 2px 0;font-size:16px;line-height:1.3;font-weight:700;}' +
+    '.fl-card .fl-sub{margin:0 0 12px;font-size:13px;line-height:1.4;color:var(--text-2,#5f6368);}' +
+    '.fl-x{position:absolute;top:8px;right:8px;width:34px;height:34px;border:none;border-radius:50%;background:none;color:var(--text-3,#80868b);font-size:20px;line-height:1;cursor:pointer;}' +
+    '.fl-x:hover{background:var(--bg-subtle,#f1f3f4);}' +
+    '.fl-row{display:flex;flex-wrap:wrap;gap:8px;}' +
+    '.fl-btn{flex:1 1 calc(50% - 4px);min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--border-soft,#e3e3e3);background:var(--bg,#fafafa);color:var(--text,#202124);font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}' +
+    '.fl-btn:hover,.fl-btn:focus-visible{border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);outline:none;}' +
+    '.fl-btn svg{width:16px;height:16px;fill:currentColor;}' +
+    '.fl-card .fl-note{margin:10px 0 0;font-size:11.5px;line-height:1.45;color:var(--text-3,#80868b);}' +
+    '.fl-onb{margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--bg-subtle,#f1f3f4);}' +
+    '.fl-onb .fl-lbl{display:block;margin-bottom:8px;font-size:13px;font-weight:600;color:var(--text-2,#5f6368);}' +
+    '.fl-onb .fl-btn{flex:1 1 auto;min-height:38px;font-size:14px;background:var(--card,#fff);}' +
+    '.fl-onb .fl-btn[aria-pressed="true"]{border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);}';
+
+  function isBot() {
+    return !!navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent || '');
+  }
+  function busy() {
+    return !!document.querySelector('.modal-overlay.open, .modal.open, .reader.open, .sheet.open, .pai-ia, .onb-overlay.open, .overlay.show, #kbd-help');
+  }
+  function firstVisit() {
+    if (cur !== 'en' || lsGet('pai_lang') || lsGet('pai_lang_asked') || isBot()) return;
+    var fst = document.createElement('style'); fst.textContent = firstCss; document.head.appendChild(fst);
+    try { sessionStorage.setItem('pai_lang_prompted', '1'); } catch (e) {}
+
+    // Full site: add a row to the existing welcome card if it is about to open.
+    var onb = document.getElementById('onboard');
+    var onbWillOpen = onb && !lsGet('pai_onboarded') && !(function () { try { return (JSON.parse(localStorage.getItem('pai_interests') || '[]') || []).length; } catch (e) { return 0; } })();
+    if (onbWillOpen) {
+      var card = onb.querySelector('.onb-card'), p = card && card.querySelector('p');
+      if (card) {
+        var row = document.createElement('div'); row.className = 'fl-onb'; row.setAttribute('data-no-translate', '');
+        row.innerHTML = '<span class="fl-lbl">Read PromptAI in · भाषा चुनें</span><div class="fl-row">' + choiceButtons('fl-btn') + '</div>';
+        if (p && p.nextSibling) card.insertBefore(row, p.nextSibling); else card.appendChild(row);
+        lsSet('pai_lang_asked', String(Date.now()));
+        row.querySelectorAll('[data-fl]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-fl') === 'en' ? 'true' : 'false'); });
+        row.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-fl]'); if (!b) return;
+          var c = b.getAttribute('data-fl');
+          if (c === 'more') { openMenu(); return; }
+          row.querySelectorAll('[data-fl]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          pickFirst(c);
+        });
+        return;
+      }
+    }
+
+    // Every other page: a small card of its own.
+    var tries = 0;
+    (function show() {
+      if (busy() && tries++ < 20) { setTimeout(show, 3000); return; }
+      var c = document.createElement('div');
+      c.className = 'fl-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Choose your language'); c.setAttribute('data-no-translate', '');
+      c.innerHTML = '<button type="button" class="fl-x" aria-label="Close, keep English">×</button>' +
+        '<h3>Read PromptAI in your language</h3>' +
+        '<p class="fl-sub" lang="hi">अपनी भाषा में पढ़ें</p>' +
+        '<div class="fl-row">' + choiceButtons('fl-btn') + '</div>' +
+        '<p class="fl-note">Change it anytime with the ' + '\u{1F310}' + ' button at the top.</p>';
+      document.body.appendChild(c);
+      lsSet('pai_lang_asked', String(Date.now()));
+      function close() { if (c.parentNode) c.parentNode.removeChild(c); }
+      c.addEventListener('click', function (e) {
+        if (e.target.closest('.fl-x')) { pickFirst('en'); close(); return; }
+        var b = e.target.closest('[data-fl]'); if (!b) return;
+        var code = b.getAttribute('data-fl');
+        close();
+        if (code === 'more') { lsSet('pai_lang_asked', String(Date.now())); openMenu(); return; }
+        pickFirst(code);
+      });
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape' && c.parentNode) { pickFirst('en'); close(); document.removeEventListener('keydown', esc, true); } }, true);
+      var f = c.querySelector('.fl-btn'); if (f) try { f.focus({ preventScroll: true }); } catch (e) {}
+    })();
+  }
+
+  function start() { place(); setTimeout(firstVisit, 1200); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.paiLangOpen = openMenu;
 })();

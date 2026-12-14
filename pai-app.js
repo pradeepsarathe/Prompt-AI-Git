@@ -132,6 +132,8 @@
   function maybeCard() {
     if (!isMain || !canInstall() || card) return;
     if (ls(LS_DONE) === '1') return;
+    // never in the same visit as the first-visit language card (pai-lang.js)
+    try { if (sessionStorage.getItem('pai_lang_prompted')) return; } catch (e) {}
     var d = parseInt(ls(LS_DISMISS) || '0', 10) || 0;
     if (d && Date.now() - d < 30 * 864e5) return;
     if (document.querySelector('.modal.open, .reader.open, [aria-modal="true"]:not([hidden])')) { setTimeout(maybeCard, 15000); return; }
