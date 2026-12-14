@@ -21,6 +21,7 @@ import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachW
 import { foldDailyTotals, refreshVisitDaysDaily } from '../lib/totals.js';
 import { noteIssue, refreshIssueIndexDaily } from '../lib/issueindex.js';
 import { warmCandidates } from './warm-summaries.js';
+import { updateSearchVectors } from '../lib/searchindex.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj, null, 2), {
@@ -159,6 +160,11 @@ export async function onRequest(context) {
       summary: !!payload.summary, archive: arch, warm, why, issueWritten,
     };
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
+
+    // Search (Dec 2026): embed new archive stories so /api/search can match
+    // by meaning. Runs after the answer is sent; writes at most every 2 hours
+    // once the archive is filled (lib/searchindex.js).
+    if (env.AI) context.waitUntil(updateSearchVectors(env).catch(() => null));
 
     return json({ success: true, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, issueIndex, why, totals });
   } catch (err) {

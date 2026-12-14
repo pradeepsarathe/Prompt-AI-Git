@@ -734,17 +734,130 @@
       if (!_loaded.research) loadResearch(_researchCat);
       if (!_loaded.deepdives) loadDeepdives();
       renderSearch();
+      scheduleArchiveSearch(_query);
     } else if (_view === 'search') {
       go(_prevView || 'home');
     }
   };
-  function searchGroup(title, items, make, frag) {
+  function searchGroup(title, items, make, frag, count) {
     if (!items.length) return 0;
+    const n = count || items.length;
     const d = el('div', 'sec-divider');
-    d.innerHTML = `<div class="sec-row"><h2>${title}</h2><div class="line"></div><span style="font-size:0.8rem;color:var(--text-3)">${items.length} result${items.length === 1 ? '' : 's'}</span></div>`;
+    d.innerHTML = `<div class="sec-row"><h2>${esc(title)}</h2><div class="line"></div><span style="font-size:0.8rem;color:var(--text-3)">${n} result${n === 1 ? '' : 's'}</span></div>`;
     frag.appendChild(d);
-    items.slice(0, 6).forEach(i => frag.appendChild(make(i)));
-    return items.length;
+    items.slice(0, count ? items.length : 6).forEach(i => frag.appendChild(make(i)));
+    return n;
+  }
+
+  // ── ARCHIVE + AI SEARCH (Dec 2026) — /api/search looks through the whole
+  //    archive (not just what this page has loaded), understands questions
+  //    and synonyms, and on request writes a short AI answer that cites the
+  //    stories it used. Archive matches come after a short pause in typing;
+  //    the AI answer comes on Enter, the "Ask AI" button, or a pause after a
+  //    question of 3+ words, so half-typed words never use the AI. ──
+  const _srv = { q: '', data: null, loading: false, ai: 'idle', more: false };
+  const _srvMem = new Map();
+  let _srvTimer = 0, _aiTimer = 0, _srvCtrl = null;
+  function srvStory(r) {
+    return { url: r.url, title: r.title, desc: r.desc, src: r.src, topic: r.topic || (r.type === 'paper' ? 'Research' : ''),
+      image: r.image || '', why: r.why || '', ts: r.ts || 0, date: r.date };
+  }
+  function scheduleArchiveSearch(q) {
+    clearTimeout(_srvTimer); clearTimeout(_aiTimer);
+    const f = parseQuery(q);
+    if (!q || q.length < 2 || f.source || f.topic) { _srv.q = ''; return; }
+    if (_srv.q !== q) { _srv.q = q; _srv.data = null; _srv.ai = 'idle'; _srv.more = false; }
+    _srvTimer = setTimeout(() => runArchiveSearch(q, false), 350);
+    if (q.split(/\s+/).filter(Boolean).length >= 3) _aiTimer = setTimeout(() => window.paiAskAI(), 1600);
+  }
+  async function runArchiveSearch(q, ai) {
+    const key = (ai ? '1|' : '0|') + q;
+    if (_srvCtrl) try { _srvCtrl.abort(); } catch (e) {}
+    let data = _srvMem.get(key) || (!ai && _srvMem.get('1|' + q)) || null;
+    if (!data) {
+      _srv.loading = true; if (ai) _srv.ai = 'loading';
+      if (_view === 'search' && _query === q) renderSearch();
+      try {
+        _srvCtrl = ('AbortController' in window) ? new AbortController() : null;
+        const r = await fetch('/api/search?q=' + encodeURIComponent(q) + (ai ? '&ai=1' : ''), _srvCtrl ? { signal: _srvCtrl.signal } : {});
+        data = await r.json();
+        if (data && Array.isArray(data.results)) _srvMem.set(key, data);
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+        data = null;
+      }
+    }
+    if (_query !== q) return;
+    _srv.q = q; _srv.loading = false;
+    if (data) _srv.data = data;
+    if (ai) _srv.ai = data ? 'done' : 'failed';
+    else if (data && data.answer) _srv.ai = 'done';
+    if (_view === 'search') renderSearch();
+  }
+  window.paiAskAI = function () {
+    clearTimeout(_aiTimer);
+    const q = _query; const f = parseQuery(q);
+    if (!q || q.length < 2 || f.source || f.topic) return;
+    if (_srv.q === q && (_srv.ai === 'loading' || _srv.ai === 'done')) return;
+    _srv.q = q;
+    try { P.event && P.event('search_ai_ask'); } catch (e) {}
+    runArchiveSearch(q, true);
+  };
+  window.paiSearchKey = function (value, input, ev) {
+    if (!ev || ev.key !== 'Enter') return;
+    if (input && input.blur) input.blur();
+    window.paiAskAI();
+  };
+  const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>';
+  function aiAnswerBox(srv) {
+    const box = el('section', 'ai-answer');
+    const state = srv ? srv.ai : 'idle';
+    box.dataset.state = state;
+    const data = srv && srv.data;
+    const lab = from => from === 'web'
+      ? 'Our stories don\u2019t cover this, so the AI wrote it from the web pages below. Check the sources.'
+      : from === 'general'
+        ? 'From the AI\u2019s general knowledge. Not checked against a source, and it may be out of date.'
+        : 'Written with AI from PromptAI\u2019s stories. Check the sources.';
+    const headFor = from => `<div class="ai-head">${SPARK}<span>${from === 'web' ? 'AI answer from the web' : 'AI answer'}</span><span class="ai-lab">${esc(lab(from))}</span></div>`;
+    const head = headFor('stories');
+    if (data && data.answer && data.answer.text) {
+      const a = data.answer;
+      box.dataset.from = a.from || 'stories';
+      if (a.from === 'general') {
+        box.innerHTML = headFor('general') + `<p class="ai-text">${esc(a.text)}</p>`;
+        return box;
+      }
+      if (a.from === 'web' && Array.isArray(a.sources)) {
+        const ws = a.sources;
+        const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+        const text = esc(a.text).replace(/\[(\d+)\]/g, (m, n) => { const w = ws[+n - 1]; return w && safeUrl(w.url) ? `<a class="ai-cite" href="${esc(safeUrl(w.url))}" target="_blank" rel="noopener nofollow" aria-label="Source ${n}: ${esc(w.title)}">${n}</a>` : ''; });
+        const cites = (a.cites || []).filter(n => ws[n - 1] && safeUrl(ws[n - 1].url));
+        box.innerHTML = headFor('web') + `<p class="ai-text">${text}</p>` +
+          (cites.length ? `<ol class="ai-srcs">${cites.map(n => `<li value="${n}"><a class="ai-src" href="${esc(safeUrl(ws[n - 1].url))}" target="_blank" rel="noopener nofollow"><span class="ai-src-t">${esc(ws[n - 1].title)}</span><span class="ai-src-s">${esc(ws[n - 1].srcLabel)} \u2197</span></a></li>`).join('')}</ol>` : '');
+        box.querySelectorAll('a.ai-cite, a.ai-src').forEach(x => { x.addEventListener('click', () => { try { P.event && P.event('search_web_source'); } catch (e) {} }); });
+        return box;
+      }
+      const res = data.results || [];
+      const text = esc(a.text).replace(/\[(\d+)\]/g, (m, n) => res[+n - 1] ? `<button type="button" class="ai-cite" data-n="${n}" aria-label="Source ${n}: ${esc(res[+n - 1].title)}">${n}</button>` : '');
+      const cites = (a.cites || []).filter(n => res[n - 1]);
+      box.innerHTML = head + `<p class="ai-text">${text}</p>` +
+        (cites.length ? `<ol class="ai-srcs">${cites.map(n => `<li value="${n}"><button type="button" class="ai-src" data-n="${n}"><span class="ai-src-t">${esc(res[n - 1].title)}</span><span class="ai-src-s">${esc(res[n - 1].srcLabel || P.srcLabel(res[n - 1].src))}</span></button></li>`).join('')}</ol>` : '');
+      box.querySelectorAll('[data-n]').forEach(b => { b.onclick = () => { const r = res[+b.dataset.n - 1]; if (r) openModal(srvStory(r)); }; });
+      return box;
+    }
+    if (state === 'loading') {
+      box.innerHTML = head.replace(/<span class="ai-lab">[\s\S]*?<\/span>/, '') + `<p class="ai-wait"><span class="ai-dot"></span>Looking through ${data && data.searched ? data.searched.toLocaleString('en-IN') : 'our'} stories, and the web if needed, for a short answer\u2026</p>`;
+      return box;
+    }
+    if (state === 'done' || state === 'failed') {
+      const note = (data && data.note) || (state === 'failed' ? 'The AI answer isn\u2019t available right now. Here are the matching stories.' : 'No story answers this directly. Here are the closest matches.');
+      box.innerHTML = head.replace(/<span class="ai-lab">[\s\S]*?<\/span>/, '') + `<p class="ai-wait">${esc(note)}</p>`;
+      return box;
+    }
+    box.innerHTML = `<button type="button" class="ai-ask">${SPARK}<span><strong>Ask AI</strong> for a short answer, from our stories or the web</span><span class="sum-cue-arr" aria-hidden="true">\u2192</span></button>`;
+    box.querySelector('.ai-ask').onclick = () => window.paiAskAI();
+    return box;
   }
   function renderSearch() {
     const box = $('#search-list'); if (!box) return;
@@ -754,10 +867,28 @@
     const frag = document.createDocumentFragment();
     let total = 0;
     const f = parseQuery(_query);
+    const srv = _srv.q === _query ? _srv : null;
+    const shown = new Set();
+    if (!f.source && !f.topic) {
+      frag.appendChild(aiAnswerBox(srv));
+      if (srv && srv.data && srv.data.results && srv.data.results.length) {
+        const list = srv.data.results;
+        list.forEach(r => shown.add(r.url));
+        total += searchGroup('Best matches from ' + (srv.data.searched ? srv.data.searched.toLocaleString('en-IN') + ' stories and papers' : 'our archive'),
+          list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image }), frag, list.length);
+        if (list.length > 8 && !srv.more) {
+          const w = el('div', 'load-more-wrap');
+          const b = el('button', 'load-more'); b.type = 'button'; b.textContent = 'Show ' + Math.min(16, list.length - 8) + ' more matches';
+          b.onclick = () => { _srv.more = true; renderSearch(); };
+          w.appendChild(b); frag.appendChild(w);
+        }
+      }
+    }
+    const notShown = arr => arr.filter(x => !shown.has(x.url));
     total += searchGroup('On PromptAI — prompts, glossary & guides', siteHits(f), siteCard, frag);
-    total += searchGroup('News', rankHits(_news, f), s => storyCard(s), frag);
-    total += searchGroup('Research papers', rankHits(_papers, f), paperCard, frag);
-    total += searchGroup('Deep dives & explainers', rankHits(_blogs, f), s => storyCard(s, { noThumb: true }), frag);
+    total += searchGroup(shown.size ? 'Also in today\u2019s feed' : 'News', notShown(rankHits(_news, f)), s => storyCard(s), frag);
+    total += searchGroup('Research papers', notShown(rankHits(_papers, f)), paperCard, frag);
+    total += searchGroup('Deep dives & explainers', notShown(rankHits(_blogs, f)), s => storyCard(s, { noThumb: true }), frag);
     const toolHits = (f.source || f.topic || !f.words.length) ? [] : TOOLS.filter(t => {
       const txt = (t.name + ' ' + t.desc + ' ' + t.tag).toLowerCase();
       return f.words.every(w => txt.includes(w));
@@ -772,11 +903,13 @@
       total += toolHits.length;
     }
     box.appendChild(frag);
-    const loading = !_loaded.news || !_loaded.research || !_loaded.deepdives;
-    if (!total) {
+    const loading = !_loaded.news || !_loaded.research || !_loaded.deepdives || (srv && srv.loading);
+    if (!total && !(srv && srv.data && srv.data.answer)) {
+      const keep = box.querySelector('.ai-answer');
       box.innerHTML = loading
         ? '<div class="empty">Searching the live feeds…</div>'
-        : '<div class="empty">No matches for “' + esc(_query) + '”. Try a shorter keyword, or narrow with <code>topic:agents</code> / <code>source:techcrunch</code> — search covers news, papers, blogs, tools, plus our prompts, glossary and learning paths.</div>';
+        : '<div class="empty">No matches for “' + esc(_query) + '”. Try other words, or ask a question like <em>how are banks using AI agents?</em> Search covers our whole archive of news, papers and explainers, plus our prompts, glossary and tools.</div>';
+      if (keep && !loading) box.insertBefore(keep, box.firstChild);
     }
   }
   window.clearSearch = function () {
@@ -1354,13 +1487,13 @@
     // apply a search handed off from another page's top-bar search
     try {
       const pq = sessionStorage.getItem('pai_pending_search');
-      if (pq) { sessionStorage.removeItem('pai_pending_search'); const si = $('#pai-search'); if (si) si.value = pq; onSearch(pq); }
+      if (pq) { sessionStorage.removeItem('pai_pending_search'); const si = $('#pai-search'); if (si) si.value = pq; onSearch(pq); window.paiAskAI(); }
     } catch (e) {}
     // honour a ?q= query param so the homepage SearchAction (schema.org) and
     // shared search URLs run search in-app (one unified search surface).
     try {
       const qp = new URLSearchParams(location.search).get('q');
-      if (qp) { const si = $('#pai-search'); if (si) si.value = qp; onSearch(qp); }
+      if (qp) { const si = $('#pai-search'); if (si) si.value = qp; onSearch(qp); window.paiAskAI(); }
     } catch (e) {}
     loadNews().then(openStoryFromUrl, openStoryFromUrl);
     loadStats();
