@@ -293,6 +293,12 @@
   .card-content.ins .scroll-wrap{min-height:40px;}
   /* the time and source line follows the text, so short stories leave no empty gap */
   .card-scroll .card-meta{padding:0 0 4px;}
+  /* short story: the photo takes the spare room; long story: the text scrolls */
+  .swipe-card .card-pic{flex:1 0 clamp(130px,33%,235px);height:auto;max-height:52%;}
+  @media (max-height:640px){.swipe-card .card-pic{flex-basis:clamp(110px,29%,190px);}}
+  .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
+  .card-content.ins .scroll-wrap{flex:0 1 auto;display:flex;flex-direction:column;min-height:40px;}
+  .card-content.ins .card-scroll{position:static;inset:auto;flex:0 1 auto;min-height:0;}
   .more-lnk{font-size:.92rem!important;font-weight:700!important;color:var(--accent)!important;margin:4px 0 6px;}
   .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:4px 0 7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
   .card-meta a{color:var(--accent-2);text-decoration:none;font-weight:600;}
