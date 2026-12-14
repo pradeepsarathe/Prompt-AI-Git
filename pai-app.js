@@ -83,7 +83,7 @@
     addCss();
     if (card) closeCard(false);
     card = document.createElement('div');
-    try { sessionStorage.setItem('pai_asked', 'app'); } catch (e) {}
+    try { sessionStorage.setItem('pai_asked', 'app'); window.dispatchEvent(new Event('pai:asked')); } catch (e) {}
     card.className = 'pai-ia'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Install PromptAI');
     var body = iosSteps
       ? '<b>Add PromptAI to your Home Screen</b><p>Two taps in Safari:</p>' +

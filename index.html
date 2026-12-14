@@ -294,12 +294,12 @@
   /* the time and source line follows the text, so short stories leave no empty gap */
   .card-scroll .card-meta{padding:0 0 4px;}
   /* short story: the photo takes the spare room; long story: the text scrolls */
-  .swipe-card .card-pic{flex:1 0 clamp(130px,33%,235px);height:auto;max-height:52%;}
+  .swipe-card .card-pic{flex:1 0 clamp(130px,33%,235px);height:auto;max-height:60%;}
   @media (max-height:640px){.swipe-card .card-pic{flex-basis:clamp(110px,29%,190px);}}
   .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
   .card-content.ins .scroll-wrap{flex:0 1 auto;display:flex;flex-direction:column;min-height:40px;}
   .card-content.ins .card-scroll{position:static;inset:auto;flex:0 1 auto;min-height:0;}
-  .more-lnk{font-size:.92rem!important;font-weight:700!important;color:var(--accent)!important;margin:4px 0 6px;}
+  .more-lnk{background:none;border:none;padding:6px 4px;font:inherit;font-size:.92rem!important;font-weight:700!important;color:var(--accent)!important;margin:4px 0 6px;cursor:pointer;}
   .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:4px 0 7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
   .card-meta a{color:var(--accent-2);text-decoration:none;font-weight:600;}
   .card-meta a:hover{text-decoration:underline;}
@@ -920,17 +920,20 @@
   // save follows them to every device. Never on the first card, never twice.
   var askedThisVisit=false;
   // only one ask per visit: once the account offer shows, the email card ahead goes
-  function dropSubCardAhead(){
-    askedThisVisit=true;try{sessionStorage.setItem('pai_asked','account');}catch(e){}
+  function dropSubCardAhead(redraw){
+    askedThisVisit=true;try{if(!sessionStorage.getItem('pai_asked'))sessionStorage.setItem('pai_asked','account');}catch(e){}
     try{
       var at=-1;for(var i=state.index+1;i<POOL.length;i++){if(POOL[i]&&POOL[i]._sub){at=i;break;}}
-      if(at<=state.index+2)return; // already on screen behind this card: leave it
+      if(at<0||at<=state.index+(redraw?0:2))return; // already on screen behind this card: leave it
       POOL.splice(at,1);
       if(at<shown)shown=Math.max(state.index+1,shown-1);
       ARTICLES=POOL.slice(0,shown);
       if(typeof buildProgress==='function')buildProgress();
+      if(redraw&&at<=state.index+2)render();
     }catch(e){}
   }
+  // the app install card (pai-app.js) is this visit's ask: the email card ahead goes
+  window.addEventListener('pai:asked',function(){dropSubCardAhead(true);});
   function acctNudge(){
     try{if(localStorage.getItem('pai_acct_nudged'))return;var u=JSON.parse(localStorage.getItem('pai_user')||'null');if(u&&u.email)return;}catch(e){return;}
     try{localStorage.setItem('pai_acct_nudged','1');}catch(e){}
