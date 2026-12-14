@@ -23,7 +23,7 @@ const VERSION = 'pai-v43';
 const PAGES = ['/', '/home', '/archive', '/education', '/prompts', '/glossary', '/methodology', '/app'];
 const ASSETS = [
   '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js', '/pai-playground.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js', '/pai-lang.js', '/pai-app.js', '/pai-nav.js',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js', '/pai-lang.js', '/pai-app.js', '/pai-nav.js?v=20261215',
   '/manifest.webmanifest', '/icon-192.png?v=3', '/icon-512.png?v=3', '/icon-maskable-192.png', '/apple-touch-icon.png',
 ];
 
