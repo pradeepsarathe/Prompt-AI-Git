@@ -25,13 +25,13 @@
 <meta name="color-scheme" content="light dark"/>
 <meta name="theme-color" content="#f7f5f1"/>
 <link rel="manifest" href="manifest.webmanifest"/>
-<link rel="apple-touch-icon" href="icon-192.png?v=2"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <script>/* pre-paint theme (R29): saved theme or system preference, before first paint */
 (function(){try{var t=localStorage.getItem('pai_theme')||'slate';
 if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';
 if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://promptai.in/#org","name":"PromptAI","url":"https://promptai.in/","logo":"https://promptai.in/icon-512.png?v=2","description":"The 60-second AI brief for working professionals in India.","foundingDate":"2025","contactPoint":{"@type":"ContactPoint","email":"hello@promptai.in","contactType":"editorial"},"sameAs":["https://twitter.com/promptai_in","https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s","https://www.linkedin.com/company/promptai-in","https://www.instagram.com/promptai.in"]},{"@type":"WebSite","@id":"https://promptai.in/#website","url":"https://promptai.in/","name":"PromptAI","publisher":{"@id":"https://promptai.in/#org"},"potentialAction":{"@type":"SearchAction","target":"https://promptai.in/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://promptai.in/#webpage","url":"https://promptai.in/","name":"PromptAI: Today in AI, in 60 seconds","description":"Live AI news, new research and ready-to-use prompts, updated through the day.","isPartOf":{"@id":"https://promptai.in/#website"},"about":{"@id":"https://promptai.in/#org"},"primaryImageOfPage":"https://promptai.in/og-image-v2.jpg","inLanguage":"en"}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://promptai.in/#org","name":"PromptAI","url":"https://promptai.in/","logo":"https://promptai.in/icon-512.png?v=3","description":"The 60-second AI brief for working professionals in India.","foundingDate":"2025","contactPoint":{"@type":"ContactPoint","email":"hello@promptai.in","contactType":"editorial"},"sameAs":["https://twitter.com/promptai_in","https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s","https://www.linkedin.com/company/promptai-in","https://www.instagram.com/promptai.in"]},{"@type":"WebSite","@id":"https://promptai.in/#website","url":"https://promptai.in/","name":"PromptAI","publisher":{"@id":"https://promptai.in/#org"},"potentialAction":{"@type":"SearchAction","target":"https://promptai.in/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://promptai.in/#webpage","url":"https://promptai.in/","name":"PromptAI: Today in AI, in 60 seconds","description":"Live AI news, new research and ready-to-use prompts, updated through the day.","isPartOf":{"@id":"https://promptai.in/#website"},"about":{"@id":"https://promptai.in/#org"},"primaryImageOfPage":"https://promptai.in/og-image-v2.jpg","inLanguage":"en"}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -695,6 +695,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   @keyframes swipeflow{from{background-position:0% 50%;}to{background-position:100% 50%;}}
   @media (prefers-reduced-motion:reduce){.swipe-return{animation:none;}}
 </style>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
 
@@ -1025,6 +1026,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
     <a href="/archive.html">Archive</a>
     <a href="/issues">Issues</a>
     <a href="/feed.xml">RSS</a>
+    <a href="/app">Get the app</a>
+    <a href="/widget">Widget for your site</a>
     <a href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">WhatsApp channel</a>
     <a href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener">LinkedIn</a>
   </div>
@@ -1204,5 +1207,6 @@ if ('serviceWorker' in navigator) {
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "102dac2624114f988e2e82ab7b7c4045"}'></script>
 <script src="/pai-lang.js" defer></script>
+<script src="/pai-app.js" defer></script>
 </body>
 </html>

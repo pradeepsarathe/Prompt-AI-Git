@@ -18,6 +18,9 @@ const ALLOW = new Set([
   'share_click',      // a share/tweet link clicked
   'sample_click',     // "read a sample issue" clicked
   'push_click',       // enable-notifications clicked
+  'app_installed',    // PromptAI installed as an app (Dec 2026)
+  'app_ios_steps',    // iPhone "Add to Home Screen" steps shown
+  'widget_code_copy', // widget embed code copied on /widget
 ]);
 
 function noContent() {

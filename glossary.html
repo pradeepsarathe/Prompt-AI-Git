@@ -61,6 +61,8 @@
   @media (min-width:760px){ .g-grid { grid-template-columns:repeat(2,1fr); } }
   @media (min-width:1080px){ .g-grid { grid-template-columns:repeat(3,1fr); } }
 </style>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
 <header class="topbar">
@@ -268,5 +270,6 @@
   if (clear) clear.addEventListener('click', function () { input.value = ''; input.focus(); apply(); syncUrl(''); });
 })();
 </script>
+<script src="/pai-app.js" defer></script>
 </body>
 </html>

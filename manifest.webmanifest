@@ -1,20 +1,27 @@
 {
+  "id": "/",
   "name": "PromptAI: Today in AI, in 60 seconds",
   "short_name": "PromptAI",
   "description": "The 60-second AI brief for working professionals in India.",
   "lang": "en",
+  "dir": "ltr",
   "categories": ["news", "education", "productivity"],
-  "start_url": "/",
+  "start_url": "/?utm_source=pwa",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#f7f5f1",
   "theme_color": "#0f766e",
   "shortcuts": [
-    { "name": "Latest AI news", "short_name": "News", "url": "/index.html#news" },
-    { "name": "Prompt library", "short_name": "Prompts", "url": "/prompts.html" },
-    { "name": "Archive", "short_name": "Archive", "url": "/archive.html" }
+    { "name": "Today's brief", "short_name": "Brief", "description": "Today in 60 seconds and the lead story", "url": "/home?utm_source=pwa", "icons": [{ "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Swipe today's news", "short_name": "Swipe", "url": "/?utm_source=pwa", "icons": [{ "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Prompt library", "short_name": "Prompts", "url": "/prompts?utm_source=pwa", "icons": [{ "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Past briefings", "short_name": "Archive", "url": "/issues?utm_source=pwa", "icons": [{ "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "icons": [
-    { "src": "/icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/icon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png?v=3", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

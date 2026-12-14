@@ -12,6 +12,8 @@ All content may be quoted and cited with a link back to the source page. Every U
 - [Learn AI](https://promptai.in/education.html): a plain-English course on AI fundamentals — tokens, context windows, hallucinations, prompting, agents
 - [Topic hubs](https://promptai.in/topic/llms): curated news by topic — llms, agents, vision, robotics, policy, research, tools (at /topic/<name>)
 - [Archive](https://promptai.in/archive.html): full searchable archive of curated stories
+- [PromptAI app](https://promptai.in/app): install PromptAI on a phone or laptop home screen (no app store)
+- [Website widget](https://promptai.in/widget): free embeddable box with today's lead AI story, 60-second summary and headlines
 
 ## Prompt library — tested AI prompts
 Each page contains the full prompt text (free to copy), what it's for, and how to customize it.

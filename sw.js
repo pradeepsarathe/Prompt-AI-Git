@@ -1,4 +1,4 @@
-// sw.js — PromptAI service worker (R10).
+// sw.js — PromptAI service worker (R10; app update Dec 2026).
 // Strategy:
 //   • HTML + CSS + JS + /api/* + data endpoints → network-first (fresh content),
 //     with cache fallback so the briefing still opens offline.
@@ -8,18 +8,40 @@
 // pai-chrome.js injects) takes effect on the SAME load instead of one load
 // late — a stale cached stylesheet/script used to make those changes appear
 // missing until a hard refresh.
+//
+// Dec 2026 (installable app):
+//   • Pages are precached at their clean addresses (/home, not /home.html).
+//     Cloudflare redirects /x.html → /x, and a cached *redirected* response
+//     can't be used to open a page, so offline opening used to fail. Every
+//     copy we keep is now a plain (non-redirected) response.
+//   • Offline page lookups ignore the query string, so the app's start
+//     address (/?utm_source=pwa) and shared links still open offline.
+//   • The embeddable widget (/embed/*, /widget.js, /api/widget) is left to
+//     the network: it runs on other people's sites.
 // Bump VERSION whenever cached assets change shape (purges old caches on activate).
-const VERSION = 'pai-v27';
-const STATIC = [
-  '/', '/index.html',
+const VERSION = 'pai-v28';
+const PAGES = ['/', '/home', '/archive', '/education', '/prompts', '/glossary', '/methodology', '/app'];
+const ASSETS = [
   '/pai-feed-engine.js', '/pai-google-ui.js', '/pai-account.js', '/pai-translate.js', '/pai-playground.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js',
-  '/archive.html', '/education.html', '/prompts.html', '/glossary.html', '/methodology.html',
-  '/manifest.webmanifest', '/icon-192.png', '/icon-512.png',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js', '/pai-learn.js', '/pai-lang.js', '/pai-app.js',
+  '/manifest.webmanifest', '/icon-192.png?v=3', '/icon-512.png?v=3', '/icon-maskable-192.png', '/apple-touch-icon.png',
 ];
 
+// A response we can safely keep and hand back later: never a redirected one.
+function clean(res) {
+  if (!res || !res.redirected) return Promise.resolve(res);
+  return res.blob().then(b => new Response(b, { status: res.status, statusText: res.statusText, headers: res.headers }));
+}
+function keep(cache, key, res) {
+  return clean(res).then(c => cache.put(key, c)).catch(() => {});
+}
+
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(STATIC)).catch(() => {}));
+  e.waitUntil(caches.open(VERSION).then(cache => Promise.all(
+    PAGES.concat(ASSETS).map(u =>
+      fetch(u, { cache: 'reload' }).then(res => (res.ok ? keep(cache, u, res) : null)).catch(() => null)
+    )
+  )));
   self.skipWaiting();
 });
 
@@ -35,6 +57,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // never intercept third parties
+  // the widget runs inside other sites: always straight to the network
+  if (url.pathname.startsWith('/embed/') || url.pathname === '/widget.js' || url.pathname === '/api/widget') return;
 
   const isData = url.pathname.startsWith('/api/') || url.pathname === '/archive-data'
     || url.pathname === '/stats' || url.pathname === '/feed';
@@ -46,9 +70,21 @@ self.addEventListener('fetch', (e) => {
     // network-first
     e.respondWith(
       fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+        if (res.ok) {
+          const copy = res.clone();
+          // keep pages under the address they finally landed on, without the query
+          const key = isHTML ? new URL(res.url || req.url).pathname : req;
+          caches.open(VERSION).then(c => keep(c, key, copy));
+        }
         return res;
-      }).catch(() => caches.match(req).then(hit => hit || (isHTML ? caches.match('/index.html') : Response.error())))
+      }).catch(() => {
+        if (!isHTML) return caches.match(req).then(hit => hit || Response.error());
+        const path = url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/';
+        return caches.match(path)
+          .then(hit => hit || caches.match(req, { ignoreSearch: true }))
+          .then(hit => hit || caches.match('/'))
+          .then(hit => hit || Response.error());
+      })
     );
     return;
   }
@@ -57,7 +93,7 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     caches.match(req).then(hit => {
       const refresh = fetch(req).then(res => {
-        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => keep(c, req, copy)); }
         return res;
       }).catch(() => hit);
       return hit || refresh;

@@ -122,6 +122,9 @@
     .articles-row { grid-template-columns:1fr; }
   }
 </style>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
 
@@ -586,5 +589,6 @@ async function fetchServerArchive() {
 <script src="pai-translate.js"></script>
 <script src="pai-chrome.js"></script>
 <script src="pai-account.js"></script>
+<script src="/pai-app.js" defer></script>
 </body>
 </html>

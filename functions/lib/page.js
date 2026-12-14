@@ -89,6 +89,9 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   footer{border-top:1px solid var(--border-soft);padding:24px 20px;font-size:.78rem;color:var(--text-3);display:flex;gap:18px;flex-wrap:wrap;max-width:720px;margin:0 auto}
   footer a{color:var(--text-2)}
 </style>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
 <header class="top">
@@ -121,8 +124,10 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/archive.html">Archive</a>
   <a href="/issues">Issues</a>
   <a href="/feed.xml">RSS</a>
+  <a href="/app">Get the app</a>
 </footer>
 <script src="/pai-metrics.js" defer></script>
+<script src="/pai-app.js" defer></script>
 <script src="/pai-lang.js" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>

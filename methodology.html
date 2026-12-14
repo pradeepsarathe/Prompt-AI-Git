@@ -72,6 +72,9 @@
   @keyframes swipeflow { from { background-position:0% 50%; } to { background-position:100% 50%; } }
   @media (prefers-reduced-motion:reduce){ .swipe-return { animation:none; } }
 </style>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -152,5 +155,6 @@
 <script>(function(){var b=document.getElementById('to-top');if(!b)return;b.addEventListener('click',function(){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:0,behavior:rm?'auto':'smooth'});});var f=function(){b.classList.toggle('show',window.pageYOffset>480);};window.addEventListener('scroll',f,{passive:true});f();})();</script>
 <script src="pai-actions.js"></script>
 <script src="/pai-lang.js" defer></script>
+<script src="/pai-app.js" defer></script>
 </body>
 </html>
