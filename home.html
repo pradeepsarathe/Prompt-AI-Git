@@ -656,6 +656,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .sheet-overlay { display:none; position:fixed; inset:0; z-index:150; background:rgba(32,33,36,0.4); }
   .sheet-overlay.open { display:block; }
   .sheet { position:fixed; top:0; right:0; height:100vh; width:min(400px,100vw); background:var(--bg); box-shadow:-8px 0 40px rgba(0,0,0,0.16); transform:translateX(100%); transition:transform .25s ease; z-index:151; display:flex; flex-direction:column; }
+  .sheet:not(.open) { box-shadow:none; visibility:hidden; transition:transform .25s ease, visibility 0s linear .25s; }
   .sheet.open { transform:none; }
   .sheet-h { display:flex; align-items:center; justify-content:space-between; padding:20px 22px; border-bottom:1px solid var(--border-soft); }
   .sheet-h h3 { font-size:1.1rem; font-weight:500; }

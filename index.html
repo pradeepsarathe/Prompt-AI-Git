@@ -792,6 +792,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html.pai-ph,html.pai-ph body{overscroll-behavior-y:none;overflow:hidden;}
   html.pai-ph .swipe-tip{bottom:calc(26px + env(safe-area-inset-bottom));}
   html.pai-ph .acct-nudge{bottom:calc(16px + env(safe-area-inset-bottom));}
+  html.pai-more-open .acct-nudge,html.pai-more-open .swipe-tip{display:none!important;}
+  html.pai-ph #ov-done .lnk[href="home.html"]{display:none;}
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
