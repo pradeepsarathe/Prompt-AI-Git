@@ -8,6 +8,10 @@
 //
 // Storage: ev:<YYYY-MM-DD>:<name> integer counters in STATS KV (90-day TTL).
 // First-party + same-origin; no cookies, no PII, no third parties.
+// Counts are buffered in the edge cache and written to KV every couple of
+// hours (lib/edge.js), so taps never use up the free daily write budget.
+
+import { bufferCounters } from '../lib/edge.js';
 
 const ALLOW = new Set([
   'story_open',       // a story modal opened (summary fetched)
@@ -46,8 +50,7 @@ export async function onRequest(context) {
 
     const day = new Date().toISOString().slice(0, 10);
     const key = 'ev:' + day + ':' + name;
-    const n = parseInt((await env.STATS.get(key)) || '0', 10) || 0;
-    await env.STATS.put(key, String(n + 1), { expirationTtl: 60 * 60 * 24 * 90 });
+    await bufferCounters(env, context, { [key]: 1 });
   } catch (e) { /* never error a beacon */ }
   return noContent();
 }

@@ -1,5 +1,6 @@
 // functions/auth.js
 import { activateSubscriber } from './subscribe.js';
+import { edgeCount } from './lib/edge.js';
 // Cloudflare Pages Function — Cross-device account auth for PromptAI
 // Stores users + sessions in Cloudflare KV so login works on EVERY device.
 //
@@ -137,8 +138,12 @@ export async function onRequest(context) {
     || request.headers.get('X-Forwarded-For') || 'unknown';
 
   try {
-    // ── global per-IP limit: 30 auth calls / 15 min ──────
-    if (await bump(env.USERS, 'rl:ip:' + ip, 30, 900)) {
+    // ── global per-IP limit: 60 auth calls / 15 min ──────
+    // Counted in the free edge cache, not KV (lib/edge.js): a session check on
+    // every page load must not use the daily write budget, and many phones in
+    // India share one carrier address. Sign-up, log-in and reset keep their own
+    // stricter KV limits below.
+    if (await edgeCount('auth:' + ip, 900) > 60) {
       return json({ error: 'Too many requests — please wait a few minutes and try again.' }, 429);
     }
 
@@ -301,7 +306,9 @@ export async function onRequest(context) {
         history:  Array.isArray(data.history)  ? data.history.slice(0, 200)  : [],
         learning: Array.isArray(data.learning) ? data.learning.slice(0, 200) : [],
       };
-      await env.USERS.put('data:' + email, JSON.stringify(clean));
+      const next = JSON.stringify(clean);
+      // No write when nothing changed (saves the free daily write budget).
+      if ((await env.USERS.get('data:' + email)) !== next) await env.USERS.put('data:' + email, next);
       return json({ success: true });
     }
 

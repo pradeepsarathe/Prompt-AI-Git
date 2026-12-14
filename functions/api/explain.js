@@ -13,6 +13,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { aiExplain } from '../lib/feedlib.js';
+import { edgeCount } from '../lib/edge.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -56,11 +57,9 @@ export async function onRequest(context) {
 
   // Rate limit: 20 fresh generations per IP per hour.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const rlKey = 'rl:explain:' + ip;
+  // Counted in the free edge cache, not KV (lib/edge.js): no storage write per request.
   try {
-    const n = parseInt(await env.STATS.get(rlKey) || '0', 10);
-    if (n >= 20) return json({ error: 'Rate limited — try again in a bit.' }, 429);
-    await env.STATS.put(rlKey, String(n + 1), { expirationTtl: 3600 });
+    if (await edgeCount('explain:' + ip, 3600) > 20) return json({ error: 'Rate limited — try again in a bit.' }, 429);
   } catch (e) { /* fail open */ }
 
   const explanation = await aiExplain(env, title, desc);

@@ -16,6 +16,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { summaryKey, safeRemoteUrl, makeSummary } from '../lib/summary.js';
+import { edgeCount } from '../lib/edge.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -55,11 +56,9 @@ export async function onRequest(context) {
 
   // Rate limit FRESH generations: 30 per IP per hour.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const rlKey = 'rl:sum:' + ip;
+  // Counted in the free edge cache, not KV (lib/edge.js): no storage write per request.
   try {
-    const n = parseInt(await env.STATS.get(rlKey) || '0', 10);
-    if (n >= 30) return json({ error: 'Rate limited — try again in a bit.' }, 429);
-    await env.STATS.put(rlKey, String(n + 1), { expirationTtl: 3600 });
+    if (await edgeCount('sum:' + ip, 3600) > 30) return json({ error: 'Rate limited — try again in a bit.' }, 429);
   } catch (e) { /* fail open */ }
 
   const summary = await makeSummary(env, { url, title, desc });

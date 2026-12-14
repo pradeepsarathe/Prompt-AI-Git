@@ -68,6 +68,15 @@
     d[kind].unshift(Object.assign({}, item, { [stamp]: Date.now() }));
     d[kind] = d[kind].slice(0, CAPS[kind]);
     putData(d);
+    // Reading history syncs at most every 15 minutes (the next sync carries
+    // everything since), so opening stories doesn't spend the site's free
+    // daily storage writes. Saves, likes and lessons sync right away.
+    if (kind === 'history') {
+      let last = 0;
+      try { last = +localStorage.getItem('pai_hist_sync') || 0; } catch (e) {}
+      if (Date.now() - last < 15 * 60 * 1000) return;
+      try { localStorage.setItem('pai_hist_sync', String(Date.now())); } catch (e) {}
+    }
     syncUp(kind, d);
   }
 
@@ -388,6 +397,12 @@
   function validate() {
     const token = getToken(), sess = getSession();
     if (!token || !sess || sess.local) return;
+    // Check the session at most every 6 hours, not on every page load.
+    try {
+      const last = +localStorage.getItem('pai_sess_checked') || 0;
+      if (Date.now() - last < 6 * 60 * 60 * 1000) return;
+      localStorage.setItem('pai_sess_checked', String(Date.now()));
+    } catch (e) {}
     api({ action: 'session', token }).then(r => {
       if (r && r.user) {
         setSession({ email: r.user.email, name: r.user.name || '' }, token);

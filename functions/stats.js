@@ -20,6 +20,7 @@
 // falls back to its local number gracefully — the site never breaks.
 
 import { readTotal, readVisitDays } from './lib/totals.js';
+import { bufferCounters } from './lib/edge.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -120,32 +121,18 @@ export async function onRequest(context) {
         const name = String(body.name || '');
         if (!EVENTS.includes(name)) return json({ ok: false, error: 'Unknown event' }, 400);
         const key = 'e:' + new Date().toISOString().slice(0, 10) + ':' + name;
-        const n = await readNum(kv, key);
-        await kv.put(key, String(n + 1), { expirationTtl: 60 * 60 * 24 * 180 });
+        // Buffered in the edge cache, written to KV every couple of hours
+        // (lib/edge.js) so stats never eat the free daily write budget.
+        await bufferCounters(env, context, { [key]: 1 });
         return json({ ok: true });
       }
 
       if (action === 'read') {
-        // One write for the day counter (the lifetime total is folded in once a
-        // day by /api/refresh-feeds, see lib/totals.js) plus the popularity map.
-        const tKey = aDayKey();
-        const aToday = await readNum(kv, tKey);
-        const writes = [
-          kv.put(tKey, String(aToday + 1), { expirationTtl: 60 * 60 * 24 * 120 }),
-        ];
-        // Per-URL popularity — read-modify-write on one JSON map, pruned to the
-        // top 300. KV is eventually consistent; a rare lost increment is fine.
+        // The day counter and the per-URL popularity map are buffered in the
+        // edge cache and written to KV every couple of hours (lib/edge.js).
         const u = typeof body.read === 'string' ? body.read.slice(0, 500)
           : (typeof body.url === 'string' ? body.url.slice(0, 500) : '');
-        if (u && /^https?:\/\//.test(u)) {
-          try {
-            const pop = JSON.parse(await kv.get(POPULAR_KEY) || '{}') || {};
-            pop[u] = (pop[u] || 0) + 1;
-            const trimmed = Object.fromEntries(Object.entries(pop).sort((a, b) => b[1] - a[1]).slice(0, 300));
-            writes.push(kv.put(POPULAR_KEY, JSON.stringify(trimmed), { expirationTtl: 60 * 60 * 24 * 30 }));
-          } catch (e) { /* non-fatal */ }
-        }
-        await Promise.all(writes);
+        await bufferCounters(env, context, { [aDayKey()]: 1 }, u && /^https?:\/\//.test(u) ? u : '');
         return json(await snapshot(kv));
       }
 
@@ -153,9 +140,7 @@ export async function onRequest(context) {
       // One write: the day counter. The lifetime total is folded in once a day
       // by /api/refresh-feeds (lib/totals.js). Day buckets expire after ~120
       // days so the "days of history" stays sane.
-      const tKey = dayKey();
-      const today = await readNum(kv, tKey);
-      await kv.put(tKey, String(today + 1), { expirationTtl: 60 * 60 * 24 * 120 });
+      await bufferCounters(env, context, { [dayKey()]: 1 });
       return json(await snapshot(kv));
     }
 
