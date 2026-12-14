@@ -46,7 +46,10 @@
       'Research papers': 'रिसर्च पेपर', 'Get the app': 'ऐप पाएं', 'Your account': 'आपका अकाउंट', 'Sign in': 'साइन इन करें',
       'Why it matters': 'यह क्यों ज़रूरी है', 'In short': 'संक्षेप में', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
       'Today in AI': 'आज AI में', 'Top story': 'मुख्य ख़बर', 'TOP STORY': 'मुख्य ख़बर', 'Subscribe': 'सब्सक्राइब करें',
-      'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'Prompt library'
+      'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'Prompt library',
+      'Follow PromptAI': 'PromptAI को फ़ॉलो करें', 'Follow on WhatsApp': 'WhatsApp पर फ़ॉलो करें',
+      'Follow on LinkedIn': 'LinkedIn पर फ़ॉलो करें', 'About and standards': 'हमारे बारे में',
+      'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में'
     }
   };
   // button captions drawn from data-cap (CSS text) are not text nodes, so set them here

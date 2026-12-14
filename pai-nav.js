@@ -182,8 +182,8 @@
           '<a href="' + sec('news') + '">News</a><a href="' + sec('deepdives') + '">Deep dives</a><a href="' + sec('tools') + '">Tools</a><a href="' + sec('research') + '">Research papers</a>' +
         '</div>' +
         '<h3>Follow PromptAI</h3><div class="pm-follow">' +
-          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on <span data-no-translate>WhatsApp</span></span></a>' +
-          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on <span data-no-translate>LinkedIn</span></span></a>' +
+          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
+          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
           ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
         '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
