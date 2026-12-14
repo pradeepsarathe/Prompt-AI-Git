@@ -358,7 +358,9 @@
   /* 3: stories older than two days carry a small "Earlier this week" line */
   .card-content.ins .earlier{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 0 5px;}
   /* 7: no photo: a slim strip with the topic, so the headline shows once */
-  .swipe-card .card-pic.nopic,.card-pic.nopic{flex:0 0 52px;height:52px;max-height:52px;}
+  .card-pic.nopic{flex:0 0 52px;height:52px;max-height:52px;}
+  /* short story: the teal strip takes some spare room (up to 26%) so the card has no blank end */
+  .swipe-card .card-pic.nopic{flex:1 0 52px;height:auto;max-height:26%;}
   .card-pic.nopic .ban{flex-direction:row;justify-content:flex-start;padding:0 16px;gap:8px;background:linear-gradient(135deg,#0f766e,#115e59);}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
@@ -812,7 +814,7 @@
     <div class="ctl-col"><button class="ctl skip nav-next" data-cap="Next" id="btn-skip" aria-label="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button><span class="ctl-cap">Next</span></div>
   </div>
   <div class="hint" id="hint">Swipe left for the next story · right to go back · tap the bookmark to save</div>
-  <button type="button" class="swipe-tip" id="swipe-tip" aria-live="polite" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span>Swipe left for the next story</span></button>
+  <button type="button" class="swipe-tip" id="swipe-tip" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span>Swipe left for the next story</span></button>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
@@ -1715,7 +1717,7 @@
     var leadsP=Promise.race([recentIssues(),new Promise(function(r){setTimeout(function(){r([]);},2500);})]);
     Promise.allSettled([PAI.fetchTech(),PAI.fetchHN?PAI.fetchHN():Promise.resolve([]),leadsP]).then(function(res){
       if(done)return;done=true;clearTimeout(timeout);
-      var pastLeads=[];try{if(res[2].status==='fulfilled'&&Array.isArray(res[2].value))pastLeads=res[2].value.slice(0,2).map(function(x){return x&&x.lead||'';});}catch(e){}
+      var pastLeads=[];try{if(res[2].status==='fulfilled'&&Array.isArray(res[2].value)){var today=new Date(Date.now()+19800000).toISOString().slice(0,10);pastLeads=res[2].value.filter(function(x){return x&&x.date!==today;}).slice(0,2).map(function(x){return x.lead||'';});}}catch(e){}
       res=res.slice(0,2);
       var merged=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))merged=merged.concat(r.value);});
       merged=normalize(merged);
@@ -1947,11 +1949,11 @@
       if(document.querySelector('.sheet.open,.swipe-card.expanded,.fl-card,.pai-ia,.modal.open,.modal-overlay.open,.onb-overlay.open'))return true;
       return (window.scrollY||0)>40;
     }
-    function hide(){tip.classList.remove('show');}
+    function hide(){tip.classList.remove('show');tip.setAttribute('aria-hidden','true');}
     function fire(){
       if(up||seen()||!phone())return;
       if(busyNow()){arm();return;}
-      up=true;tip.classList.add('show');try{localStorage.setItem(KEY,'1');}catch(e){}ev('swipe_tip_shown');
+      up=true;tip.classList.add('show');tip.removeAttribute('aria-hidden');try{localStorage.setItem(KEY,'1');}catch(e){}ev('swipe_tip_shown');
       setTimeout(hide,10000);
     }
     function arm(){clearTimeout(timer);if(up||seen())return;timer=setTimeout(fire,5000);}
