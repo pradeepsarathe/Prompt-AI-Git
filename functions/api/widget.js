@@ -45,20 +45,42 @@ function istDate(iso) {
   return d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
 }
 
+// How easy a story is for a general working reader to follow (higher = broader).
+// Exported for tests. A rough, cheap check on the title and why line.
+const JARGON = /\b\d+(\.\d+)?\s?[BM]\b|\bMoE\b|mixture[- ]of[- ]experts|\bparam(eter)?s?\b|\bbench(mark)?\b|-bench|kinase|checkpoint|open[- ]weight|base model|diffusion|retriever|\bCLI\b|\barxiv\b|\bPDEs?\b|\btokens?\b|fine-?tun|\bLLMs?\b|transformer|\bGPUs?\b|apache 2|residual|decoding|inference|embedding|quantiz/i;
+const BROAD = /\b(jobs?|work(ers?|place)?|office|users?|people|kids|children|young|students?|schools?|teachers?|money|revenue|price[sd]?|pay|salar(y|ies)|law(s|makers)?|government|senat(e|or)|ban|rules?|privacy|safety|scams?|security|phones?|apps?|chatgpt|gemini|google|microsoft|amazon|apple|meta|openai|claude|india|health|doctors?|delivery|bugs?|water|power|electricity|films?|videos?|music|creators?|shopping)\b/i;
+const DEV_SOURCES = new Set(['marktechpost', 'databricks', 'hf']);
+export function plainScore(s) {
+  const text = String(s.title || '') + ' ' + String(s.why || '');
+  let n = 0;
+  if (JARGON.test(String(s.title || ''))) n -= 3;
+  else if (JARGON.test(text)) n -= 1;
+  if (BROAD.test(text)) n += 2;
+  if (DEV_SOURCES.has(s.src)) n -= 1;
+  if (s.why) n += 1;
+  return n;
+}
+
 // Pure builder (exported for tests): feed payload -> widget payload.
 export function widgetContent(p) {
   if (!p || !Array.isArray(p.news)) return null;
   const usable = p.news.filter(s => s && s.title && /^https:\/\//i.test(s.url || ''));
   if (!usable.length) return null;
   const lead = usable.find(s => s.top) || usable[0];
-  const more = usable.filter(s => s !== lead);
-  // at most one more headline per source, so the box isn't one site's news
-  const seen = new Set([lead.src]);
+  // The rest: stories most readers can follow first (PromptAI's rule: generic
+  // stories understandable by all), at most two per source, newest first among
+  // equals. Model-release and developer-only stories drop to the end.
+  const more = usable.filter(s => s !== lead)
+    .map((s, i) => ({ s, i, score: plainScore(s) }))
+    .sort((a, b) => (b.score - a.score) || (a.i - b.i))
+    .map(x => x.s);
+  const perSource = { [lead.src]: 1 };
   const top = [];
   for (const s of more) {
-    if (top.length >= 4) break;
-    if (seen.has(s.src)) continue;
-    seen.add(s.src);
+    if (top.length >= 5) break;
+    if ((perSource[s.src] || 0) >= 2) continue;          // at most 2 per site
+    if (top.length >= 3 && plainScore(s) < 1) continue;  // keep niche stories out once there are enough
+    perSource[s.src] = (perSource[s.src] || 0) + 1;
     top.push(s);
   }
   const bullets = (p.summary && Array.isArray(p.summary.bullets) ? p.summary.bullets : [])
@@ -73,7 +95,7 @@ export function widgetContent(p) {
       link: storyLink(lead),
     },
     bullets,
-    top: top.map(s => ({ title: clean(s.title, 160), source: srcLabel(s.src), link: storyLink(s) })),
+    top: top.map(s => ({ title: clean(s.title, 160), why: clean(s.why || '', 200), source: srcLabel(s.src), link: storyLink(s) })),
     site: 'https://promptai.in/',
     subscribe: 'https://promptai.in/home#subscribe',
   };
@@ -89,7 +111,7 @@ export async function onRequest(context) {
 
   const url = new URL(request.url);
   const cache = typeof caches !== 'undefined' ? caches.default : null;
-  const cacheKey = new Request(url.origin + '/api/widget?v=1', { method: 'GET' });
+  const cacheKey = new Request(url.origin + '/api/widget?v=2', { method: 'GET' });
   if (cache) { try { const hit = await cache.match(cacheKey); if (hit) return hit; } catch (e) {} }
 
   let body = null;

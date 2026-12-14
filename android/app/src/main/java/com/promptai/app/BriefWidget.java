@@ -7,13 +7,12 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.view.View;
+import android.os.Build;
 import android.widget.RemoteViews;
 
-/** The "Today in AI" home-screen widget. */
+/** The "Today in AI" home-screen widget: header plus a scrolling list of stories. */
 public class BriefWidget extends AppWidgetProvider {
     static final String ACTION_REFRESH = "com.promptai.app.action.REFRESH";
-    private static final int[] BULLETS = {R.id.b1, R.id.b2, R.id.b3};
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
@@ -49,52 +48,50 @@ public class BriefWidget extends AppWidgetProvider {
 
     enum State { OK, UPDATING, OFFLINE }
 
-    /** Draws every PromptAI widget on the home screen. */
+    /** Draws every PromptAI widget on the home screen and reloads its list. */
     static void render(Context app, Brief b, State state) {
         AppWidgetManager mgr = AppWidgetManager.getInstance(app);
         int[] ids = mgr.getAppWidgetIds(new ComponentName(app, BriefWidget.class));
         if (ids == null || ids.length == 0) return;
 
-        RemoteViews v = new RemoteViews(app.getPackageName(), R.layout.widget_brief);
-        String homeLink = Brief.withUtm(Brief.SITE, "android_widget");
+        for (int id : ids) {
+            RemoteViews v = new RemoteViews(app.getPackageName(), R.layout.widget_brief);
 
-        if (b != null) {
-            v.setTextViewText(R.id.date, b.date);
-            v.setTextViewText(R.id.lead_title, b.leadTitle);
-            String why = b.leadWhy.isEmpty() ? "" : "Why it matters: " + b.leadWhy;
-            v.setTextViewText(R.id.lead_why, why);
-            v.setViewVisibility(R.id.lead_why, why.isEmpty() ? View.GONE : View.VISIBLE);
-            v.setViewVisibility(R.id.label_60, b.bullets.isEmpty() ? View.GONE : View.VISIBLE);
-            for (int i = 0; i < BULLETS.length; i++) {
-                boolean has = i < b.bullets.size();
-                v.setTextViewText(BULLETS[i], has ? "•  " + b.bullets.get(i) : "");
-                v.setViewVisibility(BULLETS[i], has ? View.VISIBLE : View.GONE);
-            }
-            v.setOnClickPendingIntent(R.id.lead_box,
-                    openApp(app, Brief.withUtm(b.leadLink, "android_widget"), 2));
-        } else {
-            v.setTextViewText(R.id.date, "");
-            v.setTextViewText(R.id.lead_title, app.getString(R.string.loading));
-            v.setViewVisibility(R.id.lead_why, View.GONE);
-            v.setViewVisibility(R.id.label_60, View.GONE);
-            for (int id : BULLETS) v.setViewVisibility(id, View.GONE);
-            v.setOnClickPendingIntent(R.id.lead_box, openApp(app, homeLink, 2));
+            String date = b != null && !b.date.isEmpty() ? b.date : "PromptAI";
+            String time = Brief.updatedLabel(app, b);
+            String line;
+            if (state == State.UPDATING) line = app.getString(R.string.updating_at, date);
+            else if (state == State.OFFLINE) line = app.getString(R.string.offline_at, date);
+            else if (!time.isEmpty()) line = app.getString(R.string.updated_at, date, time);
+            else line = date;
+            v.setTextViewText(R.id.updated, line);
+
+            // the list; a per-widget data URI keeps each widget's adapter separate
+            Intent svc = new Intent(app, BriefService.class)
+                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id);
+            svc.setData(Uri.parse("promptai://widget/" + id));
+            v.setRemoteAdapter(R.id.list, svc);
+            v.setEmptyView(R.id.list, R.id.empty);
+
+            // a tap on any row opens that story in the app (the row adds its link)
+            Intent open = new Intent(app, MainActivity.class)
+                    .setAction(Intent.ACTION_VIEW)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int mutable = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+            v.setPendingIntentTemplate(R.id.list, PendingIntent.getActivity(app, 10, open,
+                    PendingIntent.FLAG_UPDATE_CURRENT | mutable));
+
+            v.setOnClickPendingIntent(R.id.header,
+                    openApp(app, Brief.withUtm(Brief.SITE, "android_widget"), 1));
+            v.setOnClickPendingIntent(R.id.empty,
+                    openApp(app, Brief.withUtm(Brief.SITE, "android_widget"), 2));
+            Intent again = new Intent(app, BriefWidget.class).setAction(ACTION_REFRESH);
+            v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(app, 3, again,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+
+            mgr.updateAppWidget(id, v);
         }
-
-        int status;
-        switch (state) {
-            case UPDATING: status = R.string.updating; break;
-            case OFFLINE: status = R.string.offline; break;
-            default: status = R.string.ai_note;
-        }
-        v.setTextViewText(R.id.status, app.getString(status));
-
-        v.setOnClickPendingIntent(R.id.widget_root, openApp(app, homeLink, 1));
-        Intent again = new Intent(app, BriefWidget.class).setAction(ACTION_REFRESH);
-        v.setOnClickPendingIntent(R.id.refresh, PendingIntent.getBroadcast(app, 3, again,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
-
-        mgr.updateAppWidget(ids, v);
+        if (state != State.UPDATING) mgr.notifyAppWidgetViewDataChanged(ids, R.id.list);
     }
 
     private static PendingIntent openApp(Context app, String url, int code) {

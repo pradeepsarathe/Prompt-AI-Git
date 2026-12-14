@@ -26,7 +26,14 @@ final class Brief {
     String leadWhy = "";
     String leadSource = "";
     String leadLink = SITE;
+    String updated = "";            // ISO time the site last refreshed
     final List<String> bullets = new ArrayList<>();
+    final List<Story> stories = new ArrayList<>();
+
+    /** One more story under the lead. */
+    static final class Story {
+        String title = "", source = "", link = SITE;
+    }
 
     /** Parses the feed. Returns null when it holds no usable lead story. */
     static Brief parse(String json) {
@@ -47,6 +54,19 @@ final class Brief {
                 for (int i = 0; i < arr.length() && b.bullets.size() < 3; i++) {
                     String s = clip(arr.optString(i), 220);
                     if (!s.isEmpty()) b.bullets.add(s);
+                }
+            }
+            b.updated = clip(o.optString("updated"), 40);
+            JSONArray top = o.optJSONArray("top");
+            if (top != null) {
+                for (int i = 0; i < top.length() && b.stories.size() < 6; i++) {
+                    JSONObject t = top.optJSONObject(i);
+                    if (t == null) continue;
+                    Story st = new Story();
+                    st.title = clip(t.optString("title"), 170);
+                    st.source = clip(t.optString("source"), 40);
+                    st.link = safeLink(t.optString("link"));
+                    if (!st.title.isEmpty()) b.stories.add(st);
                 }
             }
             return b.leadTitle.isEmpty() ? null : b;
@@ -109,6 +129,20 @@ final class Brief {
 
     static void save(Context ctx, String json) {
         prefs(ctx).edit().putString("json", json).putLong("at", System.currentTimeMillis()).apply();
+    }
+
+    /** "11:45 am" in the phone's own time and clock style, or "" if unknown. */
+    static String updatedLabel(Context ctx, Brief b) {
+        if (b == null || b.updated.isEmpty()) return "";
+        try {
+            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", java.util.Locale.US);
+            iso.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+            java.util.Date d = iso.parse(b.updated.length() >= 19 ? b.updated.substring(0, 19) : b.updated);
+            if (d == null) return "";
+            return android.text.format.DateFormat.getTimeFormat(ctx).format(d);
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     static Brief load(Context ctx) {
