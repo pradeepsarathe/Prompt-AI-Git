@@ -282,7 +282,7 @@
       });
     }
     var onb = document.getElementById('onboard');
-    var onbWillOpen = onb && !lsGet('pai_onboarded') && !(function () { try { return (JSON.parse(localStorage.getItem('pai_interests') || '[]') || []).length; } catch (e) { return 0; } })();
+    var onbWillOpen = onb && onb.classList.contains('open');
     if (onbWillOpen) {
       var card = onb.querySelector('.onb-card'), p = card && card.querySelector('p');
       if (card) { addRow(card, p && p.nextSibling, 'Read PromptAI in · भाषा चुनें'); return; }
@@ -294,7 +294,8 @@
       var sug = suggested();
       var ls = document.createElement('div'); ls.className = 'coach-lang'; ls.setAttribute('data-no-translate', '');
       ls.setAttribute('role', 'dialog'); ls.setAttribute('aria-label', 'Choose your language');
-      ls.innerHTML = '<h3>Choose your language</h3><p class="cl-sub" lang="hi">अपनी भाषा चुनें</p>' +
+      // idea 12 (round 2): a first-time visitor sees whose site this is and what it gives them
+      ls.innerHTML = '<div class="cl-brand"><svg class="cl-logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#0f766e"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><b>Prompt<i>AI</i></b></div><p class="cl-promise">AI news in 60 seconds. Free, every day.</p><h3>Choose your language</h3><p class="cl-sub" lang="hi">अपनी भाषा चुनें</p>' +
         '<button type="button" class="cl-tile" data-fl="en"><i>Aa</i>English</button>' +
         '<button type="button" class="cl-tile" data-fl="hi" lang="hi"><i>अ</i>हिन्दी</button>' +
         (sug ? '<button type="button" class="cl-tile" data-fl="' + sug[0] + '" lang="' + sug[0] + '"><i>' + GLOBE + '</i>' + sug[1] + '</button>' : '') +

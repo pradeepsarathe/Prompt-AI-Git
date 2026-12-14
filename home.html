@@ -627,6 +627,13 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .m-next-item h5 { font-size:0.92rem; font-weight:500; line-height:1.35; color:var(--text); }
   .m-next-item span { font-size:0.74rem; color:var(--text-3); }
   /* First-run interest picker (onboarding) */
+  .learn-one { display:flex; flex-direction:column; gap:4px; padding:16px 18px; border-radius:14px; background:var(--card); border:1px solid var(--border); color:var(--text); text-decoration:none; }
+  .learn-one:hover { border-color:var(--accent); }
+  .learn-one .lo-k { font-size:0.72rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--accent); }
+  .learn-one b { font-family:var(--serif); font-size:1.12rem; font-weight:600; line-height:1.3; }
+  .learn-one .lo-s { font-size:0.9rem; color:var(--text-2); }
+  .learn-one .lo-go { font-size:0.85rem; font-weight:600; color:var(--accent); margin-top:4px; }
+  .search-suggest .sg-hint { width:100%; font-size:0.72rem; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; color:var(--text-3); padding:4px 6px 2px; }
   .onb-overlay { display:none; position:fixed; inset:0; z-index:300; background:rgba(32,33,36,0.55); backdrop-filter:blur(3px); align-items:center; justify-content:center; padding:20px; }
   .onb-overlay.open { display:flex; }
   .onb-card { background:var(--bg); border-radius:18px; max-width:460px; width:100%; padding:30px 30px 24px; box-shadow:0 24px 80px rgba(0,0,0,0.35); }
@@ -1122,8 +1129,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 <!-- ════ FIRST-RUN INTEREST PICKER ════ -->
 <div class="onb-overlay" id="onboard" role="dialog" aria-modal="true" aria-labelledby="onb-title">
   <div class="onb-card">
-    <h2 id="onb-title">Welcome to PromptAI</h2>
-    <p>Pick the topics you care about and we’ll tune your <strong>For&nbsp;you</strong> feed. Change these anytime — it’s optional.</p>
+    <h2 id="onb-title">Pick what you want more of</h2>
+    <p>Which kinds of AI news do you want more of? We’ll put them first in your <strong>For&nbsp;you</strong> list. You can skip this.</p>
     <div class="onb-topics" id="onb-topics"></div>
     <div class="onb-actions">
       <button class="onb-skip" type="button" data-act="paiSkipOnboard">Skip for now</button>

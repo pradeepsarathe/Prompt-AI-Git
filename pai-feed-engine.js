@@ -513,9 +513,23 @@
     if (words.length <= maxWords) return clean;
     return words.slice(0, maxWords).join(' ') + '…';
   }
+  // Reader-facing names for the topic tags (Dec 2026 review): the stored tag
+  // stays the same, only the words readers see change.
+  const TOPIC_LABEL = {
+    LLMs: 'AI models', Agents: 'AI assistants', Business: 'Jobs and money', Tools: 'Tools and apps',
+    Policy: 'Rules and safety', Security: 'Scams and security', Science: 'Health and science',
+    Research: 'Research', Vision: 'Photos and video', Robotics: 'Robots', General: 'AI news',
+  };
+  function topicLabel(t) { return TOPIC_LABEL[t] || t || ''; }
   function rankStories(stories, popular) {
     const pop = popular || {};
-    const sorted = stories.slice().sort((a, b) => {
+    // Everyday stories first (Dec 2026 review): the server scores how easily a
+    // non-expert reader gets each story (ez 1–5). 4–5 lead, then 3 or unscored,
+    // then the specialist ones; reads and time decide within each group.
+    const tier = s => (s.ez >= 4 ? 0 : (s.ez === 3 || !s.ez) ? 1 : 2);
+    const sorted = stories.filter(s => !/^(show|ask|tell) hn\b/i.test(s.title || '')).sort((a, b) => {
+      const ta = tier(a), tb = tier(b);
+      if (ta !== tb) return ta - tb;
       const pa = pop[a.url] || 0, pb = pop[b.url] || 0;
       if (pb !== pa) return pb - pa;
       return storyMs(b) - storyMs(a);
@@ -574,7 +588,7 @@
     fetchBlogs, fetchPapers,
     loadPayload, getSummary, getMeta,
     srcLabel, srcColor, srcFavicon, classifyTopic,
-    storyMs, timeAgo, domainOf, summarizeContent, rankStories,
+    storyMs, timeAgo, domainOf, summarizeContent, rankStories, topicLabel,
     syncStats, bumpReadCount, subscribe, event,
   };
 })();

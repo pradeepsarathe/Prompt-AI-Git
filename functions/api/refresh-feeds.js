@@ -17,7 +17,7 @@
 //   5. Snapshots today's briefing → /issue/<YYYY-MM-DD> pages (R21/R39)
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers } from '../lib/feedlib.js';
+import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers, plainFirst } from '../lib/feedlib.js';
 import { foldDailyTotals, refreshVisitDaysDaily } from '../lib/totals.js';
 import { noteIssue, refreshIssueIndexDaily } from '../lib/issueindex.js';
 import { warmCandidates } from './warm-summaries.js';
@@ -67,6 +67,8 @@ export async function onRequest(context) {
     // on earlier runs (one storage read, lib/media.js).
     let media = null;
     try { media = await attachMedia(env.STATS, payload); } catch (e) { media = 'failed'; }
+    // Everyday stories first, in plain headlines (Dec 2026 review, idea 1 and 2).
+    payload.news = plainFirst(payload.news);
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a

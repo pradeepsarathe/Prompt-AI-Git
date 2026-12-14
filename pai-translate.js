@@ -23,9 +23,48 @@
   function good(t) { return typeof t === 'string' && t.trim().length > 0; }
   var observer = null, busy = false;
 
+  // Round 2 review (14 Dec): names stay as they are, and buttons and menus
+  // use fixed, natural Hindi words instead of machine guesses.
+  var KEEP = ['PromptAI', 'ChatGPT', 'OpenAI', 'Anthropic', 'Claude', 'Gemini', 'Google', 'Microsoft', 'Copilot',
+    'Nvidia', 'NVIDIA', 'DeepSeek', 'Meta', 'WhatsApp', 'LinkedIn', 'YouTube', 'Perplexity', 'Mistral', 'Hugging Face',
+    'GitHub', 'Prompt library', 'Llama', 'Grok', 'xAI', 'Samsung', 'Apple', 'Amazon', 'AWS', 'Reliance', 'Jio',
+    'Infosys', 'TCS', 'Wipro', 'Sarvam'];
+  var KEEP_RE = new RegExp('(^|[^A-Za-z])(' + KEEP.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); })
+    .sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![A-Za-z])', 'g');
+  function protect(s) {
+    return s.replace(KEEP_RE, function (m, pre, name) { return pre + 'ZQX' + KEEP.indexOf(name) + 'XQZ'; });
+  }
+  function unprotect(s) {
+    return String(s || '').replace(/Z\s*Q\s*X\s*(\d+)\s*X\s*Q\s*Z/gi, function (m, n) { return KEEP[+n] || m; });
+  }
+  var FIXED = {
+    hi: {
+      'Back': 'वापस', 'Next': 'अगला', 'Save': 'सेव करें', 'Saved': 'सेव किया', 'Read': 'पढ़ें', 'Share': 'शेयर करें',
+      'Briefing': 'ब्रीफ़िंग', 'Cards': 'कार्ड', 'Learn': 'सीखें', 'More': 'और', 'Search': 'खोजें',
+      'Saved stories': 'सेव की गई ख़बरें', 'Past issues': 'पिछले अंक', 'Archive': 'पुरानी ख़बरें', 'Full site': 'पूरी साइट',
+      'News': 'ख़बरें', 'Deep dives': 'विस्तार से', 'Tools': 'टूल्स', 'Prompts': 'प्रॉम्प्ट', 'Glossary': 'शब्दकोश',
+      'Research papers': 'रिसर्च पेपर', 'Get the app': 'ऐप पाएं', 'Your account': 'आपका अकाउंट', 'Sign in': 'साइन इन करें',
+      'Why it matters': 'यह क्यों ज़रूरी है', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
+      'Today in AI': 'आज AI में', 'Top story': 'मुख्य ख़बर', 'TOP STORY': 'मुख्य ख़बर', 'Subscribe': 'सब्सक्राइब करें',
+      'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'Prompt library'
+    }
+  };
+  // button captions drawn from data-cap (CSS text) are not text nodes, so set them here
+  function fixCaps(lang) {
+    try {
+      document.querySelectorAll('[data-cap]').forEach(function (el) {
+        if (!el.hasAttribute('data-cap-en')) el.setAttribute('data-cap-en', el.getAttribute('data-cap'));
+        var en = el.getAttribute('data-cap-en'), f = FIXED[lang] && FIXED[lang][en];
+        el.setAttribute('data-cap', f || en);
+      });
+    } catch (e) {}
+  }
+
   function loadCache(lang) {
     if (cache[lang]) return cache[lang];
-    try { cache[lang] = JSON.parse(localStorage.getItem('pai_tr_' + lang) || '{}'); } catch (e) { cache[lang] = {}; }
+    try { localStorage.removeItem('pai_tr_' + lang); } catch (e) {}
+    try { cache[lang] = JSON.parse(localStorage.getItem('pai_tr2_' + lang) || '{}'); } catch (e) { cache[lang] = {}; }
+    var fx = FIXED[lang]; if (fx) Object.keys(fx).forEach(function (k) { cache[lang][k] = fx[k]; });
     // Clean entries saved by older versions when a translation failed: an
     // empty value, or a whole sentence "translated" to itself in English.
     var c = cache[lang], dropped = false;
@@ -36,7 +75,7 @@
     if (dropped) saveCache(lang);
     return c;
   }
-  function saveCache(lang) { try { localStorage.setItem('pai_tr_' + lang, JSON.stringify(cache[lang])); } catch (e) {} }
+  function saveCache(lang) { try { localStorage.setItem('pai_tr2_' + lang, JSON.stringify(cache[lang])); } catch (e) {} }
 
   function translatable(s) {
     if (!s) return false;
@@ -62,11 +101,11 @@
   }
 
   function fetchChunk(group, lang, c) {
-    var q = group.join('\n');
+    var q = group.map(protect).join('\n');
     return fetch(ENDPOINT + lang + '&q=' + encodeURIComponent(q))
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        var translated = (j[0] || []).map(function (x) { return x[0]; }).join('');
+        var translated = unprotect((j[0] || []).map(function (x) { return x[0]; }).join(''));
         var parts = translated.split('\n');
         if (parts.length === group.length) {
           group.forEach(function (o, i) { if (good(parts[i])) c[o] = parts[i]; else markFail(lang, o); });
@@ -76,10 +115,10 @@
         return group.reduce(function (chain, o) {
           return chain.then(function () {
             if (o in c) return;
-            return fetch(ENDPOINT + lang + '&q=' + encodeURIComponent(o))
+            return fetch(ENDPOINT + lang + '&q=' + encodeURIComponent(protect(o)))
               .then(function (r) { return r.json(); })
               .then(function (jj) {
-                var t = (jj[0] || []).map(function (x) { return x[0]; }).join('');
+                var t = unprotect((jj[0] || []).map(function (x) { return x[0]; }).join(''));
                 if (good(t)) c[o] = t; else markFail(lang, o);
               })
               .catch(function () { markFail(lang, o); });
@@ -137,7 +176,7 @@
   var HOLD_IN = '.swipe-card, .reader, #modal, .modal';
   (function () {
     var st = document.createElement('style');
-    st.textContent = '.pai-trw{visibility:hidden!important;}';
+    st.textContent = '.pai-trw{opacity:.55;transition:opacity .2s;}';
     (document.head || document.documentElement).appendChild(st);
   })();
   function hold(nodes) {
@@ -188,6 +227,7 @@
     if (!lang || lang === 'en') return Promise.resolve();
     if (busy) return Promise.resolve(); busy = true;
     document.documentElement.setAttribute('lang', lang);
+    fixCaps(lang);
     startObserver(lang);   // watch first, so cards added while this runs are caught too
     return translateNodes(collect(document.body), lang).then(function () {
       busy = false;

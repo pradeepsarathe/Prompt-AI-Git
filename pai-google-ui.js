@@ -349,7 +349,7 @@
     const chipBox = $('#news-chips'); chipBox.innerHTML = '';
     newsTopics().forEach(t => {
       const b = el('button', 'chip' + (t === _newsTopic ? ' active' : ''));
-      b.textContent = t; b.onclick = () => { _newsTopic = t; _limit.news = PAGE.news; renderNews(); };
+      b.textContent = t === 'All' ? t : (P.topicLabel ? P.topicLabel(t) : t); b.onclick = () => { _newsTopic = t; _limit.news = PAGE.news; renderNews(); };
       chipBox.appendChild(b);
     });
     let list = _news.slice();
@@ -390,9 +390,32 @@
     }
     // Papers and tools moved off the home page (they live under Research and Tools).
     if (_papers.length && $('#home-research')) fill($('#home-research'), _papers.slice(0, 3), paperCard);
-    if (_blogs.length && $('#home-learn')) fill($('#home-learn'), _blogs.slice(0, 1), s => storyCard(s));
+    renderLearnOne();
     const ht = $('#home-tools');
     if (ht && !ht.children.length) fill(ht, TOOLS.slice(0, 4), toolCard);
+  }
+
+  // ── "Learn one thing" (Dec 2026 review): a beginner lesson that changes
+  //    each day, from our own Learn AI page and glossary, not a deep-dive blog.
+  const LEARN_ONE = [
+    ['Start here', 'Your first hour with AI at work', 'Four small steps with a free assistant and a real task from your day.', '/education#start-here'],
+    ['Word of the day', 'What is generative AI?', 'AI that writes text, makes pictures or speaks, from a short request.', '/glossary/generative-ai'],
+    ['Word of the day', 'What is a hallucination?', 'Why AI sometimes states things that are not true, and how to check.', '/glossary/hallucination'],
+    ['Word of the day', 'What is a prompt?', 'How the way you ask changes the answer you get.', '/glossary/prompt-engineering'],
+    ['Try a prompt', 'Rewrite an email in a clearer, kinder tone', 'A ready prompt you can paste into ChatGPT, Gemini or Claude.', '/prompts'],
+    ['Word of the day', 'What is an AI agent?', 'AI that does a task step by step for you, not only answers.', '/glossary/ai-agent'],
+    ['Word of the day', 'What is a large language model?', 'The kind of AI behind ChatGPT, Gemini and Claude, in plain words.', '/glossary/llm'],
+    ['Word of the day', 'What is a token?', 'How AI tools count your words, and why it affects price and limits.', '/glossary/token'],
+    ['Try a prompt', 'Turn meeting notes into a to-do list', 'A ready prompt for a job most of us do every week.', '/prompts'],
+    ['Word of the day', 'What is AI bias?', 'How AI can treat people unfairly, and what to watch for at work.', '/glossary/ai-bias'],
+    ['Word of the day', 'What is a context window?', 'How much an AI can keep in mind at once.', '/glossary/context-window'],
+    ['Word of the day', 'What are guardrails?', 'The safety rules that stop AI tools from doing harm.', '/glossary/guardrails'],
+  ];
+  function renderLearnOne() {
+    const box = $('#home-learn'); if (!box || box.dataset.done) return;
+    const day = Math.floor(Date.now() / 864e5), it = LEARN_ONE[day % LEARN_ONE.length];
+    box.dataset.done = '1';
+    box.innerHTML = '<a class="learn-one" href="' + it[3] + '"><span class="lo-k">' + esc(it[0]) + '</span><b>' + esc(it[1]) + '</b><span class="lo-s">' + esc(it[2]) + '</span><span class="lo-go">Read it, about 2 minutes →</span></a>';
   }
 
   // ── "N new since your last visit" (review #3) — a small return-visit cue.
@@ -469,7 +492,7 @@
     box.innerHTML = '';
     show.forEach(s => {
       const d = el('div', 'trend-item');
-      d.innerHTML = '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + ' · ' + esc(s.topic || '') + '</span></div>';
+      d.innerHTML = '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + ' · ' + esc((P.topicLabel ? P.topicLabel(s.topic || '') : s.topic || '')) + '</span></div>';
       actionable(d, () => openModal(s), s.title);
       box.appendChild(d);
     });
@@ -846,6 +869,10 @@
     }
     if (state === 'loading') {
       box.innerHTML = head.replace(/<span class="ai-lab">[\s\S]*?<\/span>/, '') + `<p class="ai-wait"><span class="ai-dot"></span>Looking through ${data && data.searched ? data.searched.toLocaleString('en-IN') : 'our'} stories, and the web if needed, for a short answer\u2026</p>`;
+      // Show it is moving (Dec 2026 review): an answer takes about 10 seconds.
+      const w = box.querySelector('.ai-wait'), t0 = Date.now();
+      const steps = [[4000, 'Found matching stories. Reading them\u2026'], [9000, 'Writing your short answer\u2026']];
+      steps.forEach(([ms, txt]) => setTimeout(() => { if (w && w.isConnected) w.innerHTML = '<span class="ai-dot"></span>' + txt; }, ms));
       return box;
     }
     if (state === 'done' || state === 'failed') {
@@ -972,7 +999,7 @@
   window.toggleRail = function () {};
 
   // ── MODAL ─────────────────────────────────────────────
-  let _modalUrl = '';
+  let _modalUrl = '', _shareUrl = '';
   let _modalStory = null;
   let _modalOpener = null; // focus returns here on close (a11y)
   // "Up next" — rank the loaded feeds against the story you're reading so the
@@ -1029,7 +1056,7 @@
     const list = el('div', 'm-next-list');
     rel.forEach(s => {
       const d = el('div', 'm-next-item');
-      const topic = (s.topic && s.topic !== 'General') ? ' · ' + esc(s.topic) : (s.cat ? ' · ' + esc(s.cat) : '');
+      const topic = (s.topic && s.topic !== 'General') ? ' · ' + esc((P.topicLabel ? P.topicLabel(s.topic) : s.topic)) : (s.cat ? ' · ' + esc(s.cat) : '');
       d.innerHTML = '<img src="' + P.srcFavicon(s.src, s.url) + '" alt="" loading="lazy" data-onerror="hide"/>' +
         '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + topic + '</span></div>';
       actionable(d, () => { P.event && P.event('next_story'); openModal(s); }, s.title);
@@ -1046,7 +1073,7 @@
     if (window.paiAccount) window.paiAccount.record('history', { url: s.url, title: s.title, src: P.srcLabel(s.src) });
     // Story sheet (review item 5): the topic sits in the top bar; the source
     // is named once, last and small, under the buttons.
-    $('#m-src').textContent = (s.topic && s.topic !== 'General') ? s.topic : 'Story';
+    $('#m-src').textContent = (s.topic && s.topic !== 'General') ? (P.topicLabel ? P.topicLabel(s.topic) : s.topic) : 'Story';
     const pill = $('#m-pill'); if (pill) pill.style.display = 'none';
     $('#m-title').textContent = s.title;
     const _ms = P.storyMs(s); const time = P.timeAgo(_ms);
@@ -1054,14 +1081,20 @@
     { const w = $('#m-why'), wt = $('#m-why-t'); if (w && wt) { wt.textContent = s.why || ''; w.hidden = !s.why; } }
     $('#m-text').innerHTML = s.brief ? '<p>' + esc(s.brief) + '</p>'
       : (goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.');
-    $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).`;
+    $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : '');
     $('#m-read').href = s.url;
     $('#m-read').textContent = `Read the original at ${P.srcLabel(s.src)} ↗`;
-    const su = encodeURIComponent(s.url), st = encodeURIComponent(s.title + ' via @promptai_in');
+    // Share our own story page, so friends land on PromptAI (Dec 2026 review).
+    _shareUrl = 'https://promptai.in/home?story=' + encodeURIComponent(s.url) + '&t=' + encodeURIComponent(String(s.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(s.src || '');
+    const su = encodeURIComponent(_shareUrl), st = encodeURIComponent(s.title + ' via PromptAI');
     $('#m-x').href = `https://twitter.com/intent/tweet?url=${su}&text=${st}`;
     $('#m-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${su}`;
     { const wa = $('#m-wa'); if (wa) wa.href = `https://wa.me/?text=${st}%20${su}`; const tg = $('#m-tg'); if (tg) tg.href = `https://t.me/share/url?url=${su}&text=${st}`; }
-    { const _cl = document.querySelector('#m-copy .lbl'); if (_cl) _cl.textContent = 'Share'; }
+    // One way to share: the phone's own share menu where there is one,
+    // otherwise the row of share buttons plus Copy link.
+    { const _cl = document.querySelector('#m-copy .lbl'), _row = document.querySelector('.modal-social');
+      if (navigator.share) { if (_row) _row.style.display = 'none'; if (_cl) _cl.textContent = 'Share'; }
+      else { if (_row) _row.style.display = ''; if (_cl) _cl.textContent = 'Copy link'; } }
     // save / like state (R28)
     const ms = $('#m-save'), ml = $('#m-like');
     if (ms) { const on = inList('saved', s.url); ms.classList.toggle('on', on); ms.setAttribute('aria-pressed', on); ms.onclick = () => { window.paiToggle('saved', ms, s); ms.setAttribute('aria-pressed', ms.classList.contains('on')); }; }
@@ -1080,7 +1113,7 @@
       }
     }
     // The 60-word brief, when the feed has one, is the story; otherwise the AI summary.
-    if (s.brief) { const n = $('#m-note'); if (n) n.innerHTML = `AI summary · source: <strong>${esc(P.srcLabel(s.src))}</strong>`; }
+    if (s.brief) { const n = $('#m-note'); if (n) n.innerHTML = `AI summary · source: <strong>${esc(P.srcLabel(s.src))}</strong>` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : ''); }
     else loadModalSummary(s); // ~100-word AI summary for any item (news, research, blogs…)
     renderModalNext(s);  // "Up next" — related reads to keep the session going
     renderContinue();    // reflect this open in the "Recently read" rail
@@ -1165,12 +1198,12 @@
   };
   window.copyLink = function () {
     const lbl = document.querySelector('#m-copy .lbl');
-    const url = _modalUrl, title = (_modalStory && _modalStory.title) || document.title;
+    const url = _shareUrl || _modalUrl, title = (_modalStory && _modalStory.title) || document.title;
     if (navigator.share) {
       navigator.share({ title: title, url: url }).then(() => { P.event && P.event('web_share'); }).catch(() => {});
       return;
     }
-    navigator.clipboard.writeText(url).then(() => { if (lbl) { lbl.textContent = 'Link copied'; setTimeout(() => { lbl.textContent = 'Share'; }, 1800); } }).catch(() => toast('Copy failed'));
+    navigator.clipboard.writeText(url).then(() => { if (lbl) { lbl.textContent = 'Link copied'; setTimeout(() => { lbl.textContent = navigator.share ? 'Share' : 'Copy link'; }, 1800); } }).catch(() => toast('Copy failed'));
   };
   // n / → opens the first "Up next" related read (keeps the session going)
   document.addEventListener('keydown', e => {
@@ -1326,11 +1359,19 @@
       has = (JSON.parse(localStorage.getItem('pai_interests') || '[]') || []).length > 0;
     } catch (e) {}
     if (done || has) return;
+    // One welcome only (Dec 2026 review): the language choice and swipe guide
+    // greet a new reader, so the topic picker waits until the 3rd day they
+    // open the full site.
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem('pai_home_days') || '[]') || []; } catch (e) {}
+    const today = new Date().toISOString().slice(0, 10);
+    if (days.indexOf(today) < 0) { days.push(today); days = days.slice(-30); try { localStorage.setItem('pai_home_days', JSON.stringify(days)); } catch (e) {} }
+    if (days.length < 3) return;
     const box = $('#onb-topics'); if (!box) return;
     box.innerHTML = '';
     _onbSel = [];
     ONB_TOPICS.forEach(t => {
-      const b = el('button', 'onb-chip'); b.type = 'button'; b.textContent = t;
+      const b = el('button', 'onb-chip'); b.type = 'button'; b.textContent = (P.topicLabel ? P.topicLabel(t) : t);
       b.setAttribute('aria-pressed', 'false');
       b.onclick = () => {
         const on = b.classList.toggle('sel');
@@ -1353,7 +1394,7 @@
     paiCloseOnboard();
     P.event && P.event('onboard_save');
     renderForYou();
-    if (_onbSel.length) toast('✨ Your feed is tuned to ' + _onbSel.slice(0, 3).join(', '));
+    if (_onbSel.length) toast('✨ Your feed is tuned to ' + _onbSel.slice(0, 3).map(t => (P.topicLabel ? P.topicLabel(t) : t)).join(', '));
   };
 
   // ── READING STREAK (review #10) — a quiet return cue. ─
@@ -1470,6 +1511,20 @@
     // hide search suggestions when the box loses focus
     const si0 = $('#pai-search');
     if (si0) si0.addEventListener('blur', () => setTimeout(() => { const b = $('#search-suggest'); if (b) b.classList.remove('open'); }, 150));
+    // Example questions when the box is empty (Dec 2026 review), so a new
+    // reader sees they can ask a full question and get an AI answer.
+    const EXAMPLES = ['Will AI change my job?', 'What is ChatGPT?', 'Free AI tools for Excel', 'Is my data safe with AI apps?'];
+    const showExamples = () => {
+      const box = $('#search-suggest'); if (!box || (si0 && si0.value.trim())) return;
+      box.innerHTML = '<div class="sg-hint">Try asking</div>';
+      EXAMPLES.forEach(q => {
+        const b = el('button', 'sg-op sg-ex'); b.type = 'button'; b.textContent = q;
+        b.onmousedown = (ev) => { ev.preventDefault(); if (si0) si0.value = q; box.classList.remove('open'); onSearch(q); };
+        box.appendChild(b);
+      });
+      box.classList.add('open');
+    };
+    if (si0) { si0.addEventListener('focus', showExamples); si0.addEventListener('input', () => { if (!si0.value.trim()) showExamples(); }); }
     // rail sources
     const railSrc = $('#rail-sources');
     if (railSrc) [['tc','techcrunch.com'],['openai','openai.com'],['hf','huggingface.co'],['google','research.google'],['arxiv','arxiv.org'],['hn','ycombinator.com']]
@@ -1498,6 +1553,12 @@
     try {
       const qp = new URLSearchParams(location.search).get('q');
       if (qp) { const si = $('#pai-search'); if (si) si.value = qp; onSearch(qp); window.paiAskAI(); }
+      // ?find=1 (Search in the phone More menu): open the search box ready to type
+      else if (new URLSearchParams(location.search).get('find') === '1') {
+        const tb = document.querySelector('.topbar');
+        if (tb && matchMedia('(max-width:640px)').matches) { if (!tb.classList.contains('search-open')) window.toggleMobileSearch(); }
+        else { const si = $('#pai-search'); if (si) setTimeout(() => si.focus(), 60); }
+      }
     } catch (e) {}
     loadNews().then(openStoryFromUrl, openStoryFromUrl);
     loadStats();

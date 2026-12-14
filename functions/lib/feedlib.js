@@ -140,7 +140,7 @@ function passesQuality(title, desc) {
 // result, a rule or court decision, a security/safety incident, or a business
 // move that changes the market. These rules drop what isn't.
 const NOT_NEWS = [
-  /^(ask|tell) hn\b/i,                                        // reader questions / chat posts
+  /^(ask|tell|show) hn\b/i,                                   // reader questions, chat and hobby-project posts
   /\b(stock|shares)\b.{0,40}\b(falls?|drops?|rises?|jumps?|slides?|soars?|tumbles?|plunges?|sinks?|surges?|gives? back|rall(y|ies))\b/i,
   /\b(stock price|share price|market cap)\b/i,                // share-price stories
   /^(investing in|honou?ring|celebrating|congratulations)\b/i, // company notices
@@ -156,9 +156,19 @@ export function isNotNews(title, desc) {
   return false;
 }
 // A blurb that is only a web address tells the reader nothing.
+// Feed footers ("The post X appeared first on Y.") and text cut mid-word
+// read as broken on a card (Dec 2026 review): drop the footer and, when the
+// blurb was cut, end it on its last full sentence.
 export function cleanBlurb(desc) {
-  const d = (desc || '').trim();
-  return /^(https?:\/\/|www\.)\S*(…)?$/i.test(d) ? '' : d;
+  let d = (desc || '').trim();
+  if (/^(https?:\/\/|www\.)\S*(…)?$/i.test(d)) return '';
+  d = d.replace(/\s*The post\b[\s\S]*$/, '').replace(/\s*(Continue reading|Read more)\b[\s\S]*$/i, '').trim();
+  if (/(…|\.\.\.)$/.test(d) || !/[.!?]["'\u201d)]?$/.test(d)) {
+    const cut = d.match(/^[\s\S]*[.!?]["'\u201d)]?(?=\s)/);
+    if (cut && cut[0].split(/\s+/).length >= 10) d = cut[0].trim();
+    else if (d) d = d.replace(/(…|\.\.\.)$/, '').replace(/\s+\S*$/, '').replace(/[,;:\s]+$/, '') + '…';
+  }
+  return d;
 }
 const HN_MIN_POINTS = 100;      // Hacker News stories need real traction
 const TOP_N = 10;               // the "top stories" window readers see first
@@ -466,7 +476,7 @@ export async function aiSummary(env, stories, papers) {
     const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Write tight, factual, jargon-light copy. Never invent facts not present in the headlines given.' },
-        { role: 'user', content: `Here are today's top AI headlines:\n${heads}${paper}\n\nWrite "Today in 60 seconds": exactly 4 bullet points, each one sentence (max 22 words), covering the most important distinct developments. No preamble, no numbering — start each line with "• ".` },
+        { role: 'user', content: `Here are today's top AI headlines:\n${heads}${paper}\n\nWrite "Today in 60 seconds" for busy working people in India who are not AI experts: exactly 4 bullet points, each one plain sentence (max 22 words), on the 4 distinct developments an ordinary office worker would most care about (jobs, money, everyday apps, safety, big companies, rules). Leave out model releases described only by size or parameter counts and narrow research unless nothing else is left. No jargon: no "parameters", "MoE", "weights", "benchmark", "fine-tuning"; explain any technical idea in everyday words. No preamble, no numbering — start each line with "• ".` },
       ],
       max_tokens: 320,
     }, 15000);
@@ -618,7 +628,7 @@ export async function attachWhy(env, kv, payload, cap) {
 // 10 stories, so a refresh needs 1–2 calls instead of one per story (the free
 // plan allows 50 outbound calls per run). Results are kept in ONE KV entry
 // (one write per run at most) so the free daily write budget is not used up.
-const WT_KEY = 'wt3map';
+const WT_KEY = 'wt4map'; // v4 (Dec 2026 review): adds the plain headline and an ease score
 const TOPIC_HELP = 'LLMs (language models, chatbots, model releases), Agents (AI that takes actions or runs tasks), Business (funding, deals, pricing, jobs, company moves), Tools (new apps, features, product launches), Policy (laws, governments, courts, safety rules, copyright), Security (attacks, hacking, vulnerabilities, scams), Science (health, medicine, climate, biology, physics), Research (studies, papers, benchmarks, training methods), Vision (images, video, speech, audio), Robotics (robots, drones, self-driving)';
 export async function aiWhyAndTopics(env, items) {
   if (!env.AI || !items.length) return [];
@@ -626,25 +636,46 @@ export async function aiWhyAndTopics(env, items) {
   try {
     const out = await aiRun(env, {
       messages: [
-        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing read by working professionals, not only researchers. Flat, factual, plain words. No hype. Never claim anything the material does not say.' },
-        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nWHY: one sentence of at most 28 words on what this changes for people who use or follow AI at work: who is affected and how (cost, speed, access, risk, jobs, rules, competition). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer. If the material is too thin to say anything specific, write SKIP as the WHY.\nNo other text.` },
+        { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing for busy working professionals in India who are not AI experts. Flat, factual, plain everyday words. No hype. Never claim anything the material does not say.' },
+        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | EASY | HEADLINE | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nEASY: a number from 1 to 5 for how easily an ordinary office worker who is not technical would understand this story and care about it. 5 = everyday news anyone gets (jobs, money, apps people use, safety, big companies, rules, India). 1 = only researchers or engineers would follow it (model sizes, parameters, training methods, niche tools, lab science).\nHEADLINE: the headline rewritten in plain words, at most 12 words, keeping the real names of companies and products. No jargon such as parameters, MoE, weights or benchmark. Not a question.\nWHY: one sentence of at most 20 words that starts from the reader, such as "If you use…", "This means…" or "Your…", on what changes for people at work or in daily life (cost, jobs, safety, access, rules). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer, mitigate, leverage. If the material is too thin, write SKIP as the WHY.\nNo other text.` },
       ],
-      max_tokens: 760,
-    }, 25000);
+      max_tokens: 1300,
+    }, 28000);
     const res = [];
     for (const line of (out || '').split('\n')) {
-      const m = line.replace(/^[\s*\-•]+/, '').match(/^(\d{1,2})\s*[.):|]?\s*\|?\s*([A-Za-z]+)\s*\|\s*(.+)$/);
-      if (!m) continue;
-      const i = +m[1] - 1;
+      const parts = line.replace(/^[\s*\-•]+/, '').split('|').map(x => x.trim());
+      if (parts.length < 5) continue;
+      const n = parts[0].match(/^(\d{1,2})/);
+      if (!n) continue;
+      const i = +n[1] - 1;
       if (i < 0 || i >= items.length || res[i]) continue;
-      const topic = TOPICS.find(t => t.toLowerCase() === m[2].toLowerCase()) || null;
-      let why = m[3].replace(/^["'“]|["'”]$/g, '').trim();
+      const topic = TOPICS.find(t => t.toLowerCase() === parts[1].toLowerCase()) || null;
+      const em = parts[2].match(/[1-5]/);
+      const ez = em ? +em[0] : 0;
+      const head = plainHeadline(items[i].title, parts[3]);
+      let why = parts.slice(4).join(' | ').replace(/^["'“]|["'”]$/g, '').trim();
       const words = why.split(/\s+/).filter(Boolean);
-      if (/^skip\b/i.test(why) || words.length < 6 || words.length > 42 || !whyIsUseful(items[i].title, why)) why = '';
-      res[i] = { why, topic };
+      if (/^skip\b/i.test(why) || words.length < 6 || words.length > 30 || !whyIsUseful(items[i].title, why)) why = '';
+      res[i] = { why, topic, ez, head };
     }
     return res;
   } catch (e) { return []; }
+}
+
+// A plain headline is used only when it is short, reads as a headline and
+// keeps at least one real name or word from the original (so it can't drift
+// to another story). Otherwise the source's headline stays.
+export function plainHeadline(orig, raw) {
+  let h = String(raw || '').replace(/\*\*/g, '').replace(/^["'\u201c]|["'\u201d]$/g, '').replace(/\s+/g, ' ').trim().replace(/[.]$/, '');
+  if (!h || /^skip\b/i.test(h) || /\?$/.test(h)) return '';
+  const words = h.split(' ');
+  if (words.length < 4 || words.length > 14 || h.length > 110) return '';
+  if (!/^[A-Z0-9"'\u201c₹$]/.test(h)) return '';
+  if (/\b(parameters?|MoE|benchmarks?)\b/i.test(h)) return '';
+  const o = new Set(contentWords(orig));
+  if (!contentWords(h).some(w => o.has(w))) return '';
+  if (h.toLowerCase() === String(orig || '').toLowerCase()) return '';
+  return h;
 }
 
 // One plain-English line per research paper, for readers who are not
@@ -689,6 +720,8 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
     if (hit && hit.x > now) {
       if (hit.w) { s.why = hit.w; reused++; }
       if (hit.t) { s.topic = hit.t; tagged++; }
+      if (hit.e) s.ez = hit.e;
+      if (hit.h) s.head = hit.h;
       continue;
     }
     // Lines made by the older one-story-per-call version are still good.
@@ -701,11 +734,14 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
     calls++;
     batch.forEach((s, j) => {
       const r = res[j] || {};
-      const w = s.why || r.why || '';
-      if (!s.why && r.why) { s.why = r.why; made++; }
+      // The new plain-words line wins over an older one.
+      if (r.why) { s.why = r.why; made++; }
+      const w = s.why || '';
       if (r.topic) { s.topic = r.topic; tagged++; }
+      if (r.ez) s.ez = r.ez;
+      if (r.head) s.head = r.head;
       // A story with no usable line is asked again in 6 hours, not every run.
-      map[s._h] = { w, t: r.topic || '', x: now + (w ? 30 * 864e5 : 6 * 36e5) };
+      map[s._h] = { w, t: r.topic || '', e: r.ez || 0, h: r.head || '', x: now + ((w && r.ez) ? 30 * 864e5 : 6 * 36e5) };
       changed = true;
     });
   }
@@ -737,6 +773,21 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
   if (live.length !== keys.length && (changed || keys.length > 500)) { changed = true; const m2 = {}; live.forEach(k => { m2[k] = map[k]; }); map = m2; }
   if (changed) { try { await kv.put(WT_KEY, JSON.stringify(map), { expirationTtl: 30 * 86400 }); } catch (e) {} }
   return { made, reused, calls, tagged };
+}
+
+// ── plain-first order (Dec 2026 review) ─────────────────────────────
+// Within the first 20 stories, the ones an ordinary reader gets (ease 4–5)
+// come first, then the rest; each group keeps its newest-first order. The day's
+// top story stays first. The plain headline becomes the title readers see and
+// the source's own headline is kept as `orig`.
+export function plainFirst(list) {
+  const out = (list || []).slice();
+  out.forEach(s => { if (s && s.head && !s.orig) { s.orig = s.title; s.title = s.head; } if (s) delete s.head; });
+  const lead = out[0] && out[0].top ? [out.shift()] : [];
+  const win = out.slice(0, 20), rest = out.slice(20);
+  const tier = s => (s.ez >= 4 ? 0 : s.ez === 3 || !s.ez ? 1 : 2);
+  const ordered = win.map((s, i) => [s, i]).sort((a, b) => tier(a[0]) - tier(b[0]) || a[1] - b[1]).map(x => x[0]);
+  return [...lead, ...ordered, ...rest];
 }
 
 // ── story clustering (R44) ──────────────────────────────────────────
