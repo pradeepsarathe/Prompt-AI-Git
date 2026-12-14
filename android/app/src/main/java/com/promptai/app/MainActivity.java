@@ -16,11 +16,15 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.MotionEvent;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ProgressBar;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,6 +34,9 @@ public class MainActivity extends Activity {
     private static final String START = "https://promptai.in/?utm_source=android_app";
     private WebView web;
     private LinearLayout bar;
+    private ProgressBar spinner;
+    private String failedUrl;
+    private boolean offline;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -77,8 +84,41 @@ public class MainActivity extends Activity {
                 openOutside(u);
                 return true;
             }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                stopSpinner();
+            }
+
+            /** No internet: our own "You're offline" screen instead of Android's error page. */
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
+                if (!req.isForMainFrame()) return;
+                Uri u = req.getUrl();
+                if (isOurs(u)) failedUrl = u.toString();
+                showOffline();
+            }
         });
-        root.addView(web, new LinearLayout.LayoutParams(
+
+        // the page, with a small refresh circle that drops in when you pull down at the top
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(web, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        spinner = new ProgressBar(this);
+        spinner.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.w_teal)));
+        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
+        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        dot.setColor(getColor(R.color.w_bg));
+        dot.setStroke(dp(1), getColor(R.color.w_border));
+        spinner.setBackground(dot);
+        spinner.setPadding(dp(8), dp(8), dp(8), dp(8));
+        spinner.setElevation(dp(4));
+        spinner.setVisibility(View.GONE);
+        FrameLayout.LayoutParams sp = new FrameLayout.LayoutParams(dp(44), dp(44),
+                Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        frame.addView(spinner, sp);
+        setUpPullToRefresh();
+        root.addView(frame, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
@@ -104,6 +144,122 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         web.saveState(out);
+    }
+
+    // ── Pull to refresh ──────────────────────────────────────────
+    // Only a mostly-downward pull that starts where nothing on the page is scrolled down
+    // counts, so the left and right card swipes and normal scrolling work as before.
+    // The page still gets every touch; this only watches.
+
+    private float downX, downY, pull;
+    private boolean atTop, pulling;
+
+    private void setUpPullToRefresh() {
+        final float density = getResources().getDisplayMetrics().density;
+        final int trigger = dp(80);
+        web.setOnTouchListener((v, e) -> {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getX(); downY = e.getY(); pull = 0; pulling = false;
+                    atTop = web.getScrollY() == 0;
+                    if (atTop && !offline) {
+                        // ask the page whether the spot under the finger is scrolled down
+                        String js = "(function(x,y){var e=document.elementFromPoint(x,y);"
+                                + "while(e&&e!==document.documentElement){if(e.scrollTop>0)return false;e=e.parentElement;}"
+                                + "var r=document.scrollingElement||document.documentElement;return !r||r.scrollTop<=0;})("
+                                + Math.round(downX / density) + "," + Math.round(downY / density) + ")";
+                        web.evaluateJavascript(js, r -> { if (!"true".equals(r)) atTop = false; });
+                    }
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    if (!atTop || spinnerBusy()) break;
+                    float dy = e.getY() - downY, dx = Math.abs(e.getX() - downX);
+                    if (!pulling && dy > dp(12) && dy > dx * 1.5f) pulling = true;
+                    if (pulling) {
+                        pull = Math.max(0, dy);
+                        showPull(Math.min(1f, pull / trigger));
+                    }
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (pulling) {
+                        if (e.getActionMasked() == MotionEvent.ACTION_UP && pull >= trigger) refresh();
+                        else hidePull();
+                    }
+                    pulling = false;
+                    break;
+            }
+            return false;
+        });
+    }
+
+    private boolean refreshing;
+
+    private boolean spinnerBusy() { return refreshing; }
+
+    private void showPull(float f) {
+        spinner.setVisibility(View.VISIBLE);
+        spinner.setAlpha(0.3f + 0.7f * f);
+        spinner.setRotation(f * 270f);
+        spinner.setTranslationY(-dp(44) + f * dp(60));
+    }
+
+    private void hidePull() {
+        spinner.animate().translationY(-dp(44)).alpha(0f).setDuration(150)
+                .withEndAction(() -> { if (!refreshing) spinner.setVisibility(View.GONE); }).start();
+    }
+
+    private void refresh() {
+        refreshing = true;
+        spinner.setVisibility(View.VISIBLE);
+        spinner.animate().translationY(dp(16)).alpha(1f).rotation(0f).setDuration(120).start();
+        reloadPage();
+        // never spin for ever if the page is slow to say it has finished
+        spinner.postDelayed(this::stopSpinner, 15000);
+    }
+
+    private void stopSpinner() {
+        if (!refreshing) return;
+        refreshing = false;
+        hidePull();
+    }
+
+    private void reloadPage() {
+        if (offline) {
+            offline = false;
+            web.loadUrl(failedUrl != null ? failedUrl : START);
+        } else {
+            web.reload();
+        }
+    }
+
+    // ── Offline screen ───────────────────────────────────────────
+
+    private void showOffline() {
+        offline = true;
+        String html = "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+                + "<style>"
+                + ":root{--bg:#F7F5F1;--ink:#1C1917;--muted:#57534E;--teal:#0F766E}"
+                + "@media (prefers-color-scheme:dark){:root{--bg:#141517;--ink:#E8EAED;--muted:#A8A29E;--teal:#5EEAD4}}"
+                + "html,body{height:100%;margin:0}"
+                + "body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Roboto,sans-serif;"
+                + "display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}"
+                + ".brand{font-weight:800;font-size:20px;letter-spacing:-.2px;margin-bottom:28px}"
+                + ".brand span{color:var(--teal)}"
+                + ".ico{font-size:44px;margin-bottom:12px}"
+                + "h1{font-size:22px;margin:0 0 8px}"
+                + "p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 24px}"
+                + "button{background:#0F766E;color:#fff;border:0;border-radius:999px;font-size:16px;font-weight:700;"
+                + "padding:14px 32px;min-width:200px}"
+                + "</style></head><body><div>"
+                + "<div class='brand'>Prompt<span>AI</span></div>"
+                + "<div class='ico'>📡</div>"
+                + "<h1>" + getString(R.string.offline_title) + "</h1>"
+                + "<p>" + getString(R.string.offline_body) + "</p>"
+                + "<button onclick='PromptAIApp.retry()'>" + getString(R.string.try_again) + "</button>"
+                + "</div></body></html>";
+        web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
 
     @Override
@@ -157,6 +313,12 @@ public class MainActivity extends Activity {
 
     /** Lets promptai.in pages open the share sheet. Shares text only, never opens anything. */
     private final class ShareBridge {
+        /** The offline screen's Try again button: loads the page that failed, nothing else. */
+        @android.webkit.JavascriptInterface
+        public void retry() {
+            runOnUiThread(() -> { if (offline) reloadPage(); });
+        }
+
         @android.webkit.JavascriptInterface
         public void share(String title, String url) {
             if (url == null || !url.startsWith("https://")) return;

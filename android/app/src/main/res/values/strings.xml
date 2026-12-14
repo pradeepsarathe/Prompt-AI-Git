@@ -22,4 +22,7 @@
     <string name="updating_at">%1$s · updating…</string>
     <string name="offline_at">%1$s · offline, tap ↻</string>
     <string name="share">Share</string>
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_body">Check your internet and try again.</string>
+    <string name="try_again">Try again</string>
 </resources>
