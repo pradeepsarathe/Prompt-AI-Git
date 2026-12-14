@@ -122,6 +122,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        registerBackCallback();
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(startUrl(getIntent()));
@@ -262,11 +263,25 @@ public class MainActivity extends Activity {
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
 
+    /** Back: previous page in the app, or leave the app from the first page. */
+    private void goBackOrLeave() {
+        if (web != null && web.canGoBack()) web.goBack();
+        else finish();
+    }
+
+    // Android 12L and older call this. From Android 13 the manifest opts in to
+    // the newer back callback below, and on Android 16 this is never called.
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        goBackOrLeave();
+    }
+
+    /** Android 13 and newer (and every Android 16 phone): Back goes to the previous page. */
+    private void registerBackCallback() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBackOrLeave);
     }
 
     /** Bars in the page colour, with dark icons in light mode and light icons in dark mode. */
