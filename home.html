@@ -416,6 +416,7 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   .app-get { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:38px; padding:0 16px; border-radius:19px; background:transparent; border:1.5px solid var(--accent); color:var(--accent) !important; font-size:0.84rem; font-weight:700; text-decoration:none !important; flex:none; transition:background .15s; }
   .app-get:hover { background:var(--accent-subtle, rgba(15,118,110,.08)); }
   .app-get svg { width:17px; height:17px; fill:currentColor; flex:none; }
+  @media (display-mode: standalone) { .app-get { display:none !important; } }
   .wa-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border-soft,var(--border)); font-size:0.84rem; color:var(--text-2); }
   /* footer */
   .site-footer { border-top:1px solid var(--border); margin-top:46px; padding:26px 24px 34px; }
