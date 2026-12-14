@@ -48,7 +48,6 @@ public class MainActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         // the phone's top and bottom bars take the page's own colour, so no coloured band shows
         root.setBackgroundColor(getColor(R.color.page_bg));
-        styleSystemBars();
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int l, t, r, b;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -132,6 +131,9 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        // bar colours only after the screen exists: before setContentView the window has no
+        // decor view yet, and on Android 16 asking for its insets controller then crashed the app
+        styleSystemBars();
 
         if (state != null) web.restoreState(state);
         else web.loadUrl(startUrl(getIntent()));
@@ -282,6 +284,17 @@ public class MainActivity extends Activity {
     /** Bars in the page colour, with dark icons in light mode and light icons in dark mode. */
     @SuppressWarnings("deprecation")
     private void styleSystemBars() {
+        try {
+            styleSystemBarsNow();
+        } catch (RuntimeException e) {
+            // bar colours are cosmetic: never let them stop the app from opening
+            android.util.Log.w("PromptAI", "Bar colours skipped", e);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void styleSystemBarsNow() {
+        getWindow().getDecorView(); // makes sure the window's decor view exists
         int bg = getColor(R.color.page_bg);
         boolean night = (getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
