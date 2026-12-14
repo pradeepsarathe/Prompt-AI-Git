@@ -26,7 +26,9 @@ public class BriefService extends RemoteViewsService {
         @Override public int getViewTypeCount() { return 3; }
         @Override public long getItemId(int position) { return position; }
         @Override public boolean hasStableIds() { return false; }
-        @Override public RemoteViews getLoadingView() { return null; }
+        @Override public RemoteViews getLoadingView() {
+            return new RemoteViews(app.getPackageName(), R.layout.row_loading);
+        }
 
         @Override
         public int getCount() {
@@ -56,7 +58,7 @@ public class BriefService extends RemoteViewsService {
                 Brief.Story s = b.stories.get(position - 1);
                 v = new RemoteViews(app.getPackageName(), R.layout.row_story);
                 v.setTextViewText(R.id.title, s.title);
-                v.setTextViewText(R.id.meta, s.source);
+                v.setTextViewText(R.id.meta, (s.source.isEmpty() ? "PromptAI" : s.source).toUpperCase());
                 link = s.link;
             } else {
                 v = new RemoteViews(app.getPackageName(), R.layout.row_more);
