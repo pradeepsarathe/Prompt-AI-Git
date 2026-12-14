@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<script>/* Android app: the app already keeps the page clear of the phone's top and bottom bars, so the page must not add that room again */
+if(/PromptAIAndroid\//.test(navigator.userAgent)){document.documentElement.classList.add('pai-android');var vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1.0');}</script>
+<script>/* Android app: its share sheet stands in for the browser's */
+if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{};PromptAIApp.share(String(d.title||d.text||''),String(d.url||location.href));return Promise.resolve();};}catch(e){}}</script>
 <title>PromptAI — today's AI briefing, one swipe at a time</title>
 <meta name="description" content="The 60-second AI brief for working professionals in India, in English or Hindi. Swipe through today's AI news one card at a time: save, skip, or tap for the AI summary."/>
 <link rel="canonical" href="https://promptai.in/"/>
@@ -299,7 +303,6 @@
   .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
   .card-content.ins .scroll-wrap{flex:0 1 auto;display:flex;flex-direction:column;min-height:40px;}
   .card-content.ins .card-scroll{position:static;inset:auto;flex:0 1 auto;min-height:0;}
-  .more-lnk{background:none;border:none;padding:6px 4px;font:inherit;font-size:.92rem!important;font-weight:700!important;color:var(--accent)!important;margin:4px 0 6px;cursor:pointer;}
   .card-meta{flex:none;font-size:.72rem;color:var(--text-3);padding:4px 0 7px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
   .card-meta a{color:var(--accent-2);text-decoration:none;font-weight:600;}
   .card-meta a:hover{text-decoration:underline;}
@@ -853,7 +856,7 @@
     <p id="done-sub">You're up to date on AI.</p>
     <div class="done-stats done-only" id="done-stats"></div>
     <div class="reading-list browse-only" id="reading-list"></div>
-    <button class="lnk more-lnk done-only" id="load-more">Read more stories</button>
+    <button class="btn-primary done-only" id="load-more">Read more stories</button>
     <div class="done-links">
       <button class="lnk done-only" id="done-saved" hidden>Your saved stories</button>
       <button class="lnk done-only" id="restart">Read today&rsquo;s stories again</button>

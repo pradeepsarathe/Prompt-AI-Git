@@ -37,7 +37,9 @@ public class MainActivity extends Activity {
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(getColor(R.color.teal));
+        // the phone's top and bottom bars take the page's own colour, so no coloured band shows
+        root.setBackgroundColor(getColor(R.color.page_bg));
+        styleSystemBars();
         root.setOnApplyWindowInsetsListener((v, insets) -> {
             int l, t, r, b;
             if (Build.VERSION.SDK_INT >= 30) {
@@ -51,7 +53,8 @@ public class MainActivity extends Activity {
                 b = insets.getSystemWindowInsetBottom();
             }
             v.setPadding(l, t, r, b);
-            return insets;
+            // the room is taken here, so the page must not add it again
+            return Build.VERSION.SDK_INT >= 30 ? WindowInsets.CONSUMED : insets.consumeSystemWindowInsets();
         });
 
         bar = buildWidgetBar();
@@ -64,6 +67,8 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setUserAgentString(s.getUserAgentString() + " PromptAIAndroid/" + BuildConfigInfo.VERSION);
+        // the page's Share buttons open the phone's own share sheet (a web view has none)
+        web.addJavascriptInterface(new ShareBridge(), "PromptAIApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
@@ -108,6 +113,31 @@ public class MainActivity extends Activity {
         else super.onBackPressed();
     }
 
+    /** Bars in the page colour, with dark icons in light mode and light icons in dark mode. */
+    @SuppressWarnings("deprecation")
+    private void styleSystemBars() {
+        int bg = getColor(R.color.page_bg);
+        boolean night = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowInsetsController c = getWindow().getInsetsController();
+            if (c != null) {
+                int both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                c.setSystemBarsAppearance(night ? 0 : both, both);
+            }
+        } else {
+            View d = getWindow().getDecorView();
+            int f = d.getSystemUiVisibility();
+            if (night) f &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            else f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            d.setSystemUiVisibility(f);
+        }
+    }
+
     private String startUrl(Intent intent) {
         Uri data = intent == null ? null : intent.getData();
         return data != null && isOurs(data) ? data.toString() : START;
@@ -123,6 +153,27 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, u));
         } catch (ActivityNotFoundException ignored) { }
+    }
+
+    /** Lets promptai.in pages open the share sheet. Shares text only, never opens anything. */
+    private final class ShareBridge {
+        @android.webkit.JavascriptInterface
+        public void share(String title, String url) {
+            if (url == null || !url.startsWith("https://")) return;
+            String t = title == null ? "" : title.trim();
+            if (t.length() > 300) t = t.substring(0, 300);
+            final String text = t.isEmpty() ? url : t + "\n" + url;
+            final String subject = t;
+            runOnUiThread(() -> {
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("text/plain");
+                if (!subject.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, subject);
+                send.putExtra(Intent.EXTRA_TEXT, text);
+                try {
+                    startActivity(Intent.createChooser(send, getString(R.string.share)));
+                } catch (ActivityNotFoundException ignored) { }
+            });
+        }
     }
 
     // ── "Add widget" bar ─────────────────────────────────────────

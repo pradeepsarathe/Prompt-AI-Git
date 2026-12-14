@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script>/* Android app: its share sheet stands in for the browser's */
+if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{};PromptAIApp.share(String(d.title||d.text||''),String(d.url||location.href));return Promise.resolve();};}catch(e){}}</script>
 <title>PromptAI: Today in AI, in 60 seconds</title>
 <meta name="description" content="The 60-second AI brief for working professionals in India, in English or Hindi. Today’s AI news explained in plain words, plus new research, tools and ready-to-use prompts. Free, every day."/>
 <link rel="canonical" href="https://promptai.in/"/>
