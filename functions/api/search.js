@@ -33,7 +33,7 @@ const ANSWER_CACHE_S = 3 * 3600;
 const PLAIN_CACHE_S = 15 * 60;
 const IP_HOURLY = 20;
 const COLO_DAILY = 300;
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 
 let corpus = null;   // { at, items, docs, extra: Map(url → feed fields) }
 let vectors = null;  // { at, ids, all, rowOf: Map(itemIndex → row) }
@@ -160,7 +160,14 @@ export async function onRequest(context) {
   }
 
   const fused = diversify(fuse(lexical, semantic, c.items), c.items, 3, 10).slice(0, 24);
-  const results = fused.map(([, i]) => shape(c.items[i], c.extra));
+  // For everyday questions ("Will AI change my job?") put news and deep dives
+  // ahead of research papers and Hacker News threads, which led to a niche,
+  // alarming paper being the answer (pre-launch test, 14 Dec 2026). Searches
+  // that ask for research keep the plain order.
+  const researchy = /\b(paper|papers|research|study|studies|arxiv|benchmark|dataset|architecture|survey|preprint|hacker news|hn)\b/i.test(searchText);
+  const niche = r => r.type === 'paper' || r.src === 'arxiv' || r.src === 'hn';
+  let results = fused.map(([, i]) => shape(c.items[i], c.extra));
+  if (!researchy) results = results.map((r, k) => [r, k + (niche(r) ? 8 : 0)]).sort((a, b) => a[1] - b[1]).map(x => x[0]);
 
   // AI answer, in this order (each step only if the one before found nothing):
   //   1. from our own stories (cited by number, fact-checked)
@@ -179,7 +186,10 @@ export async function onRequest(context) {
       else {
         let raw = null;
         if (results.length) {
-          const picks = results.slice(0, 6);
+          // Everyday questions are answered from news and deep dives only, when
+          // there are enough of them; papers and forum threads still show below.
+          const plainPicks = researchy ? [] : results.filter(r => !niche(r));
+          const picks = (plainPicks.length >= 2 ? plainPicks : results).slice(0, 6);
           raw = await aiRun(env, { messages: answerPrompt(qRaw, picks), max_tokens: 260, temperature: 0.2 }, 15000);
           answer = raw ? checkAnswer(raw, picks, bulletIsGrounded) : null;
           if (answer) answer.from = 'stories';

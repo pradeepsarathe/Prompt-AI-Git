@@ -495,6 +495,7 @@
   function timeAgo(ms) {
     if (!ms) return '';
     const s = Math.floor((Date.now() - ms) / 1000);
+    if (s < -600) return ''; // dated in the future (bad feed date): show no time rather than "just now"
     if (s < 60) return 'just now';
     if (s < 3600) return Math.floor(s / 60) + ' min ago';
     if (s < 86400) { const h = Math.floor(s / 3600); return h === 1 ? '1 hour ago' : h + ' hours ago'; }

@@ -1210,8 +1210,22 @@ if ('serviceWorker' in navigator) {
     var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
   });
-  var onScroll = function () { b.classList.toggle('show', window.pageYOffset > 480); };
-  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // Hide it while it would sit on top of a follow or WhatsApp button
+  // (pre-launch test, 14 Dec 2026).
+  var covers = function () {
+    var r = b.getBoundingClientRect();
+    var els = document.querySelectorAll('.follow-btns a, .wa-follow, .home-sub-wa, .wa-row a');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i].getBoundingClientRect();
+      if (e.width && e.left < r.right + 6 && e.right > r.left - 6 && e.top < r.bottom + 6 && e.bottom > r.top - 6) return true;
+    }
+    return false;
+  };
+  var tick = 0;
+  var onScroll = function () {
+    if (tick) return; tick = requestAnimationFrame(function () { tick = 0; b.classList.toggle('show', window.pageYOffset > 480 && !covers()); });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
 })();
 </script>
 <script>

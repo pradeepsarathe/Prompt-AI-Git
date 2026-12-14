@@ -193,8 +193,21 @@
 
   function ready() {
     syncButtons();
-    // second visit or later: after 20 s on the page; first visit: after 60 s
-    setTimeout(maybeCard, visits >= 2 ? 20000 : 60000);
+    // Not in the middle of reading (pre-launch test, 14 Dec 2026):
+    // swipe page: when the reader reaches the end of today's cards;
+    // /home: once they've scrolled most of the way down the page.
+    // Still needs 20 s on the page (60 s on a first visit).
+    var since = Date.now(), wait = visits >= 2 ? 20000 : 60000;
+    function whenSettled() { var left = wait - (Date.now() - since); if (left > 0) setTimeout(maybeCard, left); else maybeCard(); }
+    if (path === '/home' || path === '/home.html') {
+      var onScroll = function () {
+        var h = document.documentElement.scrollHeight - innerHeight;
+        if (h > 0 && scrollY / h > 0.7) { removeEventListener('scroll', onScroll); whenSettled(); }
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+    } else {
+      addEventListener('pai:deckdone', whenSettled, { once: true });
+    }
     // the widget's "Get the daily brief" button (and older pages) link to /home#subscribe or #newsletter
     if (location.hash === '#subscribe' || location.hash === '#newsletter') {
       setTimeout(function () { var b = document.getElementById('subscribe-btn'); if (b) b.click(); }, 600);

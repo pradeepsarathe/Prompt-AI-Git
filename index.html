@@ -1398,7 +1398,11 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
     progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
     progressEl.innerHTML='';
-    var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(state.index+1)+' of '+ARTICLES.length):'';
+    // Count stories only, so it matches the "N stories" day line (the
+    // subscribe card is not a story). Pre-launch test, 14 Dec 2026.
+    var sTot=0,sPos=0;for(var si=0;si<ARTICLES.length;si++){if(ARTICLES[si]&&!ARTICLES[si]._sub){sTot++;if(si<=state.index)sPos=sTot;}}
+    var onSub=ARTICLES[state.index]&&ARTICLES[state.index]._sub;
+    var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(onSub?'Your inbox':Math.max(1,sPos)+' of '+sTot)):'';
     var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=cTxt;
     var c2=document.getElementById('deck-count2');if(c2)c2.textContent=cTxt;
     for(var i=0;i<ARTICLES.length;i++){
@@ -1564,7 +1568,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     buildMostRead();
     buildDoneScreen();
     var dh=ovDone.querySelector('h2');if(dh)dh.textContent="You\u2019re up to date for today";
-    ovDone.classList.remove('browse');ovDone.classList.add('show');ovDone.scrollTop=0;
+    ovDone.classList.remove('browse');(function(){var ab=document.querySelector('.appbar');ovDone.style.top=(document.documentElement.classList.contains('desk')&&ab)?ab.offsetHeight+'px':'';})();ovDone.classList.add('show');ovDone.scrollTop=0;try{window.dispatchEvent(new Event('pai:deckdone'));}catch(e){}
   }
   // tapping the saved pill peeks the reading list without ending the deck
   function showSaved(){

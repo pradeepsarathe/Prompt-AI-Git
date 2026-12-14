@@ -212,8 +212,20 @@
       window.scrollTo({ top: 0, behavior: rm ? 'auto' : 'smooth' });
     });
     document.body.appendChild(b);
-    const onScroll = () => b.classList.toggle('show', window.pageYOffset > 480);
-    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    // hidden while it would sit on top of a follow or WhatsApp button
+    const covers = () => {
+      const r = b.getBoundingClientRect();
+      for (const el of document.querySelectorAll('.follow-btns a, .wa-follow, .home-sub-wa, .wa-row a')) {
+        const e = el.getBoundingClientRect();
+        if (e.width && e.left < r.right + 6 && e.right > r.left - 6 && e.top < r.bottom + 6 && e.bottom > r.top - 6) return true;
+      }
+      return false;
+    };
+    let tick = 0;
+    const onScroll = () => {
+      if (tick) return; tick = requestAnimationFrame(() => { tick = 0; b.classList.toggle('show', window.pageYOffset > 480 && !covers()); });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll); onScroll();
   }
   // ── KEYBOARD HELP (press ? for shortcuts) ─────────────
   function buildKbd() {
