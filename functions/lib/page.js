@@ -168,12 +168,24 @@ ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n
 </html>`;
 }
 
+// Feeds sometimes send HTML entities like &nbsp; or &#8217; as text; turn them back into characters before escaping.
+function plain(t) {
+  return String(t == null ? '' : t)
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (m, n) => { const c = Number(n); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; })
+    .replace(/&#x([0-9a-f]+);/gi, (m, n) => { const c = parseInt(n, 16); return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : m; })
+    .replace(/&(rsquo|lsquo);/g, "'").replace(/&(rdquo|ldquo|quot);/g, '"')
+    .replace(/&(mdash|ndash);/g, '-').replace(/&hellip;/g, '...')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;|&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
 export function storyRow(s) {
   // Title, then why it matters (or the short summary), then the source last and small.
-  const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(s.why)}</p>` : (s.desc ? `<p>${esc(s.desc)}</p>` : '');
+  const why = s.why ? `<p class="why"><b>Why it matters:</b> ${esc(plain(s.why))}</p>` : (s.desc ? `<p>${esc(plain(s.desc))}</p>` : '');
   const meta = [s.topic && s.topic !== 'General' ? esc(s.topic) : '', esc(srcName(s))].filter(Boolean).join(' · ');
   return `<article class="story">
-    <h3><a href="${esc(s.url)}" rel="noopener">${esc(s.title)}</a></h3>
+    <h3><a href="${esc(s.url)}" rel="noopener">${esc(plain(s.title))}</a></h3>
     ${why}
     ${meta ? `<div class="src">${meta}</div>` : ''}
   </article>`;

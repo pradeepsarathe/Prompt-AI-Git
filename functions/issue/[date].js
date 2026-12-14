@@ -61,13 +61,17 @@ export async function onRequest(context) {
       <div class="ai-note">AI-generated from today's headlines — links below for the full stories.</div>
     </section>` : '';
 
+  // Leave out deep dives that already appear in Top stories
+  const seenUrls = new Set((issue.news || []).map(s => s && s.url).filter(Boolean));
+  const deepDives = (issue.blogs || []).filter(s => s && !seenUrls.has(s.url));
+
   const body = `
     <h1>${esc(title)}</h1>
     <p class="lede">What mattered in AI on ${esc(nice)} — curated from ${5 + (issue.news || []).length}+ sources.</p>
     ${summaryBlock}
     <h2>Top stories</h2>
     ${(issue.news || []).map(storyRow).join('')}
-    ${(issue.blogs || []).length ? `<h2>Deep dives worth reading</h2>${issue.blogs.map(storyRow).join('')}` : ''}
+    ${deepDives.length ? `<h2>Deep dives worth reading</h2>${deepDives.map(storyRow).join('')}` : ''}
     ${issue.paper ? `<h2>One research paper</h2>${storyRow(issue.paper)}` : ''}
     <nav aria-label="Issue navigation" style="margin-top:34px;padding-top:18px;border-top:1px solid var(--border-soft);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.9rem">
       <span>${prevDate ? `<a href="/issue/${prevDate}">← ${esc(prettyDate(prevDate))}</a>` : ''}</span>
