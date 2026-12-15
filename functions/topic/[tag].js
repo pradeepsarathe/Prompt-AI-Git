@@ -48,7 +48,7 @@ export async function onRequest(context) {
     </div>
     ${items.length
       ? items.map(storyRow).join('')
-      : '<p class="lede">Stories are being gathered — check back shortly or browse the <a href="/archive.html">full archive</a>.</p>'}
+      : '<p class="lede">Stories are being gathered — check back shortly or browse the <a href="/archive">full archive</a>.</p>'}
     <p style="margin-top:30px;font-size:.85rem;color:var(--text-3)"><a href="/issues">Browse past issues →</a></p>`;
 
   const html = pageShell({

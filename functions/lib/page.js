@@ -150,21 +150,21 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 </main>
 <footer>
   <span data-no-translate>© 2026 PromptAI · promptai.in</span>
-  <a href="/contact.html">Contact us</a>
-  <a href="/privacy.html">Privacy</a>
-  <a href="/terms.html">Terms</a>
-  <a href="/methodology.html">Editorial standards</a>
-  <a href="/prompts.html">Prompts</a>
-  <a href="/education.html">Learn AI</a>
-  <a href="/archive.html">Archive</a>
+  <a href="/contact">Contact us</a>
+  <a href="/privacy">Privacy</a>
+  <a href="/terms">Terms</a>
+  <a href="/methodology">Editorial standards</a>
+  <a href="/prompts">Prompts</a>
+  <a href="/education">Learn AI</a>
+  <a href="/archive">Archive</a>
   <a href="/issues">Issues</a>
   <a href="/feed.xml">RSS</a>
   <a href="/app">Get the app</a>
 </footer>
-<script src="/pai-metrics.js" defer></script>
-<script src="/pai-app.js" defer></script>
-<script src="/pai-lang.js?v=20261215f" defer></script>
-<script src="/pai-nav.js?v=20261215f" defer></script>
+<script src="/pai-metrics.js?v=20261215g" defer></script>
+<script src="/pai-app.js?v=20261215g" defer></script>
+<script src="/pai-lang.js?v=20261215g" defer></script>
+<script src="/pai-nav.js?v=20261215g" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

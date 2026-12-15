@@ -26,8 +26,8 @@ export async function onRequest() {
     <div class="h2-sub">${LEARN_PATHS.length} paths · beginner to advanced</div>
     ${cards}
     <div class="topics" style="margin-top:24px">
-      <a href="/education.html">All courses &amp; guides</a>
-      <a href="/prompts.html">Prompt library</a>
+      <a href="/education">All courses &amp; guides</a>
+      <a href="/prompts">Prompt library</a>
       <a href="/issues">Past briefings</a>
     </div>`;
 

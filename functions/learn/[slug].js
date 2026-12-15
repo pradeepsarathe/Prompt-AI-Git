@@ -52,8 +52,8 @@ export async function onRequest(context) {
     ${steps}
     <div class="topics" style="margin-top:24px">
       <a href="/learn">All learning paths</a>
-      <a href="/education.html">Courses &amp; guides</a>
-      <a href="/prompts.html">Prompt library</a>
+      <a href="/education">Courses &amp; guides</a>
+      <a href="/prompts">Prompt library</a>
     </div>
     ${pager}`;
 

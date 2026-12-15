@@ -179,7 +179,7 @@
       const rows = {
         saved:    x => itemRows(x.saved, 'at', 'Tap the bookmark on any story to keep it here.'),
         liked:    x => itemRows(x.liked, 'at', 'Tap the heart on stories you love — likes shape your “For you” picks.'),
-        learning: x => itemRows(x.learning, 'learnedAt', 'Courses and guides you open on <a href="education.html" style="color:var(--accent)">Learn AI</a> appear here.'),
+        learning: x => itemRows(x.learning, 'learnedAt', 'Courses and guides you open on <a href="/education" style="color:var(--accent)">Learn AI</a> appear here.'),
         history:  x => itemRows(x.history, 'at', 'Stories you open are saved here so you can find them again.'),
       };
       body.innerHTML =

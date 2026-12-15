@@ -105,7 +105,7 @@ diff -ru -x .git /home/claude/pradeepsarathe/prompt-ai-git/functions/lib/page.js
 @@ -124,6 +124,7 @@
    <a href="/unsubscribe">Unsubscribe</a>
  </footer>
- <script src="/pai-metrics.js" defer></script>
+ <script src="/pai-metrics.js?v=20261215g" defer></script>
 +<script src="/pai-lang.js" defer></script>
  ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
  </body>

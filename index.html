@@ -382,6 +382,17 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   @media (max-height:640px){html:not(.desk) .swipe-card .card-pic{flex-basis:clamp(120px,22vh,160px);}}
   html:not(.desk) .swipe-card.expanded{bottom:0;}
   html:not(.desk) .swipe-card.expanded .card-pic{flex-basis:0;}
+  /* Round 3 test (15 Dec 2026): no jump between cards on phones. The card fills the space between the
+     top bar and the bottom bar, the photo (or the teal topic strip) is the same height on every card,
+     and the label line above the headline is always there, so each headline starts at the same spot.
+     The photo is smaller than before (at most about a third of the screen); the text gets the rest. */
+  html:not(.desk) .swipe-card{bottom:0;min-height:0;max-height:none;}
+  html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{flex:0 0 auto;height:clamp(150px,31vh,260px);max-height:none;}
+  @media (max-height:640px){html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{height:clamp(120px,27vh,170px);}}
+  html:not(.desk) .swipe-card .card-content.ins{flex:1 1 auto;min-height:0;}
+  html:not(.desk) .swipe-card.expanded .card-pic{height:0;}
+  .card-content.ins .earlier,.card-kicker{display:block;height:15px;line-height:15px;margin:0 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .card-kicker.blank{visibility:hidden;}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
   .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
@@ -703,6 +714,16 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
      ══════════════════════════════════════════════════════════════════ */
   #ov-done{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 18px 30px;}
   #ov-done .done-wrap{width:100%;max-width:440px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  /* round 3 test (15 Dec 2026): the end screen covers the deck at once (no see-through box behind it)
+     and only its text fades in, without sliding up */
+  #ov-done.show{animation:none;}
+  @keyframes paiFade{from{opacity:0;}to{opacity:1;}}
+  #ov-done.show .done-wrap{animation:paiFade .25s ease both;}
+  /* round 3 test: laptops keep the Back and Next buttons under the card; the arrows that also
+     appeared on hover beside the card are gone, so there is one way to move */
+  html.desk .hover-btns{display:none!important;}
+  /* round 3 test: the saved list has no big icon at the top, so it starts with the list */
+  #ov-done.browse .ico{display:none;}
   #ov-done .ico{margin-bottom:2px;}
   #ov-done h2{margin-bottom:0;}
   #ov-done #done-sub{margin:0;max-width:none;}
@@ -799,7 +820,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html.pai-ph .swipe-tip{bottom:calc(26px + env(safe-area-inset-bottom));}
   html.pai-ph .acct-nudge{bottom:calc(16px + env(safe-area-inset-bottom));}
   html.pai-more-open .acct-nudge,html.pai-more-open .swipe-tip{display:none!important;}
-  html.pai-ph #ov-done .lnk[href="home.html"]{display:none;}
+  html.pai-ph #ov-done .lnk[href="/home"]:not(#sync-saves-link){display:none;}
 </style>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
@@ -827,7 +848,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" data-act="openSheet"></button>
     <button class="ab-btn ab-icon" id="theme-btn" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.41 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button class="ab-btn saved" id="saved-btn" aria-label="Saved stories"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span id="saved-count">0</span></button>
-    <a class="ab-btn" id="full-site" href="home.html" title="Open the full PromptAI site" aria-label="Full site">Full site
+    <a class="ab-btn" id="full-site" href="/home" title="Open the full PromptAI site" aria-label="Full site">Full site
       <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
     </a>
     <button type="button" class="ab-btn" id="more-btn" aria-label="More: search, saved, language, learn and more" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg><span>More</span></button>
@@ -886,7 +907,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <p>We can't reach today's stories right now. Check your connection and try again.</p>
     <div class="ov-actions">
       <button class="btn-primary" id="retry-btn">Try again</button>
-      <a class="btn-ghost" href="home.html">Open full site</a>
+      <a class="btn-ghost" href="/home">Open full site</a>
     </div>
   </div>
 
@@ -900,10 +921,11 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <div class="reading-list browse-only" id="reading-list"></div>
     <button class="btn-primary done-only" id="load-more">Read more stories</button>
     <div class="done-links">
+      <button class="lnk done-only" id="done-back">&larr; Back to the last story</button>
       <button class="lnk done-only" id="done-saved" hidden>Your saved stories</button>
       <button class="lnk done-only" id="restart">Read today&rsquo;s stories again</button>
-      <a class="lnk" href="home.html">Full site</a>
-      <a class="lnk" href="home.html" id="sync-saves-link" title="Sign in to sync your saved stories across devices" hidden>Sign in to sync saves</a>
+      <a class="lnk" href="/home">Full site</a>
+      <a class="lnk" href="#signin" role="button" id="sync-saves-link" title="Sign in to sync your saved stories across devices" hidden>Sign in to sync saves</a>
       <button class="lnk browse-only" id="done-close">Back to deck</button>
     </div>
     <div class="done-card done-only" id="done-catchup" hidden>
@@ -961,20 +983,20 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   <div class="below-about" aria-label="About PromptAI">
     <h2>About PromptAI</h2>
     <p><strong>The 60-second AI brief for working professionals in India.</strong> The day’s AI news explained in plain words, free every day.</p>
-    <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact.html">Contact us</a></div><div class="wa-row"><span>Follow PromptAI for the 60-second brief</span><span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>Follow on <span data-no-translate>LinkedIn</span></span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span></div><div class="share-ask"><span>Know a colleague who should read this?</span><a href="https://wa.me/?text=The%2060-second%20AI%20brief%20for%20working%20professionals%20in%20India%2C%20free%20every%20day%3A%20https%3A//promptai.in" target="_blank" rel="noopener" data-act="track" data-arg="share_ask_click">Share PromptAI →</a></div>
+    <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact">Contact us</a></div><div class="wa-row"><span>Follow PromptAI for the 60-second brief</span><span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>Follow on <span data-no-translate>LinkedIn</span></span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span></div><div class="share-ask"><span>Know a colleague who should read this?</span><a href="https://wa.me/?text=The%2060-second%20AI%20brief%20for%20working%20professionals%20in%20India%2C%20free%20every%20day%3A%20https%3A//promptai.in" target="_blank" rel="noopener" data-act="track" data-arg="share_ask_click">Share PromptAI →</a></div>
   </div>
   <nav class="below-nav" aria-label="PromptAI sections">
-    <a href="home.html">Full site</a>
+    <a href="/home">Full site</a>
     <a href="#" id="below-theme" role="button">Dark or light theme</a>
-    <a href="prompts.html">Prompt library</a>
-    <a href="education.html">Learn AI</a>
-    <a href="glossary.html">Glossary</a>
-    <a href="archive.html">Archive</a>
+    <a href="/prompts">Prompt library</a>
+    <a href="/education">Learn AI</a>
+    <a href="/glossary">Glossary</a>
+    <a href="/archive">Archive</a>
     <a href="/issues">Issues</a>
-    <a href="methodology.html">Editorial standards</a>
-    <a href="contact.html">Contact us</a>
-    <a href="privacy.html">Privacy</a>
-    <a href="terms.html">Terms</a>
+    <a href="/methodology">Editorial standards</a>
+    <a href="/contact">Contact us</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
     <a href="/feed.xml">RSS</a>
     <a href="/app">Get the app</a>
     <a href="/widget">Widget for your site</a>
@@ -1110,7 +1132,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function endOnSentence(words){
     var t=words.join(' ');
     var m=t.match(/^[\s\S]*[.!?](?=\s|$)/);
-    if(m&&m[0].split(' ').length>=10)return m[0];
+    if(m&&m[0].split(' ').length>=6)return m[0];
     return t.replace(/[\s,;:\-\u2014]+$/,'')+'\u2026';
   }
   function previewHTML(a,maxWords){
@@ -1208,7 +1230,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   var saved=[];
   try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}
   try{saved=JSON.parse(localStorage.getItem(SAVED_STORE))||[];}catch(e){saved=[];}
-  function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+  // round 3 test (15 Dec 2026): remember the exact card on screen, so coming back opens that card
+  function persist(){try{var cur=ARTICLES[state.index];if(cur&&cur.url)state.at=cur.url;localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
   // Links of the stories already swiped past today (round 2 test, 15 Dec 2026).
   // The saved place alone hid stories that came in after you finished.
   function noteSeen(a){if(!a||!a.url)return;if(!state.seen)state.seen=[];if(state.seen.indexOf(a.url)<0)state.seen.push(a.url);}
@@ -1220,8 +1243,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   var SUBCARD={_sub:true,title:'Get this briefing in your inbox',url:'#subscribe',desc:'PromptAI daily briefing',topic:'PromptAI'};
   function subCardHTML(){
     return ''+
-      '<div class="tint read"></div><div class="tint skip"></div>'+
-      '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
+      '<div class="tint read" aria-hidden="true"></div><div class="tint skip" aria-hidden="true"></div>'+
+      '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
       '<div class="sub-card-body">'+
         '<div class="sc-k">PromptAI briefing</div>'+
         '<h2>Like this so far? Get it in your inbox</h2>'+
@@ -1296,8 +1319,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   }
   // The card's own text: the 60-word summary written at refresh time, or the
   // source's short blurb until a story has one.
+  // round 3 test (15 Dec 2026): a summary that stops mid-sentence ends on its last full sentence instead
+  function wholeSentences(t){t=String(t||'').trim();if(!t||/[.!?)"\u201d\u0964]$/.test(t))return t;var b=t.replace(/(\u2026|\.\.\.)$/,'');var m=b.match(/^[\s\S]*[.!?\u0964](?=\s)/);return (m&&m[0].split(/\s+/).length>=6)?m[0]:t;}
   function bodyHTML(a){
-    if(a.brief)return '<p>'+esc(a.brief)+'</p>';
+    if(a.brief)return '<p>'+esc(wholeSentences(a.brief))+'</p>';
     return previewHTML(a,80);
   }
   function cardHTML(a){
@@ -1306,15 +1331,16 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var lead=!!(a.top&&ARTICLES[0]===a);
     var noPic=!((typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))||picsOf(a).length);
     return ''+
-      '<div class="tint read"></div><div class="tint skip"></div>'+
-      '<div class="stamp read">BACK</div><div class="stamp skip">NEXT</div>'+
+      '<div class="tint read" aria-hidden="true"></div><div class="tint skip" aria-hidden="true"></div>'+
+      '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
       '<div class="card-pic'+(lead?' has-top':'')+(noPic?' nopic':'')+'">'+picHTML(a)+(lead?'<span class="top-pill">TOP STORY</span>':'')+
         '<div class="acts"><button class="pic-save'+(sv?' on':'')+'" data-cardact="save" data-url="'+esc(a.url).replace(/"/g,'&quot;')+'" aria-pressed="'+(sv?'true':'false')+'" aria-label="'+(sv?'Saved. Tap to remove':'Save this story')+'" title="'+(sv?'Saved':'Save')+'">'+(sv?ICO.saved:ICO.save)+'</button></div>'+
       '</div>'+
       '<div class="card-content ins">'+
-        (a.earlier?'<span class="earlier">Earlier this week</span>':'')+
-        // round 2 test (15 Dec): photo cards name their topic too, the same label the summary sheet shows
-        ((!noPic&&!a.earlier&&topicOf(a))?'<span class="card-kicker">'+esc(topicOf(a))+'</span>':'')+
+        // round 3 test (15 Dec): every card keeps one label line above the headline (blank when there is
+        // nothing to say), so the headline sits in the same place on every card and does not jump on a swipe
+        (a.earlier?'<span class="earlier">Earlier this week</span>':
+          ((!noPic&&topicOf(a))?'<span class="card-kicker">'+esc(topicOf(a))+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
         '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
@@ -1464,6 +1490,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var dw=document.getElementById('deck-wrap');if(dw)dw.classList.toggle('done',state.index>=ARTICLES.length);
     if(state.index>=ARTICLES.length){showDone();return;}
     ovDone.classList.remove('show');controlsEl.style.visibility='';hintEl.style.visibility='';
+    if(layerNow()==='done')popLayer('done');
+    paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length); // round 3 test: the count follows Read more
     for(var off=2;off>=0;off--){
       var idx=state.index+off;if(idx>=ARTICLES.length)continue;
       var el=document.createElement('article');
@@ -1616,8 +1644,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       rl.innerHTML='<div class="rl-empty">No saved stories. Tap the bookmark on a card to build your reading list.</div>';
     }
   }
-  function showDone(){
+  function showDone(noLayer){
     if(!state.done){state.done=true;persist();}
+    if(!noLayer)pushLayer('done');
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     controlsEl.style.visibility='hidden';hintEl.style.visibility='hidden';buildProgress();
     buildList(false);
@@ -1638,15 +1667,32 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     buildList(true);
     placeDone();ovDone.classList.add('browse','show');pushLayer('saved');
   }
-  function closeSavedList(){var was=ovDone.classList.contains('browse');ovDone.classList.remove('show','browse');if(was)popLayer('saved');}
+  // round 3 test (15 Dec 2026): the saved list opened from the end screen closes back to the end screen, not to an empty page
+  function closeSavedList(){var was=ovDone.classList.contains('browse');ovDone.classList.remove('browse');if(ARTICLES.length&&state.index>=ARTICLES.length)showDone(true);else ovDone.classList.remove('show');if(was)popLayer('saved');}
+  // round 3 test (15 Dec 2026): the end screen had no way back to the last card.
+  // Back (button, browser Back, left arrow, swipe right) now shows the last story again.
+  function backFromDone(){
+    if(!ovDone.classList.contains('show')||ovDone.classList.contains('browse')||!ARTICLES.length||state.index<ARTICLES.length)return false;
+    var pi=prevIndex();if(pi<0||pi>=ARTICLES.length)pi=ARTICLES.length-1;
+    if(state.history.length)state.history.pop();
+    state.index=pi;state.done=false;persist();ev('done_back');
+    render();slide('in-l');return true;
+  }
+  window.PAI_backFromDone=backFromDone;
 
   /* ── controls ── */
   document.getElementById('btn-skip').addEventListener('click',function(){decide('next');});
   document.getElementById('btn-open').addEventListener('click',function(){var top=deck.querySelector('.pos-0');openCard(top,ARTICLES[state.index]);});
   document.getElementById('saved-btn').addEventListener('click',showSaved);
   // /?saved=1 (Saved stories in the phone More menu) opens the reading list
-  try{if(new URLSearchParams(location.search).get('saved')==='1')setTimeout(showSaved,300);}catch(e){}
+  // round 3 test (15 Dec 2026): drop ?saved=1 from the address, so a refresh shows the cards again
+  try{if(new URLSearchParams(location.search).get('saved')==='1'){history.replaceState(history.state,'',location.pathname+location.hash);setTimeout(showSaved,300);}}catch(e){}
   document.getElementById('done-close').addEventListener('click',closeSavedList);
+  document.getElementById('done-back').addEventListener('click',backFromDone);
+  (function(){var sx=0,sy=0,on=false;
+    ovDone.addEventListener('touchstart',function(e){if(ovDone.classList.contains('browse')||!e.touches||e.touches.length!==1){on=false;return;}on=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+    ovDone.addEventListener('touchend',function(e){if(!on)return;on=false;var t=e.changedTouches&&e.changedTouches[0];if(!t)return;var dx=t.clientX-sx,dy=t.clientY-sy;if(dx>70&&Math.abs(dy)<Math.abs(dx)*0.6)backFromDone();},{passive:true});
+  })();
   document.getElementById('load-more').addEventListener('click',onLoadMore);
   btnUndo.addEventListener('click',function(){decide('back');});
   document.getElementById('restart').addEventListener('click',function(){
@@ -1717,7 +1763,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   window.addEventListener('popstate',function(){
     var s=layerNow();
     if(readerEl.classList.contains('open')&&s!=='reader')shutReader();
-    if(ovDone.classList.contains('browse')&&s!=='saved'&&s!=='reader')ovDone.classList.remove('show','browse');
+    if(ovDone.classList.contains('browse')&&s!=='saved'&&s!=='reader')closeSavedList();
+    else if(ovDone.classList.contains('show')&&!ovDone.classList.contains('browse')&&s!=='done'&&s!=='reader')backFromDone();
   });
   function shutReader(){readerEl.classList.remove('open');readerEl.setAttribute('aria-hidden','true');document.body.classList.remove('reader-open');}
   function closeReader(){var was=readerEl.classList.contains('open');shutReader();if(was)popLayer('reader');}
@@ -1783,10 +1830,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 
   document.addEventListener('keydown',function(e){
     var _t=e.target;if(_t&&(_t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(_t.tagName)))return;
-    if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}if(ovDone.classList.contains('browse')){closeSavedList();return;}ovDone.classList.remove('show','browse');return;}
+    if(e.key==='Escape'){if(readerEl.classList.contains('open')){closeReader();return;}if(ovDone.classList.contains('browse')){closeSavedList();return;}return;}
     if(ovDone.classList.contains('browse'))return;
     if(readerEl.classList.contains('open'))return;
-    if(state.index>=ARTICLES.length)return;
+    if(state.index>=ARTICLES.length){if(e.key==='ArrowLeft'||e.key==='z'||e.key==='Z')backFromDone();return;}
     if(e.key==='ArrowRight')decide('next');
     else if(e.key==='ArrowLeft')decide('back');
     else if(e.key==='Enter'){e.preventDefault();var top=deck.querySelector('.pos-0');openCard(top,ARTICLES[state.index]);}
@@ -1837,6 +1884,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     state.index=was.length;
     state.history=was.map(function(x,i){return {index:i,dir:'next',wasSaved:isSaved(x&&x.url)};});
     var wasDone=!!state.done;
+    // you went back to an earlier card and then left: open that card, not the next one
+    if(!wasDone&&state.at){var at=-1;for(var k=0;k<shown;k++){if(POOL[k]&&POOL[k].url===state.at){at=k;break;}}
+      if(at>=0&&at<state.index){state.index=at;state.history=state.history.slice(0,at);}}
     if(stories)state.done=false;
     persist();
     return wasDone?stories:0;
@@ -1949,6 +1999,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!isDesk()||e.metaKey||e.ctrlKey||e.altKey)return;
     var tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
     if(document.getElementById('sheet').classList.contains('open'))return;
+    if((e.key==='k'||e.key==='K')&&state.index>=ARTICLES.length&&!ovDone.classList.contains('browse')&&backFromDone()){e.preventDefault();return;}
     if(readerEl.classList.contains('open')||ovDone.classList.contains('show')||state.index>=ARTICLES.length)return;
     var k=e.key;
     if(k==='j'||k==='J')decide('next');
@@ -2045,7 +2096,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!v){t.textContent='How was today’s briefing?';b.style.display='';return;}
     b.style.display='none';
     if(v==='up')t.textContent='Thanks — glad it helped!';
-    else t.innerHTML='Thanks for telling us. <a href="/contact.html?topic=feedback">What should we improve?</a>';
+    else t.innerHTML='Thanks for telling us. <a href="/contact?topic=feedback">What should we improve?</a>';
   }
   document.getElementById('fb-btns').addEventListener('click',function(e){
     var b=e.target.closest('[data-fb]');if(!b)return;
@@ -2188,8 +2239,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261215f" defer></script>
-<script src="/pai-app.js" defer></script>
-<script src="/pai-nav.js?v=20261215f" defer></script>
+<script src="/pai-lang.js?v=20261215g" defer></script>
+<script src="/pai-app.js?v=20261215g" defer></script>
+<script src="/pai-nav.js?v=20261215g" defer></script>
 </body>
 </html>

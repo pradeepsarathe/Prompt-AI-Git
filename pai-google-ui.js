@@ -1037,6 +1037,7 @@
 
   // ── MODAL ─────────────────────────────────────────────
   let _modalUrl = '', _shareUrl = '';
+  let _modalBackTo = '';
   let _modalStory = null;
   let _modalOpener = null; // focus returns here on close (a11y)
   // "Up next" — rank the loaded feeds against the story you're reading so the
@@ -1230,6 +1231,7 @@
   }
   window.closeModal = function () {
     $('#modal').classList.remove('open'); document.body.style.overflow = '';
+    if (_modalBackTo) { _modalBackTo = ''; _modalOpener = null; try { history.back(); return; } catch (e) {} }
     if (_modalOpener && _modalOpener.focus) { try { _modalOpener.focus(); } catch (e) {} }
     _modalOpener = null;
   };
@@ -1530,6 +1532,12 @@
     const open = (s) => {
       try { P.event && P.event('email_story_open'); } catch (e) {}
       window.openModal(s);
+      // round 3 test (15 Dec 2026): a story opened from another PromptAI page
+      // (an issue, a topic, the archive) closes back to that page, not to this one.
+      try {
+        const ref = document.referrer ? new URL(document.referrer) : null;
+        _modalBackTo = (ref && ref.origin === location.origin && ref.pathname !== location.pathname && history.length > 1) ? ref.href : '';
+      } catch (e) { _modalBackTo = ''; }
       // Drop the parameters so a reload or a shared link doesn't reopen it.
       try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
     };

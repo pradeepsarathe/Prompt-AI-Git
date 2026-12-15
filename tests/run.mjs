@@ -237,10 +237,60 @@ await check('Hindi: source names stay in English and "Read at" keeps the name an
 await check('every page asks for the same script version, so phones load new files together', () => {
   const vers = new Set();
   for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
-    for (const m of read(f).matchAll(/pai-(?:lang|translate|nav)\.js\?v=(\w+)/g)) vers.add(m[1]);
+    for (const m of read(f).matchAll(/pai-(?:lang|translate|nav|app|metrics|google-ui)\.js\?v=(\w+)/g)) vers.add(m[1]);
   }
-  for (const m of read('sw.js').matchAll(/pai-translate\.js\?v=(\w+)/g)) vers.add(m[1]);
+  for (const m of read('sw.js').matchAll(/pai-[a-z-]+\.js\?v=(\w+)/g)) vers.add(m[1]);
   assert(vers.size === 1, 'versions in use: ' + [...vers].join(', '));
+  // round 3 test: the app, metrics and briefing scripts carry the version too
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+    assert(!/src="\/?pai-(?:app|metrics|google-ui)\.js"/.test(read(f)), f + ' loads a script with no version');
+  }
+});
+
+// ── round 3 test (15 Dec 2026): navigation and jumps ───────────────────────
+await check('round 3: the end screen has a way back to the last story (button, swipe right, left arrow, Back)', () => {
+  assert(/id="done-back"/.test(html), 'no Back to the last story button');
+  assert(/function backFromDone\(/.test(html) && /PAI_backFromDone/.test(html), 'no backFromDone');
+  assert(/pushLayer\('done'\)/.test(html), 'end screen is not a Back step');
+});
+await check('round 3: coming back opens the card you were on, not the next one', () => {
+  assert(/state\.at=cur\.url/.test(html), 'persist does not remember the current story');
+  assert(/state\.at/.test(html.slice(html.indexOf('function resume('))), 'resume does not use the remembered story');
+});
+await check('round 3: every card keeps the label line and the same photo height on phones, so the headline does not jump', () => {
+  assert(/card-kicker blank/.test(html), 'no blank label line for cards without a topic label');
+  assert(/html:not\(\.desk\) \.swipe-card \.card-pic,html:not\(\.desk\) \.swipe-card \.card-pic\.nopic\{flex:0 0 auto;height:/.test(html), 'photo height is not fixed on phones');
+  assert(/html:not\(\.desk\) \.swipe-card\{bottom:0;/.test(html), 'card does not fill the space on phones');
+  assert((html.match(/class="stamp read" aria-hidden="true"/g) || []).length >= 2, 'BACK and NEXT stamps are read out');
+});
+await check('round 3: a story opened from another page goes back there, and /home#section shows that section first', () => {
+  const g = read('pai-google-ui.js'), h = read('home.html');
+  assert(/_modalBackTo/.test(g) && /history\.back\(\)/.test(g.slice(g.indexOf('closeModal'))), 'story sheet does not go back to the page it came from');
+  assert(/\['news','research','deepdives','tools'\]\.indexOf\(h\)/.test(h), 'no early section switch on /home');
+});
+await check('round 3: one way to move on laptops, the day count follows Read more, ?saved=1 is cleared', () => {
+  assert(/html\.desk \.hover-btns\{display:none!important;\}/.test(html), 'hover arrows still show');
+  const r = html.slice(html.indexOf('function render(){'), html.indexOf('function render(){') + 800);
+  assert(/paintDayLine\(/.test(r), 'day line not repainted in render');
+  assert(/#ov-done\.show\{animation:none;\}/.test(html), 'end screen still slides');
+  assert(/history\.replaceState\(history\.state,'',location\.pathname\+location\.hash\)/.test(html), '?saved=1 stays in the address');
+});
+await check('round 3: links use clean addresses, More menu tiles are the same everywhere, headline list follows the cards', () => {
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+    assert(!/href="\/?(?:contact|privacy|terms|prompts|education|archive|methodology|glossary|home|index)\.html/.test(read(f)), f + ' still links to a .html address');
+  }
+  const nav = read('pai-nav.js');
+  assert(!/hasTheme \? '<button type="button" data-more="theme">' \+ ICON\.theme \+ 'Dark or light<\/button>' :/.test(nav), 'third tile still changes per page');
+  assert(/inDeckOrder\(payload\)/.test(read('functions/_middleware.js')), 'headline list ignores the card order');
+  assert(/href="#signin"[^>]*id="sync-saves-link"/.test(html), 'Sign in to sync saves leaves the page');
+});
+await check('round 3: a cut-off summary ends on a whole sentence', () => {
+  assert(/function wholeSentences\(/.test(html), 'no wholeSentences');
+});
+await check('every inline script in home.html parses', () => {
+  const h = read('home.html');
+  const scripts = [...h.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  scripts.forEach((s, k) => { try { new vm.Script(s); } catch (e) { throw new Error('script ' + (k + 1) + ': ' + e.message); } });
 });
 
 // ── 4. code loads ─────────────────────────────────────────────────────────

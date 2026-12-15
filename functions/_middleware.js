@@ -57,6 +57,15 @@ function storyHref(s) {
   return '/home?story=' + encodeURIComponent(s.url) + '&t=' + encodeURIComponent(String(s.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(s.src || '');
 }
 
+// Round 3 test (15 Dec 2026): the headline list follows the same order as the
+// cards (payload.deckOrder), so the first headline is the first card.
+function inDeckOrder(payload) {
+  const order = Array.isArray(payload.deckOrder) ? payload.deckOrder : [];
+  if (!order.length) return payload.news;
+  const pos = new Map(order.map((u, i) => [u, i]));
+  return payload.news.slice().sort((a, b) => (pos.has(a.url) ? pos.get(a.url) : 1e6) - (pos.has(b.url) ? pos.get(b.url) : 1e6));
+}
+
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
@@ -91,9 +100,9 @@ export async function onRequest(context) {
   </div>` : ''}
   <h2>Top AI stories right now</h2>
   <ul class="ssr-headlines">
-    ${payload.news.filter(s => !VENDOR_SRC.has(s.src)).slice(0, 12).map(s => `<li><a href="${esc(storyHref(s))}">${esc(s.title)}</a>${s.src ? ` <span>(${esc(pubName(s))})</span>` : ''}</li>`).join('\n    ')}
+    ${inDeckOrder(payload).filter(s => !VENDOR_SRC.has(s.src)).slice(0, 12).map(s => `<li><a href="${esc(storyHref(s))}">${esc(s.title)}</a>${s.src ? ` <span>(${esc(pubName(s))})</span>` : ''}</li>`).join('\n    ')}
   </ul>
-  <p class="ssr-more">${day ? `<a href="/issue/${day}">Read today's full briefing →</a> · ` : ''}<a href="/issues">All issues</a> · <a href="/prompts.html">Prompt library</a></p>
+  <p class="ssr-more">${day ? `<a href="/issue/${day}">Read today's full briefing →</a> · ` : ''}<a href="/issues">All issues</a> · <a href="/prompts">Prompt library</a></p>
 </section>`;
     }
   } catch (e) { /* serve unmodified page */ }

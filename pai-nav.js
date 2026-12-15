@@ -160,15 +160,17 @@
     sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true'); sheet.setAttribute('aria-label', 'More from PromptAI');
     sheet.setAttribute('aria-hidden', 'true');
     sheet.innerHTML =
-      '<div class="pm-top"><button type="button" class="pm-x" aria-label="Back to the stories">' + ICON.back + '</button><h2>More</h2></div>' +
+      '<div class="pm-top"><button type="button" class="pm-x" aria-label="' + (onSwipe ? 'Back to the stories' : 'Close the menu') + '">' + ICON.back + '</button><h2>More</h2></div>' +
       '<div class="pm-body">' +
         '<form action="/home" method="get" role="search"><label for="pm-q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search AI news</label>' +
           ICON.search + '<input id="pm-q" name="q" type="search" enterkeyhint="search" placeholder="Search AI news and topics" autocomplete="off"><button type="submit">Search</button></form>' +
         '<div class="pm-quick">' +
           '<a href="/?saved=1" data-more="saved">' + ICON.saved + 'Saved<span class="n" hidden></span></a>' +
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
-          (hasTheme ? '<button type="button" data-more="theme">' + ICON.theme + 'Dark or light</button>' : '<a href="/home">' + ICON.brief + 'Briefing</a>') +
+          '<a href="/home">' + ICON.brief + 'Briefing</a>' +
         '</div>' +
+        /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
+        (hasTheme ? '<div class="pm-list" style="margin-top:10px"><button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button></div>' : '') +
         '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
         '<h3>Read</h3><div class="pm-list">' +
           row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
