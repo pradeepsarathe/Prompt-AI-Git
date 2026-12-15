@@ -261,6 +261,7 @@ await check('round 3: every card keeps the label line and the same photo height 
   assert(/card-kicker blank/.test(html), 'no blank label line for cards without a topic label');
   assert(/html:not\(\.desk\) \.swipe-card \.card-pic,html:not\(\.desk\) \.swipe-card \.card-pic\.nopic\{flex:0 0 auto;height:/.test(html), 'photo height is not fixed on phones');
   assert(/html:not\(\.desk\) \.swipe-card\{bottom:0;/.test(html), 'card does not fill the space on phones');
+  assert(/html:not\(\.desk\) \.swipe-card \.card-content\.ins\{flex:0 1 auto;/.test(html) && /html:not\(\.desk\) \.swipe-card \.card-strip\{margin:6px 14px 14px;/.test(html), 'Why it matters is not right under the text on phones');
   assert((html.match(/class="stamp read" aria-hidden="true"/g) || []).length >= 2, 'BACK and NEXT stamps are read out');
 });
 await check('round 3: a story opened from another page goes back there, and /home#section shows that section first', () => {

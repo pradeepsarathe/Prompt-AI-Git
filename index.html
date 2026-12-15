@@ -389,7 +389,12 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html:not(.desk) .swipe-card{bottom:0;min-height:0;max-height:none;}
   html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{flex:0 0 auto;height:clamp(150px,31vh,260px);max-height:none;}
   @media (max-height:640px){html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{height:clamp(120px,27vh,170px);}}
-  html:not(.desk) .swipe-card .card-content.ins{flex:1 1 auto;min-height:0;}
+  html:not(.desk) .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
+  html:not(.desk) .swipe-card.expanded .card-content.ins{flex:1 1 auto;}
+  /* "Why it matters" sits right under the story text on phones (15 Dec, Pradeep said "Yes" to filling
+     the blank space with it), as a small rounded box; a long story still scrolls above it */
+  html:not(.desk) .swipe-card .card-strip{margin:6px 14px 14px;border:1px solid var(--accent-subtle);border-radius:14px;padding:10px 14px 11px;font-size:.86rem;line-height:1.45;}
+  html:not(.desk) .swipe-card .card-strip .cue-t{font-size:.8rem;}
   html:not(.desk) .swipe-card.expanded .card-pic{height:0;}
   .card-content.ins .earlier,.card-kicker{display:block;height:15px;line-height:15px;margin:0 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .card-kicker.blank{visibility:hidden;}
