@@ -24,6 +24,8 @@ import { warmCandidates } from './warm-summaries.js';
 import { attachMedia, mediaCandidates } from '../lib/media.js';
 import { updateSearchVectors } from '../lib/searchindex.js';
 
+const MIN_GAP_MS = 55 * 60 * 1000; // one full refresh an hour
+
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj, null, 2), {
     status,
@@ -31,7 +33,8 @@ const json = (obj, status = 200) =>
   });
 
 export async function onRequest(context) {
-  const { request, env } = context;
+  const { request } = context;
+  let { env } = context;
   const url = new URL(request.url);
 
   const authz = request.headers.get('Authorization') || '';
@@ -40,6 +43,37 @@ export async function onRequest(context) {
   if (!env.STATS) return json({ error: 'No STATS KV binding' }, 503);
 
   const startedAt = Date.now();
+
+  // Storage budget (15 Dec 2026): the free plan allows 1,000 KV writes a day
+  // for the whole account, and writes ran out on 13 and 14 Dec. The external
+  // cron still calls every 30 minutes, but a full refresh now runs at most
+  // once every ~55 minutes, which halves every write (and AI call) below.
+  // ?force=1 skips the gate for a manual run.
+  if (url.searchParams.get('force') !== '1') {
+    try {
+      const prev = await readFeedPayload(env.STATS);
+      const lastAt = prev && prev.meta && prev.meta.lastRun && Date.parse(prev.meta.lastRun.at);
+      if (lastAt && Date.now() - lastAt < MIN_GAP_MS) {
+        return json({ success: true, skipped: 'last full refresh ' + Math.round((Date.now() - lastAt) / 60000) + ' min ago' });
+      }
+    } catch (e) { /* run as normal */ }
+  }
+
+  // Count this run's KV writes so meta.lastRun shows where the budget goes.
+  const tally = { n: 0, keys: {} };
+  const realKv = env.STATS;
+  const countingKv = new Proxy(realKv, {
+    get(t, prop) {
+      if (prop === 'put') return (k, ...rest) => {
+        tally.n++; const fam = String(k).split(':')[0]; tally.keys[fam] = (tally.keys[fam] || 0) + 1;
+        return t.put(k, ...rest);
+      };
+      const v = t[prop];
+      return typeof v === 'function' ? v.bind(t) : v;
+    },
+  });
+  env = Object.assign({}, env, { STATS: countingKv });
+
   try {
     const payload = await buildFeedPayload(env, { skipAI: false });
     const counts = { news: payload.news.length, blogs: payload.blogs.length, papers: payload.papers.length };
@@ -185,6 +219,7 @@ export async function onRequest(context) {
     payload.meta.lastRun = {
       at: new Date().toISOString(), ms: Date.now() - startedAt, counts,
       summary: !!payload.summary, archive: arch, warm, why, issueWritten, media, warmMedia: warmMediaStatus,
+      kvWrites: { n: tally.n + 1, keys: Object.assign({}, tally.keys, { feeds: (tally.keys.feeds || 0) + 1 }) },
     };
     await env.STATS.put(FEEDS_KEY, JSON.stringify(payload));
 
@@ -193,7 +228,7 @@ export async function onRequest(context) {
     // once the archive is filled (lib/searchindex.js).
     if (env.AI) context.waitUntil(updateSearchVectors(env).catch(() => null));
 
-    return json({ success: true, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, issueIndex, why, totals });
+    return json({ success: true, kvWrites: tally.n, warm, ms: Date.now() - startedAt, counts, summary: !!payload.summary, archive: arch, issue: day, issueWritten, issueIndex, why, totals });
   } catch (err) {
     return json({ error: 'refresh-feeds crashed', detail: String(err && err.message || err) }, 200);
   }

@@ -874,7 +874,7 @@ export function markTopStory(list) {
 
 // ── aggregated payload (R1) ─────────────────────────────────────────
 export const FEEDS_KEY = 'feeds:v1';
-export const FEEDS_TTL_MS = 35 * 60 * 1000; // refresh cadence ≈ 30 min cron
+export const FEEDS_TTL_MS = 75 * 60 * 1000; // full refresh about once an hour (storage budget, 15 Dec 2026)
 
 // Freshness caps (2026-07-06 fix): each feed contributes its latest N items
 // REGARDLESS of date, so a dormant source could push months-old posts into
@@ -989,7 +989,9 @@ export async function mergeIntoArchive(kv, payload) {
       let seg = [];
       try { seg = JSON.parse(await kv.get(segKey) || '[]'); } catch (e) { seg = []; }
       const segUrls = new Set(seg.map(i => i.url));
-      bySeg[ym].forEach(i => { if (!segUrls.has(i.url)) { seg.push(i); rolled++; } });
+      let gained = 0;
+      bySeg[ym].forEach(i => { if (!segUrls.has(i.url)) { seg.push(i); rolled++; gained++; } });
+      if (!gained) continue; // nothing new for this month: no write
       seg.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
       await kv.put(segKey, JSON.stringify(seg.slice(0, SEG_MAX)));
     }

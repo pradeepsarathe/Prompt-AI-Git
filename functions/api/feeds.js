@@ -27,10 +27,16 @@ const json = (obj, status = 200, extra) =>
 
 async function refreshInBackground(env) {
   const kv = env.STATS;
-  // KV-based stampede lock — only one isolate rebuilds at a time.
-  const lock = await kv.get('feeds:lock');
-  if (lock) return;
-  await kv.put('feeds:lock', String(Date.now()), { expirationTtl: 120 });
+  // Stampede lock in the free edge cache (per data centre), not KV: a KV lock
+  // cost a storage write each time and, being eventually consistent, did not
+  // stop other data centres rebuilding at the same moment (15 Dec 2026).
+  let cache = null;
+  try { cache = caches.default; } catch (e) {}
+  const LOCK_URL = 'https://promptai.in/__edge/feeds-rebuild-lock';
+  if (cache) {
+    try { if (await cache.match(LOCK_URL)) return; } catch (e) {}
+    try { await cache.put(LOCK_URL, new Response('1', { headers: { 'Cache-Control': 'public, max-age=600' } })); } catch (e) {}
+  }
   try {
     const payload = await buildFeedPayload(env, { skipAI: false });
     if (payload.news.length + payload.blogs.length + payload.papers.length > 0) {

@@ -12,11 +12,11 @@
 //    makes a limit a little looser, never locks a reader out.
 // 2. bufferCounters(env, context, incs, popUrl): stats increments are added
 //    to one buffer in the edge cache and written to KV at most once every
-//    FLUSH_MS per data centre (one write per counter that changed, plus one
+//    FLUSH_MS (6 hours) per data centre (one write per counter that changed, plus one
 //    for the popularity map). A rare lost increment is fine for stats.
 
 const ORIGIN = 'https://promptai.in/__edge/';
-const FLUSH_MS = 2 * 60 * 60 * 1000; // at most one stats flush per 2 hours per data centre
+const FLUSH_MS = 6 * 60 * 60 * 1000; // at most one stats flush per 6 hours per data centre (was 2 h; storage budget, 15 Dec 2026)
 const BUF_URL = ORIGIN + 'stats-buffer-v1';
 
 function cache() { try { return caches.default; } catch (e) { return null; } }
