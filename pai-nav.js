@@ -169,7 +169,7 @@
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
           (hasTheme ? '<button type="button" data-more="theme">' + ICON.theme + 'Dark or light</button>' : '<a href="/home">' + ICON.brief + 'Briefing</a>') +
         '</div>' +
-        '<h3>Language</h3><div class="pm-lang" data-no-translate><button type="button" data-lang="en">English</button><button type="button" data-lang="hi" lang="hi">\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
+        '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
         '<h3>Read</h3><div class="pm-list">' +
           row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
           row('/education', ICON.learn, 'Learn AI', 'A free path for beginners') +

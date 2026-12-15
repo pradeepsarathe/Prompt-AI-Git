@@ -231,6 +231,16 @@ await check('Hindi: source names stay in English and "Read at" keeps the name an
   assert(/'Read at': /.test(tr) && /<span data-no-translate>'\+esc\(srcName\(a\)\)\+' ↗<\/span>/.test(html), 'Read at not split for Hindi');
   assert(/योगिनी/.test(tr) && /'Prompt library': 'प्रॉम्प्ट लाइब्रेरी'/.test(tr) && /'Other': 'अन्य'/.test(tr), 'Hindi word fixes missing');
   assert(/function fixHints\(/.test(tr), 'search box hint not translated');
+  assert(!/class="pm-lang" data-no-translate/.test(read('pai-nav.js')), '"Other" in the More menu cannot be translated');
+});
+
+await check('every page asks for the same script version, so phones load new files together', () => {
+  const vers = new Set();
+  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+    for (const m of read(f).matchAll(/pai-(?:lang|translate|nav)\.js\?v=(\w+)/g)) vers.add(m[1]);
+  }
+  for (const m of read('sw.js').matchAll(/pai-translate\.js\?v=(\w+)/g)) vers.add(m[1]);
+  assert(vers.size === 1, 'versions in use: ' + [...vers].join(', '));
 });
 
 // ── 4. code loads ─────────────────────────────────────────────────────────
