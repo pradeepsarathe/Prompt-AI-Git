@@ -5,6 +5,7 @@
 import { pageShell, htmlResponse, plain } from './lib/page.js';
 import { esc } from './lib/feedlib.js';
 import { readIssueIndex } from './lib/issueindex.js';
+import { badLead } from './lib/deck.js';
 
 function shortDay(d) {
   try { return new Date(d + 'T12:00:00Z').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return d; }
@@ -14,6 +15,12 @@ function monthName(d) {
 }
 // Issues grouped by month, newest first (review item 6).
 function groupedList(days, leads) {
+  // Round 2 test (15 Dec 2026): a Show HN lead, or the same lead as the day
+  // before, reads as a dull or repeated issue; show the date instead.
+  const asc = days.slice().sort();
+  const shown = {};
+  asc.forEach((d, i) => { const l = leads[d]; shown[d] = l && !badLead(l, i ? leads[asc[i - 1]] : '') ? l : ''; });
+  leads = shown;
   const groups = [];
   days.forEach(d => {
     const m = d.slice(0, 7);
@@ -82,7 +89,7 @@ export async function onRequest(context) {
     title: 'Briefing issues',
     description: 'The PromptAI daily AI briefing, issue by issue — AI news, research papers and deep dives, archived and readable on the web.',
     canonical: 'https://promptai.in/issues',
-    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues' }],
+    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Past issues' }],
     body,
   });
   return htmlResponse(html, 1800);

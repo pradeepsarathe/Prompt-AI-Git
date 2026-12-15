@@ -516,11 +516,53 @@
   // Reader-facing names for the topic tags (Dec 2026 review): the stored tag
   // stays the same, only the words readers see change.
   const TOPIC_LABEL = {
-    LLMs: 'AI models', Agents: 'AI assistants', Business: 'Jobs and money', Tools: 'Tools and apps',
+    LLMs: 'AI models', Agents: 'AI assistants', Business: 'Business and money', Tools: 'Tools and apps',
     Policy: 'Rules and safety', Security: 'Scams and security', Science: 'Health and science',
     Research: 'Research', Vision: 'Photos and video', Robotics: 'Robots', General: 'AI news',
   };
   function topicLabel(t) { return TOPIC_LABEL[t] || t || ''; }
+  // ── story rules from the round 2 test (15 Dec 2026) ────────────────────────
+  // Kept word for word in step with deckRules in functions/lib/deck.js.
+  // promo:  a company's own customer story, holiday or gift post, or a "best
+  //         tools" list. These are adverts, not news, so they go last and never lead.
+  // jargon: a specialist story full of model sizes and benchmarks. The cards
+  //         leave it out.
+  // past:   a story that led one of the last two issues moves below the top 10.
+  // India:  when none of the first 5 cards is about India and an everyday India
+  //         story is in the next 15, it moves up to card 5.
+  const VENDOR_BLOGS = ['databricks', 'cohere', 'langchain', 'mistral', 'perplexity'];
+  const PROMO_URL = /\/(customer-stories|customers|case-stud(y|ies)|success-stories|events?|webinars?)\//i;
+  const PROMO_TEXT = /\b(holiday|festive|christmas|santa|elf|elves|gift guide|season'?s greetings|customer story|case study|webinar|join us at|register now)\b|^(the )?(\d+ )?best\b.{0,40}\b(platforms|tools|apps|providers|services|software)\b|^top \d+\b/i;
+  const JARGON = /\b\d+(\.\d+)?\s?[bmt]\b(?! ?(dollars|users|people))|\bparameters?\b|\bmoe\b|mixture[- ]of[- ]experts|\bbenchmarks?\b|\bsota\b|\blora\b|quantiz|\bfine-?tun|\btokens? per second\b|\bablation|\binference (latency|throughput)\b/i;
+  const INDIA = /\b(india|indian|bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune|rupee|crore|lakh)\b/i;
+  function isPromo(s) {
+    if (!s) return false;
+    if (VENDOR_BLOGS.includes(s.src)) return true;
+    return PROMO_URL.test(s.url || '') || PROMO_TEXT.test(String(s.orig || s.title || '')) || PROMO_TEXT.test(String(s.desc || '').slice(0, 200));
+  }
+  function isJargon(s) {
+    const t = String(s.orig || s.title || '') + ' ' + String(s.desc || '');
+    return (t.match(new RegExp(JARGON.source, 'gi')) || []).length >= 2;
+  }
+  function isIndia(s) { return INDIA.test(String(s.title || '') + ' ' + String(s.orig || '') + ' ' + String(s.desc || '') + ' ' + String(s.why || '')); }
+  function deckRules(out, pastLeads, tier) {
+    const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const past = (pastLeads || []).map(norm).filter(Boolean);
+    const ledBefore = s => past.includes(norm(s.title)) || (s.orig && past.includes(norm(s.orig)));
+    let list = out.filter(s => s && !(tier(s) >= 2 && isJargon(s)));
+    const promo = list.filter(isPromo);
+    list = list.filter(s => !isPromo(s));
+    const before = list.filter(ledBefore);
+    list = list.filter(s => !ledBefore(s));
+    const cut = Math.min(10, list.length);
+    list = list.slice(0, cut).concat(before, list.slice(cut), promo);
+    if (!list.slice(0, 5).some(isIndia)) {
+      const j = list.findIndex((s, i) => i >= 5 && i < 20 && tier(s) <= 1 && !ledBefore(s) && !isPromo(s) && isIndia(s));
+      if (j > 0 && list.length > 5) { const s = list.splice(j, 1)[0]; list.splice(4, 0, s); }
+    }
+    return list;
+  }
+
   function rankStories(stories, popular, opts) {
     const pop = popular || {};
     const o = opts || {};
@@ -578,6 +620,7 @@
       // round 2 test (15 Dec): a specialist or unplain top story doesn't lead
       if (!ledBefore && !stale && tier(t) <= 1) { out.splice(ti, 1); out.unshift(t); t.earlier = false; }
     }
+    out = deckRules(out, o.pastLeads, tier);
     // The server works out the same order once (functions/lib/deck.js) and
     // saves it as deckOrder, so the cards, "Today in 60 seconds" and the issue
     // page agree. Follow it when the feed has it; stories it doesn't list keep

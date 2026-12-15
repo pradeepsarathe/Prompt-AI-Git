@@ -121,7 +121,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/home" aria-label="PromptAI home" data-no-translate>${LOGO}<span>Prompt<b>AI</b></span></a>
+  <a class="brand" href="/" aria-label="PromptAI home" data-no-translate>${LOGO}<span>Prompt<b>AI</b></span></a>
   <nav aria-label="Site">
     <a href="/home">Briefing</a>
     <a href="/">Cards</a>
@@ -215,7 +215,7 @@ export function storyRow(s) {
   const showTopic = s.topic && s.topic !== 'General' && !NO_TOPIC_SRC.has(String(s.src || '').toLowerCase());
   // The headline opens PromptAI's own story sheet (summary, why it matters);
   // the original source is the small link at the end (his rule, 13 Dec 2026).
-  const srcLink = /^https:\/\//i.test(String(s.url || '')) ? `<a href="${esc(s.url)}" rel="noopener" target="_blank">Read at ${esc(srcName(s))} ↗</a>` : esc(srcName(s));
+  const srcLink = /^https:\/\//i.test(String(s.url || '')) ? `<a href="${esc(s.url)}" rel="noopener" target="_blank"><span>Read at</span> <span data-no-translate>${esc(srcName(s))} ↗</span></a>` : esc(srcName(s));
   const meta = [showTopic ? esc(s.topic) : '', srcLink].filter(Boolean).join(' · ');
   return `<article class="story">
     <h3><a href="${esc(storyHref(s))}">${esc(plain(s.title))}</a></h3>
@@ -239,7 +239,7 @@ export function notFound(msg) {
     title: 'Not found',
     description: 'Page not found.',
     canonical: 'https://promptai.in/',
-    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Not found' }],
+    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Not found' }],
     body: `<h1>Not found</h1><p class="lede">${esc(msg || "This page doesn't exist (yet).")} <a href="/home">Back to the briefing →</a></p>`,
   }), { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

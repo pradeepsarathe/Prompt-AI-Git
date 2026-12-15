@@ -306,6 +306,25 @@ export function checkAnswer(raw, picks, isGrounded) {
   return { text, cites: [...cites].sort((a, b) => a - b) };
 }
 
+// Round 2 test (15 Dec 2026): number the sources 1, 2, 3 in the order the
+// answer cites them (it used to show "2" and "3" with no "1"), and send the
+// cited items with the answer so the page links the right ones.
+export function renumberAnswer(ans, items) {
+  if (!ans || !ans.text) return ans;
+  const order = [];
+  ans.text.replace(/\[(\d+)\]/g, (m, n) => { n = +n; if (items[n - 1] && !order.includes(n)) order.push(n); return m; });
+  const map = {}; order.forEach((n, i) => { map[n] = i + 1; });
+  const text = ans.text.replace(/\[(\d+)\]/g, (m, n) => (map[+n] ? '[' + map[+n] + ']' : ''));
+  return Object.assign({}, ans, { text, cites: order.map((_, i) => i + 1), picked: order.map(n => items[n - 1]) });
+}
+
+// When the reader asks about India (or Hindi), say so if the answer doesn't.
+export function placeNote(question, text) {
+  if (!/\b(india|indian|bharat|hindi)\b|भारत|हिंदी/i.test(question || '')) return text;
+  if (/\b(india|indian)\b/i.test(text || '')) return text;
+  return (text || '').trim() + ' None of these sources says whether this applies in India yet.';
+}
+
 // Normalised form of a search, for caching.
 export function normQuery(q) {
   return String(q || '').toLowerCase().replace(/[“”"'’‘]/g, '').replace(/[?!.,;:]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);

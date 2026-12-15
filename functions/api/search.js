@@ -24,7 +24,7 @@
 
 import { aiRun, bulletIsGrounded, withTimeout } from '../lib/feedlib.js';
 import { SRC_META } from '../lib/sources.js';
-import { queryTerms, docTokens, bm25, fuse, diversify, nearest, quantize, unpackVectors, urlId, answerPrompt, checkAnswer, normQuery, hasDevanagari } from '../lib/searchlib.js';
+import { queryTerms, docTokens, bm25, fuse, diversify, nearest, quantize, unpackVectors, urlId, answerPrompt, checkAnswer, renumberAnswer, placeNote, normQuery, hasDevanagari } from '../lib/searchlib.js';
 import { VEC_KEY, DIM, embed, readVecs } from '../lib/searchindex.js';
 import { webSources, webAnswerPrompt, generalPrompt, checkGeneral } from '../lib/websearch.js';
 
@@ -86,10 +86,22 @@ async function loadVectors(env, c) {
 
 function srcLabel(k) { return (SRC_META[k] && SRC_META[k].label) || k || ''; }
 
+// Round 2 test: Hacker News threads had no summary in search. Say plainly what
+// the link is when the thread has no text of its own.
+export function plainDesc(it) {
+  let d = String(it.desc || '').replace(/\s+/g, ' ').trim();
+  if (!d || /^discussion on hacker news$/i.test(d)) {
+    d = it.src === 'hn' || /news\.ycombinator\.com/.test(it.url || '')
+      ? 'A link that engineers are talking about on Hacker News, a tech forum. Open it to read the post and the comments.'
+      : '';
+  }
+  return d.slice(0, 300);
+}
+
 function shape(it, extra) {
   const x = extra.get(it.url) || {};
   return {
-    title: it.title, url: it.url, desc: String(it.desc || '').replace(/\s+/g, ' ').slice(0, 300),
+    title: it.title, url: it.url, desc: plainDesc(it),
     src: it.src || '', srcLabel: srcLabel(it.src), type: it.type || 'news', topic: it.topic || '',
     date: it.savedAt ? new Date(it.savedAt).toISOString().slice(0, 10) : '', ts: it.savedAt || 0,
     image: x.image || '', why: x.why || '',
@@ -191,16 +203,22 @@ export async function onRequest(context) {
           const plainPicks = researchy ? [] : results.filter(r => !niche(r));
           const picks = (plainPicks.length >= 2 ? plainPicks : results).slice(0, 6);
           raw = await aiRun(env, { messages: answerPrompt(qRaw, picks), max_tokens: 260, temperature: 0.2 }, 15000);
-          answer = raw ? checkAnswer(raw, picks, bulletIsGrounded) : null;
-          if (answer) answer.from = 'stories';
+          answer = raw ? renumberAnswer(checkAnswer(raw, picks, bulletIsGrounded), picks) : null;
+          if (answer && !answer.cites.length) answer = null;
+          if (answer) {
+            answer.from = 'stories';
+            answer.text = placeNote(qRaw, answer.text);
+            answer.stories = answer.picked;
+          }
+          if (answer) delete answer.picked;
         }
         const question = translated || qRaw;
         if (!answer) {
           const web = await webSources(question);
           if (web.length) {
             const wraw = await aiRun(env, { messages: webAnswerPrompt(question, web), max_tokens: 260, temperature: 0.2 }, 15000);
-            const w = wraw ? checkAnswer(wraw, web, bulletIsGrounded) : null;
-            if (w) answer = { text: w.text, cites: w.cites, from: 'web', sources: web.map(x => ({ title: x.title, url: x.url, srcLabel: x.srcLabel, kind: x.kind, date: x.date || '' })) };
+            const w = wraw ? renumberAnswer(checkAnswer(wraw, web, bulletIsGrounded), web) : null;
+            if (w && w.cites.length) answer = { text: placeNote(question, w.text), cites: w.cites, from: 'web', sources: w.picked.map(x => ({ title: x.title, url: x.url, srcLabel: x.srcLabel, kind: x.kind, date: x.date || '' })) };
           }
         }
         if (!answer && question.split(/\s+/).length >= 2) {

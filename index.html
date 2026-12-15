@@ -257,6 +257,11 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
      and small, and a "Why it matters" strip that opens the AI summary.
      ══════════════════════════════════════════════════════════════════ */
   .card-pic{position:relative;flex:none;height:clamp(130px,33%,235px);background:#1f2937;transition:height .3s ease;}
+  /* round 2 test (15 Dec): a photo still loading shows a soft moving shade, not an empty dark box */
+  .card-pic{background:linear-gradient(110deg,#dfe7e4 30%,#eef3f1 50%,#dfe7e4 70%);background-size:220% 100%;animation:picload 1.3s linear infinite;}
+  :root[data-theme="dark"] .card-pic{background:linear-gradient(110deg,#1f2a28 30%,#2a3836 50%,#1f2a28 70%);background-size:220% 100%;}
+  @keyframes picload{from{background-position:120% 0}to{background-position:-120% 0}}
+  @media (prefers-reduced-motion:reduce){.card-pic{animation:none;}}
   .card-pic .pv{position:absolute;inset:0;overflow:hidden;}
   .card-pic .ps{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;}
   .card-pic .ps.on{opacity:1;}
@@ -361,6 +366,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   @media (max-width:389px){.brand-stack .brand-name b{display:inline;font-size:.98rem;}.top-sub{font-size:.62rem;}}
   /* 3: stories older than two days carry a small "Earlier this week" line */
   .card-content.ins .earlier{display:inline-block;font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-3);margin:0 0 5px;}
+  .card-kicker{display:block;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2,#0f766e);margin:0 0 3px;}
   /* 7: no photo: a slim strip with the topic, so the headline shows once */
   .card-pic.nopic{flex:0 0 52px;height:52px;max-height:52px;}
   /* short story: the teal strip takes the spare room (up to 42%) so the card has no blank end */
@@ -1307,10 +1313,12 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       '</div>'+
       '<div class="card-content ins">'+
         (a.earlier?'<span class="earlier">Earlier this week</span>':'')+
+        // round 2 test (15 Dec): photo cards name their topic too, the same label the summary sheet shows
+        ((!noPic&&!a.earlier&&topicOf(a))?'<span class="card-kicker">'+esc(topicOf(a))+'</span>':'')+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
         '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'">Read at '+esc(srcName(a))+' ↗</a>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'"><span>Read at</span> <span data-no-translate>'+esc(srcName(a))+' ↗</span></a>'+
           '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>'+
         '</div><div class="scroll-fade"></div></div>'+
       '</div>'+
@@ -1417,17 +1425,30 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     }
   });
 
+  // round 2 test (15 Dec): fetch the photos of the next few cards early, so a
+  // card doesn't open on an empty box while its photo loads
+  var _preloaded={};
+  function preloadPics(from,n){
+    for(var i=from;i<Math.min(ARTICLES.length,from+n);i++){
+      var a=ARTICLES[i];if(!a||a._sub)continue;
+      var u=(a.pics&&a.pics[0]&&a.pics[0].u)||a.image;
+      if(!u||_preloaded[u])continue;_preloaded[u]=1;
+      try{var im=new Image();im.decoding='async';im.src=u;}catch(e){}
+    }
+  }
   function buildProgress(){
     progressEl.setAttribute('role','progressbar');
     progressEl.setAttribute('aria-valuemin','0');
-    progressEl.setAttribute('aria-valuemax',String(ARTICLES.length));
-    progressEl.setAttribute('aria-valuenow',String(Math.min(state.index,ARTICLES.length)));
-    progressEl.setAttribute('aria-label','Card '+Math.min(state.index+1,ARTICLES.length)+' of '+ARTICLES.length);
     progressEl.innerHTML='';
     // Count stories only, so it matches the "N stories" day line (the
     // subscribe card is not a story). Pre-launch test, 14 Dec 2026.
     var sTot=0,sPos=0;for(var si=0;si<ARTICLES.length;si++){if(ARTICLES[si]&&!ARTICLES[si]._sub){sTot++;if(si<=state.index)sPos=sTot;}}
     var onSub=ARTICLES[state.index]&&ARTICLES[state.index]._sub;
+    // round 2 test (15 Dec): the bar's spoken label counts stories too
+    var atEnd=state.index>=ARTICLES.length;
+    progressEl.setAttribute('aria-valuemax',String(sTot));
+    progressEl.setAttribute('aria-valuenow',String(atEnd?sTot:Math.max(0,sPos-(onSub?0:1))));
+    progressEl.setAttribute('aria-label',atEnd?'All '+sTot+' stories seen':(onSub?'Email sign-up card':'Story '+Math.max(1,sPos)+' of '+sTot));
     var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(onSub?'Your inbox':Math.max(1,sPos)+' of '+sTot)):'';
     var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=cTxt;
     var c2=document.getElementById('deck-count2');if(c2)c2.textContent=cTxt;
@@ -1451,6 +1472,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       deck.appendChild(el);
     }
     var top=deck.querySelector('.pos-0');
+    preloadPics(state.index+3,3);
     if(ARTICLES[state.index]&&ARTICLES[state.index]._sub){try{sessionStorage.setItem('pai_asked','email');}catch(e){}}
     clearInterval(slideTimer);slideTimer=null;
     deck.querySelectorAll('.swipe-card .card-pic').forEach(function(cp){var im=cp.querySelector('.ps img.pic-img');if(im&&im.complete&&im.naturalWidth)fitWide(cp,im);});
@@ -1628,7 +1650,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('load-more').addEventListener('click',onLoadMore);
   btnUndo.addEventListener('click',function(){decide('back');});
   document.getElementById('restart').addEventListener('click',function(){
-    state={day:todayKey,index:0,history:[],seen:[]};persist();ovDone.classList.remove('show','browse');render();toast('Back to the first story. Your saved stories are kept.');
+    state={day:todayKey,index:0,history:[],seen:[]};persist();ovDone.classList.remove('show','browse');render();try{window.scrollTo(0,0);document.documentElement.scrollTop=0;document.body.scrollTop=0;}catch(e){}toast('Back to the first story. Your saved stories are kept.');
   });
   document.getElementById('retry-btn').addEventListener('click',function(){location.reload();});
   /* in-deck subscribe form */
@@ -1981,14 +2003,15 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function buildDoneScreen(){
     // stats
     var seen=ARTICLES.slice(0,state.index).filter(function(a){return a&&!a._sub;}).length;
-    var savedToday=state.history.filter(function(h){return h.dir==='read';}).length;
+    // round 2 test (15 Dec): count today's stories in the reading list, however they were saved
+    var savedToday=ARTICLES.filter(function(a){return a&&!a._sub&&isSaved(a.url);}).length;
     var st=streak();
     document.getElementById('done-stats').innerHTML=
       '<div><b>'+seen+'</b><span>'+(seen===1?'story':'stories')+' seen</span></div>'+
       '<div><b>'+savedToday+'</b><span>saved</span></div>'+
       '<div><b>'+st+'</b><span>day streak</span></div>';
     // subtitle: when the next feed refresh lands
-    var sub=document.getElementById('done-sub');sub.textContent='New stories come in through the day. Come back tomorrow for a fresh set.';
+    var sub=document.getElementById('done-sub');sub.textContent='New stories come in through the day. Check back later and they\u2019ll be waiting at the top.';
     // keep going + links
     paintLoadMore();
     var ds=document.getElementById('done-saved');ds.hidden=!saved.length;ds.textContent='Your saved stories ('+saved.length+')';

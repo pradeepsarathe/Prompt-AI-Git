@@ -7,8 +7,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deckOrder, mergeSameEvent, sameEventScores } from '../functions/lib/deck.js';
-import { syncSummaryToDeck } from '../functions/lib/feedlib.js';
+import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, tidyIssue, badLead } from '../functions/lib/deck.js';
+import { syncSummaryToDeck, plainHeadline, indiaWhy } from '../functions/lib/feedlib.js';
+import { renumberAnswer, placeNote } from '../functions/lib/searchlib.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -49,7 +50,7 @@ await check('a story with no words in common never scores as the same news', () 
 });
 
 // ── 2. the cards, the summary and the issue use one order ───────────────────
-function clientRank(list, payload) {
+function clientRank(list, payload, pastLeads) {
   const store = {};
   if (payload) store.pai_apifeeds = JSON.stringify({ ts: NOW, data: payload, t: 5 * 60 * 1000 });
   const ctx = { console, setTimeout, clearTimeout,
@@ -62,7 +63,7 @@ function clientRank(list, payload) {
   vm.createContext(ctx);
   vm.runInContext('Date.now = () => ' + NOW + ';', ctx);
   vm.runInContext(read('pai-feed-engine.js'), ctx, { filename: 'pai-feed-engine.js' });
-  return ctx.PAI.rankStories(JSON.parse(JSON.stringify(list)), {}, { deck: true, pastLeads: [] });
+  return ctx.PAI.rankStories(JSON.parse(JSON.stringify(list)), {}, { deck: true, pastLeads: pastLeads || [] });
 }
 // the cards only take stories with a link and 12+ words to read (index.html normalize)
 const deckable = l => { const seen = new Set(); return l.filter(a => a.title && a.url && !seen.has(a.url) && seen.add(a.url) && a.desc && a.desc.split(/\s+/).filter(Boolean).length >= 12); };
@@ -131,6 +132,105 @@ await check('one email ask per visit: the end screen form hides once we asked', 
 });
 await check('source link is shown last and small on the story sheet', () => {
   assert(/Read at/.test(html), '"Read at" source line missing');
+});
+
+// ── 5. story rules (round 2 test, problems 14 to 20) ────────────────────────
+const PAST = ['Apple delays Siri Recap and Live Rewind features'];
+const mk = (o) => Object.assign({ src: 'tc', ez: 4, why: 'It changes how people at work use AI tools every day.', ts: NOW - 36e5,
+  desc: 'A plain story about an AI product that many people at work use every day, explained in simple words for everyone.' }, o);
+const extra = () => [
+  mk({ title: 'Aleph Alpha releases an 11.9B MoE model with 0.65B active parameters', url: 'https://example.com/aleph', ez: 2,
+    desc: 'The 11.9B mixture-of-experts model has 0.65B active parameters and beats benchmarks for its size, the company says in a long post.' }),
+  mk({ title: 'Indian startup brings AI tutors to schools in Pune', url: 'https://example.com/india-tutor', ez: 3, ts: NOW - 30 * 36e5 }),
+];
+const fullDeck = () => mergeSameEvent(fixture().concat(extra()));
+
+await check('adverts and company customer stories never lead and stay out of the top 5 (holiday promo, Ollive, best-platforms list)', () => {
+  const out = deckOrder(JSON.parse(JSON.stringify(fullDeck())), PAST, NOW);
+  const top5 = out.slice(0, 5);
+  assert(!top5.some(isPromo), 'an advert is in the top 5: ' + top5.filter(isPromo).map(s => s.title).join(' / '));
+  for (const re of [/holiday/i, /ollive/i, /best inference/i]) {
+    const i = out.findIndex(s => re.test(s.title + ' ' + (s.orig || '')));
+    assert(i < 0 || i >= out.length - 4, re + ' is at card ' + (i + 1) + ' of ' + out.length);
+  }
+});
+await check('specialist jargon cards are left out (Aleph Alpha 11.9B MoE)', () => {
+  const out = deckOrder(JSON.parse(JSON.stringify(fullDeck())), PAST, NOW);
+  assert(!out.some(s => /aleph/i.test(s.title)), 'jargon card still in the deck');
+  assert(isJargon(extra()[0]), 'jargon test misses the Aleph Alpha story');
+  assert(!isJargon(mk({ title: 'OpenAI lets ChatGPT book tables', url: 'x' })), 'plain story marked as jargon');
+});
+await check('yesterday’s lead moves below the first 10 cards (Apple delays Siri)', () => {
+  const out = deckOrder(JSON.parse(JSON.stringify(fullDeck())), PAST, NOW);
+  const i = out.findIndex(s => /delays siri/i.test(s.title + ' ' + (s.orig || '')));
+  assert(i >= 10, 'past lead is card ' + (i + 1));
+});
+await check('an everyday India story is in the top 5 when there is one', () => {
+  const out = deckOrder(JSON.parse(JSON.stringify(fullDeck())), PAST, NOW);
+  const i = out.findIndex(s => /pune/i.test(s.title));
+  assert(i >= 0 && i < 5, 'India story is card ' + (i + 1));
+});
+await check('server and phone still agree with all the story rules on', () => {
+  const news = fullDeck();
+  const server = deckOrder(JSON.parse(JSON.stringify(news)), PAST, NOW).map(s => s.url);
+  const phone = clientRank(deckable(news), null, PAST).map(s => s.url);
+  const i = server.findIndex((u, k) => u !== phone[k]);
+  assert(server.length === phone.length && i < 0, 'differ at card ' + (i + 1) + ': ' + server[i] + ' / ' + phone[i]);
+});
+await check('past issue pages: no Show HN lead, no lead repeated from the day before, one deep dive per company blog', () => {
+  const iss = { news: [{ title: 'Show HN: my agent', url: 'a' }, { title: 'Same lead', url: 'b' }, { title: 'Fresh news', url: 'c' }],
+    blogs: [1, 2, 3, 4].map(n => ({ src: 'databricks', title: 'Post ' + n, url: 'https://databricks.com/blog/' + n }))
+      .concat([{ src: 'openai', title: 'How Ollive uses us', url: 'https://openai.com/customer-stories/ollive' }, { src: 'hf', title: 'A guide', url: 'h' }]) };
+  const t = tidyIssue(iss, 'Same lead');
+  assert(t.news[0].title === 'Fresh news', 'lead is ' + t.news[0].title);
+  assert(t.blogs.filter(b => b.src === 'databricks').length === 1, 'Databricks deep dives: ' + t.blogs.filter(b => b.src === 'databricks').length);
+  assert(!t.blogs.some(b => /customer-stories/.test(b.url)), 'customer story kept in deep dives');
+  assert(badLead('Show HN: x', '') && badLead('Same', 'same') && !badLead('New', 'Old'), 'badLead wrong');
+});
+
+// ── 6. screen, search and wording fixes (round 2 test, problems 6 to 21) ───
+const ui = read('pai-google-ui.js'), fe = read('pai-feed-engine.js'), tr = read('pai-translate.js');
+await check('card count leaves out the email card, and "saved" counts today’s saved stories', () => {
+  assert(/'Story '\+Math\.max\(1,sPos\)\+' of '\+sTot/.test(html), 'progress label still counts the email card');
+  assert(/savedToday=ARTICLES\.filter\(function\(a\)\{return a&&!a\._sub&&isSaved\(a\.url\)/.test(html), 'end screen saved count not from saved stories');
+});
+await check('topic names and job titles are right (Business, CEO kept)', () => {
+  assert(!/Jobs and money/.test(fe), '"Jobs and money" label still used');
+  assert(plainHeadline('Apple CEO says he uses AI tools daily', 'Apple executive says he uses AI tools daily') === '', 'headline that drops CEO was kept');
+  assert(plainHeadline('Apple CEO says he uses AI tools daily', 'Apple CEO says he uses AI every day') !== '', 'good headline was dropped');
+});
+await check('logo and Home links go to the cards', () => {
+  assert(/class="brand"[^>]*href="\/"|href="\/"[^>]*class="brand"/.test(read('home.html')), 'home.html logo does not go to /');
+  assert(!/label: 'Home', href: '\/home'/.test(read('functions/issue/[date].js') + read('functions/issues.js') + read('functions/topic/[tag].js') + read('functions/lib/page.js')), 'a Home crumb still goes to /home');
+});
+await check('full home page: lead has the photo and brief, no Hacker News thread without a summary', () => {
+  assert(/s\.brief \? P\.summarizeContent\(s\.brief/.test(ui), 'lead does not use the brief');
+  assert(/discussion on hacker news/i.test(ui.slice(ui.indexOf('function renderHome'), ui.indexOf('function renderHome') + 1500)), 'home top does not skip bare Hacker News threads');
+});
+await check('end screen wording and Read again go back to the top, photos have a loading shimmer', () => {
+  assert(!/Come back tomorrow/i.test(html), '"Come back tomorrow" still shown');
+  assert(/window\.scrollTo\(0,0\)/.test(html), 'Read again does not scroll to the top');
+  assert(/function preloadPics\(/.test(html) && /@keyframes picload/.test(html), 'no photo preload or loading shimmer');
+});
+await check('search answer numbers its sources from 1 and says when India is not covered', () => {
+  const items = [{ title: 'A' }, { title: 'B' }, { title: 'C' }];
+  const r = renumberAnswer({ text: 'First fact here today. [2] Second fact here today. [3][2]', cites: [2, 3] }, items);
+  assert(/\[1\]/.test(r.text) && !/\[3\]/.test(r.text), 'numbers not from 1: ' + r.text);
+  assert(r.picked[0].title === 'B' && r.picked[1].title === 'C', 'wrong stories sent with the answer');
+  assert(/India/.test(placeNote('Gemini agent India', 'Google launched an agent.')), 'no India note');
+  assert(placeNote('Gemini agent', 'x') === 'x', 'India note added when not asked');
+  assert(/a\.stories/.test(ui), 'page does not use the stories sent with the answer');
+});
+await check('a why line never says "the listed regions"; it says plainly when India is left out', () => {
+  const s = { title: 'Google launches new Gemini agent in select countries', desc: 'Available in the US and UK.', why: 'If you live in the listed regions, you can try it now.' };
+  indiaWhy(s);
+  assert(!/listed regions/i.test(s.why) && /India/.test(s.why), 'why line: ' + s.why);
+});
+await check('Hindi: source names stay in English and "Read at" keeps the name and arrow together', () => {
+  assert(/'TechCrunch'/.test(tr) && /'The Verge'/.test(tr), 'source names not kept');
+  assert(/'Read at': /.test(tr) && /<span data-no-translate>'\+esc\(srcName\(a\)\)\+' ↗<\/span>/.test(html), 'Read at not split for Hindi');
+  assert(/योगिनी/.test(tr) && /'Prompt library': 'प्रॉम्प्ट लाइब्रेरी'/.test(tr) && /'Other': 'अन्य'/.test(tr), 'Hindi word fixes missing');
+  assert(/function fixHints\(/.test(tr), 'search box hint not translated');
 });
 
 // ── 4. code loads ─────────────────────────────────────────────────────────

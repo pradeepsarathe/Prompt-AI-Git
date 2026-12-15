@@ -27,7 +27,8 @@
   // use fixed, natural Hindi words instead of machine guesses.
   var KEEP = ['PromptAI', 'ChatGPT', 'OpenAI', 'Anthropic', 'Claude', 'Gemini', 'Google', 'Microsoft', 'Copilot',
     'Nvidia', 'NVIDIA', 'DeepSeek', 'Meta', 'WhatsApp', 'LinkedIn', 'YouTube', 'Perplexity', 'Mistral', 'Hugging Face',
-    'GitHub', 'Prompt library', 'Llama', 'Grok', 'xAI', 'Samsung', 'Apple', 'Amazon', 'AWS', 'Reliance', 'Jio',
+    'GitHub', 'Llama', 'TechCrunch', 'The Verge', 'VentureBeat', 'Ars Technica', 'MIT News', 'Hacker News', 'arXiv',
+    'MarkTechPost', 'Databricks', 'Towards Data Science', 'Analytics Insight', 'Google AI', 'Microsoft Research', 'Mistral AI', 'Grok', 'xAI', 'Samsung', 'Apple', 'Amazon', 'AWS', 'Reliance', 'Jio',
     'Infosys', 'TCS', 'Wipro', 'Sarvam'];
   var KEEP_RE = new RegExp('(^|[^A-Za-z])(' + KEEP.map(function (k) { return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); })
     .sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![A-Za-z])', 'g');
@@ -46,12 +47,35 @@
       'Research papers': 'रिसर्च पेपर', 'Get the app': 'ऐप पाएं', 'Your account': 'आपका अकाउंट', 'Sign in': 'साइन इन करें',
       'Why it matters': 'यह क्यों ज़रूरी है', 'In short': 'संक्षेप में', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
       'Today in AI': 'आज AI में', 'Top story': 'मुख्य ख़बर', 'TOP STORY': 'मुख्य ख़बर', 'Subscribe': 'सब्सक्राइब करें',
-      'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'Prompt library',
+      'More from PromptAI': 'PromptAI पर और', 'Dark or light theme': 'डार्क या लाइट थीम', 'Prompt library': 'प्रॉम्प्ट लाइब्रेरी',
+      'Ready-to-use prompts': 'तैयार प्रॉम्प्ट, सीधे इस्तेमाल करें', 'Other': 'अन्य', 'Read at': 'पूरी ख़बर पढ़ें:', 'Language': 'भाषा',
+      'Search AI news': 'AI ख़बरें खोजें', 'Topics': 'विषय', 'Learn AI': 'AI सीखें',
       'Follow PromptAI': 'PromptAI को फ़ॉलो करें', 'Follow on WhatsApp': 'WhatsApp पर फ़ॉलो करें',
       'Follow on LinkedIn': 'LinkedIn पर फ़ॉलो करें', 'About and standards': 'हमारे बारे में',
       'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में'
     }
   };
+  // Round 2 test (15 Dec 2026): a few words the machine gets wrong in AI news.
+  var POLISH = {
+    hi: [[/योगिनी/g, 'एल्फ़'], [/(प्रॉम्प्ट|AI)\s+संकेत/g, '$1 प्रॉम्प्ट'], [/संकेत (लाइब्रेरी|पुस्तकालय)/g, 'प्रॉम्प्ट लाइब्रेरी'],
+      [/द वर्ज/g, 'The Verge'], [/टेकक्रंच/g, 'TechCrunch'], [/हैकर न्यूज़?/g, 'Hacker News']]
+  };
+  function polish(lang, t) {
+    var p = POLISH[lang]; if (!p || typeof t !== 'string') return t;
+    p.forEach(function (r) { t = t.replace(r[0], r[1]); });
+    return t;
+  }
+  // The search box hint is an attribute, not text, so set it here.
+  var HINTS = { hi: { 'Search AI news and topics': 'AI ख़बरें और विषय खोजें', 'Search AI news': 'AI ख़बरें खोजें', 'Search': 'खोजें' } };
+  function fixHints(lang) {
+    try {
+      document.querySelectorAll('input[placeholder]').forEach(function (el) {
+        if (!el.hasAttribute('data-ph-en')) el.setAttribute('data-ph-en', el.getAttribute('placeholder'));
+        var en = el.getAttribute('data-ph-en'), f = HINTS[lang] && HINTS[lang][en];
+        el.setAttribute('placeholder', f || en);
+      });
+    } catch (e) {}
+  }
   // button captions drawn from data-cap (CSS text) are not text nodes, so set them here
   function fixCaps(lang) {
     try {
@@ -155,7 +179,7 @@
     return translateStrings(strings, lang).then(function (c) {
       nodes.forEach(function (n) {
         var o = origMap.get(n), key = o.trim(), tr = c[key];
-        if (tr && tr !== key) n.nodeValue = o.replace(key, tr);
+        if (tr && tr !== key) n.nodeValue = o.replace(key, polish(lang, tr));
       });
     });
   }
@@ -168,7 +192,7 @@
     nodes.forEach(function (n) {
       var o = origMap.get(n); if (o === undefined) { o = n.nodeValue; origMap.set(n, o); }
       var key = o.trim(), tr = c[key];
-      if (good(tr)) { if (tr !== key) n.nodeValue = o.replace(key, tr); }
+      if (good(tr)) { if (tr !== key) n.nodeValue = o.replace(key, polish(lang, tr)); }
       else if (!recentlyFailed(lang, key)) miss.push(n);
     });
     return miss;
@@ -233,7 +257,7 @@
     if (!lang || lang === 'en') return Promise.resolve();
     if (busy) return Promise.resolve(); busy = true;
     document.documentElement.setAttribute('lang', lang);
-    fixCaps(lang);
+    fixCaps(lang); fixHints(lang);
     startObserver(lang);   // watch first, so cards added while this runs are caught too
     return translateNodes(collect(document.body), lang).then(function () {
       busy = false;

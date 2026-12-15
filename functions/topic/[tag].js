@@ -55,7 +55,7 @@ export async function onRequest(context) {
     title: `${topic} — AI news & research`,
     description: `${BLURBS[topic] || ''} Curated ${topic} coverage from PromptAI.`.slice(0, 158),
     canonical: `https://promptai.in/topic/${slug}`,
-    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues', href: '/issues' }, { label: topic }],
+    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Past issues', href: '/issues' }, { label: topic }],
     body,
   });
   return htmlResponse(html, 1800);

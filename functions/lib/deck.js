@@ -35,6 +35,48 @@ export function deckCandidates(list) {
   return out;
 }
 
+// ── story rules from the round 2 test (15 Dec 2026) ────────────────────────
+// Kept word for word in step with deckRules in pai-feed-engine.js.
+// promo:  a company's own customer story, holiday or gift post, or a "best
+//         tools" list. These are adverts, not news, so they go last and never lead.
+// jargon: a specialist story full of model sizes and benchmarks. The cards
+//         leave it out.
+// past:   a story that led one of the last two issues moves below the top 10.
+// India:  when none of the first 5 cards is about India and an everyday India
+//         story is in the next 15, it moves up to card 5.
+export const VENDOR_BLOGS = ['databricks', 'cohere', 'langchain', 'mistral', 'perplexity'];
+const PROMO_URL = /\/(customer-stories|customers|case-stud(y|ies)|success-stories|events?|webinars?)\//i;
+const PROMO_TEXT = /\b(holiday|festive|christmas|santa|elf|elves|gift guide|season'?s greetings|customer story|case study|webinar|join us at|register now)\b|^(the )?(\d+ )?best\b.{0,40}\b(platforms|tools|apps|providers|services|software)\b|^top \d+\b/i;
+const JARGON = /\b\d+(\.\d+)?\s?[bmt]\b(?! ?(dollars|users|people))|\bparameters?\b|\bmoe\b|mixture[- ]of[- ]experts|\bbenchmarks?\b|\bsota\b|\blora\b|quantiz|\bfine-?tun|\btokens? per second\b|\bablation|\binference (latency|throughput)\b/i;
+const INDIA = /\b(india|indian|bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune|rupee|crore|lakh)\b/i;
+export function isPromo(s) {
+  if (!s) return false;
+  if (VENDOR_BLOGS.includes(s.src)) return true;
+  return PROMO_URL.test(s.url || '') || PROMO_TEXT.test(String(s.orig || s.title || '')) || PROMO_TEXT.test(String(s.desc || '').slice(0, 200));
+}
+export function isJargon(s) {
+  const t = String(s.orig || s.title || '') + ' ' + String(s.desc || '');
+  return (t.match(new RegExp(JARGON.source, 'gi')) || []).length >= 2;
+}
+export function isIndia(s) { return INDIA.test(String(s.title || '') + ' ' + String(s.orig || '') + ' ' + String(s.desc || '') + ' ' + String(s.why || '')); }
+export function deckRules(out, pastLeads, tier) {
+  const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const past = (pastLeads || []).map(norm).filter(Boolean);
+  const ledBefore = s => past.includes(norm(s.title)) || (s.orig && past.includes(norm(s.orig)));
+  let list = out.filter(s => s && !(tier(s) >= 2 && isJargon(s)));
+  const promo = list.filter(isPromo);
+  list = list.filter(s => !isPromo(s));
+  const before = list.filter(ledBefore);
+  list = list.filter(s => !ledBefore(s));
+  const cut = Math.min(10, list.length);
+  list = list.slice(0, cut).concat(before, list.slice(cut), promo);
+  if (!list.slice(0, 5).some(isIndia)) {
+    const j = list.findIndex((s, i) => i >= 5 && i < 20 && tier(s) <= 1 && !ledBefore(s) && !isPromo(s) && isIndia(s));
+    if (j > 0 && list.length > 5) { const s = list.splice(j, 1)[0]; list.splice(4, 0, s); }
+  }
+  return list;
+}
+
 // pastLeads: the lead headlines of the last two issues before today.
 // The day's top story leads only when it is an everyday story in plain words.
 export function deckOrder(list, pastLeads, now) {
@@ -67,7 +109,7 @@ export function deckOrder(list, pastLeads, now) {
     const stale = ms(t) && now - ms(t) > 36 * 36e5;
     if (!ledBefore && !stale && tier(t) <= 1) { out.splice(ti, 1); out.unshift(t); }
   }
-  return out;
+  return deckRules(out, pastLeads, tier);
 }
 
 // ── same event, different headline (round 2 test, 15 Dec 2026) ─────────────
@@ -132,4 +174,30 @@ export function mergeSameEvent(list) {
     }
   }
   return items.filter((_, i) => !gone.has(i));
+}
+
+// ── past issue pages (round 2 test, 15 Dec 2026) ───────────────────────────
+// Older issues were saved before the story rules above, so some lead with a
+// "Show HN" post, two days in a row lead with the same story, and "Deep dives"
+// held four Databricks posts. The issue page tidies what it shows; the saved
+// issue is not changed (no storage writes).
+const normLead = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+export function badLead(title, prevLead) {
+  return SHOW_HN.test(String(title || '')) || (!!prevLead && normLead(title) === normLead(prevLead));
+}
+export function tidyIssue(issue, prevLead) {
+  const out = Object.assign({}, issue);
+  const news = (issue.news || []).filter(Boolean);
+  const good = news.filter(s => !SHOW_HN.test(s.title || '') && !isPromo(s));
+  const weak = news.filter(s => SHOW_HN.test(s.title || '') || isPromo(s));
+  if (good.length > 1 && badLead(good[0].title, prevLead)) good.push(good.shift());
+  out.news = good.concat(weak);
+  const per = {};
+  out.blogs = (issue.blogs || []).filter(s => {
+    if (!s || PROMO_URL.test(s.url || '') || PROMO_TEXT.test(String(s.title || ''))) return false;
+    const k = s.src || '';
+    per[k] = (per[k] || 0) + 1;
+    return per[k] <= 1;
+  }).slice(0, 4);
+  return out;
 }

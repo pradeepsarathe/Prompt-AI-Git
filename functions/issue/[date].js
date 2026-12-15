@@ -12,6 +12,7 @@
 import { pageShell, storyRow, htmlResponse, notFound, dedupeStories } from '../lib/page.js';
 import { esc } from '../lib/feedlib.js';
 import { readIssueIndex } from '../lib/issueindex.js';
+import { tidyIssue } from '../lib/deck.js';
 
 function prettyDate(d) {
   try {
@@ -50,6 +51,18 @@ export async function onRequest(context) {
     if (idx !== -1 && idx < allDays.length - 1) nextDate = allDays[idx + 1];
   } catch (e) { /* nav is optional */ }
 
+  // Round 2 test (15 Dec 2026): no Show HN or advert leads, no lead repeated
+  // from the day before, at most one deep dive per company blog.
+  let prevLead = '';
+  if (prevDate) {
+    try {
+      const prev = JSON.parse(await env.STATS.get('issue:' + prevDate, { cacheTtl: 3600 }) || 'null');
+      const pn = prev && dedupeStories(prev.news || []);
+      prevLead = pn && pn[0] ? pn[0].title : '';
+    } catch (e) {}
+  }
+  issue = tidyIssue(issue, prevLead);
+
   const nice = prettyDate(date);
   const title = `AI Briefing — ${nice}`;
   const topTitles = (issue.news || []).slice(0, 3).map(s => s.title).join('; ');
@@ -85,7 +98,7 @@ export async function onRequest(context) {
     title,
     description,
     canonical: `https://promptai.in/issue/${date}`,
-    breadcrumbs: [{ label: 'Home', href: '/home' }, { label: 'Past issues', href: '/issues' }, { label: nice }],
+    breadcrumbs: [{ label: 'Home', href: '/' }, { label: 'Past issues', href: '/issues' }, { label: nice }],
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'NewsArticle',

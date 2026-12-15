@@ -8,7 +8,7 @@
   const P = window.PAI;
 
   // ── STATE ─────────────────────────────────────────────
-  let _news = [], _papers = [], _blogs = [], _popular = {}, _leadUrl = '';
+  let _news = [], _papers = [], _blogs = [], _popular = {}, _leadUrl = '', _deckUrls = [];
   let _loaded = { news: false, research: false, deepdives: false };
   let _newsTopic = 'All', _researchCat = 'all', _toolCat = 'all';
   let _view = 'home', _query = '', _prevView = 'home';
@@ -191,15 +191,19 @@
   // ── LEAD CARD (always shows a proper image) ───────────
   function leadCard(s) {
     const c = el('article', 'lead');
-    const media = s.image
-      ? `<img class="lead-img" src="${thumb(s.image, 760, 360)}" alt="" width="760" height="360" fetchpriority="high" decoding="async" data-direct="${esc(s.image)}" data-onerror="fallback"/>`
+    // round 2 test (15 Dec): use the story's photo from the photo set too, and
+    // the 60-word brief rather than the source's raw text
+    const pic = s.image || (s.pics && s.pics[0] && s.pics[0].u) || '';
+    const media = pic
+      ? `<img class="lead-img" src="${thumb(pic, 760, 360)}" alt="" width="760" height="360" fetchpriority="high" decoding="async" data-direct="${esc(pic)}" data-onerror="fallback"/>`
       : GRAD();
+    const lede = s.brief ? P.summarizeContent(s.brief, 60) : goodExcerpt(s.desc, 46);
     c.innerHTML =
       media +
       `<div class="lead-body">
          ${s.top ? `<div class="top-label">Top story${(s.also || []).length ? ` · covered by ${(s.also || []).length + 1} sources` : ''}</div>` : ''}
          <h2>${esc(s.title)}</h2>
-         ${goodExcerpt(s.desc, 46) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 46))}</p>` : ''}
+         ${lede ? `<p class="excerpt">${esc(lede)}</p>` : ''}
          ${sumCue()}
          <div class="card-meta">${P.timeAgo(P.storyMs(s)) ? `<span>${P.timeAgo(P.storyMs(s))}</span>` : ''}${byLine(s)}</div>
        </div>`;
@@ -355,7 +359,10 @@
       // the cards skip stories with under 12 words of summary and don't reorder by reads
       const words = t => (t || '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean).length;
       const deck = P.rankStories(_news.filter(x => x && x.desc && words(x.desc) >= 12), {}, { deck: true, pastLeads });
-      _leadUrl = deck[0] && !deck[0].top ? deck[0].url : '';
+      // round 2 test (15 Dec): the full home page leads with the cards' first
+      // story and lists the next cards in the same order
+      _leadUrl = deck[0] ? deck[0].url : '';
+      _deckUrls = deck.map(x => x.url);
       _news.forEach(x => { if (x) x.earlier = false; });
     } catch (e) { _leadUrl = ''; }
     _loaded.news = true;
@@ -409,7 +416,12 @@
       const li = pickLead(_news);
       const lb = $('#home-lead'); lb.innerHTML = ''; lb.appendChild(leadCard(_news[li]));
       // "Top 5 today": the lead plus four more (review item 4)
-      fill($('#home-top'), _news.filter((_, i) => i !== li).slice(0, 4), s => storyCard(s));
+      // the next four cards, in card order; a story with no summary of its own
+      // (a bare Hacker News thread) never sits here
+      const pos = {}; _deckUrls.forEach((u, i) => { pos[u] = i; });
+      const rest = _news.filter((s, i) => i !== li && goodExcerpt(s.brief || s.desc, 20) && !/^discussion on hacker news$/i.test((s.desc || '').trim()));
+      rest.sort((a, b) => (pos[a.url] ?? 1e3) - (pos[b.url] ?? 1e3));
+      fill($('#home-top'), rest.slice(0, 4), s => storyCard(s));
       renderNewSince();
     }
     // Papers and tools moved off the home page (they live under Research and Tools).
@@ -883,7 +895,8 @@
         box.querySelectorAll('a.ai-cite, a.ai-src').forEach(x => { x.addEventListener('click', () => { try { P.event && P.event('search_web_source'); } catch (e) {} }); });
         return box;
       }
-      const res = data.results || [];
+      // The server sends the cited stories in order, so the numbers start at 1.
+      const res = Array.isArray(a.stories) && a.stories.length ? a.stories : (data.results || []);
       const text = esc(a.text).replace(/\[(\d+)\]/g, (m, n) => res[+n - 1] ? `<button type="button" class="ai-cite" data-n="${n}" aria-label="Source ${n}: ${esc(res[+n - 1].title)}">${n}</button>` : '');
       const cites = (a.cites || []).filter(n => res[n - 1]);
       box.innerHTML = head + `<p class="ai-text">${text}</p>` +
