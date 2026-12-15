@@ -13,7 +13,7 @@
 // keep latency sane).
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, readFeedPayload, mergeIntoArchive, FEEDS_KEY, FEEDS_TTL_MS, attachWhyTopics } from '../lib/feedlib.js';
+import { buildFeedPayload, readFeedPayload, mergeIntoArchive, FEEDS_KEY, FEEDS_TTL_MS, attachWhyTopics, syncSummaryToDeck } from '../lib/feedlib.js';
 
 const json = (obj, status = 200, extra) =>
   new Response(JSON.stringify(obj), {
@@ -38,16 +38,15 @@ async function refreshInBackground(env) {
     try { await cache.put(LOCK_URL, new Response('1', { headers: { 'Cache-Control': 'public, max-age=600' } })); } catch (e) {}
   }
   try {
-    const payload = await buildFeedPayload(env, { skipAI: false });
+    const payload = await buildFeedPayload(env, { skipAI: true });
     if (payload.news.length + payload.blogs.length + payload.papers.length > 0) {
-      // Keep the previous AI summary if this run produced none.
-      if (!payload.summary) {
-        const prev = await readFeedPayload(kv);
-        if (prev && prev.summary) payload.summary = prev.summary;
-      }
+      const prev = await readFeedPayload(kv);
       // Cached whys cost KV reads only; one batch keeps a late cron from
       // leaving the deck without them.
       await attachWhyTopics(env, kv, payload, 1);
+      // Summary from the cards' order, as the refresh job does (round 2 test).
+      try { await syncSummaryToDeck(env, payload, prev, []); } catch (e) {}
+      if (!payload.summary && prev && prev.summary) payload.summary = prev.summary;
       await kv.put(FEEDS_KEY, JSON.stringify(payload));
       await mergeIntoArchive(kv, payload);
     }

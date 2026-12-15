@@ -575,8 +575,23 @@
       const t = out[ti];
       const ledBefore = past.includes(norm(t.title)) || (t.orig && past.includes(norm(t.orig)));
       const stale = storyMs(t) && now - storyMs(t) > 36 * 36e5;
-      if (!ledBefore && !stale) { out.splice(ti, 1); out.unshift(t); t.earlier = false; }
+      // round 2 test (15 Dec): a specialist or unplain top story doesn't lead
+      if (!ledBefore && !stale && tier(t) <= 1) { out.splice(ti, 1); out.unshift(t); t.earlier = false; }
     }
+    // The server works out the same order once (functions/lib/deck.js) and
+    // saves it as deckOrder, so the cards, "Today in 60 seconds" and the issue
+    // page agree. Follow it when the feed has it; stories it doesn't list keep
+    // the order above, after the listed ones.
+    try {
+      const p = getPayloadSync();
+      const order = p && Array.isArray(p.deckOrder) ? p.deckOrder : null;
+      if (order && order.length) {
+        const pos = {}; order.forEach((u, i) => { pos[u] = i; });
+        const listed = out.filter(s => s && pos[s.url] !== undefined).sort((a, b) => pos[a.url] - pos[b.url]);
+        const other = out.filter(s => !(s && pos[s.url] !== undefined));
+        if (listed.length >= 3) out = listed.concat(other);
+      }
+    } catch (e) {}
     return out;
   }
 

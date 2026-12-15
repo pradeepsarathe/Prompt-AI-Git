@@ -15,6 +15,7 @@
 import {
   SRC_META, WEB_NEWS_FEEDS, WEB_BLOG_FEEDS, ARXIV_FEEDS, ARXIV_API, PAPER_CAT_MAP,
 } from './sources.js';
+import { deckOrder, mergeSameEvent } from './deck.js';
 
 // ── tiny XML helpers ────────────────────────────────────────────────
 export function tagText(block, name) {
@@ -897,7 +898,7 @@ export async function buildFeedPayload(env, opts) {
   // itself carries a date (/2026/05/04/), that date counts too.
   const urlTs = u => { const m = String(u || '').match(/\/(20\d\d)\/(0[1-9]|1[0-2])\/(0[1-9]|[12]\d|3[01])\//); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : 0; };
   const fresh = (list, maxAge) => list.filter(s => (s.ts || 0) > 0 && (now - s.ts) <= maxAge && !(urlTs(s.url) && (now - urlTs(s.url)) > Math.min(maxAge, 14 * 24 * 3600 * 1000)));
-  const allNews = markTopStory(balanceTop(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0)))));
+  const allNews = markTopStory(balanceTop(mergeSameEvent(clusterStories(fresh([...hn, ...news], NEWS_MAX_AGE_MS).sort((a, b) => (b.ts || 0) - (a.ts || 0))))));
   const freshBlogs = clusterStories(fresh(blogs, BLOGS_MAX_AGE_MS));
   const payload = {
     generatedAt: new Date().toISOString(),
@@ -914,6 +915,38 @@ export async function buildFeedPayload(env, opts) {
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
   }
   return payload;
+}
+
+// ── "Today in 60 seconds" from the cards (round 2 test, 15 Dec 2026) ──
+// Works out the card order (lib/deck.js), saves it as payload.deckOrder and
+// makes the summary from the first 10 cards, so it never talks about stories
+// the cards don't show. A new AI summary is made only when the first 8 cards
+// change (saves the free AI allowance). When the AI is out, earlier bullets are
+// kept only if they are still about today's cards; otherwise the bullets are
+// the first four cards' headlines, marked fallback so pages don't call them AI.
+export async function syncSummaryToDeck(env, payload, prev, pastLeads, opts) {
+  opts = opts || {};
+  const deck = deckOrder(payload.news, pastLeads);
+  payload.deckOrder = deck.slice(0, 40).map(s => s.url);
+  const top = deck.slice(0, 10);
+  if (top.length < 3) return deck;
+  const basis = top.slice(0, 8).map(s => s.url).join('|');
+  const prevSum = prev && prev.summary;
+  if (prevSum && prevSum.basis === basis && Array.isArray(prevSum.bullets) && prevSum.bullets.length) {
+    payload.summary = prevSum; return deck;
+  }
+  let sum = null;
+  if (!opts.skipAI) sum = await aiSummary(env, top, null);
+  if (sum && sum.bullets.length >= 3) { sum.basis = basis; payload.summary = sum; return deck; }
+  const heads = top.map(s => [s.title, s.orig || '', (s.desc || '').slice(0, 200), s.brief || ''].join(' — ')).join('\n');
+  const kept = ((prevSum && prevSum.bullets) || []).filter(b => bulletIsGrounded(b, heads));
+  if (kept.length >= 3) {
+    payload.summary = Object.assign({}, prevSum, { bullets: kept.slice(0, 4), basis });
+    return deck;
+  }
+  const line = t => { t = String(t || '').trim(); return /[.!?]$/.test(t) ? t : t + '.'; };
+  payload.summary = { bullets: top.slice(0, 4).map(s => line(s.title)), at: new Date().toISOString(), fallback: true, basis };
+  return deck;
 }
 
 export async function readFeedPayload(kv) {

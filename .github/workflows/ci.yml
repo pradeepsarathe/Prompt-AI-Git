@@ -64,3 +64,9 @@ jobs:
           }
           process.exit(bad ? 1 : 0);
           "
+
+      - name: PromptAI automatic check (bugs that came back before)
+        # tests/run.mjs: same news shown once, cards / "Today in 60 seconds" /
+        # issue in one order, end screen keeps More reachable, new stories
+        # after finishing are shown, one email ask per visit. Plain Node.
+        run: node tests/run.mjs

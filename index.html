@@ -1203,6 +1203,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}
   try{saved=JSON.parse(localStorage.getItem(SAVED_STORE))||[];}catch(e){saved=[];}
   function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+  // Links of the stories already swiped past today (round 2 test, 15 Dec 2026).
+  // The saved place alone hid stories that came in after you finished.
+  function noteSeen(a){if(!a||!a.url)return;if(!state.seen)state.seen=[];if(state.seen.indexOf(a.url)<0)state.seen.push(a.url);}
   function persistSaved(){try{localStorage.setItem(SAVED_STORE,JSON.stringify(saved));}catch(e){}}
   function isSaved(url){return saved.some(function(x){return x.url===url;});}
   function ev(name){try{if(window.PAI&&PAI.event)PAI.event(name);}catch(e){}}
@@ -1519,7 +1522,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!a)return;
     state.history.push({index:state.index,dir:'next',wasSaved:isSaved(a.url)});
     if(!a._sub)ev('swipe_next');
-    state.index++;persist();
+    noteSeen(a);state.index++;persist();
     if(reduce||!top){render();return;}
     top.style.transition='transform .42s cubic-bezier(.4,0,.2,1),opacity .4s';
     top.style.transform='translate(-560px,-50px) rotate(-22deg)';
@@ -1592,20 +1595,26 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     }
   }
   function showDone(){
+    if(!state.done){state.done=true;persist();}
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     controlsEl.style.visibility='hidden';hintEl.style.visibility='hidden';buildProgress();
     buildList(false);
     buildMostRead();
     buildDoneScreen();
     var dh=ovDone.querySelector('h2');if(dh)dh.textContent="You\u2019re up to date for today";
-    ovDone.classList.remove('browse');(function(){var ab=document.querySelector('.appbar');ovDone.style.top=(document.documentElement.classList.contains('desk')&&ab)?ab.offsetHeight+'px':'';})();ovDone.classList.add('show');ovDone.scrollTop=0;try{window.dispatchEvent(new Event('pai:deckdone'));}catch(e){}
+    ovDone.classList.remove('browse');placeDone();ovDone.classList.add('show');ovDone.scrollTop=0;try{window.dispatchEvent(new Event('pai:deckdone'));}catch(e){}
   }
+  // The end screen and the saved list start below the top row, on phones too,
+  // so the logo and More stay in reach (round 2 test, 15 Dec 2026: on phones
+  // the end screen covered them and there was no way to the menu).
+  function placeDone(){var ab=document.querySelector('.appbar');var h=ab?ab.offsetHeight:0;ovDone.style.top=h?h+'px':'';}
+  window.addEventListener('resize',function(){if(ovDone.classList.contains('show'))placeDone();});
   // tapping the saved pill peeks the reading list without ending the deck
   function showSaved(){
     if(!saved.length){toast('No saved stories yet. Tap the bookmark on a card to save one.');return;}
     var dh=ovDone.querySelector('h2');if(dh)dh.textContent='Your saved stories';
     buildList(true);
-    ovDone.classList.add('browse','show');pushLayer('saved');
+    placeDone();ovDone.classList.add('browse','show');pushLayer('saved');
   }
   function closeSavedList(){var was=ovDone.classList.contains('browse');ovDone.classList.remove('show','browse');if(was)popLayer('saved');}
 
@@ -1619,7 +1628,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('load-more').addEventListener('click',onLoadMore);
   btnUndo.addEventListener('click',function(){decide('back');});
   document.getElementById('restart').addEventListener('click',function(){
-    state={day:todayKey,index:0,history:[]};persist();ovDone.classList.remove('show','browse');render();toast('Back to the first story. Your saved stories are kept.');
+    state={day:todayKey,index:0,history:[],seen:[]};persist();ovDone.classList.remove('show','browse');render();toast('Back to the first story. Your saved stories are kept.');
   });
   document.getElementById('retry-btn').addEventListener('click',function(){location.reload();});
   /* in-deck subscribe form */
@@ -1781,13 +1790,37 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var askedAlready=false;try{askedAlready=!!sessionStorage.getItem('pai_asked');}catch(e){}
     if(visitDays<2||askedThisVisit||askedAlready)isSub=true; // first day: let them read; the end screen still offers the email
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
-    shown=Math.min(10,POOL.length);ARTICLES=POOL.slice(0,shown);
+    shown=Math.min(10,POOL.length);
+    var fresh=resume();
+    ARTICLES=POOL.slice(0,shown);
     paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
     if(state.index>ARTICLES.length)state.index=ARTICLES.length;
     render();
+    if(fresh)toast(fresh===1?'1 new story since you last looked':fresh+' new stories since you last looked');
+  }
+  // Coming back later the same day: the stories you already swiped past go
+  // first and you start at the first one you haven't seen, wherever it ranks.
+  // Returns how many unseen stories are waiting if you had reached the end.
+  function resume(){
+    var seen=state.seen;
+    if(!seen||!seen.length)return 0;
+    var map={};seen.forEach(function(u){map[u]=1;});
+    var was=[],topNew=[],later=[];
+    POOL.forEach(function(x,i){if(x&&map[x.url])was.push(x);else if(i<shown)topNew.push(x);else later.push(x);});
+    var stories=topNew.filter(function(x){return x&&!x._sub;}).length;
+    if(!stories){later=topNew.concat(later);topNew=[];} // never just the email card on its own
+    POOL=was.concat(topNew,later);
+    shown=Math.min(POOL.length,Math.max(was.length+topNew.length,1));
+    state.index=was.length;
+    state.history=was.map(function(x,i){return {index:i,dir:'next',wasSaved:isSaved(x&&x.url)};});
+    var wasDone=!!state.done;
+    if(stories)state.done=false;
+    persist();
+    return wasDone?stories:0;
   }
   function onLoadMore(){
+    if(state.done){state.done=false;persist();}
     if(shown<POOL.length){shown=Math.min(shown+8,POOL.length);ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();return;}
     if(moreLoading)return;
     var calls=[];try{if(window.PAI){if(PAI.fetchBlogs)calls.push(PAI.fetchBlogs());if(PAI.fetchPapers)calls.push(PAI.fetchPapers('all'));}}catch(e){}
@@ -1848,7 +1881,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function goNext(){
     if(state.index>=ARTICLES.length)return;
     state.history.push({index:state.index,dir:'next',wasSaved:isSaved((ARTICLES[state.index]||{}).url)});
-    state.index++;persist();render();slide('in-r');
+    noteSeen(ARTICLES[state.index]);state.index++;persist();render();slide('in-r');
   }
   function goBack(){
     var pi=prevIndex();if(pi<0)return;
@@ -1972,8 +2005,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     });
     // tomorrow's briefing (not for subscribers)
     var subd=false;try{subd=!!localStorage.getItem('pai_subscribed');}catch(e){}
-    document.getElementById('done-news').hidden=subd;
-    document.getElementById('done-wa').hidden=!subd; // round 3, idea 8: one ask
+    // One ask per visit (round 2 test, 15 Dec 2026): if the email card or the
+    // account offer already showed this visit, the end screen doesn't ask again
+    // and offers WhatsApp and LinkedIn instead.
+    var askedNow=askedThisVisit;try{if(sessionStorage.getItem('pai_asked'))askedNow=true;}catch(e){}
+    var noAsk=subd||askedNow;
+    document.getElementById('done-news').hidden=noAsk;
+    document.getElementById('done-wa').hidden=!noAsk; // round 3, idea 8: one ask
     var dm=document.getElementById('done-more');if(dm)dm.open=false;
     // feedback: one vote per day
     var fbKey='pai_brief_fb_'+todayKey,fb=null;try{fb=localStorage.getItem(fbKey);}catch(e){}

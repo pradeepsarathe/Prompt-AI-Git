@@ -11,6 +11,17 @@ it auto-deploys to production via Cloudflare Pages.
 - Pull / read the live files from git first, base edits on those, then hand back changes
   to deploy into the repo.
 
+## Run the automatic check before every push
+`node tests/run.mjs` (plain Node, no packages, takes a second). It holds the
+bugs that came back before: the same news shown twice, "Today in 60 seconds"
+or the issue page talking about stories the cards don't show, the end screen
+covering More on phones, new stories hidden after finishing, two email asks
+in one visit. Don't push while it fails. CI runs it too, but CI runs after
+Cloudflare has already deployed, so run it yourself first. When you fix a new
+bug, add a check for it there. The card order rules live in two places
+(functions/lib/deck.js and rankStories in pai-feed-engine.js); the check
+fails if they drift apart.
+
 ## Deploy target
 - Repo: `pradeepsarathe/Prompt-AI-Git`
 - Host: Cloudflare Pages (auto-deploy on push to default branch)

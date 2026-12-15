@@ -17,7 +17,7 @@
 //   5. Snapshots today's briefing → /issue/<YYYY-MM-DD> pages (R21/R39)
 // ═══════════════════════════════════════════════════════════════════
 
-import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers, plainFirst } from '../lib/feedlib.js';
+import { buildFeedPayload, mergeIntoArchive, readFeedPayload, FEEDS_KEY, attachWhyTopics, aiDiag, recentArchivedPapers, plainFirst, syncSummaryToDeck } from '../lib/feedlib.js';
 import { foldDailyTotals, refreshVisitDaysDaily } from '../lib/totals.js';
 import { noteIssue, refreshIssueIndexDaily } from '../lib/issueindex.js';
 import { warmCandidates } from './warm-summaries.js';
@@ -75,17 +75,15 @@ export async function onRequest(context) {
   env = Object.assign({}, env, { STATS: countingKv });
 
   try {
-    const payload = await buildFeedPayload(env, { skipAI: false });
+    // The summary is made after the card order is known (syncSummaryToDeck below).
+    const payload = await buildFeedPayload(env, { skipAI: true });
+    aiDiag.ok = 0; aiDiag.errors.length = 0;
     const counts = { news: payload.news.length, blogs: payload.blogs.length, papers: payload.papers.length };
     if (counts.news + counts.blogs + counts.papers === 0) {
       return json({ error: 'All feeds failed — kept previous cache', counts }, 200);
     }
 
-    // Keep the previous summary if the AI binding is missing / timed out.
-    if (!payload.summary) {
-      const prev = await readFeedPayload(env.STATS);
-      if (prev && prev.summary) payload.summary = prev.summary;
-    }
+    const prevPayload = await readFeedPayload(env.STATS);
 
     // The subscriber count is no longer put in the public feed (review item 3,
     // Dec 2026). The private /health and /dashboard pages still show it.
@@ -106,9 +104,16 @@ export async function onRequest(context) {
     // A story that led yesterday's or the day before's issue doesn't lead
     // again (the swipe cards already did this; now the issue page, the email
     // and the Briefing page agree). Pre-launch test, 14 Dec 2026.
-    try { avoidRepeatLead(payload.news, await pastIssueLeads(env.STATS, 2)); } catch (e) {}
-    // "Today in 60 seconds" opens with the lead story when one bullet is about it.
-    try { leadBulletFirst(payload); } catch (e) {}
+    let past = [];
+    try { past = await pastIssueLeads(env.STATS, 2); } catch (e) {}
+    try { avoidRepeatLead(payload.news, past); } catch (e) {}
+    // Round 2 test (15 Dec 2026): the card order is worked out here once; the
+    // summary, the issue page and the cards all follow it.
+    let deck = [];
+    try { deck = await syncSummaryToDeck(env, payload, prevPayload, past.flatMap(p => [p.title, p.orig]).filter(Boolean)); } catch (e) {}
+    if (!payload.summary && prevPayload && prevPayload.summary) payload.summary = prevPayload.summary;
+    // "Today in 60 seconds" opens with the lead card when one bullet is about it.
+    try { leadBulletFirst(payload, deck[0]); } catch (e) {}
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a
@@ -124,7 +129,8 @@ export async function onRequest(context) {
       date: day,
       generatedAt: payload.generatedAt,
       summary: payload.summary,
-      news: payload.news.slice(0, 10).map(pickIssueFields),
+      // the issue lists today's cards in card order (round 2 test)
+      news: (deck.length >= 3 ? deck : payload.news).slice(0, 10).map(pickIssueFields),
       blogs: payload.blogs.slice(0, 5).map(pickIssueFields),
       paper: payload.papers[0] ? pickIssueFields(payload.papers[0]) : null,
     };
@@ -275,9 +281,9 @@ function avoidRepeatLead(news, past) {
 
 // Moves the "60 seconds" bullet that shares the most words with the lead
 // headline to the top, so the Briefing page's lead and first bullet match.
-function leadBulletFirst(payload) {
+function leadBulletFirst(payload, deckLead) {
   const b = payload.summary && payload.summary.bullets;
-  const lead = payload.news && payload.news[0];
+  const lead = deckLead || (payload.news && payload.news[0]);
   if (!Array.isArray(b) || b.length < 2 || !lead) return;
   const words = t => new Set(normT(t).split(' ').filter(w => w.length > 3));
   const lw = new Set([...words(lead.title), ...words(lead.orig), ...words(lead.desc).values()].slice(0, 80));
