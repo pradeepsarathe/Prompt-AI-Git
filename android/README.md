@@ -2,10 +2,13 @@
 
 A small Android app for promptai.in:
 
-- **Home-screen widget** "Today in AI": the lead story, why it matters and the
-  60-second lines, read from `https://promptai.in/api/widget`. It refreshes by
-  itself every 2 hours, and the ↻ button refreshes it now. Tapping a story opens it
-  in the app.
+- **Home-screen widget** "Today in AI" (0.5.6): the lead story with its photo,
+  plain headline and "Why it matters", then three more headlines with a small
+  source and time, in the same order as the swipe cards. Read from
+  `https://promptai.in/api/widget`. It refreshes by itself every hour, and the ↻
+  button refreshes it now. Tapping a story opens that story's swipe card in the
+  app (`/?card=<story address>`); "More stories" opens the cards. Nothing
+  scrolls: the widget fits what it can to its size (a wide photo when tall).
 - **App**: promptai.in in a full-screen view, with an "Add widget" button.
 
 No extra libraries: plain Android framework, Java 17, minSdk 26 (Android 8).

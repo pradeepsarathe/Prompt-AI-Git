@@ -14,10 +14,11 @@
     <string name="add_widget_btn">Add widget</string>
     <string name="dismiss">Close</string>
     <string name="pin_manual">Long-press an empty spot on your home screen, tap Widgets, then find PromptAI.</string>
-    <string name="lead_kicker">LEAD STORY · %1$s</string>
-    <string name="why_prefix">Why it matters: %1$s</string>
+    <string name="why_prefix">Why it matters:</string>
+    <string name="meta">%1$s · %2$s</string>
+    <string name="no_stories">Couldn\'t get today\'s stories. Tap ↻ to try again.</string>
     <string name="read_summary">Read the 60-second summary →</string>
-    <string name="more">More stories on PromptAI →</string>
+    <string name="more">More stories →</string>
     <string name="updated_at">%1$s · updated %2$s</string>
     <string name="updating_at">%1$s · updating…</string>
     <string name="offline_at">%1$s · offline, tap ↻</string>

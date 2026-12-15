@@ -1866,12 +1866,28 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     shown=Math.min(10,POOL.length);
     var fresh=resume();
+    if(openCard())fresh=0;
     ARTICLES=POOL.slice(0,shown);
     paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
     if(state.index>ARTICLES.length)state.index=ARTICLES.length;
     render();
     if(fresh)toast(fresh===1?'1 new story since you last looked':fresh+' new stories since you last looked');
+  }
+  // App 0.5.6 widget (15 Dec 2026): a tap on a story opens /?card=<story
+  // address>, and that story's card comes up on top. Cards you already passed
+  // stay behind it; the address is cleaned so a reload doesn't jump again.
+  function openCard(){
+    var want=null;try{want=new URLSearchParams(location.search).get('card');}catch(e){}
+    if(!want)return false;
+    try{var q=new URLSearchParams(location.search);q.delete('card');var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
+    var j=-1;for(var k=0;k<POOL.length;k++){if(POOL[k]&&!POOL[k]._sub&&POOL[k].url===want){j=k;break;}}
+    if(j<0)return false;
+    if(j<state.index){state.index=j;state.history=state.history.slice(0,j);}
+    else if(j>state.index){var s=POOL.splice(j,1)[0];POOL.splice(state.index,0,s);}
+    shown=Math.min(POOL.length,Math.max(shown,state.index+1));
+    state.done=false;persist();
+    return true;
   }
   // Coming back later the same day: the stories you already swiped past go
   // first and you start at the first one you haven't seen, wherever it ranks.

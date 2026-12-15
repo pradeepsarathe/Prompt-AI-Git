@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded corners for the lead photo (clipToOutline, Android 12 and later). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/w_lead_bg" />
+    <solid android:color="@color/w_photo_bg" />
     <corners android:radius="12dp" />
 </shape>

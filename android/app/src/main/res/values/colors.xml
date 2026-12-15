@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="w_bg">#FFFDF9</color>
-    <color name="w_border">#E5E1D8</color>
+    <color name="w_border">#E7E3DA</color>
     <color name="w_ink">#1C1917</color>
     <color name="w_muted">#57534E</color>
     <color name="w_teal">#0F766E</color>
-    <color name="w_lead_bg">#F1F5F2</color>
+    <color name="w_meta">#78716C</color>
+    <color name="w_photo_bg">#E7E5E4</color>
     <color name="teal">#0F766E</color>
     <color name="page_bg">#F7F5F1</color>
 </resources>

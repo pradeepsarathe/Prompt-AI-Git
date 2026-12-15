@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, tidyIssue, badLead } from '../functions/lib/deck.js';
 import { syncSummaryToDeck, plainHeadline, indiaWhy } from '../functions/lib/feedlib.js';
 import { renumberAnswer, placeNote } from '../functions/lib/searchlib.js';
+import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -292,6 +293,38 @@ await check('every inline script in home.html parses', () => {
   const h = read('home.html');
   const scripts = [...h.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   scripts.forEach((s, k) => { try { new vm.Script(s); } catch (e) { throw new Error('script ' + (k + 1) + ': ' + e.message); } });
+});
+
+// ── app 0.5.6 widget (15 Dec 2026) ─────────────────────────────────────────
+await check('phone widget: same stories, same order as the cards, with photo, time and card link', () => {
+  const news = mergeSameEvent(fixture());
+  const order = deckOrder(news, [], NOW).map(s => s.url);
+  news[3].pics = [{ u: 'https://example.com/a.jpg', s: 'x' }];
+  const w = widgetContent({ news, deckOrder: order, generatedAt: new Date(NOW).toISOString() });
+  assert(w && w.lead && w.top.length >= 3, 'no lead or too few stories');
+  const got = [w.lead].concat(w.top).map(x => decodeURIComponent(x.card.split('?card=')[1]));
+  assert(got.join('|') === order.slice(0, got.length).join('|'), 'widget order differs from the cards');
+  assert(w.lead.card.startsWith('https://promptai.in/?card='), 'card link not on the cards page');
+  const withPic = [w.lead].concat(w.top).find(x => x.img);
+  if (order.indexOf(news[3].url) < got.length) assert(withPic && withPic.img === 'https://example.com/a.jpg', 'photo missing');
+  assert([w.lead].concat(w.top).every(x => typeof x.ts === 'number'), 'time missing');
+});
+await check('phone widget: a Hacker News link is named by its site, never "Hacker News"', () => {
+  assert(sourceName({ src: 'hn', url: 'https://openai.com/index/x' }) === 'OpenAI', 'openai.com not named OpenAI');
+  assert(sourceName({ src: 'hn', url: 'https://simonwillison.net/2026/x' }) === 'simonwillison.net', 'blog not named by its site');
+  assert(sourceName({ src: 'tc', url: 'https://techcrunch.com/x' }) === 'TechCrunch', 'TechCrunch label');
+  assert(cardLink({ url: 'https://a.com/x?y=1' }) === 'https://promptai.in/?card=' + encodeURIComponent('https://a.com/x?y=1'), 'card link encoding');
+});
+await check('phone widget: the cards page opens the tapped story (?card=)', () => {
+  assert(/function openCard\(\)/.test(html) && /if\(openCard\(\)\)fresh=0;/.test(html), 'cards page ignores ?card=');
+});
+await check('phone widget: only views a home-screen widget allows, no scrolling list', () => {
+  const dir = 'android/app/src/main/res/layout/';
+  const ok = new Set(['LinearLayout', 'FrameLayout', 'RelativeLayout', 'TextView', 'ImageView', 'ImageButton', 'ProgressBar', 'include', 'merge']);
+  for (const f of fs.readdirSync(path.join(ROOT, dir)).filter(f => /^widget_/.test(f))) {
+    const tags = [...read(dir + f).matchAll(/<([A-Za-z][\w.]*)[\s>]/g)].map(m => m[1]).filter(t => t !== 'xml');
+    for (const t of tags) assert(ok.has(t), f + ' uses ' + t + ', which a widget cannot show');
+  }
 });
 
 // ── 4. code loads ─────────────────────────────────────────────────────────
