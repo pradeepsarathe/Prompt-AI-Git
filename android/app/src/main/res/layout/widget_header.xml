@@ -8,8 +8,8 @@
     android:orientation="horizontal">
 
     <ImageView
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
         android:contentDescription="@string/app_name"
         android:src="@drawable/ic_logo" />
 
@@ -44,10 +44,10 @@
 
     <ImageView
         android:id="@+id/refresh"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:layout_marginEnd="-8dp"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_marginEnd="-6dp"
         android:contentDescription="@string/refresh"
-        android:padding="8dp"
+        android:padding="6dp"
         android:src="@drawable/ic_refresh" />
 </LinearLayout>

@@ -327,6 +327,19 @@ await check('phone widget: only views a home-screen widget allows, no scrolling 
   }
 });
 
+await check('phone widget: one top story with its photo on top and two headlines, measured text, no stuck "updating" line', () => {
+  const rows = read('android/app/src/main/res/layout/widget_rows.xml');
+  for (let i = 1; i <= 2; i++) assert(rows.includes('@+id/row' + i + '_title'), 'headline ' + i + ' missing');
+  assert(!rows.includes('@+id/row3'), 'more than two headlines under the top story');
+  const main = read('android/app/src/main/res/layout/widget_main.xml');
+  assert(main.indexOf('@+id/lead_photo') < main.indexOf('@+id/lead_title'), 'photo is not above the headline');
+  assert(/android:id="@\+id\/lead_box"[\s\S]*?layout_weight="1"/.test(main), 'photo does not take the room left, widget can leave a gap');
+  const java = read('android/app/src/main/java/com/promptai/app/BriefWidget.java');
+  assert(/StaticLayout/.test(java), 'widget guesses text length instead of measuring it');
+  assert(/MAX_ROWS = 2;/.test(java), 'widget not set to two headlines');
+  assert(!/updating/i.test(read('android/app/src/main/res/values/strings.xml').match(/updating_at[^<]*/)?.[0] || '') && !/updating_at/.test(java), 'header can still get stuck on updating');
+});
+
 // ── 4. code loads ─────────────────────────────────────────────────────────
 await check('every inline script in index.html parses', () => {
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);

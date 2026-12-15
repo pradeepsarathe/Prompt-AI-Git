@@ -18,9 +18,9 @@
     <string name="meta">%1$s · %2$s</string>
     <string name="no_stories">Couldn\'t get today\'s stories. Tap ↻ to try again.</string>
     <string name="read_summary">Read the 60-second summary →</string>
-    <string name="more">More stories →</string>
+    <string name="top_story">TOP STORY</string>
+    <string name="kicker">%1$s · %2$s</string>
     <string name="updated_at">%1$s · updated %2$s</string>
-    <string name="updating_at">%1$s · updating…</string>
     <string name="offline_at">%1$s · offline, tap ↻</string>
     <string name="share">Share</string>
     <string name="offline_title">You\'re offline</string>

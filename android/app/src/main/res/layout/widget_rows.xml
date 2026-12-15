@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Three more headlines under the lead, with thin lines between them (no box
-     around each story), then "More stories". Widgets only allow a few view
-     types: the lines are ImageViews, never a plain View or Space (a plain View
-     is what made "Couldn't add widget" before). -->
+<!-- Two headlines under the top story (app 0.5.7), with a thin line between
+     them. Widgets only allow a few view types: the line is an ImageView, never
+     a plain View or Space (a plain View is what made "Couldn't add widget"). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rows"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="6dp"
     android:orientation="vertical">
 
     <ImageView
@@ -23,8 +23,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="7dp"
-        android:paddingBottom="7dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         android:visibility="gone">
 
         <TextView
@@ -36,7 +36,7 @@
             android:lineSpacingExtra="2sp"
             android:maxLines="2"
             android:textColor="@color/w_ink"
-            android:textSize="14sp" />
+            android:textSize="14.5sp" />
 
         <TextView
             android:id="@+id/row1_meta"
@@ -64,8 +64,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingTop="7dp"
-        android:paddingBottom="7dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="8dp"
         android:visibility="gone">
 
         <TextView
@@ -77,7 +77,7 @@
             android:lineSpacingExtra="2sp"
             android:maxLines="2"
             android:textColor="@color/w_ink"
-            android:textSize="14sp" />
+            android:textSize="14.5sp" />
 
         <TextView
             android:id="@+id/row2_meta"
@@ -90,57 +90,4 @@
             android:textColor="@color/w_meta"
             android:textSize="11.5sp" />
     </LinearLayout>
-
-    <ImageView
-        android:id="@+id/div3"
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:contentDescription="@null"
-        android:scaleType="fitXY"
-        android:src="@color/w_border"
-        android:visibility="gone" />
-
-    <LinearLayout
-        android:id="@+id/row3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="7dp"
-        android:paddingBottom="7dp"
-        android:visibility="gone">
-
-        <TextView
-            android:id="@+id/row3_title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:lineSpacingExtra="2sp"
-            android:maxLines="2"
-            android:textColor="@color/w_ink"
-            android:textSize="14sp" />
-
-        <TextView
-            android:id="@+id/row3_meta"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="3dp"
-            android:ellipsize="end"
-            android:includeFontPadding="false"
-            android:maxLines="1"
-            android:textColor="@color/w_meta"
-            android:textSize="11.5sp" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/more"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:includeFontPadding="false"
-        android:paddingTop="9dp"
-        android:paddingBottom="2dp"
-        android:text="@string/more"
-        android:textColor="@color/w_teal"
-        android:textSize="13sp"
-        android:textStyle="bold" />
 </LinearLayout>
