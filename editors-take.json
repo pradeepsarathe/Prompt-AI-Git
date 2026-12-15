@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-13",
-  "title": "The model got better. The business behind it looks shakier.",
+  "date": "2026-12-15",
+  "title": "Google's Gemini can now do errands for you, but not yet in India.",
   "paras": [
-    "OpenAI released GPT-6.3 Astra this week at the same API price as the model it replaces. OpenAI's own tests put it slightly ahead of rival models on coding work, and ChatGPT Plus, Pro and Business users get three times as much use of it on the same plan. If you pay for AI at work, that is good news.",
-    "In the same week, the Wall Street Journal reported that OpenAI missed most of its November revenue targets, with sales to businesses 42% below target. Sam Altman admitted that people didn't like parts of the last model, GPT-6.2.",
-    "Our read: the top AI labs now compete on price as much as on quality. That is great for the people using these tools and hard on the companies selling them. Prices this low may not last, and the lead changes hands every few weeks."
+    "Google has launched Gemini agent, a new tab in the Gemini app that works across your Gmail, Calendar and Drive. It can draft email replies, move details from emails onto your calendar, compare prices, place orders and even call businesses to check stock or book appointments. It keeps working when your phone is locked and tells you when something changes.",
+    "For now it is only for people 18 and older with personal Google accounts in the US, Canada, Australia and South Korea. Google plans to add more countries next year, but neither TechCrunch nor Google's own page names India. Google says the agent is available at no cost, though limits apply, and that it always asks for your confirmation before it sends a message, edits your calendar, books or pays.",
+    "Our read: this is the kind of AI help most people actually want, handling the dull errands and not just answering questions. Indian users will have to wait, but Gmail, Calendar and Drive are where many of us already work, so it is worth getting ready. Google itself tells users to supervise the agent closely, and that is the right habit for any AI that acts in your name."
   ],
   "takeaways": [
-    "Keep your team's prompts and workflows easy to move between ChatGPT, Claude and Gemini.",
-    "Test a new model on your own real work before you switch. Lab benchmarks are the lab's own numbers.",
-    "Think twice before tying your team to one AI provider on a long contract this quarter."
+    "Keep your work email, calendar and files tidy and in one place. Agents like this work best when your information is easy to find.",
+    "When it reaches India, start with small, low risk jobs like summaries and drafts before you let it book or pay for anything.",
+    "Read every confirmation before you tap yes. An agent that acts for you can also make mistakes for you."
   ],
   "sources": [
-    { "name": "MarkTechPost: GPT-6.3 Astra release", "url": "https://www.marktechpost.com/2026/12/12/openai-gpt-6-3-astra-release/" },
-    { "name": "TechCrunch: OpenAI revenue slowdown", "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/" }
+    { "name": "TechCrunch: Google's new Gemini agent", "url": "https://techcrunch.com/2026/12/14/googles-new-gemini-agent-takes-on-muse-and-instinct/" },
+    { "name": "Google: Gemini agent overview", "url": "https://gemini.google/overview/agent/" }
   ],
   "note": "Written with help from Claude, an AI model by Anthropic, and checked against the linked sources.",
   "showDays": 4
