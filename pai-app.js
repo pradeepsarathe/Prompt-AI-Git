@@ -32,7 +32,7 @@
   var inAndroidApp = /PromptAIAndroid\//.test(ua);
   var isAndroid = /android/i.test(ua) && !inAndroidApp;
   // free Android app with the home-screen widget, built by GitHub (see .github/workflows/android.yml)
-  var APK = 'https://github.com/pradeepsarathe/Prompt-AI-Git/releases/download/android-latest/PromptAI.apk';
+  var APK = 'https://promptai.in/download/PromptAI.apk';
   window.paiApk = APK;
   var isIOSSafari = isIOS && /safari/i.test(ua) && !/crios|fxios|edgios|opios|gsa\//i.test(ua);
   function standalone() {

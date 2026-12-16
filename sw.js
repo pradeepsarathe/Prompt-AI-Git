@@ -19,11 +19,11 @@
 //   • The embeddable widget (/embed/*, /widget.js, /api/widget) is left to
 //     the network: it runs on other people's sites.
 // Bump VERSION whenever cached assets change shape (purges old caches on activate).
-const VERSION = 'pai-v52';
+const VERSION = 'pai-v53';
 const PAGES = ['/', '/home', '/archive', '/education', '/prompts', '/glossary', '/methodology', '/app'];
 const ASSETS = [
-  '/pai-feed-engine.js', '/pai-google-ui.js?v=20261216a', '/pai-account.js', '/pai-translate.js?v=20261216a', '/pai-playground.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js?v=20261216a', '/pai-learn.js', '/pai-lang.js?v=20261216a', '/pai-app.js?v=20261216a', '/pai-nav.js?v=20261216a',
+  '/pai-feed-engine.js', '/pai-google-ui.js?v=20261216b', '/pai-account.js', '/pai-translate.js?v=20261216b', '/pai-playground.js',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js?v=20261216b', '/pai-learn.js', '/pai-lang.js?v=20261216b', '/pai-app.js?v=20261216b', '/pai-nav.js?v=20261216b',
   '/manifest.webmanifest', '/icon-192.png?v=3', '/icon-512.png?v=3', '/icon-maskable-192.png', '/apple-touch-icon.png',
 ];
 
@@ -59,6 +59,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return; // never intercept third parties
   // the widget runs inside other sites: always straight to the network
   if (url.pathname.startsWith('/embed/') || url.pathname === '/widget.js' || url.pathname === '/api/widget') return;
+  // the app download (a large file): straight to the network, never kept in the cache
+  if (url.pathname.startsWith('/download/')) return;
 
   const isData = url.pathname.startsWith('/api/') || url.pathname === '/archive-data'
     || url.pathname === '/stats' || url.pathname === '/feed';
