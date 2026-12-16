@@ -1866,7 +1866,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     shown=Math.min(10,POOL.length);
     var fresh=resume();
-    if(openCard())fresh=0;
+    if(openCardFromLink())fresh=0;
     ARTICLES=POOL.slice(0,shown);
     paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
@@ -1877,7 +1877,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // App 0.5.6 widget (15 Dec 2026): a tap on a story opens /?card=<story
   // address>, and that story's card comes up on top. Cards you already passed
   // stay behind it; the address is cleaned so a reload doesn't jump again.
-  function openCard(){
+  function openCardFromLink(){
     var want=null;try{want=new URLSearchParams(location.search).get('card');}catch(e){}
     if(!want)return false;
     try{var q=new URLSearchParams(location.search);q.delete('card');var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}

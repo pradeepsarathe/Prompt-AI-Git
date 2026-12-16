@@ -316,7 +316,7 @@ await check('phone widget: a Hacker News link is named by its site, never "Hacke
   assert(cardLink({ url: 'https://a.com/x?y=1' }) === 'https://promptai.in/?card=' + encodeURIComponent('https://a.com/x?y=1'), 'card link encoding');
 });
 await check('phone widget: the cards page opens the tapped story (?card=)', () => {
-  assert(/function openCard\(\)/.test(html) && /if\(openCard\(\)\)fresh=0;/.test(html), 'cards page ignores ?card=');
+  assert(/function openCardFromLink\(\)/.test(html) && /if\(openCardFromLink\(\)\)fresh=0;/.test(html), 'cards page ignores ?card=');
 });
 await check('phone widget: only views a home-screen widget allows, no scrolling list', () => {
   const dir = 'android/app/src/main/res/layout/';
@@ -332,6 +332,24 @@ await check('every inline script in index.html parses', () => {
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   assert(scripts.length, 'no inline scripts found');
   scripts.forEach((s, k) => { try { new vm.Script(s); } catch (e) { throw new Error('script ' + (k + 1) + ': ' + e.message); } });
+});
+
+// Round 4 test (16 Dec 2026): the widget's ?card= code took the name of the
+// code that opens a card's AI summary, so tapping a card opened nothing.
+await check('no function name is declared twice in one script (card tap opens the summary)', () => {
+  const files = fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) || /^pai-.*\.js$/.test(f));
+  for (const f of files) {
+    const t = read(f);
+    const parts = /\.html$/.test(f) ? [...t.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]) : [t];
+    parts.forEach((s, k) => {
+      const seen = {};
+      for (const m of s.matchAll(/\bfunction\s+([A-Za-z_$][\w$]*)\s*\(/g)) {
+        assert(!seen[m[1]], f + ' script ' + (k + 1) + ' declares ' + m[1] + '() twice');
+        seen[m[1]] = 1;
+      }
+    });
+  }
+  assert(/function openCard\(cardEl,a\)/.test(html), 'card summary opener missing');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
