@@ -1521,8 +1521,35 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(window.PAI_arrows)PAI_arrows();
     savedCountEl.textContent=saved.length;
     armTip();
+    fillCards();
+    // text can change after the first paint (Hindi, web fonts): fit again a little later
+    setTimeout(fillCards,700);setTimeout(fillCards,2000);
   }
   var armTip=function(){};
+  // Phones (16 Dec review, Pradeep picked the top 4 fixes): a short story left a big blank
+  // space at the card foot. The photo keeps its set height (so every headline starts at the
+  // same spot, round 3), and the story text grows, up to about a fifth bigger, until the
+  // card is full. A long story is left as it is and still scrolls.
+  function fillCard(card){
+    if(!card||document.documentElement.classList.contains('desk')||card.classList.contains('expanded'))return;
+    var strip=card.querySelector('.card-strip'),wrap=card.querySelector('.card-content.ins .scroll-wrap');
+    var h2=card.querySelector('.card-content.ins h2'),ps=card.querySelectorAll('.card-content.ins .card-text p');
+    if(!strip||!wrap||!h2||!ps.length)return;
+    var els=[h2].concat(Array.prototype.slice.call(ps));
+    els.forEach(function(e){e.style.fontSize='';e.style.lineHeight='';});
+    var base=els.map(function(e){var cs=getComputedStyle(e);return [parseFloat(cs.fontSize)||16,parseFloat(cs.lineHeight)||0];});
+    function room(){return card.clientHeight-(strip.offsetTop+strip.offsetHeight+14);}
+    function fits(){return room()>=0&&wrap.scrollHeight<=wrap.clientHeight+1;}
+    if(room()<24||!fits())return;
+    function set(f){els.forEach(function(e,i){e.style.fontSize=(base[i][0]*f).toFixed(1)+'px';if(base[i][1])e.style.lineHeight=(base[i][1]*f).toFixed(1)+'px';});}
+    var best=1;
+    for(var f=1.04;f<=1.221;f+=0.04){set(f);if(fits())best=f;else break;}
+    if(best===1)els.forEach(function(e){e.style.fontSize='';e.style.lineHeight='';});else set(best);
+  }
+  function fillCards(){try{deck.querySelectorAll('.swipe-card').forEach(fillCard);}catch(e){}}
+  var fillTimer=null;
+  function fillSoon(){clearTimeout(fillTimer);fillTimer=setTimeout(fillCards,150);}
+  window.addEventListener('resize',fillSoon);
   // Cards behind the top one take its height, so the stack stays even now that
   // cards are only as tall as their story (phones only).
   var stackRO=null;

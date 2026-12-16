@@ -365,5 +365,21 @@ await check('no function name is declared twice in one script (card tap opens th
   assert(/function openCard\(cardEl,a\)/.test(html), 'card summary opener missing');
 });
 
+// App and swipe review (16 Dec 2026, Pradeep picked the top 4 fixes).
+await check('phone cards: short stories fill the card with bigger text, photo height unchanged', () => {
+  assert(/function fillCard\(card\)\{[\s\S]{0,200}classList\.contains\('desk'\)/.test(html), 'fillCard missing or runs on laptops');
+  assert(/armTip\(\);\s*fillCards\(\);/.test(html), 'render does not fit the cards');
+  assert(!/function fillCard[\s\S]{0,1600}card-pic/.test(html), 'fillCard must not change the photo (headlines would jump)');
+});
+await check('Android app: Back goes back on Android 13 to 16, bars follow the page colour', () => {
+  const act = read('android/app/src/main/java/com/promptai/app/MainActivity.java');
+  const man = read('android/app/src/main/AndroidManifest.xml');
+  assert(/enableOnBackInvokedCallback="true"/.test(man), 'manifest does not opt in to the new Back callback');
+  assert(/registerOnBackInvokedCallback/.test(act) && /doUpdateVisitedHistory[\s\S]{0,120}updateBack\(\)/.test(act), 'Back callback not kept in step with page history');
+  assert(/registerOnBackInvokedCallback[\s\S]{0,400}catch \(RuntimeException/.test(act), 'Back callback can stop the app from opening');
+  assert(/theme-color/.test(act) && /public void bars\(String colour\)/.test(act), 'bars do not follow the page theme');
+  assert(/setContentView\(root\);\s*updateBack\(\);/.test(act), 'Back callback set before the screen exists');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -11,13 +11,21 @@ A small Android app for promptai.in:
   the app (`/?card=<story address>`); the header opens the cards. Nothing
   scrolls: the widget measures the text at the phone's own font and gives the
   photo the room left, so it fills any size.
-- **App**: promptai.in in a full-screen view, with an "Add widget" button.
+- **App** (0.5.8): promptai.in in a full-screen view, with an "Add widget" button.
+  Back goes to the previous page or closes the open summary on Android 13 to 16
+  (the back callback is held only while the page can go back). The phone's top and
+  bottom bars take the page's own colour from `<meta name="theme-color">`, so a light
+  page never sits between dark bars.
 
 No extra libraries: plain Android framework, Java 17, minSdk 26 (Android 8).
 
 Build: `gradle -p android assembleDebug` (needs the Android SDK; GitHub Actions
-builds it with `.github/workflows/android.yml` and attaches the test APK to the
-`android-latest` pre-release).
+builds it with `.github/workflows/android.yml` and attaches it to the
+`android-latest` release as `PromptAI.apk`, plus the old name
+`promptai-widget-test.apk` so older links keep working). With the repo secrets
+`ANDROID_KEYSTORE_B64` (the keystore, base64) and `ANDROID_KEYSTORE_PASSWORD`, every
+build is signed with that one key and installs over the old app; without them each
+build has a new debug key and updating needs an uninstall.
 
 This folder is not part of the website; `functions/android/[[path]].js` keeps it
 from being served on promptai.in.

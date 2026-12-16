@@ -37,6 +37,9 @@ public class MainActivity extends Activity {
     private ProgressBar spinner;
     private String failedUrl;
     private boolean offline;
+    private LinearLayout root;
+    private Object backCallback;      // Android 13+ back callback, held only while the page can go back
+    private boolean backRegistered;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -44,7 +47,7 @@ public class MainActivity extends Activity {
         recordCrashes();
         if (showLastCrash()) return;
 
-        LinearLayout root = new LinearLayout(this);
+        root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         // the phone's top and bottom bars take the page's own colour, so no coloured band shows
         root.setBackgroundColor(getColor(R.color.page_bg));
@@ -89,6 +92,18 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 stopSpinner();
+                updateBack();
+                if (!offline) followPageColour();
+            }
+
+            @Override
+            public void onPageCommitVisible(WebView view, String url) {
+                if (!offline) followPageColour();  // as soon as the page shows, not after every photo
+            }
+
+            @Override
+            public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                updateBack();
             }
 
             /** If the page's renderer dies, start a fresh view instead of letting Android close the app. */
@@ -131,6 +146,7 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        updateBack();
         // bar colours only after the screen exists: before setContentView the window has no
         // decor view yet, and on Android 16 asking for its insets controller then crashed the app
         styleSystemBars();
@@ -274,11 +290,84 @@ public class MainActivity extends Activity {
         web.loadDataWithBaseURL(null, html, "text/html", "utf-8", null);
     }
 
+    // ── Back button ──────────────────────────────────────────────
+    // Android 12L and older call onBackPressed. From Android 13 the manifest opts in to
+    // the newer back callback, and on Android 16 onBackPressed is never called, so Back
+    // closed the app. The callback is held only while the page has somewhere to go back
+    // to (a previous page, or an open summary, More or saved list); otherwise Android
+    // does its own Back, with its own animation, and leaves the app.
+
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
+    }
+
+    private void updateBack() {
+        if (Build.VERSION.SDK_INT < 33 || web == null) return;
+        try {
+            boolean want = web.canGoBack();
+            if (want == backRegistered) return;
+            android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+            if (backCallback == null) {
+                backCallback = (android.window.OnBackInvokedCallback) () -> {
+                    if (web != null && web.canGoBack()) web.goBack();
+                    else { updateBack(); moveTaskToBack(true); }
+                };
+            }
+            android.window.OnBackInvokedCallback cb = (android.window.OnBackInvokedCallback) backCallback;
+            if (want) d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+            else d.unregisterOnBackInvokedCallback(cb);
+            backRegistered = want;
+        } catch (RuntimeException e) {
+            // never let the back button stop the app from opening
+            android.util.Log.w("PromptAI", "Back callback skipped", e);
+        }
+    }
+
+    // ── Bar colours follow the page ──────────────────────────────
+    // The site picks its own theme (light by default, whatever the phone's dark mode),
+    // and keeps <meta name="theme-color"> set to its background. The phone's top and
+    // bottom bars take that colour, so no dark band shows around a light page.
+
+    private static final String WATCH_COLOUR = "(function(){if(window.__paiBars)return;window.__paiBars=1;"
+            + "function send(){var m=document.querySelector('meta[name=\"theme-color\"]');"
+            + "if(m&&window.PromptAIApp&&PromptAIApp.bars)PromptAIApp.bars(m.getAttribute('content')||'');}"
+            + "send();try{new MutationObserver(send).observe(document.head,"
+            + "{subtree:true,childList:true,attributes:true,attributeFilter:['content']});}catch(e){}})();";
+
+    private void followPageColour() {
+        try { web.evaluateJavascript(WATCH_COLOUR, null); } catch (RuntimeException ignored) { }
+    }
+
+    /** Sets the bars, the space around the page and the page's own backing to one colour. */
+    @SuppressWarnings("deprecation")
+    private void applyPageColour(int bg) {
+        try {
+            if (root != null) root.setBackgroundColor(bg);
+            if (web != null) web.setBackgroundColor(bg);
+            getWindow().setStatusBarColor(bg);
+            getWindow().setNavigationBarColor(bg);
+            double lum = (0.299 * Color.red(bg) + 0.587 * Color.green(bg) + 0.114 * Color.blue(bg)) / 255.0;
+            boolean light = lum > 0.5;
+            if (Build.VERSION.SDK_INT >= 30) {
+                android.view.WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    int both = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    c.setSystemBarsAppearance(light ? both : 0, both);
+                }
+            } else {
+                View d = getWindow().getDecorView();
+                int f = d.getSystemUiVisibility();
+                if (light) f |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                else f &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                d.setSystemUiVisibility(f);
+            }
+        } catch (RuntimeException e) {
+            android.util.Log.w("PromptAI", "Page colour skipped", e);
+        }
     }
 
     /** Bars in the page colour, with dark icons in light mode and light icons in dark mode. */
@@ -336,6 +425,15 @@ public class MainActivity extends Activity {
 
     /** Lets promptai.in pages open the share sheet. Shares text only, never opens anything. */
     private final class ShareBridge {
+        /** The page's background colour (#rrggbb), so the phone's bars match it. */
+        @android.webkit.JavascriptInterface
+        public void bars(String colour) {
+            if (colour == null || !colour.trim().matches("#[0-9a-fA-F]{6}")) return;
+            final int c;
+            try { c = Color.parseColor(colour.trim()); } catch (IllegalArgumentException e) { return; }
+            runOnUiThread(() -> { if (!offline) applyPageColour(c); });
+        }
+
         /** The offline screen's Try again button: loads the page that failed, nothing else. */
         @android.webkit.JavascriptInterface
         public void retry() {
