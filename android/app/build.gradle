@@ -10,8 +10,8 @@ android {
         applicationId 'in.promptai.app'
         minSdk 26
         targetSdk 36
-        versionCode 13
-        versionName '0.5.8'
+        versionCode 12
+        versionName '0.5.7'
     }
 
     compileOptions {
@@ -19,26 +19,7 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One fixed signing key, so a new version installs over the old one (no uninstall,
-    // saved stories kept). GitHub Actions passes it in from the repo secrets
-    // ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD; without them the build
-    // falls back to a throwaway debug key, as before.
-    def paiKeystore = System.getenv('PAI_KEYSTORE')
-    signingConfigs {
-        stable {
-            if (paiKeystore) {
-                storeFile file(paiKeystore)
-                storePassword System.getenv('PAI_KEYSTORE_PASSWORD')
-                keyAlias(System.getenv('PAI_KEY_ALIAS') ?: 'promptai')
-                keyPassword System.getenv('PAI_KEYSTORE_PASSWORD')
-            }
-        }
-    }
-
     buildTypes {
-        debug {
-            if (paiKeystore) signingConfig signingConfigs.stable
-        }
         release {
             minifyEnabled false
         }

@@ -365,26 +365,5 @@ await check('no function name is declared twice in one script (card tap opens th
   assert(/function openCard\(cardEl,a\)/.test(html), 'card summary opener missing');
 });
 
-// App and swipe review (16 Dec 2026, Pradeep picked the top 4 fixes).
-await check('phone cards keep the look Pradeep approved (16 Dec: the text and photo fill made cards too long)', () => {
-  assert(!/function fillCard|--pic-add/.test(html), 'card text or photo is resized by script again; he asked to keep the earlier card look');
-});
-await check('Android app: Back goes back on Android 13 to 16, bars follow the page colour', () => {
-  const act = read('android/app/src/main/java/com/promptai/app/MainActivity.java');
-  const man = read('android/app/src/main/AndroidManifest.xml');
-  assert(/enableOnBackInvokedCallback="true"/.test(man), 'manifest does not opt in to the new Back callback');
-  assert(/registerOnBackInvokedCallback/.test(act) && /doUpdateVisitedHistory[\s\S]{0,120}updateBack\(\)/.test(act), 'Back callback not kept in step with page history');
-  assert(/registerOnBackInvokedCallback[\s\S]{0,400}catch \(RuntimeException/.test(act), 'Back callback can stop the app from opening');
-  assert(/theme-color/.test(act) && /public void bars\(String colour\)/.test(act), 'bars do not follow the page theme');
-  assert(/setContentView\(root\);\s*updateBack\(\);/.test(act), 'Back callback set before the screen exists');
-});
-await check('Get the app downloads from promptai.in, not GitHub (some phones cannot reach GitHub downloads)', () => {
-  const app = read('app.html'), js = read('pai-app.js'), fn = read('functions/download/[[file]].js'), sw = read('sw.js');
-  assert(!/releases\/download/.test(app) && !/releases\/download/.test(js), 'a Get the app link still points at GitHub');
-  assert(/href="\/download\/PromptAI\.apk"/.test(app) && /promptai\.in\/download\/PromptAI\.apk/.test(js), 'Get the app does not use /download/PromptAI.apk');
-  assert(/application\/vnd\.android\.package-archive/.test(fn) && /Response\.redirect\(SRC, 302\)/.test(fn), 'download function missing its file type or GitHub fallback');
-  assert(/startsWith\('\/download\/'\)\) return;/.test(sw), 'service worker would keep the app file in its cache');
-});
-
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

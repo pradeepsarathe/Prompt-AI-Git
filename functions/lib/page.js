@@ -161,10 +161,10 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/feed.xml">RSS</a>
   <a href="/app">Get the app</a>
 </footer>
-<script src="/pai-metrics.js?v=20261216c" defer></script>
-<script src="/pai-app.js?v=20261216c" defer></script>
-<script src="/pai-lang.js?v=20261216c" defer></script>
-<script src="/pai-nav.js?v=20261216c" defer></script>
+<script src="/pai-metrics.js?v=20261215g" defer></script>
+<script src="/pai-app.js?v=20261215g" defer></script>
+<script src="/pai-lang.js?v=20261215g" defer></script>
+<script src="/pai-nav.js?v=20261215g" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

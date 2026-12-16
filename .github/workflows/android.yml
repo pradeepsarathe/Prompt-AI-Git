@@ -1,11 +1,9 @@
 name: Android test app
 
 # Builds the PromptAI Android app (home-screen widget + app) from android/
-# and puts it on the release "android-latest" as PromptAI.apk for sideloading
-# (also as promptai-widget-test.apk, the old name, so older links keep working).
-# With the repo secrets ANDROID_KEYSTORE_B64 and ANDROID_KEYSTORE_PASSWORD every
-# build is signed with the same key, so a new version installs over the old one.
-# Without them each build gets a new debug key and updating needs an uninstall.
+# and puts the test APK on the prerelease "android-latest" for sideloading.
+# It is a debug build: each build is signed with a new key, so to update the
+# app on a phone, uninstall the old one first.
 
 on:
   push:
@@ -35,41 +33,17 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Use the fixed signing key, if the repo has one
-        env:
-          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
-          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-        run: |
-          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
-            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/promptai.jks"
-            echo "PAI_KEYSTORE=$RUNNER_TEMP/promptai.jks" >> "$GITHUB_ENV"
-            echo "PAI_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
-            echo "SIGNED_STABLE=yes" >> "$GITHUB_ENV"
-          else
-            echo "No fixed key in the repo secrets: using a new debug key."
-          fi
-
-      - name: Build the APK
+      - name: Build the test APK
         run: gradle -p android assembleDebug --no-daemon
 
-      - name: Publish it as the android-latest release
+      - name: Publish it as the android-latest prerelease
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          cp android/app/build/outputs/apk/debug/app-debug.apk PromptAI.apk
-          cp PromptAI.apk promptai-widget-test.apk
-          if [ "$SIGNED_STABLE" = "yes" ]; then
-            UPDATE="To update, open the new file and tap Update: your saved stories stay."
-          else
-            UPDATE="To update, uninstall the old version first (sign in before that to keep your saved stories)."
-          fi
-          NOTES="The free PromptAI Android app with the Today in AI home-screen widget. Built from ${GITHUB_SHA::7}. Download PromptAI.apk on your Android phone and open it (allow installs from your browser when asked). $UPDATE"
-          if gh release view android-latest >/dev/null 2>&1; then
-            # swap the files in place, so the download link never stops working mid-build
-            gh release upload android-latest PromptAI.apk promptai-widget-test.apk --clobber
-            gh release edit android-latest --title "PromptAI for Android" --notes "$NOTES" --prerelease=false
-          else
-            gh release create android-latest PromptAI.apk promptai-widget-test.apk \
-              --title "PromptAI for Android" --notes "$NOTES"
-          fi
+          cp android/app/build/outputs/apk/debug/app-debug.apk promptai-widget-test.apk
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest promptai-widget-test.apk \
+            --prerelease \
+            --title "PromptAI Android test app" \
+            --notes "Test build of the PromptAI Android app with the Today in AI home-screen widget. Built from ${GITHUB_SHA::7}. Install by opening this file on an Android phone (allow installs from your browser when asked). To update, uninstall the old version first."
