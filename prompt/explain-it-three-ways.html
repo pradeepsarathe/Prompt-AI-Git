@@ -208,6 +208,6 @@ document.getElementById('copy-btn').addEventListener('click', function () {
 (function(){var b=document.getElementById('share-link');if(!b)return;b.addEventListener('click',function(){var u='https://promptai.in/prompt/explain-it-three-ways';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){if(window.toast)toast('Link copied — share it anywhere');b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1500);},function(){if(window.toast)toast('Copy failed — copy the address bar URL');});});})();
 </script>
 <script>(function(){var t=document.getElementById("prompt-text");if(!t)return;var p=t.textContent.trim(),q=encodeURIComponent(p);var cg=document.getElementById("open-chatgpt");if(cg)cg.href="https://chatgpt.com/?q="+q;var cl=document.getElementById("open-claude");if(cl)cl.href="https://claude.ai/new?q="+q;var gm=document.getElementById("open-gemini");if(gm)gm.addEventListener("click",function(){var done=function(){window.open("https://gemini.google.com/app","_blank","noopener");};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){if(window.toast)toast("Prompt copied \u2014 paste it into Gemini");done();},done);}else{done();}});})();</script>
-<script src="/pai-app.js?v=20261215g" defer></script>
+<script src="/pai-app.js?v=20261216a" defer></script>
 </body>
 </html>
