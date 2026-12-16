@@ -389,6 +389,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html:not(.desk) .swipe-card{bottom:0;min-height:0;max-height:none;}
   html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{flex:0 0 auto;height:clamp(150px,31vh,260px);max-height:none;}
   @media (max-height:640px){html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{height:clamp(120px,27vh,170px);}}
+  /* 16 Dec: a short story's leftover room goes to the photo (set per card in fillCard), so the card has no blank foot */
+  html:not(.desk) .swipe-card:not(.expanded) .card-pic,html:not(.desk) .swipe-card:not(.expanded) .card-pic.nopic{height:calc(clamp(150px,31vh,260px) + var(--pic-add,0px));}
+  @media (max-height:640px){html:not(.desk) .swipe-card:not(.expanded) .card-pic,html:not(.desk) .swipe-card:not(.expanded) .card-pic.nopic{height:calc(clamp(120px,27vh,170px) + var(--pic-add,0px));}}
+  html:not(.desk) .swipe-card.filling .card-pic{transition:none;}
   html:not(.desk) .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
   html:not(.desk) .swipe-card.expanded .card-content.ins{flex:1 1 auto;}
   /* "Why it matters" sits right under the story text on phones (15 Dec, Pradeep said "Yes" to filling
@@ -1527,14 +1531,31 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   }
   var armTip=function(){};
   // Phones (16 Dec review, Pradeep picked the top 4 fixes): a short story left a big blank
-  // space at the card foot. The photo keeps its set height (so every headline starts at the
-  // same spot, round 3), and the story text grows, up to about a fifth bigger, until the
-  // card is full. A long story is left as it is and still scrolls.
+  // space at the card foot. First the story text grows, up to about a fifth bigger; any room
+  // still left then goes to the photo (at most about half the card), so the card is full.
+  // A long story is left as it is and still scrolls. The photo size is a CSS variable, so
+  // an opened (expanded) card still folds its photo away.
   function fillCard(card){
     if(!card||document.documentElement.classList.contains('desk')||card.classList.contains('expanded'))return;
     var strip=card.querySelector('.card-strip'),wrap=card.querySelector('.card-content.ins .scroll-wrap');
     var h2=card.querySelector('.card-content.ins h2'),ps=card.querySelectorAll('.card-content.ins .card-text p');
+    var pic=card.querySelector('.card-pic');
     if(!strip||!wrap||!h2||!ps.length)return;
+    card.classList.add('filling');card.style.setProperty('--pic-add','0px');
+    try{fillText(card,strip,wrap,h2,ps);growPic(card,strip,pic);}finally{void card.offsetHeight;card.classList.remove('filling');}
+  }
+  function growPic(card,strip,pic){
+    if(!pic)return;
+    var left=card.clientHeight-(strip.offsetTop+strip.offsetHeight+14);
+    var cap=Math.round(card.clientHeight*0.52)-pic.offsetHeight;
+    var add=Math.min(left,cap);
+    if(add<16)return;
+    card.style.setProperty('--pic-add',Math.floor(add)+'px');
+    // never push the story text out of view: if anything now overflows, put the photo back
+    var wrap=card.querySelector('.card-content.ins .scroll-wrap');
+    if(card.clientHeight-(strip.offsetTop+strip.offsetHeight+6)<0||(wrap&&wrap.scrollHeight>wrap.clientHeight+1))card.style.setProperty('--pic-add','0px');
+  }
+  function fillText(card,strip,wrap,h2,ps){
     var els=[h2].concat(Array.prototype.slice.call(ps));
     els.forEach(function(e){e.style.fontSize='';e.style.lineHeight='';});
     var base=els.map(function(e){var cs=getComputedStyle(e);return [parseFloat(cs.fontSize)||16,parseFloat(cs.lineHeight)||0];});
