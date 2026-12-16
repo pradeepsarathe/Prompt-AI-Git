@@ -366,13 +366,8 @@ await check('no function name is declared twice in one script (card tap opens th
 });
 
 // App and swipe review (16 Dec 2026, Pradeep picked the top 4 fixes).
-await check('phone cards: short stories fill the card (bigger text, then a taller photo)', () => {
-  assert(/function fillCard\(card\)\{[\s\S]{0,200}classList\.contains\('desk'\)/.test(html), 'fillCard missing or runs on laptops');
-  assert(/armTip\(\);\s*fillCards\(\);/.test(html), 'render does not fit the cards');
-  assert(/function growPic[\s\S]{0,400}0\.52/.test(html), 'leftover room must go to the photo, capped at about half the card');
-  assert(/\.swipe-card:not\(\.expanded\) \.card-pic[^{]*\{height:calc\([^}]*var\(--pic-add/.test(html), 'photo growth must use --pic-add so an opened card still folds its photo');
-  { const i = html.indexOf('function fillCard(card)'), j = html.indexOf('function fillCards()');
-    assert(i > 0 && j > i && !/\.style\.height/.test(html.slice(i, j)), 'fillCard must not set the photo height inline (breaks the opened card)'); }
+await check('phone cards keep the look Pradeep approved (16 Dec: the text and photo fill made cards too long)', () => {
+  assert(!/function fillCard|--pic-add/.test(html), 'card text or photo is resized by script again; he asked to keep the earlier card look');
 });
 await check('Android app: Back goes back on Android 13 to 16, bars follow the page colour', () => {
   const act = read('android/app/src/main/java/com/promptai/app/MainActivity.java');

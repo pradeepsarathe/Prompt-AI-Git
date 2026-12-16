@@ -389,10 +389,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html:not(.desk) .swipe-card{bottom:0;min-height:0;max-height:none;}
   html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{flex:0 0 auto;height:clamp(150px,31vh,260px);max-height:none;}
   @media (max-height:640px){html:not(.desk) .swipe-card .card-pic,html:not(.desk) .swipe-card .card-pic.nopic{height:clamp(120px,27vh,170px);}}
-  /* 16 Dec: a short story's leftover room goes to the photo (set per card in fillCard), so the card has no blank foot */
-  html:not(.desk) .swipe-card:not(.expanded) .card-pic,html:not(.desk) .swipe-card:not(.expanded) .card-pic.nopic{height:calc(clamp(150px,31vh,260px) + var(--pic-add,0px));}
-  @media (max-height:640px){html:not(.desk) .swipe-card:not(.expanded) .card-pic,html:not(.desk) .swipe-card:not(.expanded) .card-pic.nopic{height:calc(clamp(120px,27vh,170px) + var(--pic-add,0px));}}
-  html:not(.desk) .swipe-card.filling .card-pic{transition:none;}
   html:not(.desk) .swipe-card .card-content.ins{flex:0 1 auto;min-height:0;}
   html:not(.desk) .swipe-card.expanded .card-content.ins{flex:1 1 auto;}
   /* "Why it matters" sits right under the story text on phones (15 Dec, Pradeep said "Yes" to filling
@@ -1525,52 +1521,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(window.PAI_arrows)PAI_arrows();
     savedCountEl.textContent=saved.length;
     armTip();
-    fillCards();
-    // text can change after the first paint (Hindi, web fonts): fit again a little later
-    setTimeout(fillCards,700);setTimeout(fillCards,2000);
   }
   var armTip=function(){};
-  // Phones (16 Dec review, Pradeep picked the top 4 fixes): a short story left a big blank
-  // space at the card foot. First the story text grows, up to about a fifth bigger; any room
-  // still left then goes to the photo (at most about half the card), so the card is full.
-  // A long story is left as it is and still scrolls. The photo size is a CSS variable, so
-  // an opened (expanded) card still folds its photo away.
-  function fillCard(card){
-    if(!card||document.documentElement.classList.contains('desk')||card.classList.contains('expanded'))return;
-    var strip=card.querySelector('.card-strip'),wrap=card.querySelector('.card-content.ins .scroll-wrap');
-    var h2=card.querySelector('.card-content.ins h2'),ps=card.querySelectorAll('.card-content.ins .card-text p');
-    var pic=card.querySelector('.card-pic');
-    if(!strip||!wrap||!h2||!ps.length)return;
-    card.classList.add('filling');card.style.setProperty('--pic-add','0px');
-    try{fillText(card,strip,wrap,h2,ps);growPic(card,strip,pic);}finally{void card.offsetHeight;card.classList.remove('filling');}
-  }
-  function growPic(card,strip,pic){
-    if(!pic)return;
-    var left=card.clientHeight-(strip.offsetTop+strip.offsetHeight+14);
-    var cap=Math.round(card.clientHeight*0.52)-pic.offsetHeight;
-    var add=Math.min(left,cap);
-    if(add<16)return;
-    card.style.setProperty('--pic-add',Math.floor(add)+'px');
-    // never push the story text out of view: if anything now overflows, put the photo back
-    var wrap=card.querySelector('.card-content.ins .scroll-wrap');
-    if(card.clientHeight-(strip.offsetTop+strip.offsetHeight+6)<0||(wrap&&wrap.scrollHeight>wrap.clientHeight+1))card.style.setProperty('--pic-add','0px');
-  }
-  function fillText(card,strip,wrap,h2,ps){
-    var els=[h2].concat(Array.prototype.slice.call(ps));
-    els.forEach(function(e){e.style.fontSize='';e.style.lineHeight='';});
-    var base=els.map(function(e){var cs=getComputedStyle(e);return [parseFloat(cs.fontSize)||16,parseFloat(cs.lineHeight)||0];});
-    function room(){return card.clientHeight-(strip.offsetTop+strip.offsetHeight+14);}
-    function fits(){return room()>=0&&wrap.scrollHeight<=wrap.clientHeight+1;}
-    if(room()<24||!fits())return;
-    function set(f){els.forEach(function(e,i){e.style.fontSize=(base[i][0]*f).toFixed(1)+'px';if(base[i][1])e.style.lineHeight=(base[i][1]*f).toFixed(1)+'px';});}
-    var best=1;
-    for(var f=1.04;f<=1.221;f+=0.04){set(f);if(fits())best=f;else break;}
-    if(best===1)els.forEach(function(e){e.style.fontSize='';e.style.lineHeight='';});else set(best);
-  }
-  function fillCards(){try{deck.querySelectorAll('.swipe-card').forEach(fillCard);}catch(e){}}
-  var fillTimer=null;
-  function fillSoon(){clearTimeout(fillTimer);fillTimer=setTimeout(fillCards,150);}
-  window.addEventListener('resize',fillSoon);
   // Cards behind the top one take its height, so the stack stays even now that
   // cards are only as tall as their story (phones only).
   var stackRO=null;
@@ -2308,8 +2260,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261216b" defer></script>
-<script src="/pai-app.js?v=20261216b" defer></script>
-<script src="/pai-nav.js?v=20261216b" defer></script>
+<script src="/pai-lang.js?v=20261216c" defer></script>
+<script src="/pai-app.js?v=20261216c" defer></script>
+<script src="/pai-nav.js?v=20261216c" defer></script>
 </body>
 </html>
