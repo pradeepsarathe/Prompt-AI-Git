@@ -365,5 +365,12 @@ await check('no function name is declared twice in one script (card tap opens th
   assert(/function openCard\(cardEl,a\)/.test(html), 'card summary opener missing');
 });
 
+// 17 Dec 2026: after a swipe back on a phone, the card fades in and the next card
+// showed through it, so two stories appeared on top of each other.
+await check('phones: cards behind stay hidden while a card slides in', () => {
+  assert(/function slide\(cls\)\{[^\n]*deck\.classList\.add\('sliding'\)[^\n]*deck\.classList\.remove\('sliding'\)/.test(html), 'slide() no longer marks the deck while a card slides in');
+  assert(/\.deck\.sliding \.swipe-card\.pos-1[^{]*\{visibility:hidden;\}/.test(html), 'cards behind are not hidden during the slide-in');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

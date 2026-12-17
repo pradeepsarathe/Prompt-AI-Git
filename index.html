@@ -396,6 +396,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html:not(.desk) .swipe-card .card-strip{margin:6px 14px 14px;border:1px solid var(--accent-subtle);border-radius:14px;padding:10px 14px 11px;font-size:.86rem;line-height:1.45;}
   html:not(.desk) .swipe-card .card-strip .cue-t{font-size:.8rem;}
   html:not(.desk) .swipe-card.expanded .card-pic{height:0;}
+  /* 17 Dec (Pradeep: the card on the app "looks little longer"): on phones the card ends where its
+     story ends, as on 15 Dec morning, instead of filling the screen. The photo keeps one height, so each
+     headline still starts at the same spot; a long story still scrolls inside the card. */
+  html:not(.desk) .swipe-card{bottom:auto;max-height:100%;}
+  html:not(.desk) .swipe-card.expanded{bottom:0;max-height:none;}
+  /* while a card slides in, the cards waiting behind it stay hidden, so two stories never show at once */
+  html:not(.desk) .deck.sliding .swipe-card.pos-1,html:not(.desk) .deck.sliding .swipe-card.pos-2{visibility:hidden;}
   .card-content.ins .earlier,.card-kicker{display:block;height:15px;line-height:15px;margin:0 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .card-kicker.blank{visibility:hidden;}
   .card-pic.nopic .ban .lbl{display:none;}
@@ -1970,7 +1977,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // ‹ Previous / Next › arrows: move through stories (saving is the bookmark).
   // Back returns to the story before (a save made there stays saved).
   var hbPrev=document.getElementById('hb-prev'),hbNext=document.getElementById('hb-next');
-  function slide(cls){var t=deck.querySelector('.pos-0');if(t&&!reduce){t.classList.add(cls);setTimeout(function(){t.classList.remove(cls);},320);}}
+  function slide(cls){var t=deck.querySelector('.pos-0');if(t&&!reduce){t.classList.add(cls);deck.classList.add('sliding');setTimeout(function(){t.classList.remove(cls);deck.classList.remove('sliding');},320);}}
   function goNext(){
     if(state.index>=ARTICLES.length)return;
     state.history.push({index:state.index,dir:'next',wasSaved:isSaved((ARTICLES[state.index]||{}).url)});
