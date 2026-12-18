@@ -1,0 +1,8 @@
+{
+  "enabled": false,
+  "name": "[Sponsor name]",
+  "line": "[One line about the sponsor's product, under 120 characters]",
+  "url": "https://example.com/",
+  "cta": "Learn more",
+  "about": "Draft sponsor box (review item 25). Who sponsors PromptAI and the price are Pradeep's call. To go live: fill name, line and url, then set enabled to true. It then shows on the home page rail and in the briefing email. Preview the draft at https://promptai.in/home.html?sponsor-preview=1"
+}

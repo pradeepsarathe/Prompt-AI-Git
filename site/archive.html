@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<script>/* pre-paint theme (R29) */(function(){try{var t=localStorage.getItem('pai_theme')||'slate';if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#f7f5f1"/>
+<title>AI News Archive — Every Paper, Story & Tool | PromptAI</title>
+<meta name="description" content="Browse the full PromptAI archive — every curated AI research paper, news story, and tool review, searchable and filterable by topic, source, and date."/>
+<link rel="canonical" href="https://promptai.in/archive.html"/>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"/>
+
+<!-- ── Open Graph ── -->
+<meta property="og:type"        content="website"/>
+<meta property="og:url"         content="https://promptai.in/archive.html"/>
+<meta property="og:site_name"   content="PromptAI"/>
+<meta property="og:title"       content="Archive — PromptAI"/>
+<meta property="og:description" content="Every curated AI paper, news story, and tool review — searchable and filterable by topic, source, and date."/>
+<meta property="og:image"       content="https://promptai.in/og-image-v2.jpg"/>
+<meta property="og:image:width"  content="1200"/>
+<meta property="og:image:height" content="630"/>
+
+<!-- ── Twitter / X Card ── -->
+<meta name="twitter:card"        content="summary_large_image"/>
+<meta name="twitter:site"        content="@promptai_in"/>
+<meta name="twitter:title"       content="Archive — PromptAI"/>
+<meta name="twitter:description" content="Every curated AI paper, news story, and tool review — searchable and filterable."/>
+<meta name="twitter:image"       content="https://promptai.in/og-image-v2.jpg"/>
+
+<!-- SEO: breadcrumb + collection structured data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      "@id": "https://promptai.in/archive.html#webpage",
+      "url": "https://promptai.in/archive.html",
+      "name": "Archive — PromptAI",
+      "description": "Searchable archive of curated AI research, news, and tools.",
+      "isPartOf": { "@id": "https://promptai.in/#website" },
+      "inLanguage": "en"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://promptai.in/" },
+        { "@type": "ListItem", "position": 2, "name": "Archive", "item": "https://promptai.in/archive.html" }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" media="print" data-media-swap="1"/><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap"/></noscript>
+<link rel="stylesheet" href="pai-chrome.css"/>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Roboto',system-ui,sans-serif; color:var(--text); background:var(--bg); line-height:1.5; -webkit-font-smoothing:antialiased; }
+  a { color:inherit; text-decoration:none; }
+  button { font-family:inherit; cursor:pointer; }
+  ::selection { background:var(--accent-subtle); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:4px; }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important;} }
+
+  /* ── CONTROLS ── */
+  .controls { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin:0 0 6px; }
+  .arch-search { flex:1 1 240px; position:relative; display:flex; align-items:center; }
+  .arch-search svg { position:absolute; left:14px; width:18px; height:18px; fill:var(--text-3); pointer-events:none; }
+  .arch-search input {
+    width:100%; height:42px; border:1px solid var(--border); border-radius:21px; background:var(--card);
+    padding:0 16px 0 42px; font-size:0.9rem; color:var(--text); font-family:inherit;
+  }
+  .arch-search input::placeholder { color:var(--text-3); }
+  .arch-search input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-subtle); }
+  .sort-select {
+    height:42px; padding:0 14px; border:1px solid var(--border); border-radius:12px; font-size:0.85rem;
+    font-family:inherit; background:var(--card); outline:none; cursor:pointer; color:var(--text-2);
+  }
+
+  /* ── RESULT STATUS / CLEAR ── */
+  .arch-status { display:flex; align-items:center; gap:12px; font-size:0.85rem; color:var(--text-2); margin:2px 0 12px; }
+  .arch-status b { color:var(--text); font-weight:600; }
+  .arch-status .clear { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 13px; border:1px solid var(--border); border-radius:15px; background:var(--card); color:var(--accent); font-size:0.8rem; font-weight:500; cursor:pointer; }
+  .arch-status .clear:hover { background:var(--accent-subtle); border-color:var(--accent); }
+
+  /* ── TYPE BADGES ── */
+  .source-badge { font-size:0.7rem; font-weight:600; padding:3px 9px; border-radius:999px; }
+  .type-news  { background:#fef7e0; color:#b06000; }
+  .type-paper { background:#e6f4ea; color:#137333; }
+  .type-blog  { background:#e8f0fe; color:#1967d2; }
+
+  /* ── DATE GROUPS + CARDS ── */
+  .date-group { margin-bottom:8px; }
+  .articles-row { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+  .archive-card {
+    background:var(--card); border:1px solid var(--border-soft); border-radius:12px; box-shadow:var(--shadow);
+    padding:15px 17px; cursor:pointer; transition:box-shadow .15s; display:flex; flex-direction:column; gap:7px;
+  }
+  .archive-card:hover { box-shadow:var(--shadow-hover); }
+  .archive-card:hover .card-title { text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:2px; }
+  .card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .card-time { font-size:0.72rem; color:var(--text-3); }
+  .card-title { font-family:var(--serif); font-size:0.96rem; font-weight:500; color:var(--text); line-height:1.38; }
+  .card-desc { font-size:0.8rem; color:var(--text-2); line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .card-footer { margin-top:auto; padding-top:8px; display:flex; justify-content:space-between; align-items:center; }
+  .card-domain { font-size:0.74rem; color:var(--text-3); }
+  .card-read { font-size:0.76rem; color:var(--accent); font-weight:500; }
+
+  /* empty state */
+  .empty .icon { font-size:2.4rem; margin-bottom:0.75rem; }
+  .empty h3 { font-family:var(--serif); font-size:1.15rem; color:var(--text-2); margin-bottom:0.4rem; font-weight:600; }
+
+  /* rail stats */
+  .stat-row { display:flex; align-items:baseline; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-soft); }
+  .stat-row:last-child { border-bottom:none; }
+  .stat-row .v { font-size:1.25rem; font-weight:500; color:var(--text); font-family:var(--serif); }
+  .stat-row .k { font-size:0.8rem; color:var(--text-2); }
+  .rail-jump { width:100%; }
+
+  @media (max-width:700px){
+    .articles-row { grid-template-columns:1fr; }
+  }
+</style>
+<link rel="manifest" href="/manifest.webmanifest"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta name="apple-mobile-web-app-title" content="PromptAI"/>
+</head>
+<body>
+
+<!-- ════ TOP BAR ════ -->
+<header class="topbar">
+  <a class="brand" href="/home" aria-label="PromptAI home" data-no-translate>
+    <span class="brand-mark"><svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></span>
+    <span class="brand-text">Prompt<b>AI</b></span>
+  </a>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
+    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" data-act-key="onChromeSearch"/>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-actions">
+    <a class="swipe-return" href="/" aria-label="Back to the Swipe deck" title="Back to the daily Swipe deck"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe</a>
+    <button class="icon-btn" id="search-toggle" data-act="toggleMobileSearch" aria-label="Search" title="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg></button>
+    <button class="icon-btn" data-act="toggleThemeMenu" aria-label="Theme" title="Appearance"><svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 0 1 0-20c5.51 0 10 4.04 10 9 0 3.31-2.69 6-6 6h-1.77c-.28 0-.5.22-.5.5 0 .12.05.23.13.33.41.47.64 1.06.64 1.67A2.5 2.5 0 0 1 12 22zm0-18a8 8 0 0 0 0 16c.28 0 .5-.22.5-.5a.54.54 0 0 0-.14-.35c-.41-.46-.63-1.05-.63-1.65a2.5 2.5 0 0 1 2.5-2.5H16a4 4 0 0 0 4-4c0-3.86-3.59-7-8-7zm-5.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></button>
+    <button class="icon-btn" id="lang-btn" data-act="toggleLangMenu" aria-label="Language" title="Language"><svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg></button>
+    <button class="subscribe-cta" id="subscribe-btn" data-act="toggleSubscribe">Subscribe</button>
+    <button class="signin-btn" id="signin-btn" data-act="openSheet"><svg viewBox="0 0 24 24" width="18" height="18" style="fill:currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/></svg><span>Sign in</span></button>
+    <button class="avatar-btn" id="avatar-btn" data-act="openSheet"></button>
+  </div>
+</header>
+
+<!-- theme menu -->
+<div class="theme-menu" id="theme-menu">
+  <h5>Appearance</h5>
+  <button class="theme-opt" data-theme="default" data-act="setTheme" data-arg="default"><span class="sw"><i style="background:#1a73e8"></i><i style="background:#ffffff"></i><i style="background:#202124"></i></span> Briefing (clean white)<span class="chk">✓</span></button>
+  <button class="theme-opt" data-theme="promptai" data-act="setTheme" data-arg="promptai"><span class="sw"><i style="background:#2563eb"></i><i style="background:#f3f6fc"></i><i style="background:#0a1628"></i></span> PromptAI blue<span class="chk">✓</span></button>
+  <button class="theme-opt" data-theme="slate" data-act="setTheme" data-arg="slate"><span class="sw"><i style="background:#0f766e"></i><i style="background:#f7f5f1"></i><i style="background:#1c1917"></i></span> Slate &amp; teal<span class="chk">✓</span></button>
+</div>
+
+<!-- subscribe popover -->
+<div class="sub-menu" id="sub-menu">
+  <h5>Get the briefing</h5>
+  <p class="sub-lead">Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, your call.</p>
+  <form data-act-submit="doTopSubscribe">
+    <input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>
+    <div class="freq-row" role="radiogroup" aria-label="How often">
+      <label><input type="radio" name="sub-freq" value="daily" checked="checked"/> Daily</label>
+      <label><input type="radio" name="sub-freq" value="weekly"/> Weekly · Tue</label>
+    </div>
+    <button type="submit">Subscribe free</button>
+  </form>
+  <p class="sub-note">No spam. Unsubscribe anytime.</p>
+</div>
+
+<!-- language popover -->
+<div class="lang-menu" id="lang-menu" data-no-translate>
+  <h5>Language</h5>
+  <button class="lang-opt" data-lang="en" data-act="setLang" data-arg="en"><span class="flag">🇬🇧</span> English<span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="zh-CN" data-act="setLang" data-arg="zh-CN"><span class="flag">🇨🇳</span> Chinese <span class="native">中文</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="hi" data-act="setLang" data-arg="hi"><span class="flag">🇮🇳</span> Hindi <span class="native">हिन्दी</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="es" data-act="setLang" data-arg="es"><span class="flag">🇪🇸</span> Spanish <span class="native">Español</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ar" data-act="setLang" data-arg="ar"><span class="flag">🇸🇦</span> Arabic <span class="native">العربية</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="fr" data-act="setLang" data-arg="fr"><span class="flag">🇫🇷</span> French <span class="native">Français</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="pt" data-act="setLang" data-arg="pt"><span class="flag">🇵🇹</span> Portuguese <span class="native">Português</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ru" data-act="setLang" data-arg="ru"><span class="flag">🇷🇺</span> Russian <span class="native">Русский</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="bn" data-act="setLang" data-arg="bn"><span class="flag">🇧🇩</span> Bengali <span class="native">বাংলা</span><span class="chk">✓</span></button>
+  <button class="lang-opt" data-lang="ja" data-act="setLang" data-arg="ja"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
+</div>
+
+<!-- ════ TAB BAR ════ -->
+<nav class="tabs" aria-label="Sections">
+  <a class="tab" href="/home#home">Home</a>
+  <a class="tab" href="/home#news">News</a>
+  <a class="tab" href="/home#deepdives">Deep dives</a>
+  <a class="tab" href="/home#research">Research</a>
+  <a class="tab" href="/education">Learn AI</a>
+  <a class="tab" href="/home#tools">Tools</a>
+  <a class="tab" href="/prompts">Prompts</a>
+  <a class="tab active" href="/archive">Archive</a>
+</nav>
+
+<!-- ════ SHELL ════ -->
+<div class="canvas" data-screen-label="Archive">
+  <main class="main">
+    <h1 class="sec-title"><span class="bar"></span> Archive</h1>
+    <p class="sec-sub">Every article, paper and blog post seen on PromptAI — searchable, filterable, browsable by date.</p>
+
+    <div class="chips" id="type-filters">
+      <button class="chip active" data-act="setType" data-arg="all">All types</button>
+      <button class="chip" data-act="setType" data-arg="news">📰 News</button>
+      <button class="chip" data-act="setType" data-arg="paper">📄 Papers</button>
+      <button class="chip" data-act="setType" data-arg="blog">✍️ Blogs</button>
+    </div>
+
+    <div class="controls">
+      <div class="arch-search">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
+        <input type="text" id="search-input" placeholder="Filter this list by a word…" aria-label="Filter the archive by a word" data-act-input="applyFilters"/>
+      </div>
+      <select class="sort-select" id="sort-select" data-act-change="applyFilters">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="source">By source</option>
+      </select>
+      <select class="sort-select" id="jump-select" data-act-change="jumpToDate" data-val="1" title="Jump to a date">
+        <option value="">⤓ Jump to date…</option>
+      </select>
+    </div>
+
+    <div class="chips" id="source-filters" style="position:static; border-bottom:none; padding:10px 0 4px; margin:0 0 8px;"></div>
+
+    <div class="arch-status" id="arch-status" hidden></div>
+
+    <div id="archive-content"></div>
+    <div class="load-more-wrap">
+      <button class="load-more" id="load-more-archive" style="display:none" data-act="showMoreArchive">Load more <svg viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
+    </div>
+  </main>
+
+  <!-- RIGHT RAIL -->
+  <aside class="rightrail">
+    <div class="panel news-promo">
+      <h4>The Briefing</h4>
+      <p>Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, your call.</p>
+      <form data-act-submit="doRailSubscribe">
+        <input type="email" id="rail-email" placeholder="you@example.com" required/>
+        <div class="freq-row" role="radiogroup" aria-label="How often">
+          <label><input type="radio" name="rail-freq" value="daily" checked="checked"/> Daily</label>
+          <label><input type="radio" name="rail-freq" value="weekly"/> Weekly · Tue</label>
+        </div>
+        <button type="submit">Subscribe free</button>
+        <span class="note">No spam. Unsubscribe anytime.</span>
+      </form>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg> Archive stats</div>
+      <div class="panel-b">
+        <div class="stat-row"><span class="k">Total articles</span><span class="v" id="stat-total">0</span></div>
+        <div class="stat-row"><span class="k">Sources</span><span class="v" id="stat-sources">0</span></div>
+        <div class="stat-row"><span class="k">Days of history</span><span class="v" id="stat-days">0</span></div>
+        <div class="stat-row"><span class="k">Added today</span><span class="v" id="stat-today">0</span></div>
+      </div>
+    </div>
+    <div class="panel about-panel">
+      <div class="panel-h"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg> About PromptAI</div>
+      <div class="panel-b">
+        <p><strong>The 60-second AI brief for working professionals in India.</strong> The day’s AI news explained in plain words, free every day.</p>
+        <ul>
+          <li>Today’s top AI stories, each with a line on why it matters</li>
+          <li>Read in English or <span data-no-translate>हिंदी</span></li>
+          <li>Ready-to-use prompts and a free Learn AI path for beginners</li>
+          <li>Free and open — no paywalls, ever</li>
+          </ul>
+          <div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact">Contact us</a></div><div class="share-ask"><span>Know a colleague who should read this?</span><a href="https://wa.me/?text=The%2060-second%20AI%20brief%20for%20working%20professionals%20in%20India%2C%20free%20every%20day%3A%20https%3A//promptai.in" target="_blank" rel="noopener" data-act="track" data-arg="share_ask_click">Share PromptAI →</a></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- FOOTER -->
+<section class="about-mobile" aria-label="About PromptAI">
+  <h2>About PromptAI</h2>
+  <p><strong>The 60-second AI brief for working professionals in India.</strong> The day’s AI news explained in plain words, free every day.</p>
+  <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact">Contact us</a></div><div class="share-ask"><span>Know a colleague who should read this?</span><a href="https://wa.me/?text=The%2060-second%20AI%20brief%20for%20working%20professionals%20in%20India%2C%20free%20every%20day%3A%20https%3A//promptai.in" target="_blank" rel="noopener" data-act="track" data-arg="share_ask_click">Share PromptAI →</a></div>
+</section>
+<footer class="site-footer">
+  <div class="foot-in">
+    <span data-no-translate>© 2026 PromptAI · promptai.in</span>
+    <a href="/contact">Contact us</a>
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+    <a href="/prompts">Prompts</a>
+    <a href="/education">Learn AI</a>
+    <a href="/glossary">Glossary</a>
+    <a href="/methodology">Editorial standards</a>
+    <a href="/archive">Archive</a>
+    <a href="/issues">Issues</a>
+    <a href="/feed.xml">RSS</a>
+  </div>
+</footer>
+
+<script>
+// ── ARCHIVE STORAGE ────────────────────────────────────
+const ARCHIVE_KEY = 'pai_archive';
+const PAGE_SIZE = 30;
+let archivePage = 0;
+let currentType = 'all';
+let currentSources = new Set();
+let allArchive = [];
+let filtered = [];
+
+function loadArchive() {
+  try {
+    return JSON.parse(localStorage.getItem(ARCHIVE_KEY) || '[]');
+  } catch(e) { return []; }
+}
+
+function saveArchive(items) {
+  try {
+    // Keep max 1000 items to avoid storage limits
+    const trimmed = items.slice(0, 1000);
+    localStorage.setItem(ARCHIVE_KEY, JSON.stringify(trimmed));
+  } catch(e) {}
+}
+
+// ── HELPERS ────────────────────────────────────────────
+function domainOf(url) {
+  try { return new URL(url).hostname.replace('www.',''); } catch(e) { return ''; }
+}
+function formatDate(ts) {
+  if (!ts) return 'Unknown date';
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+}
+function formatDateGroup(ts) {
+  const d = new Date(ts);
+  const today = new Date();
+  const yesterday = new Date(today - 86400000);
+  if (d.toDateString() === today.toDateString()) return 'Today';
+  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return d.toLocaleDateString('en-IN', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+function sourceBadge(src) {
+  // readable names for every feed (matches functions/lib/sources.js)
+  const map = {
+    hn:'Hacker News', arxiv:'arXiv', tc:'TechCrunch', verge:'The Verge', venturebeat:'VentureBeat',
+    ars:'Ars Technica', openai:'OpenAI', google:'Google AI', hf:'Hugging Face', marktechpost:'MarkTechPost',
+    analytics:'Analytics Insight', databricks:'Databricks', cohere:'Cohere', gradient:'The Gradient',
+    tds:'Towards Data Science', fastai:'fast.ai', distill:'Distill', langchain:'LangChain',
+    interconnects:'Interconnects', batch:'The Batch', anthropic:'Anthropic', mistral:'Mistral AI',
+    perplexity:'Perplexity', bair:'Berkeley AI', msr:'Microsoft Research', mit:'MIT News',
+    deepmind:'DeepMind', wired:'Wired', aimagazine:'AI Magazine', mitsloan:'MIT Sloan',
+    blog:'Blog', paper:'Paper'
+  };
+  return map[src] || (src ? src.charAt(0).toUpperCase() + src.slice(1) : '');
+}
+function escH(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+// research abstracts carry maths markup ($x^2$, \mathcal{O}); show plain words
+function plainText(s, isPaper) {
+  const ta = document.createElement('textarea');
+  ta.innerHTML = String(s || '').replace(/<[^>]*>/g, ' ');
+  const t = ta.value;
+  if (!isPaper) return t.replace(/\s+/g, ' ').trim();
+  return t
+    .replace(/\$\$?[^$]{0,200}\$\$?/g, '')
+    .replace(/\\[a-zA-Z]+\*?(\{[^}]*\})?/g, '')
+    .replace(/[{}^_]/g, '')
+    .replace(/\s+/g, ' ').trim();
+}
+function typeClass(type) {
+  return { news:'type-news', paper:'type-paper', blog:'type-blog' }[type] || 'type-news';
+}
+
+// ── RENDER ─────────────────────────────────────────────
+function renderArchive(reset) {
+  if (reset) { archivePage = 0; document.getElementById('archive-content').innerHTML = ''; }
+  const slice = filtered.slice(archivePage * PAGE_SIZE, (archivePage + 1) * PAGE_SIZE);
+  archivePage++;
+
+  if (filtered.length === 0) {
+    document.getElementById('archive-content').innerHTML = `
+      <div class="empty">
+        <div class="icon">📭</div>
+        <h3>No articles found</h3>
+        <p>Visit the <a href="/home" style="color:var(--accent);">home page</a> to load fresh content — it gets archived automatically.</p>
+      </div>`;
+    document.getElementById('load-more-archive').style.display = 'none';
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  slice.forEach(item => {
+    const key = formatDateGroup(item.savedAt || item.ts || Date.now());
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(item);
+  });
+
+  const container = document.getElementById('archive-content');
+  Object.entries(groups).forEach(([date, items]) => {
+    const group = document.createElement('div');
+    group.className = 'date-group';
+    group.dataset.date = date;
+    group.id = 'dg-' + date.replace(/[^a-z0-9]/gi, '');
+    group.innerHTML = `<div class="sec-divider"><div class="sec-row"><h3>${date}</h3><div class="line"></div><span style="font-size:0.8rem;color:var(--text-3)">${items.length} articles</span></div></div>
+      <div class="articles-row" id="row-${date.replace(/\s/g,'_')}"></div>`;
+    container.appendChild(group);
+    const row = group.querySelector('.articles-row');
+    items.forEach(item => row.appendChild(renderCard(item)));
+  });
+
+  document.getElementById('load-more-archive').style.display =
+    filtered.length > archivePage * PAGE_SIZE ? 'inline-flex' : 'none';
+}
+
+function renderCard(item) {
+  const card = document.createElement('div');
+  card.className = 'archive-card';
+  card.innerHTML = `
+    <div class="card-top">
+      <span class="source-badge ${typeClass(item.type)}">${sourceBadge(item.src)}</span>
+      <span style="display:flex;align-items:center;gap:8px;">${item.topic && item.topic !== 'General' ? `<span style="font-size:0.7rem;color:var(--accent);font-weight:600;">${escH(item.topic)}</span>` : ''}<span class="card-time">${formatDate(item.savedAt)}</span></span>
+    </div>
+    <div class="card-title">${escH(plainText(item.title, item.type === 'paper'))}</div>
+    ${item.desc ? `<div class="card-desc">${escH(plainText(item.desc, item.type === 'paper'))}</div>` : ''}
+    <div class="card-footer">
+      <a class="card-domain card-src" href="${escH(item.url)}" target="_blank" rel="noopener">Read at ${escH(domainOf(item.url))} ↗</a>
+      <span class="card-read">AI summary →</span>
+    </div>`;
+  // Tap opens PromptAI's own story sheet first; the source link is last and small.
+  card.onclick = (e) => {
+    if (e.target && e.target.closest && e.target.closest('.card-src')) return;
+    location.href = '/home?story=' + encodeURIComponent(item.url) + '&t=' + encodeURIComponent(plainText(item.title, item.type === 'paper').slice(0, 200)) + '&src=' + encodeURIComponent(item.src || '');
+  };
+  return card;
+}
+
+// ── FILTERS ────────────────────────────────────────────
+function applyFilters() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  const sort  = document.getElementById('sort-select').value;
+
+  filtered = allArchive.filter(item => {
+    if (currentType !== 'all' && item.type !== currentType) return false;
+    if (currentSources.size > 0 && !currentSources.has(item.src)) return false;
+    if (query && !item.title.toLowerCase().includes(query) && !(item.desc||'').toLowerCase().includes(query)) return false;
+    return true;
+  });
+
+  // newest first, and within each day news and blogs come before research papers
+  const dayOf = t => new Date(t || 0).toDateString();
+  const paperLast = (a, b) => (a.type === 'paper') - (b.type === 'paper');
+  if (sort === 'newest') filtered.sort((a,b) => dayOf(a.savedAt) === dayOf(b.savedAt) ? (paperLast(a,b) || (b.savedAt||0) - (a.savedAt||0)) : (b.savedAt||0) - (a.savedAt||0));
+  else if (sort === 'oldest') filtered.sort((a,b) => (a.savedAt||0) - (b.savedAt||0));
+  else if (sort === 'source') filtered.sort((a,b) => (a.src||'').localeCompare(b.src||''));
+
+  updateArchStatus(query);
+  renderArchive(true);
+  populateJump();
+}
+
+// Show "N results" + a Clear button whenever a search/type/source filter is active.
+function isFiltering(query) {
+  return !!(query || currentType !== 'all' || currentSources.size > 0);
+}
+function updateArchStatus(query) {
+  const el = document.getElementById('arch-status');
+  if (!el) return;
+  if (!isFiltering(query)) { el.hidden = true; el.innerHTML = ''; return; }
+  const n = filtered.length;
+  el.hidden = false;
+  el.innerHTML = '<span><b>' + n + '</b> ' + (n === 1 ? 'result' : 'results') +
+    (query ? ' for “' + query.replace(/</g,'&lt;') + '”' : '') + '</span>' +
+    '<button class="clear" type="button" data-act="clearArchFilters">✕ Clear filters</button>';
+}
+function clearArchFilters() {
+  const s = document.getElementById('search-input'); if (s) s.value = '';
+  currentType = 'all'; currentSources.clear();
+  document.querySelectorAll('#type-filters .chip').forEach((b,i) => b.classList.toggle('active', i === 0));
+  document.querySelectorAll('#source-filters .chip').forEach(b => b.classList.remove('active'));
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  applyFilters();
+}
+
+function setType(type, btn) {
+  currentType = type;
+  document.querySelectorAll('#type-filters .chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilters();
+}
+
+function buildSourceFilters() {
+  const sources = [...new Set(allArchive.map(a => a.src))].filter(Boolean);
+  const container = document.getElementById('source-filters');
+  container.innerHTML = '';
+  sources.forEach(src => {
+    const btn = document.createElement('button');
+    btn.className = 'chip';
+    btn.textContent = sourceBadge(src);
+    btn.onclick = () => {
+      if (currentSources.has(src)) { currentSources.delete(src); btn.classList.remove('active'); }
+      else { currentSources.add(src); btn.classList.add('active'); }
+      applyFilters();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function showMoreArchive() { renderArchive(false); }
+
+// ── JUMP TO DATE ("move to a particular news") ──────────
+function populateJump() {
+  const sel = document.getElementById('jump-select');
+  if (!sel) return;
+  const seen = new Set();
+  const labels = [];
+  filtered.forEach(item => {
+    const lbl = formatDateGroup(item.savedAt || item.ts || Date.now());
+    if (!seen.has(lbl)) { seen.add(lbl); labels.push(lbl); }
+  });
+  sel.innerHTML = '<option value="">⤓ Jump to date…</option>' +
+    labels.map(l => `<option value="${l.replace(/"/g,'')}">${l}</option>`).join('');
+}
+
+function jumpToDate(label) {
+  if (!label) return;
+  const id = 'dg-' + label.replace(/[^a-z0-9]/gi, '');
+  let guard = 0;
+  // The list is paginated — keep loading until the target group is rendered.
+  while (!document.getElementById(id) &&
+         filtered.length > archivePage * PAGE_SIZE && guard++ < 60) {
+    renderArchive(false);
+  }
+  const el = document.getElementById(id);
+  if (el) {
+    const y = el.getBoundingClientRect().top + window.pageYOffset - 130;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    el.querySelector('.sec-divider h3')?.animate(
+      [{ color: 'var(--accent)' }, { color: 'var(--text)' }], { duration: 1200 });
+  }
+}
+
+
+// ── STATS ──────────────────────────────────────────────
+function updateStats() {
+  const today = new Date().toDateString();
+  const todayCount = allArchive.filter(a => new Date(a.savedAt).toDateString() === today).length;
+  const days = new Set(allArchive.map(a => new Date(a.savedAt||0).toDateString())).size;
+  const sources = new Set(allArchive.map(a => a.src).filter(Boolean)).size;
+  document.getElementById('stat-total').textContent   = allArchive.length;
+  document.getElementById('stat-sources').textContent = sources;
+  document.getElementById('stat-days').textContent    = days;
+  document.getElementById('stat-today').textContent   = todayCount;
+}
+
+// ── INIT ───────────────────────────────────────────────
+allArchive = loadArchive();
+filtered   = [...allArchive].sort((a,b) => (b.savedAt||0) - (a.savedAt||0));
+updateStats();
+buildSourceFilters();
+
+// Deep-link support: /archive.html?q=…&type=news (e.g. from the 404 search box).
+(function applyUrlParams() {
+  let q = '', type = '';
+  try { const p = new URLSearchParams(location.search); q = (p.get('q') || '').trim(); type = (p.get('type') || '').trim().toLowerCase(); } catch (e) {}
+  if (type && ['news','paper','blog'].includes(type)) {
+    currentType = type;
+    document.querySelectorAll('#type-filters .chip').forEach(b => {
+      b.classList.toggle('active', (b.getAttribute('data-arg')||'') === type);
+    });
+  }
+  const s = document.getElementById('search-input');
+  if (q && s) s.value = q;
+  if (q || (type && ['news','paper','blog'].includes(type))) { applyFilters(); }
+  else { renderArchive(true); populateJump(); }
+})();
+
+// Pull the SHARED archive from the server (same on every device) and merge it
+// with whatever this browser saw locally. The server is the source of truth for
+// the count, so it no longer jumps around (100+ → 33 …). Falls back to
+// local-only when the backend isn't reachable (preview / not yet deployed).
+async function fetchServerArchive() {
+  try {
+    const r = await fetch('/archive-data?limit=4000');
+    const data = await r.json();
+    if (data && !data.offline && Array.isArray(data.items)) return data.items;
+  } catch (e) {}
+  return null;
+}
+(async function syncServerArchive() {
+  const server = await fetchServerArchive();
+  if (!server || !server.length) return;
+  const byUrl = new Map(server.map(i => [i.url, i]));
+  allArchive.forEach(i => { if (i.url && !byUrl.has(i.url)) byUrl.set(i.url, i); });
+  allArchive = [...byUrl.values()];
+  saveArchive(allArchive); // refresh local cache to match the shared store
+  // Re-apply current filters so the view + count reflect the shared archive
+  if (typeof applyFilters === 'function') applyFilters();
+  else { filtered = [...allArchive].sort((a,b)=>(b.savedAt||0)-(a.savedAt||0)); renderArchive(true); populateJump(); }
+  updateStats();
+  buildSourceFilters();
+})();
+</script>
+
+<!-- ════ SIGN-IN SHEET + TOAST (shared chrome) ════ -->
+<div class="sheet-overlay" id="sheet-overlay" data-act="closeSheet"></div>
+<aside class="sheet" id="sheet">
+  <div class="sheet-h"><h3 id="sheet-title">Sign in to PromptAI</h3><button class="modal-x" data-act="closeSheet">✕</button></div>
+  <div class="sheet-b" id="sheet-body"></div>
+</aside>
+<div id="toast"></div>
+<script src="pai-actions.js"></script>
+<script src="pai-translate.js?v=20261218a"></script>
+<script src="pai-chrome.js"></script>
+<script src="pai-account.js"></script>
+<script src="/pai-app.js?v=20261218a" defer></script>
+<script src="/pai-nav.js?v=20261218a" defer></script>
+</body>
+</html>

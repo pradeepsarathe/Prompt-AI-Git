@@ -1,0 +1,49 @@
+# Cloudflare Pages — security headers for promptai.in
+# CSP is shipped in REPORT-ONLY mode first (it never blocks — it only reports).
+# 2026-07-13: all inline on*="" handler attributes were refactored to data-act
+# delegation (pai-actions.js), so the policy now declares `script-src-attr 'none'`
+# and drops 'unsafe-eval' (nothing uses eval/new Function). Watch /metrics —
+# if the CSP table stays clean for a week or two, ENFORCE by renaming the header
+# to `Content-Security-Policy`. 'unsafe-inline' in script-src still covers the
+# per-page inline <script> blocks (pre-paint theme + page logic); externalizing
+# or hashing those is the last step before it can drop too.
+# Violation reports are collected at /api/csp-report.
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://translate.google.com https://translate.googleapis.com https://www.gstatic.com; script-src-attr 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://www.gstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; connect-src 'self' https://translate.googleapis.com https://api.rss2json.com https://rss.arxiv.org https://export.arxiv.org https://api.allorigins.win https://corsproxy.io https://hacker-news.firebaseio.com https://hn.algolia.com https://cloudflareinsights.com; frame-src 'self' https://translate.google.com https://www.youtube-nocookie.com; form-action 'self' https://promptai.in https://www.promptai.in; report-uri /api/csp-report
+
+# Service worker: must revalidate on every load so deploys roll out fast
+/sw.js
+  Cache-Control: no-cache
+
+# Static assets that change rarely
+/icon-192.png
+  Cache-Control: public, max-age=604800
+/icon-512.png
+  Cache-Control: public, max-age=604800
+/manifest.webmanifest
+  Cache-Control: public, max-age=86400
+/icon-maskable-192.png
+  Cache-Control: public, max-age=604800
+/icon-maskable-512.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+
+# PromptAI widget (Dec 2026): /embed/today is shown in an <iframe> on other
+# people's sites, so it must not carry the site-wide "never in a frame" rules.
+/embed/*
+  ! X-Frame-Options
+  ! Content-Security-Policy-Report-Only
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *
+  Cache-Control: public, max-age=3600
+
+# The widget loader other sites include with <script src>
+/widget.js
+  Cache-Control: public, max-age=3600
+  Access-Control-Allow-Origin: *
