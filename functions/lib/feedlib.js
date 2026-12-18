@@ -481,7 +481,7 @@ export async function aiSummary(env, stories, papers) {
     const text0 = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing. Write tight, factual, jargon-light copy. Never invent facts not present in the headlines given.' },
-        { role: 'user', content: `Here are today's top AI headlines:\n${heads}${paper}\n\nWrite "Today in 60 seconds" for busy working people in India who are not AI experts: exactly 4 bullet points, each one plain sentence (max 22 words), on the 4 distinct developments an ordinary office worker would most care about (jobs, money, everyday apps, safety, big companies, rules). Leave out model releases described only by size or parameter counts and narrow research unless nothing else is left. No jargon: no "parameters", "MoE", "weights", "benchmark", "fine-tuning"; explain any technical idea in everyday words. No preamble, no numbering — start each line with "• ".` },
+        { role: 'user', content: `Here are today's top AI headlines:\n${heads}${paper}\n\nWrite "Today in 60 seconds" for busy working people in India who are not AI experts: exactly 4 bullet points, each one plain sentence (max 22 words), on the 4 distinct developments an ordinary office worker would most care about (jobs, money, everyday apps, safety, big companies, rules). The first bullet is about headline 1; the others follow the order of the headlines. Leave out model releases described only by size or parameter counts and narrow research unless nothing else is left. No jargon: no "parameters", "MoE", "weights", "benchmark", "fine-tuning"; explain any technical idea in everyday words. No preamble, no numbering — start each line with "• ".` },
       ],
       max_tokens: 320,
     }, 15000);
@@ -940,6 +940,38 @@ export async function buildFeedPayload(env, opts) {
 // change (saves the free AI allowance). When the AI is out, earlier bullets are
 // kept only if they are still about today's cards; otherwise the bullets are
 // the first four cards' headlines, marked fallback so pages don't call them AI.
+// "Today in 60 seconds" follows the cards (18 Dec 2026): the first bullet is
+// about card 1 and the rest come in card order. When no bullet is about the
+// first card, its own brief (or headline) becomes the first bullet, so the
+// summary never leads with card 2 while card 1 is something else.
+const bulletWords = t => new Set(String(t || '').toLowerCase().replace(/[’']s\b/g, '').replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 3));
+function bulletCard(b, cards) {
+  const bw = bulletWords(b);
+  let best = -1, bestN = 1; // at least two shared words
+  cards.forEach((c, i) => {
+    const cw = bulletWords([c.title, c.orig, c.desc, c.brief, c.why].join(' '));
+    let n = 0; bw.forEach(w => { if (cw.has(w)) n++; });
+    if (n > bestN) { bestN = n; best = i; }
+  });
+  return best;
+}
+export function bulletsInDeckOrder(bullets, cards) {
+  if (!Array.isArray(bullets) || !bullets.length || !cards || !cards.length) return bullets;
+  const tagged = bullets.map((b, k) => ({ b, k, i: bulletCard(b, cards) }));
+  tagged.sort((x, y) => (x.i < 0 ? 1e3 : x.i) - (y.i < 0 ? 1e3 : y.i) || x.k - y.k);
+  const out = tagged.map(x => x.b);
+  if (!tagged.some(x => x.i === 0)) {
+    const c = cards[0];
+    let first = '';
+    const sent = String(c.brief || '').match(/^[\s\S]*?[.!?](?=\s|$)/);
+    if (sent && sent[0].split(/\s+/).length >= 6 && sent[0].split(/\s+/).length <= 30) first = sent[0].trim();
+    if (!first) { const t = String(c.title || '').trim(); first = /[.!?]$/.test(t) ? t : t + '.'; }
+    out.unshift(first);
+    if (out.length > 4) out.length = 4;
+  }
+  return out;
+}
+
 export async function syncSummaryToDeck(env, payload, prev, pastLeads, opts) {
   opts = opts || {};
   const deck = deckOrder(payload.news, pastLeads);
@@ -949,15 +981,15 @@ export async function syncSummaryToDeck(env, payload, prev, pastLeads, opts) {
   const basis = top.slice(0, 8).map(s => s.url).join('|');
   const prevSum = prev && prev.summary;
   if (prevSum && prevSum.basis === basis && Array.isArray(prevSum.bullets) && prevSum.bullets.length) {
-    payload.summary = prevSum; return deck;
+    payload.summary = Object.assign({}, prevSum, { bullets: bulletsInDeckOrder(prevSum.bullets, top) }); return deck;
   }
   let sum = null;
   if (!opts.skipAI) sum = await aiSummary(env, top, null);
-  if (sum && sum.bullets.length >= 3) { sum.basis = basis; payload.summary = sum; return deck; }
+  if (sum && sum.bullets.length >= 3) { sum.basis = basis; sum.bullets = bulletsInDeckOrder(sum.bullets, top); payload.summary = sum; return deck; }
   const heads = top.map(s => [s.title, s.orig || '', (s.desc || '').slice(0, 200), s.brief || ''].join(' — ')).join('\n');
   const kept = ((prevSum && prevSum.bullets) || []).filter(b => bulletIsGrounded(b, heads));
   if (kept.length >= 3) {
-    payload.summary = Object.assign({}, prevSum, { bullets: kept.slice(0, 4), basis });
+    payload.summary = Object.assign({}, prevSum, { bullets: bulletsInDeckOrder(kept.slice(0, 4), top), basis });
     return deck;
   }
   const line = t => { t = String(t || '').trim(); return /[.!?]$/.test(t) ? t : t + '.'; };

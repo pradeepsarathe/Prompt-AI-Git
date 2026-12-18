@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, tidyIssue, badLead } from '../functions/lib/deck.js';
-import { syncSummaryToDeck, plainHeadline, indiaWhy } from '../functions/lib/feedlib.js';
+import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, isDev, isThin, tidyIssue, badLead } from '../functions/lib/deck.js';
+import { syncSummaryToDeck, plainHeadline, indiaWhy, bulletsInDeckOrder } from '../functions/lib/feedlib.js';
 import { renumberAnswer, placeNote } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
@@ -483,6 +483,84 @@ await check('limit guard: reader taps can\'t use up KV writes (summaries capped,
   assert(!/STATS\.put/.test(read('functions/api/run-prompt.js')), 'run-prompt writes KV on every run again');
   assert(/edgeWritesToday\(\)\) < STATS_FLUSH_WAIT_AT/.test(read('functions/lib/edge.js')), 'stats flush no longer waits on a busy day');
   assert(/guardEnv\(context\.env\)/.test(read('functions/_middleware.js')), 'middleware no longer counts KV use');
+});
+
+// ── 8. Inshorts review, batches 1 and 2 (18 Dec 2026) ──────────────────────
+await check('batch 1: a quick flick moves to the next card, not only a long drag', () => {
+  assert(/var flick=e\.type==='pointerup'&&Math\.abs\(dx\)>40&&Math\.abs\(vx\)>0\.45/.test(html), 'no quick-flick rule in attachDrag');
+  assert(/if\(Math\.abs\(dx\)>105\|\|flick\)\{decide\(/.test(html), 'flick does not move the card on');
+});
+await check('batch 1: Back closes the summary and saved list on laptops too; the end screen step stays phone-only', () => {
+  assert(/function layerOK\(n\)\{return phLayers\|\|n==='reader'\|\|n==='saved';\}/.test(html), 'summary is still a phone-only Back step');
+  assert(/function pushLayer\(n\)\{if\(!layerOK\(n\)/.test(html) && /function popLayer\(n\)\{if\(!layerOK\(n\)/.test(html), 'push/pop do not use layerOK');
+  assert(/else if\(phLayers&&ovDone\.classList\.contains\('show'\)/.test(html), 'laptop Back could leave the end screen');
+});
+await check('batch 1: a shared story opens as its card, and an old one goes on to its story sheet', () => {
+  assert(/function storyLink\(a\)\{return 'https:\/\/promptai\.in\/\?card='/.test(html), 'share link still opens /home');
+  assert(/if\(j<0\)\{if\(wt&&[^\n]*location\.replace\('\/home\?story='/.test(html), 'a story no longer in the cards is lost');
+  assert(/q\.delete\('t'\);q\.delete\('src'\)/.test(html), 'share address is not cleaned after opening');
+});
+await check('batch 1: the end screen says "saved today" and the progress bar has no step for the email card', () => {
+  assert(/<span>saved today<\/span>/.test(html), 'end screen still says "saved" next to the all-time saved list');
+  assert(/if\(ARTICLES\[i\]&&ARTICLES\[i\]\._sub\)continue;\s*var b=document\.createElement\('i'\)/.test(html), 'progress bar counts the email card');
+});
+await check('batch 1: "Today in 60 seconds" starts with card 1 and follows the card order', () => {
+  const cards = [
+    { title: 'Commerce Secretary Howard Lutnick supports Nvidia CEO Jensen Huang', brief: 'Commerce Secretary Howard Lutnick told senators he knows of no way Nvidia chief Jensen Huang put national security at risk. Senators had asked about chip smuggling.' },
+    { title: 'Claude desktop app now allows voice dictation into other applications', desc: 'Anthropic beta lets Claude type what you say into other apps.' },
+    { title: 'Banks like Citibank and JPMorgan Chase may not cover AI agent errors', desc: 'Banks warn customers about giving AI agents account access.' },
+    { title: 'OpenAI Astra model can uncover private information from visual data', desc: 'Claims say the model reads private details from images.' },
+  ];
+  const b = ['The Claude desktop app now lets you speak aloud to have the AI type text into your other programs.',
+    'OpenAI Astra model can potentially uncover private information like PINs from visual data.',
+    'Banks like JPMorgan Chase warned they may not cover losses caused by AI agent errors.',
+    'A new method helps AI models use less memory on small devices.'];
+  const out = bulletsInDeckOrder(b, cards);
+  assert(out.length === 4, 'should keep 4 bullets, got ' + out.length);
+  assert(/^Commerce Secretary Howard Lutnick told senators/.test(out[0]), 'first bullet is not about card 1: ' + out[0]);
+  assert(/Claude/.test(out[1]) && /Banks/.test(out[2]) && /Astra/.test(out[3]), 'bullets not in card order: ' + out.join(' | '));
+  const kept = bulletsInDeckOrder([b[2], 'Lutnick defended Nvidia chief Jensen Huang before senators.'], cards);
+  assert(/Lutnick/.test(kept[0]) && kept.length === 2, 'a bullet about card 1 should move first, not be added twice');
+  assert(!/leadBulletFirst\(/.test(read('functions/api/refresh-feeds.js')), 'old lead-bullet step still reorders after the card order');
+});
+const devNews = () => {
+  const now = NOW - 3 * 36e5, ts = now / 1000;
+  const every = (t, d, extra) => Object.assign({ title: t, orig: t, url: 'https://www.theverge.com/x/' + t.length + t.slice(0, 5).replace(/\W/g, ''), src: 'verge', ts, ez: 4, why: 'It changes how people use AI at work.', desc: d, brief: d }, extra || {});
+  return [
+    every('TypeSafe AI releases Jev 1.16 with HIPAA support and new workspaces', 'TypeSafe AI shipped Jev 1.16, a decision model release with long-term support, HIPAA support, new workspaces and a US-only endpoint for teams.', { src: 'marktechpost', url: 'https://www.marktechpost.com/2026/12/17/typesafe-ai-jev-1-16/', brief: undefined }),
+    every('Ranking of 10 AI decision models for 2026', 'A ranked comparison of ten decision models on speed, cost and open weights for teams picking one this year.', { src: 'marktechpost', url: 'https://www.marktechpost.com/2026/12/16/best-ai-decision-models/' }),
+    every('CopilotKit releases OpenBot open-source workspace for enterprise AI agents', 'An open-source, self-hostable agent workspace gives each bot its own sandboxed computer, with an SDK and a CLI for developers.', { src: 'marktechpost', url: 'https://www.marktechpost.com/2026/12/17/copilotkit-openbot/' }),
+    every('A tiny agent framework on GitHub', 'A new Python project lets anyone run small agents on a laptop and share them with friends easily today.', { src: 'hn', url: 'https://github.com/someone/tiny-agents' }),
+    every('Banks like Citibank and JPMorgan Chase may not cover AI agent errors', 'Major banks have warned customers that they may not cover losses if they let AI agents use their bank accounts to shop or pay.'),
+    every('Claude desktop app now allows voice dictation into other applications', 'A beta feature lets Claude type what you say straight into other apps on Windows, Mac and Linux with one keyboard shortcut.'),
+    every('Commerce Secretary Howard Lutnick supports Nvidia CEO Jensen Huang', 'Lutnick told senators he knows of no way Huang put national security at risk, amid claims that chips were smuggled.', { src: 'tc', url: 'https://techcrunch.com/2026/12/17/lutnick/' }),
+    every('Gemini 3.5 Pro arrives in the Gemini app for everyone', 'Google is rolling out its newest Gemini model to everyone who uses the Gemini app on phones and the web this week.', { src: 'tc', url: 'https://techcrunch.com/2026/12/17/gemini-35/' }),
+  ];
+};
+await check('batch 2: developer-only stories, "Ranking of N" lists and GitHub projects go after the everyday cards', () => {
+  const l = devNews();
+  ['TypeSafe', 'Ranking of 10', 'CopilotKit', 'GitHub'].forEach(k => assert(isDev(l.find(s => s.title.includes(k))), k + ' story is not marked as developer-only'));
+  ['Banks', 'Claude desktop', 'Lutnick', 'Gemini 3.5'].forEach(k => assert(!isDev(l.find(s => s.title.includes(k))), k + ' story is wrongly marked as developer-only'));
+  const order = deckOrder(JSON.parse(JSON.stringify(l)), [], NOW).map(s => s.title);
+  assert(order.slice(0, 4).every(t => /Banks|Claude desktop|Lutnick|Gemini 3\.5/.test(t)), 'developer stories are not last: ' + order.join(' | '));
+  const phone = clientRank(deckable(l), null).map(s => s.title);
+  assert(JSON.stringify(phone) === JSON.stringify(order), 'server and phone disagree with developer stories');
+  assert(!mergeSameEvent(fixture()).some(isDev), 'an everyday fixture story is marked developer-only');
+});
+await check('batch 2: a story with only a teaser or a cut blurb waits behind the stories that have a brief', () => {
+  const l = devNews().filter(s => !isDev(s));
+  const teaser = Object.assign({}, l[0], { title: 'Perplexity raises money at a big valuation from Nvidia', orig: 'Perplexity raises money at a big valuation from Nvidia', url: 'https://techcrunch.com/2026/12/17/perplexity/', brief: undefined, desc: 'Perplexity’s pivot to enterprise AI is working, and investors say the company will keep growing next year…', ts: NOW / 1000 });
+  assert(isThin(teaser) && !isThin(l[0]), 'teaser rule wrong');
+  const order = deckOrder([teaser].concat(JSON.parse(JSON.stringify(l))), [], NOW).map(s => s.title);
+  assert(order[order.length - 1] === teaser.title, 'teaser card not held back: ' + order.join(' | '));
+  const noBriefs = l.map(s => Object.assign({}, s, { brief: undefined }));
+  const o2 = deckOrder([teaser].concat(noBriefs), [], NOW).map(s => s.title);
+  assert(o2[0] === teaser.title || o2.indexOf(teaser.title) < o2.length - 1, 'with no briefs at all, nothing should be held back');
+  const phone = clientRank(deckable([teaser].concat(JSON.parse(JSON.stringify(l)))), null).map(s => s.title);
+  assert(JSON.stringify(phone) === JSON.stringify(order), 'server and phone disagree on held-back stories');
+});
+await check('batch 2: every card with a photo has the topic line ("AI news" when there is no topic)', () => {
+  assert(/\(!noPic\?'<span class="card-kicker">'\+esc\(topicOf\(a\)\|\|\(a\.src==='arxiv'\?'Research':'AI news'\)\)/.test(html), 'a card with a photo can still lose its topic line');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

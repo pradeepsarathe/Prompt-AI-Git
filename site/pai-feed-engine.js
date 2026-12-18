@@ -507,6 +507,31 @@
     return (t.match(new RegExp(JARGON.source, 'gi')) || []).length >= 2;
   }
   function isIndia(s) { return INDIA.test(String(s.title || '') + ' ' + String(s.orig || '') + ' ' + String(s.desc || '') + ' ' + String(s.why || '')); }
+  // dev:    a story only software developers follow (a code library or tool
+  //         release, a GitHub project, a "ranking of N" list). It goes after
+  //         the everyday stories, just before the adverts (18 Dec 2026).
+  // thin:   a story with no 60-word brief whose blurb is a teaser or stops
+  //         mid-sentence waits behind the stories that have one, until its
+  //         brief is written (18 Dec 2026). Only when some story has a brief.
+  const DEV_URL = /^https?:\/\/(www\.)?(github\.com|gitlab\.com|huggingface\.co|pypi\.org|npmjs\.com|crates\.io)\//i;
+  const DEV_HEAD = /\branking of \d+\b|\b(ranking|ranked|leaderboard)\b.{0,40}\b(models|llms|tools|agents)\b|\bleaderboard\b|\bv?\d+\.\d+\.\d+\b/i;
+  const DEV_TEXT = /\b(sdk|apis?|cli|repo|repository|github|open[- ]source|library|libraries|framework|python|typescript|javascript|rust|golang|java|jvm|kotlin|npm|pip|compiler|runtime|type[- ]?safe|type checking|kubernetes|docker|devops|codebase|pull requests?|developers?|programmers?|coding agents?|dev tools?|endpoints?|long[- ]term support|self[- ]host\w*|open[- ]weights?|sandbox(ed)?)\b/gi;
+  const DEV_SRC = ['marktechpost'];
+  const TEASER = /\b(read more|continue reading|click here|find out (more|how|why|what)|here'?s (what|how|why)|subscribe to)\b|(\u2026|\.\.\.)\s*\]?\s*$/i;
+  function isDev(s) {
+    if (!s) return false;
+    const head = String(s.orig || '') + ' ' + String(s.title || '');
+    if (DEV_URL.test(s.url || '') || DEV_HEAD.test(head)) return true;
+    // a developer-news site counts once, and so does a version number in the headline
+    const hits = ((head + ' ' + String(s.desc || '')).match(DEV_TEXT) || []).length
+      + (DEV_SRC.includes(s.src) ? 1 : 0) + (/\b\d+\.\d{1,2}\b(?!%)/.test(head) ? 1 : 0);
+    return hits >= 3;
+  }
+  function isThin(s) {
+    if (!s || s.brief) return false;
+    const d = String(s.desc || '').replace(/\s+/g, ' ').trim();
+    return TEASER.test(d) || !/[.!?"\u201d)]$/.test(d) || d.split(' ').filter(Boolean).length < 20;
+  }
   function deckRules(out, pastLeads, tier) {
     const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
     const past = (pastLeads || []).map(norm).filter(Boolean);
@@ -514,12 +539,17 @@
     let list = out.filter(s => s && !(tier(s) >= 2 && isJargon(s)));
     const promo = list.filter(isPromo);
     list = list.filter(s => !isPromo(s));
+    const dev = list.filter(isDev);
+    list = list.filter(s => !isDev(s));
+    const briefs = list.some(s => s.brief);
+    const thin = briefs ? list.filter(isThin) : [];
+    list = list.filter(s => !thin.includes(s));
     const before = list.filter(ledBefore);
     list = list.filter(s => !ledBefore(s));
     const cut = Math.min(10, list.length);
-    list = list.slice(0, cut).concat(before, list.slice(cut), promo);
+    list = list.slice(0, cut).concat(before, list.slice(cut), thin, dev, promo);
     if (!list.slice(0, 5).some(isIndia)) {
-      const j = list.findIndex((s, i) => i >= 5 && i < 20 && tier(s) <= 1 && !ledBefore(s) && !isPromo(s) && isIndia(s));
+      const j = list.findIndex((s, i) => i >= 5 && i < 20 && tier(s) <= 1 && !ledBefore(s) && !isPromo(s) && !isDev(s) && !thin.includes(s) && isIndia(s));
       if (j > 0 && list.length > 5) { const s = list.splice(j, 1)[0]; list.splice(4, 0, s); }
     }
     return list;

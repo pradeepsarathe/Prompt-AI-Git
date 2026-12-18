@@ -112,8 +112,7 @@ export async function onRequest(context) {
     let deck = [];
     try { deck = await syncSummaryToDeck(env, payload, prevPayload, past.flatMap(p => [p.title, p.orig]).filter(Boolean)); } catch (e) {}
     if (!payload.summary && prevPayload && prevPayload.summary) payload.summary = prevPayload.summary;
-    // "Today in 60 seconds" opens with the lead card when one bullet is about it.
-    try { leadBulletFirst(payload, deck[0]); } catch (e) {}
+    // "Today in 60 seconds" follows the cards: syncSummaryToDeck puts card 1 first.
     payload.meta.ai = { binding: !!env.AI, ok: aiDiag.ok, errors: aiDiag.errors.slice() };
 
     // Storage budget (Dec 2026): the free plan allows 1,000 storage writes a
@@ -277,19 +276,6 @@ function avoidRepeatLead(news, past) {
   const next = news.splice(j - 1, 1)[0];
   news.unshift(next);
   news.splice(1, 0, repeat);
-}
-
-// Moves the "60 seconds" bullet that shares the most words with the lead
-// headline to the top, so the Briefing page's lead and first bullet match.
-function leadBulletFirst(payload, deckLead) {
-  const b = payload.summary && payload.summary.bullets;
-  const lead = deckLead || (payload.news && payload.news[0]);
-  if (!Array.isArray(b) || b.length < 2 || !lead) return;
-  const words = t => new Set(normT(t).split(' ').filter(w => w.length > 3));
-  const lw = new Set([...words(lead.title), ...words(lead.orig), ...words(lead.desc).values()].slice(0, 80));
-  let best = -1, bestN = 1; // at least two shared words
-  b.forEach((x, i) => { let n = 0; words(x).forEach(w => { if (lw.has(w)) n++; }); if (n > bestN) { bestN = n; best = i; } });
-  if (best > 0) b.unshift(b.splice(best, 1)[0]);
 }
 
 function pickIssueFields(s) {

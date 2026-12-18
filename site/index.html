@@ -1352,7 +1352,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
         // round 3 test (15 Dec): every card keeps one label line above the headline (blank when there is
         // nothing to say), so the headline sits in the same place on every card and does not jump on a swipe
         (a.earlier?'<span class="earlier">Earlier this week</span>':
-          ((!noPic&&topicOf(a))?'<span class="card-kicker">'+esc(topicOf(a))+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
+          // batch 2 (18 Dec): every card with a photo names its topic; a card with the teal
+          // banner already shows the topic there
+          (!noPic?'<span class="card-kicker">'+esc(topicOf(a)||(a.src==='arxiv'?'Research':'AI news'))+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
         '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
@@ -1430,7 +1432,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     f.title='Story video';f.allow='autoplay; encrypted-media; picture-in-picture';f.setAttribute('allowfullscreen','');f.referrerPolicy='strict-origin-when-cross-origin';
     v.innerHTML='';v.appendChild(f);ev('card_video_play');
   }
-  function storyLink(a){return 'https://promptai.in/home?story='+encodeURIComponent(a.url)+'&t='+encodeURIComponent(String(a.title||'').slice(0,200))+'&src='+encodeURIComponent(a.src||'');}
+  // batch 1 (18 Dec): a shared story opens as its card (/?card=); when it is no longer
+  // in today's cards, the page sends the reader on to its story sheet on /home
+  function storyLink(a){return 'https://promptai.in/?card='+encodeURIComponent(a.url)+'&t='+encodeURIComponent(String(a.title||'').slice(0,200))+'&src='+encodeURIComponent(a.src||'');}
   function paintSaveBtn(b,on){b.classList.toggle('on',on);b.innerHTML=on?ICO.saved:ICO.save;b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'Saved. Tap to remove':'Save this story');b.title=on?'Saved':'Save';}
   // A save made in the story sheet shows on the card's bookmark too (pre-launch test, 14 Dec).
   function syncCardSaves(){document.querySelectorAll('[data-cardact="save"][data-url]').forEach(function(b){paintSaveBtn(b,isSaved(b.getAttribute('data-url')));});}
@@ -1490,7 +1494,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(onSub?'Your inbox':Math.max(1,sPos)+' of '+sTot)):'';
     var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=cTxt;
     var c2=document.getElementById('deck-count2');if(c2)c2.textContent=cTxt;
+    // batch 1 (18 Dec): one step per story; the email card is not a step
     for(var i=0;i<ARTICLES.length;i++){
+      if(ARTICLES[i]&&ARTICLES[i]._sub)continue;
       var b=document.createElement('i');
       if(i<state.index)b.className='done';else if(i===state.index)b.className='cur';
       progressEl.appendChild(b);
@@ -1596,7 +1602,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   }
 
   function attachDrag(card){
-    var sx=0,sy=0,axis=null,active=false;
+    var sx=0,sy=0,axis=null,active=false,lx=0,lt=0,vx=0;
     var rd=card.querySelector('.stamp.read'),sk=card.querySelector('.stamp.skip');
     var tr=card.querySelector('.tint.read'),tk=card.querySelector('.tint.skip');
     var scroll=card.querySelector('.card-scroll'),fade=card.querySelector('.scroll-fade');
@@ -1605,7 +1611,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     card.addEventListener('pointerdown',function(e){
       if(e.button&&e.button!==0)return;
       if(e.target&&e.target.closest&&e.target.closest('.sub-form'))return; // typing an email ≠ dragging
-      active=true;axis=null;sx=e.clientX;sy=e.clientY;card.style.transition='none';card._hold=true;
+      active=true;axis=null;sx=e.clientX;sy=e.clientY;lx=sx;lt=e.timeStamp||Date.now();vx=0;card.style.transition='none';card._hold=true;
     });
     card.addEventListener('pointermove',function(e){
       if(!active)return;
@@ -1617,6 +1623,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       }
       if(axis==='x'){
         e.preventDefault();
+        // batch 1 (18 Dec): keep the finger's speed, so a quick flick moves on too
+        var nt=e.timeStamp||Date.now(),dt=nt-lt;if(dt>0){vx=vx*0.4+((e.clientX-lx)/dt)*0.6;}lx=e.clientX;lt=nt;
         card.style.transform='translate('+dx+'px,'+(dy*0.22)+'px) rotate('+(dx*0.05)+'deg)';
         var k=Math.min(1,Math.abs(dx)/105);
         if(dx>0){rd.style.opacity=k;sk.style.opacity=0;tr.style.opacity=k*0.9;tk.style.opacity=0;}
@@ -1630,7 +1638,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       if(axis===null){if(active){active=false;var _t=e.target;if(_t&&_t.closest&&(_t.closest('[data-fulllink]')||_t.closest('.sub-form')||_t.closest('[data-cardact]')||_t.closest('[data-play]')||_t.closest('[data-slide]')||_t.closest('.vid')))return;if(_t&&_t.closest&&_t.closest('.card-pic .slides')&&!card.classList.contains('expanded')){showSlide(card,(card._slide||0)+1);startSlides(card);return;}var _a=ARTICLES[state.index];if(_a&&_a._sub)return;openCard(card,_a);}return;}
       active=false;
       var dx=e.clientX-sx;
-      if(Math.abs(dx)>105){decide(dx>0?'back':'next');return;}
+      // a quick flick counts as a swipe: 40px or more, still moving fast when the finger lifts
+      var flick=e.type==='pointerup'&&Math.abs(dx)>40&&Math.abs(vx)>0.45&&(vx>0)===(dx>0)&&((e.timeStamp||Date.now())-lt)<120;
+      if(Math.abs(dx)>105||flick){decide(dx>0?'back':'next');return;}
       card.style.transition='transform .35s cubic-bezier(.22,1,.36,1)';
       card.style.transform='';
       rd.style.opacity=0;sk.style.opacity=0;tr.style.opacity=0;tk.style.opacity=0;
@@ -1768,15 +1778,17 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){toast('Link copied \u2014 share it anywhere');},function(){toast('Copy failed \u2014 copy the address bar URL');});
   });
   // phones: Back closes the summary or the saved list (like Inshorts) instead of leaving the cards
+  // batch 1 (18 Dec): laptops too, for the summary and the saved list; the end screen stays phone-only
   var phLayers=document.documentElement.classList.contains('pai-ph');
+  function layerOK(n){return phLayers||n==='reader'||n==='saved';}
   function layerNow(){try{return history.state&&history.state.paiLayer||'';}catch(e){return '';}}
-  function pushLayer(n){if(!phLayers||layerNow()===n)return;try{history.pushState({paiLayer:n},'');}catch(e){}}
-  function popLayer(n){if(!phLayers||layerNow()!==n)return;try{history.back();}catch(e){}}
+  function pushLayer(n){if(!layerOK(n)||layerNow()===n)return;try{history.pushState({paiLayer:n},'');}catch(e){}}
+  function popLayer(n){if(!layerOK(n)||layerNow()!==n)return;try{history.back();}catch(e){}}
   window.addEventListener('popstate',function(){
     var s=layerNow();
     if(readerEl.classList.contains('open')&&s!=='reader')shutReader();
     if(ovDone.classList.contains('browse')&&s!=='saved'&&s!=='reader')closeSavedList();
-    else if(ovDone.classList.contains('show')&&!ovDone.classList.contains('browse')&&s!=='done'&&s!=='reader')backFromDone();
+    else if(phLayers&&ovDone.classList.contains('show')&&!ovDone.classList.contains('browse')&&s!=='done'&&s!=='reader')backFromDone();
   });
   function shutReader(){readerEl.classList.remove('open');readerEl.setAttribute('aria-hidden','true');document.body.classList.remove('reader-open');}
   function closeReader(){var was=readerEl.classList.contains('open');shutReader();if(was)popLayer('reader');}
@@ -1885,11 +1897,11 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // address>, and that story's card comes up on top. Cards you already passed
   // stay behind it; the address is cleaned so a reload doesn't jump again.
   function openCardFromLink(){
-    var want=null;try{want=new URLSearchParams(location.search).get('card');}catch(e){}
+    var want=null,wt='',ws='';try{var q0=new URLSearchParams(location.search);want=q0.get('card');wt=q0.get('t')||'';ws=q0.get('src')||'';}catch(e){}
     if(!want)return false;
-    try{var q=new URLSearchParams(location.search);q.delete('card');var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
+    try{var q=new URLSearchParams(location.search);q.delete('card');q.delete('t');q.delete('src');var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);}catch(e){}
     var j=-1;for(var k=0;k<POOL.length;k++){if(POOL[k]&&!POOL[k]._sub&&POOL[k].url===want){j=k;break;}}
-    if(j<0)return false;
+    if(j<0){if(wt&&/^https?:\/\//.test(want)){try{location.replace('/home?story='+encodeURIComponent(want)+'&t='+encodeURIComponent(wt.slice(0,200))+'&src='+encodeURIComponent(ws.slice(0,40)));}catch(e){}}return false;}
     if(j<state.index){state.index=j;state.history=state.history.slice(0,j);}
     else if(j>state.index){var s=POOL.splice(j,1)[0];POOL.splice(state.index,0,s);}
     shown=Math.min(POOL.length,Math.max(shown,state.index+1));
@@ -2087,7 +2099,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var st=streak();
     document.getElementById('done-stats').innerHTML=
       '<div><b>'+seen+'</b><span>'+(seen===1?'story':'stories')+' seen</span></div>'+
-      '<div><b>'+savedToday+'</b><span>saved</span></div>'+
+      '<div><b>'+savedToday+'</b><span>saved today</span></div>'+
       '<div><b>'+st+'</b><span>day streak</span></div>';
     // subtitle: when the next feed refresh lands
     var sub=document.getElementById('done-sub');sub.textContent='New stories come in through the day. Check back later and they\u2019ll be waiting at the top.';
@@ -2267,8 +2279,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261218a" defer></script>
-<script src="/pai-app.js?v=20261218a" defer></script>
-<script src="/pai-nav.js?v=20261218a" defer></script>
+<script src="/pai-lang.js?v=20261218b" defer></script>
+<script src="/pai-app.js?v=20261218b" defer></script>
+<script src="/pai-nav.js?v=20261218b" defer></script>
 </body>
 </html>
