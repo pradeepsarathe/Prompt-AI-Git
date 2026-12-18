@@ -14,6 +14,9 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { readFeedPayload } from './lib/feedlib.js';
+import { edgeTally, TALLY_PREFIX } from './lib/kvguard.js';
+import { mailStopped } from './lib/mailguard.js';
+import { underDailyCap } from './lib/edge.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj, null, 2), {
@@ -34,6 +37,30 @@ export async function onRequest(context) {
   const authz = request.headers.get('Authorization') || '';
   const presented = authz.startsWith('Bearer ') ? authz.slice(7).trim() : (url.searchParams.get('key') || '');
   const authed = !!env.CRON_SECRET && presented === env.CRON_SECRET;
+
+  // GET /health?kv=1 — today's KV use by kind of key (counts only, no key
+  // names or emails), for this data centre live and for every data centre
+  // as last saved (every 3 h). Limit guard, 18 Dec 2026.
+  if (url.searchParams.get('kv') === '1') {
+    const day = new Date().toISOString().slice(0, 10);
+    const here = await edgeTally();
+    const saved = [];
+    // One KV list per look, at most 40 looks a day per data centre.
+    if (env.STATS && await underDailyCap('health-kv', 40)) {
+      try {
+        const page = await env.STATS.list({ prefix: TALLY_PREFIX + day + ':', limit: 100 });
+        for (const k of page.keys) {
+          try { const r = JSON.parse(await env.STATS.get(k.name) || 'null'); if (r) saved.push({ colo: k.name.split(':').pop(), writes: r.writes, lists: r.lists, kinds: r.kinds, savedAt: r.savedAt ? new Date(r.savedAt).toISOString() : null }); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+    const colo = (request.cf && request.cf.colo) || '?';
+    const stop = await mailStopped();
+    return json({ day, freeLimit: { writesPerDay: 1000, listsPerDay: 1000 },
+      thisDataCentre: { colo, writes: here.writes, lists: here.lists, kinds: here.kinds },
+      savedDataCentres: saved, savedWritesTotal: saved.reduce((n, r) => n + (r.writes || 0), 0),
+      emailStoppedToday: stop ? stop.at : false });
+  }
 
   if (!authed) {
     return json({ ok: feedsOk, feedsAgeMin: ageMs != null ? Math.round(ageMs / 60000) : null }, feedsOk ? 200 : 503);

@@ -26,6 +26,7 @@
 //
 // Required: KV SUBSCRIBERS · RESEND_API_KEY · FROM_EMAIL · CRON_SECRET.
 
+import { resendFetch, mailStopped, STOPPED_MESSAGE } from './lib/mailguard.js';
 import { winbackEmail } from './lib/welcomelib.js';
 import { unsubscribeUrl } from './lib/feedlib.js';
 
@@ -48,6 +49,13 @@ export async function onRequest(context) {
   const sunset = url.searchParams.get('sunset') === '1';
   if (!dry && (!env.RESEND_API_KEY || !env.FROM_EMAIL)) {
     return json({ error: 'Email not configured (RESEND_API_KEY / FROM_EMAIL)' }, 503);
+  }
+
+  // Limit guard (18 Dec 2026): once Resend has refused for the day's limit,
+  // don't take a lock, list subscribers or try again until tomorrow (UTC).
+  if (!dry) {
+    const stop = await mailStopped();
+    if (stop) return json({ skipped: true, reason: STOPPED_MESSAGE, stoppedAt: stop.at });
   }
 
   try {
@@ -127,7 +135,7 @@ export async function onRequest(context) {
         };
       }));
       try {
-        const r = await fetch('https://api.resend.com/emails/batch', {
+        const r = await resendFetch('https://api.resend.com/emails/batch', {
           method: 'POST',
           headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
           body: JSON.stringify(batch),
@@ -135,6 +143,7 @@ export async function onRequest(context) {
         if (r.ok) { sent += chunk.length; delivered.push(...chunk); }
         else lastResendError = (await r.text()).slice(0, 300);
       } catch (e) { lastResendError = e.message; }
+      if (lastResendError) break; // the next batches would be refused too
       if (i + 100 < due.length) await sleep(600);
     }
 

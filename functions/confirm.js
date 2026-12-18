@@ -12,6 +12,7 @@
 // Invalid / expired tokens get a polite page with a re-subscribe pointer.
 // Uses the same SUBSCRIBERS KV binding + Resend config as subscribe.js.
 
+import { resendFetch } from './lib/mailguard.js';
 import { briefingContent, briefingDate, editorsTake, digestHtml, digestText } from './send-digest.js';
 import { unsubscribeUrl } from './lib/feedlib.js';
 
@@ -76,7 +77,7 @@ export async function onRequest(context) {
           const take = await editorsTake(env, 'https://promptai.in/');
           const unsub = await unsubscribeUrl(env, email);
           const issueDate = new Date().toISOString().slice(0, 10);
-          const resp = await fetch('https://api.resend.com/emails', {
+          const resp = await resendFetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({

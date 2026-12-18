@@ -1,11 +1,15 @@
 name: CI — sanity checks
 
 # R5: catches syntax errors and broken imports in Pages Functions before
-# Cloudflare deploys them. Runs on every push and PR to the default branch.
+# Cloudflare deploys them. Runs on every push and PR to the default branch,
+# and on the preview branch `next` (architecture step 1, 18 Dec 2026): a
+# change goes to `next` first, Cloudflare shows it at
+# https://next.prompt-ai-git.pages.dev and these checks run; only when both
+# look right does main move to the same commit (see CLAUDE.md).
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, next]
   pull_request:
 
 jobs:

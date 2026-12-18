@@ -15,6 +15,7 @@
 
 import { readFeedPayload, esc } from './lib/feedlib.js';
 import { SRC_META } from './lib/sources.js';
+import { guardEnv, flushTally } from './lib/kvguard.js';
 
 // Internal working files that live in the repo but are not part of the site
 // (notes, reviews, uploads, screenshots). They stay in the repo; visitors and
@@ -66,7 +67,20 @@ function inDeckOrder(payload) {
   return payload.news.slice().sort((a, b) => (pos.has(a.url) ? pos.get(a.url) : 1e6) - (pos.has(b.url) ? pos.get(b.url) : 1e6));
 }
 
+// Every request: count KV writes by kind (lib/kvguard.js, 18 Dec 2026), then
+// hand over to the page logic below. Counting never changes a response.
 export async function onRequest(context) {
+  try { guardEnv(context.env); } catch (e) {}
+  const res = await handle(context);
+  try {
+    const colo = (context.request.cf && context.request.cf.colo) || '';
+    const job = flushTally(context.env, colo).catch(() => {});
+    if (context.waitUntil) context.waitUntil(job);
+  } catch (e) {}
+  return res;
+}
+
+async function handle(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
 

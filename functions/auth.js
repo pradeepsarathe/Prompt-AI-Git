@@ -1,4 +1,5 @@
 // functions/auth.js
+import { resendFetch } from './lib/mailguard.js';
 import { activateSubscriber } from './subscribe.js';
 import { edgeCount } from './lib/edge.js';
 // Cloudflare Pages Function — Cross-device account auth for PromptAI
@@ -226,7 +227,7 @@ export async function onRequest(context) {
         await env.USERS.put('reset:' + token, email, { expirationTtl: RESET_TTL });
         const link = 'https://promptai.in/?reset=' + token;
         try {
-          await fetch('https://api.resend.com/emails', {
+          await resendFetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({

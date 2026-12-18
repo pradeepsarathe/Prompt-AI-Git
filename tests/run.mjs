@@ -6,11 +6,13 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, tidyIssue, badLead } from '../functions/lib/deck.js';
 import { syncSummaryToDeck, plainHeadline, indiaWhy } from '../functions/lib/feedlib.js';
 import { renumberAnswer, placeNote } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
+import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
+import { isQuotaError } from '../functions/lib/mailguard.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -370,6 +372,74 @@ await check('no function name is declared twice in one script (card tap opens th
 await check('phones: cards behind stay hidden while a card slides in', () => {
   assert(/function slide\(cls\)\{[^\n]*deck\.classList\.add\('sliding'\)[^\n]*deck\.classList\.remove\('sliding'\)/.test(html), 'slide() no longer marks the deck while a card slides in');
   assert(/\.deck\.sliding \.swipe-card\.pos-1[^{]*\{visibility:hidden;\}/.test(html), 'cards behind are not hidden during the slide-in');
+});
+
+// Architecture step 1 (18 Dec 2026): a function that imports a name another
+// file doesn't export only fails on Cloudflare, after it is live. Loading
+// every function file here catches it before the push.
+await check('every server function file loads (no missing import or export)', async () => {
+  const walk = d => fs.readdirSync(path.join(ROOT, d)).flatMap(f => { const p = d + '/' + f; return fs.statSync(path.join(ROOT, p)).isDirectory() ? walk(p) : (p.endsWith('.js') ? [p] : []); });
+  const bad = [];
+  for (const f of walk('functions')) {
+    try { await import(pathToFileURL(path.join(ROOT, f)).href); } catch (e) { bad.push(f + ': ' + e.message); }
+  }
+  assert(!bad.length, bad.join('\n     '));
+});
+
+// ── Limit guard (architecture step 7, 18 Dec 2026) ─────────────────────────
+// 13 to 16 Dec: the free plan's 1,000 KV writes a day ran out with no way to
+// see which writes; after Resend's 100 emails a day, every run tried again.
+await check('limit guard: every KV write, delete and list is counted by kind, never by key or email', async () => {
+  const store = new Map();
+  const fake = { async put(k, v) { store.set(k, v); }, async get(k) { return store.get(k) || null; }, async delete(k) { store.delete(k); }, async list() { return { keys: [], list_complete: true }; } };
+  const env = { STATS: fake, SUBSCRIBERS: { ...fake } };
+  guardEnv(env); guardEnv(env); // a second call must not count twice
+  const before = (await edgeTally()).writes;
+  await env.STATS.put('sum2:abc', 'x');
+  await env.STATS.put('e:2026-12-18:card_save', '1');
+  await env.SUBSCRIBERS.put('someone@example.com', '{}');
+  await env.SUBSCRIBERS.delete('pending:someone@example.com');
+  await env.STATS.list({ prefix: 'issue:' });
+  assert(await env.STATS.get('sum2:abc') === 'x', 'a counted write must still be saved');
+  // the feed refresh wraps STATS in its own counter; ours must still count
+  const outer = new Proxy(env.STATS, { get(t, p) { return p === 'put' ? (k, ...r) => t.put(k, ...r) : t[p]; } });
+  await outer.put('feeds', '{}');
+  const t = await edgeTally();
+  assert(t.writes - before === 5, 'expected 5 writes and deletes, counted ' + (t.writes - before));
+  assert(t.kinds['STATS:sum2'] && t.kinds['STATS:stats'] && t.kinds['STATS:feeds'], 'kinds missing: ' + Object.keys(t.kinds).join(', '));
+  assert(t.kinds['STATS:issue'].l >= 1, 'list not counted');
+  assert(!JSON.stringify(t).includes('@'), 'an email address got into the tally');
+  assert(kindOf('SUBSCRIBERS', 'a@b.in') === 'SUBSCRIBERS:email', 'email kind');
+});
+
+await check('limit guard: emails stop for the day only on the daily quota, not the per-second limit', () => {
+  assert(isQuotaError(429, '{"name":"daily_quota_exceeded","message":"You have reached your daily email sending quota."}'), 'daily quota not recognised');
+  assert(!isQuotaError(429, '{"name":"rate_limit_exceeded","message":"Too many requests. You can only make 2 requests per second."}'), 'per-second limit would stop the whole day');
+  assert(!isQuotaError(422, '{"name":"validation_error"}'), 'a bad address would stop the whole day');
+});
+
+await check('limit guard: every Resend call goes through the mail stop, and big senders stop after a refusal', () => {
+  const files = [];
+  const walk = d => { for (const f of fs.readdirSync(path.join(ROOT, d))) { const p = d + '/' + f; if (fs.statSync(path.join(ROOT, p)).isDirectory()) walk(p); else if (p.endsWith('.js')) files.push(p); } };
+  walk('functions');
+  for (const f of files) {
+    if (f.endsWith('lib/mailguard.js')) continue;
+    const t = read(f);
+    assert(!/[^.\w]fetch\(\s*['"`]https:\/\/api\.resend\.com/.test(t), f + ' calls Resend directly');
+  }
+  for (const f of ['functions/send-digest.js', 'functions/welcome-series.js', 'functions/winback.js']) {
+    assert(/await mailStopped\(\)/.test(read(f)), f + ' does not check the day\'s mail stop first');
+    assert(/if \(lastResendError\) break;/.test(read(f)), f + ' keeps trying after a refused batch');
+  }
+});
+
+await check('limit guard: reader taps can\'t use up KV writes (summaries capped, run limit in edge cache)', () => {
+  assert(/underDailyCap\('sum-save'/.test(read('functions/api/summarize.js')) && /\{ store \}/.test(read('functions/api/summarize.js')), 'summary saves from taps are not capped');
+  assert(/opts\.store !== false/.test(read('functions/lib/summary.js')), 'makeSummary ignores the store flag');
+  assert(/underDailyCap\('explain-save'/.test(read('functions/api/explain.js')), 'explanation saves are not capped');
+  assert(!/STATS\.put/.test(read('functions/api/run-prompt.js')), 'run-prompt writes KV on every run again');
+  assert(/edgeWritesToday\(\)\) < STATS_FLUSH_WAIT_AT/.test(read('functions/lib/edge.js')), 'stats flush no longer waits on a busy day');
+  assert(/guardEnv\(context\.env\)/.test(read('functions/_middleware.js')), 'middleware no longer counts KV use');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

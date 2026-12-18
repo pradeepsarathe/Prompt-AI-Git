@@ -25,6 +25,7 @@
 //   Secret       CRON_SECRET        any long random string
 
 // ── feed sources — single shared module (R2) ────────────────────────
+import { resendFetch, mailStopped, STOPPED_MESSAGE } from './lib/mailguard.js';
 import { DIGEST_NEWS_FEEDS as NEWS_FEEDS, DIGEST_BLOG_FEEDS as BLOG_FEEDS, DIGEST_PAPER_FEEDS as PAPER_FEEDS, SRC_META, STRICT_FEED_URLS } from './lib/sources.js';
 import { fetchFeedItems as libFetchFeedItems, withTimeout, truncate, domainOf, unsubscribeUrl, isNotNews, cleanBlurb, isAiStory, readFeedPayload } from './lib/feedlib.js';
 import { promptOfTheWeek } from './lib/promptpicks.js';
@@ -46,6 +47,13 @@ export async function onRequest(context) {
   }
   if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
     return json({ error: 'Email not configured (RESEND_API_KEY / FROM_EMAIL)' }, 503);
+  }
+
+  // Limit guard (18 Dec 2026): once Resend has refused for the day's limit,
+  // don't take a lock, list subscribers or try again until tomorrow (UTC).
+  {
+    const stop = await mailStopped();
+    if (stop) return json({ skipped: true, reason: STOPPED_MESSAGE, stoppedAt: stop.at });
   }
 
   // Everything below is wrapped so a feed/Resend hiccup returns readable JSON
@@ -211,7 +219,7 @@ export async function onRequest(context) {
       };
     }));
     try {
-      const r = await fetch('https://api.resend.com/emails/batch', {
+      const r = await resendFetch('https://api.resend.com/emails/batch', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify(batch),

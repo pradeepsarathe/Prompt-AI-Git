@@ -22,6 +22,33 @@ bug, add a check for it there. The card order rules live in two places
 (functions/lib/deck.js and rankStories in pai-feed-engine.js); the check
 fails if they drift apart.
 
+## How a change goes live (check before live, 18 Dec 2026)
+Pradeep's rules: changes go to `main` only (no pull requests), and before
+every push to main, copy main to the next free `backup-vNNN` branch. Never
+delete a backup branch.
+1. Commit, run `node tests/run.mjs`, and push the commit to the preview
+   branch `next` first: `git push --force origin HEAD:next` (`next` is only a
+   preview, so forcing it is fine).
+2. Cloudflare builds it at https://next.prompt-ai-git.pages.dev and CI runs
+   the same checks on `next`. Look at the preview (and the CI run). If either
+   is wrong, fix it and push to `next` again; main hasn't changed.
+3. Copy main to the next free backup branch, then move main to the very same
+   commit: `git push origin <commit>:main` (a fast-forward). Check
+   https://promptai.in after Cloudflare finishes.
+Preview builds and backup branches also use Cloudflare's 500 builds a month,
+so batch small changes into one push.
+
+## Free limits (limit guard, 18 Dec 2026)
+The free plan allows 1,000 KV writes and 1,000 KV lists a day for the whole
+account, and Resend sends 100 emails a day. Every KV write, delete and list
+is counted by kind of key (functions/lib/kvguard.js, wired in
+_middleware.js); see today's numbers at https://promptai.in/health?kv=1.
+Never add a KV write or list that runs on every reader request: use the
+edge-cache counters in functions/lib/edge.js (edgeCount, underDailyCap,
+bufferCounters). Call Resend only through resendFetch (functions/lib/
+mailguard.js): after Resend refuses for the day's quota, all sending stops
+until midnight UTC.
+
 ## Deploy target
 - Repo: `pradeepsarathe/Prompt-AI-Git`
 - Host: Cloudflare Pages (auto-deploy on push to default branch)

@@ -15,6 +15,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { AI_MODEL, aiRun } from '../lib/feedlib.js';
+import { edgeCount } from '../lib/edge.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -45,15 +46,14 @@ export async function onRequest(context) {
   // Rate limit per IP — fail CLOSED here (unlike the cached endpoints):
   // an uncacheable generation is the only user-triggered AI spend we have.
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-  if (env.STATS) {
-    const rlKey = 'rl:run:' + ip;
-    try {
-      const n = parseInt(await env.STATS.get(rlKey) || '0', 10);
-      if (n >= HOURLY_LIMIT) {
-        return json({ error: "You've used this hour's free runs. Copy the prompt into Claude or ChatGPT above — or try again later." }, 429);
-      }
-      await env.STATS.put(rlKey, String(n + 1), { expirationTtl: 3600 });
-    } catch (e) { return json({ error: 'Rate limiter unavailable — try again shortly.' }, 503); }
+  // Counted in the free edge cache (lib/edge.js), not KV: a KV write per run
+  // used up the free plan's daily writes (limit guard, 18 Dec 2026).
+  {
+    let n = 0;
+    try { n = await edgeCount('run:' + ip, 3600); } catch (e) { return json({ error: 'Rate limiter unavailable — try again shortly.' }, 503); }
+    if (n > HOURLY_LIMIT) {
+      return json({ error: "You've used this hour's free runs. Copy the prompt into Claude or ChatGPT above — or try again later." }, 429);
+    }
   }
 
   const full = input ? prompt + '\n\n' + input : prompt;

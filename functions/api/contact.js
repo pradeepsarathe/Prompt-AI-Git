@@ -15,6 +15,7 @@
 // Uses existing bindings/secrets only: STATS, RESEND_API_KEY, FROM_EMAIL.
 // ═══════════════════════════════════════════════════════════════════
 
+import { resendFetch } from '../lib/mailguard.js';
 const TOPICS = ['Feedback', 'Suggestion', 'Question', 'Partnership', 'Other'];
 const HOURLY_LIMIT = 5;
 const KEEP_SECONDS = 60 * 60 * 24 * 180;
@@ -94,7 +95,7 @@ export async function onRequest(context) {
         html, text,
       };
       if (emailOk) payload.reply_to = email;
-      const r = await fetch('https://api.resend.com/emails', {
+      const r = await resendFetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

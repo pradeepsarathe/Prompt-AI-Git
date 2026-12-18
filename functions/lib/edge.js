@@ -15,6 +15,8 @@
 //    FLUSH_MS (6 hours) per data centre (one write per counter that changed, plus one
 //    for the popularity map). A rare lost increment is fine for stats.
 
+import { edgeWritesToday } from './kvguard.js';
+
 const ORIGIN = 'https://promptai.in/__edge/';
 const FLUSH_MS = 6 * 60 * 60 * 1000; // at most one stats flush per 6 hours per data centre (was 2 h; storage budget, 15 Dec 2026)
 const BUF_URL = ORIGIN + 'stats-buffer-v1';
@@ -45,6 +47,18 @@ export async function edgeCount(name, windowS) {
   return n;
 }
 
+// Daily cap per data centre (limit guard, 18 Dec 2026). Returns true while
+// fewer than `max` uses of `name` happened today (UTC) in this data centre.
+// For saves that readers trigger (story summaries, explanations): past the
+// cap the answer is still shown, it just isn't saved to KV.
+export async function underDailyCap(name, max) {
+  try { return (await edgeCount('cap:' + name, 86400)) <= max; } catch (e) { return true; }
+}
+
+// Stats flushes wait while this data centre has already made this many KV
+// writes today; the counts stay in the edge buffer and go out the next day.
+export const STATS_FLUSH_WAIT_AT = 350;
+
 // TTL (seconds) each KV counter key family has always used.
 function ttlFor(key) {
   if (key.startsWith('ev:')) return 60 * 60 * 24 * 90;
@@ -65,7 +79,7 @@ export async function bufferCounters(env, context, incs, popUrl) {
   const buf = (await readJson(c, BUF_URL)) || { since: now, c: {}, pop: {} };
   for (const [k, n] of Object.entries(incs || {})) buf.c[k] = (buf.c[k] || 0) + n;
   if (popUrl) buf.pop[popUrl] = (buf.pop[popUrl] || 0) + 1;
-  if (now - (buf.since || now) >= FLUSH_MS) {
+  if (now - (buf.since || now) >= FLUSH_MS && (await edgeWritesToday()) < STATS_FLUSH_WAIT_AT) {
     const pending = { c: buf.c, pop: buf.pop };
     await writeJson(c, BUF_URL, { since: now, c: {}, pop: {} }, 60 * 60 * 24 * 2);
     const job = flushNow(kv, pending).catch(() => {});

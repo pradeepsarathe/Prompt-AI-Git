@@ -87,7 +87,9 @@ export async function fetchArticleText(url) {
 
 
 // Build and cache a summary. Returns the text, or null.
-export async function makeSummary(env, { url, title, desc }) {
+// opts.store === false: make it but don't save it (the day's cap on reader-tap
+// saves was reached in this data centre, lib/kvguard.js, 18 Dec 2026).
+export async function makeSummary(env, { url, title, desc }, opts = {}) {
   let material = String(desc || '');
   if (material.replace(/\s+/g, ' ').trim().length < 300) {
     const fetched = await fetchArticleText(url);
@@ -96,6 +98,8 @@ export async function makeSummary(env, { url, title, desc }) {
   if (!material || material.length < 80) return null;
   const summary = await aiStorySummary(env, title, material);
   if (!summary) return null;
-  try { await env.STATS.put(await summaryKey(url), summary, { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  if (opts.store !== false) {
+    try { await env.STATS.put(await summaryKey(url), summary, { expirationTtl: 60 * 60 * 24 * 30 }); } catch (e) {}
+  }
   return summary;
 }

@@ -13,7 +13,9 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { aiExplain } from '../lib/feedlib.js';
-import { edgeCount } from '../lib/edge.js';
+import { edgeCount, underDailyCap } from '../lib/edge.js';
+
+const SAVE_CAP = 30; // new explanations saved per data centre per day
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -65,6 +67,8 @@ export async function onRequest(context) {
   const explanation = await aiExplain(env, title, desc);
   if (!explanation) return json({ offline: true, error: 'Generation failed' });
 
-  try { await env.STATS.put(key, explanation); } catch (e) {}
+  if (await underDailyCap('explain-save', SAVE_CAP)) {
+    try { await env.STATS.put(key, explanation); } catch (e) {}
+  }
   return json({ explanation, cached: false });
 }

@@ -16,7 +16,9 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { summaryKey, safeRemoteUrl, makeSummary } from '../lib/summary.js';
-import { edgeCount } from '../lib/edge.js';
+import { edgeCount, underDailyCap } from '../lib/edge.js';
+
+const SAVE_CAP = 80;
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -61,7 +63,10 @@ export async function onRequest(context) {
     if (await edgeCount('sum:' + ip, 3600) > 30) return json({ error: 'Rate limited — try again in a bit.' }, 429);
   } catch (e) { /* fail open */ }
 
-  const summary = await makeSummary(env, { url, title, desc });
+  // At most SAVE_CAP new summaries saved per data centre per day from reader
+  // taps (KV free plan: 1,000 writes a day for everything).
+  const store = await underDailyCap('sum-save', SAVE_CAP);
+  const summary = await makeSummary(env, { url, title, desc }, { store });
   if (!summary) return json({ offline: true, error: 'Generation failed or not enough source text' });
 
   return json({ summary, cached: false });

@@ -1,3 +1,4 @@
+import { resendFetch } from './lib/mailguard.js';
 import { readTotal } from './lib/totals.js';
 // functions/weekly-report.js
 // Cloudflare Pages Function — emails YOU a weekly traffic & growth report.
@@ -207,7 +208,7 @@ export async function onRequest(context) {
 </body></html>`;
 
     const subject = `PromptAI week: ${visits.total} visitors (${pct(visits.total, visitsPrev.total)}), ${subCount} subscribers`;
-    const r = await fetch('https://api.resend.com/emails', {
+    const r = await resendFetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: env.FROM_EMAIL, to: [to], subject, html }),
