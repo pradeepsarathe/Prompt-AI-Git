@@ -35,6 +35,10 @@ delete a backup branch.
 3. Copy main to the next free backup branch, then move main to the very same
    commit: `git push origin <commit>:main` (a fast-forward). Check
    https://promptai.in after Cloudflare finishes.
+The preview has no KV bindings (STATS, SUBSCRIBERS, USERS), so its /api/feeds
+answers "offline" and pages there show no live cards: it shows that the code
+builds and the server files load, not today's stories. Don't point the
+preview at the live KV; check the stories on promptai.in after step 3.
 Preview builds and backup branches also use Cloudflare's 500 builds a month,
 so batch small changes into one push.
 
