@@ -563,5 +563,20 @@ await check('batch 2: every card with a photo has the topic line ("AI news" when
   assert(/\(!noPic\?'<span class="card-kicker">'\+esc\(topicOf\(a\)\|\|\(a\.src==='arxiv'\?'Research':'AI news'\)\)/.test(html), 'a card with a photo can still lose its topic line');
 });
 
+// ── 9. Inshorts review, batch 3 (18 Dec 2026) ──────────────────────────────
+await check('batch 3: card photos load through the image resizer, with the publisher photo as the backup', () => {
+  assert(/function rsImg\(u\)\{return 'https:\/\/images\.weserv\.nl\/\?url='/.test(html), 'no resizer for card photos');
+  assert(/src="'\+esc\(rsImg\(p\.u\)\)\+'" data-raw="'\+esc\(p\.u\)\+'"/.test(html), 'card photo does not use the resizer with a backup');
+  assert(/var raw=im\.getAttribute\('data-raw'\);if\(raw\)\{im\.removeAttribute\('data-raw'\);[^\n]*im\.src=raw;return;\}/.test(html), 'a failed resized photo does not fall back to the publisher photo');
+});
+await check('batch 3: a topic in More opens the cards on that topic alone, and never moves the day\'s saved place', () => {
+  const nav = read('pai-nav.js');
+  assert(/'<a href="\/\?topic=' \+ t\[0\]/.test(nav), 'More topics do not open topic cards');
+  assert(!/sec\('deepdives'\)/.test(nav), 'More still sends topics to the full site');
+  assert(/function persist\(\)\{if\(TOPIC\)return;/.test(html), 'a topic view overwrites the day\'s saved place');
+  assert(/var only=list\.filter\(function\(a\)\{return a&&a\.topic===TOPIC;\}\)/.test(html), 'topic view does not filter the cards');
+  assert(/No '\+miss\+' stories today/.test(html), 'an empty topic leaves a blank deck');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

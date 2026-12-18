@@ -117,6 +117,7 @@
     '.pai-more .pm-lang button[aria-pressed="true"]{background:var(--accent,#0f766e);border-color:var(--accent,#0f766e);color:#fff}' +
     ':root[data-theme="dark"] .pai-more .pm-lang button[aria-pressed="true"]{color:#17181c}' +
     '.pai-more .pm-chips{display:flex;flex-wrap:wrap;gap:8px}' +
+    '.pai-more .pm-chips a[aria-current]{border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);font-weight:600}' +
     '.pai-more .pm-chips a{display:inline-flex;align-items:center;height:38px;padding:0 15px;border-radius:19px;border:1px solid var(--border-soft,#e5e1d8);background:var(--card,#fff);' +
       'color:var(--text,#1c1917);font-size:14px;font-weight:600;text-decoration:none}' +
     '.pai-more .pm-follow{display:flex;flex-direction:column;gap:8px}' +
@@ -153,6 +154,14 @@
     var row = function (href, icon, label, sub) {
       return '<a href="' + href + '">' + icon + '<span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + ICON.chev + '</a>';
     };
+    function topicChips() {
+      var cur = ''; try { cur = window.PAI_TOPIC || new URLSearchParams(location.search).get('topic') || ''; } catch (e) {}
+      var T = [['Agents', 'AI assistants'], ['LLMs', 'AI models'], ['Tools', 'Tools and apps'], ['Business', 'Business and money'],
+        ['Policy', 'Rules and safety'], ['Security', 'Scams and security'], ['Science', 'Health and science'], ['Research', 'Research']];
+      var h = '<a href="/"' + (onSwipe && !cur ? ' aria-current="page"' : '') + '>All stories</a>';
+      T.forEach(function (t) { h += '<a href="/?topic=' + t[0] + '"' + (cur === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; });
+      return h;
+    }
     var bg = document.createElement('div'); bg.className = 'pai-more-bg';
     var sheet = document.createElement('div');
     sheet.className = 'pai-more';
@@ -181,7 +190,8 @@
           row('/glossary', ICON.book, 'Glossary', 'AI words in plain English') +
         '</div>' +
         '<h3>Topics</h3><div class="pm-chips">' +
-          '<a href="' + sec('news') + '">News</a><a href="' + sec('deepdives') + '">Deep dives</a><a href="' + sec('tools') + '">Tools</a><a href="' + sec('research') + '">Research papers</a>' +
+          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
+          topicChips() +
         '</div>' +
         '<h3>Follow PromptAI</h3><div class="pm-follow">' +
           '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +

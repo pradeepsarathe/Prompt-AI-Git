@@ -24,6 +24,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <link rel="icon" href="icon-192.png?v=3"/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link rel="preconnect" href="https://images.weserv.nl"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600;8..144,700&family=Roboto+Mono:wght@400;500&display=swap"/>
 <style>
   /* ── THEME TOKENS (mirrors pai-chrome.css; slate is the default) ── */
@@ -1061,10 +1062,12 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('date').textContent=DAY_TXT;
   // round 3, idea 1: the day line (date, how many stories, how long)
   function paintDayLine(n){
-    var t=DAY_TXT+(n?' \u00b7 '+n+' stories \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min':'');
+    var t=(TOPIC_ON?topicName(TOPIC_ON):DAY_TXT)+(n?' \u00b7 '+n+' stories \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min':'');
     var a=document.getElementById('top-sub');if(a)a.textContent=t;
     document.getElementById('date').textContent=t;
   }
+  var TOPIC_ON='';
+  function topicName(t){try{return window.PAI&&PAI.topicLabel?PAI.topicLabel(t):t;}catch(e){return t;}}
   paintDayLine(0);
 
   /* ── toast ── */
@@ -1240,10 +1243,14 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   var todayKey=new Date().toISOString().slice(0,10);
   var state={day:todayKey,index:0,history:[]};
   var saved=[];
-  try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}
+  // Inshorts plan item 10 (18 Dec 2026): /?topic=Tools shows only that topic's cards.
+  // A topic view keeps its own place in memory and never touches the day's saved place.
+  var TOPICS=['Agents','LLMs','Tools','Business','Policy','Security','Science','Research'];
+  var TOPIC=(function(){try{var t=new URLSearchParams(location.search).get('topic')||'';return TOPICS.indexOf(t)>=0?t:'';}catch(e){return '';}})();
+  if(!TOPIC){try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}}
   try{saved=JSON.parse(localStorage.getItem(SAVED_STORE))||[];}catch(e){saved=[];}
   // round 3 test (15 Dec 2026): remember the exact card on screen, so coming back opens that card
-  function persist(){try{var cur=ARTICLES[state.index];if(cur&&cur.url)state.at=cur.url;localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+  function persist(){if(TOPIC)return;try{var cur=ARTICLES[state.index];if(cur&&cur.url)state.at=cur.url;localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
   // Links of the stories already swiped past today (round 2 test, 15 Dec 2026).
   // The saved place alone hid stories that came in after you finished.
   function noteSeen(a){if(!a||!a.url)return;if(!state.seen)state.seen=[];if(state.seen.indexOf(a.url)<0)state.seen.push(a.url);}
@@ -1298,6 +1305,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
     spark:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>'
   };
+  // Inshorts plan item 9 (18 Dec 2026): card photos come through the same free
+  // image resizer as the full site, smaller and faster on phone data; the
+  // publisher's own photo is the backup if the resizer fails.
+  function rsImg(u){return 'https://images.weserv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))+'&w=800&we&output=webp&q=78';}
   function httpsImg(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)&&u.length<700?u:'';}
   function picsOf(a){
     var out=[],seen={};
@@ -1322,7 +1333,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(!ps.length)return '<div class="pv">'+bannerHTML(a)+'</div>';
     var h='<div class="pv slides" data-n="'+ps.length+'">';
     ps.forEach(function(p,i){
-      h+='<div class="ps'+(i===0?' on':'')+'"><img class="pic-img" src="'+esc(p.u)+'" alt="" referrerpolicy="no-referrer" decoding="async"'+(i?' loading="lazy"':'')+'/>'+
+      h+='<div class="ps'+(i===0?' on':'')+'"><img class="pic-img" src="'+esc(rsImg(p.u))+'" data-raw="'+esc(p.u)+'" alt="" referrerpolicy="no-referrer" decoding="async"'+(i?' loading="lazy"':'')+'/>'+
         '<span class="cr">Photo: '+esc(srcName({src:p.s}))+'</span></div>';
     });
     h+='</div>';
@@ -1390,6 +1401,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // a photo that fails to load drops out; with none left, the topic banner shows
   deck.addEventListener('error',function(e){
     var im=e.target;if(!im||!im.classList||!im.classList.contains('pic-img'))return;
+    var raw=im.getAttribute('data-raw');if(raw){im.removeAttribute('data-raw');var bk0=im.parentNode&&im.parentNode.querySelector('img.bk');if(bk0)bk0.src=raw;im.src=raw;return;}
     var slide=im.closest('.ps'),pv=im.closest('.pv'),card=im.closest('.swipe-card');
     if(slide)slide.parentNode.removeChild(slide);
     if(!pv)return;
@@ -1876,15 +1888,21 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     return out;
   }
   function startWith(list){
+    if(TOPIC){
+      var only=list.filter(function(a){return a&&a.topic===TOPIC;});
+      if(only.length){list=only;TOPIC_ON=TOPIC;window.PAI_TOPIC=TOPIC;}
+      else{var miss=topicName(TOPIC);TOPIC='';setTimeout(function(){toast('No '+miss+' stories today, so here are all of them');},300);}
+      try{history.replaceState(history.state,'',location.pathname);}catch(e){}
+    }
     POOL=list;
     // one subscribe card mid-deck (highest-engagement moment) — skip for confirmed subscribers
     var isSub=false;try{isSub=!!localStorage.getItem('pai_subscribed');}catch(e){}
     var visitDays=0;try{visitDays=(JSON.parse(localStorage.getItem('pai_swipe_days')||'[]')||[]).length;}catch(e){}
     var askedAlready=false;try{askedAlready=!!sessionStorage.getItem('pai_asked');}catch(e){}
-    if(visitDays<2||askedThisVisit||askedAlready)isSub=true; // first day: let them read; the end screen still offers the email
+    if(visitDays<2||askedThisVisit||askedAlready||TOPIC_ON)isSub=true; // first day: let them read; the end screen still offers the email
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     shown=Math.min(10,POOL.length);
-    var fresh=resume();
+    var fresh=TOPIC_ON?0:resume();
     if(openCardFromLink())fresh=0;
     ARTICLES=POOL.slice(0,shown);
     paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
@@ -1942,7 +1960,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var add=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))add=add.concat(r.value);});
       add=normalize(add);
       var have={};POOL.forEach(function(x){have[x.url]=1;});
-      var fresh=add.filter(function(x){return !have[x.url];});
+      var fresh=add.filter(function(x){return !have[x.url]&&(!TOPIC_ON||x.topic===TOPIC_ON);});
       moreLoading=false;lm.disabled=false;paintLoadMore();
       if(fresh.length){POOL=POOL.concat(fresh);shown=Math.min(shown+8,POOL.length);ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();}
       else{toast('That’s everything for today');noMoreFetch=true;paintLoadMore();}
@@ -2279,8 +2297,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261218b" defer></script>
-<script src="/pai-app.js?v=20261218b" defer></script>
-<script src="/pai-nav.js?v=20261218b" defer></script>
+<script src="/pai-lang.js?v=20261218c" defer></script>
+<script src="/pai-app.js?v=20261218c" defer></script>
+<script src="/pai-nav.js?v=20261218c" defer></script>
 </body>
 </html>
