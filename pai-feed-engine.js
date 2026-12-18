@@ -19,7 +19,8 @@
       if (!raw) return null;
       const { ts, data, t } = JSON.parse(raw);
       const effectiveTtl = t || ttl;
-      if (Date.now() - ts > effectiveTtl) { localStorage.removeItem('pai_' + key); return null; }
+      // the feed copy stays (savedPayload shows it when the site can't be reached)
+      if (Date.now() - ts > effectiveTtl) { if (key !== 'apifeeds') localStorage.removeItem('pai_' + key); return null; }
       return data;
     } catch (e) { return null; }
   }
@@ -30,9 +31,13 @@
   // ── AGGREGATED PAYLOAD (R1/R6) ───────────────────────────────
   // ONE request to /api/feeds replaces the old ~80-request storm. The
   // server (Pages Function + cron) aggregates every source, classifies
-  // topics and adds the AI daily summary. Everything below falls back to
-  // the legacy client-side fetching when the API is unreachable (local
-  // preview, first deploy, KV outage).
+  // topics and adds the AI daily summary. When the API can't be reached,
+  // the last copy this browser saved is shown, however old (architecture
+  // step 6, 18 Dec 2026). Only a browser that never saved one falls back to
+  // fetching feeds itself, and then only through PromptAI's own /rss-proxy
+  // or the source directly: the outside proxies (allorigins, corsproxy,
+  // rss2json) are gone, since they were slow, unreliable and saw readers'
+  // requests.
   let _payloadPromise = null;
   function loadPayload() {
     if (_payloadPromise) return _payloadPromise;
@@ -51,9 +56,20 @@
           }
         }
       } catch (e) {}
+      const saved = savedPayload();
+      if (saved) return saved;
       return null;
     })();
     return _payloadPromise;
+  }
+  // The last /api/feeds answer this browser kept, whatever its age.
+  function savedPayload() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('pai_apifeeds') || 'null');
+      const d = raw && raw.data;
+      if (d && !d.offline && ((d.news && d.news.length) || (d.papers && d.papers.length))) return d;
+    } catch (e) {}
+    return null;
   }
   function getPayloadSync() {
     return cacheGet('apifeeds', 5 * 60 * 1000);
@@ -205,18 +221,6 @@
         const r = await fetch(exportUrl, { signal: ctrl.signal });
         return r.ok ? r.text() : null;
       }] : []),
-      async () => {
-        const ctrl = new AbortController();
-        setTimeout(() => ctrl.abort(), 5000);
-        const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(feedUrl)}`, { signal: ctrl.signal });
-        return r.text();
-      },
-      async () => {
-        const ctrl = new AbortController();
-        setTimeout(() => ctrl.abort(), 5000);
-        const r = await fetch(`https://corsproxy.io/?${encodeURIComponent(feedUrl)}`, { signal: ctrl.signal });
-        return r.ok ? r.text() : null;
-      },
     ];
     const results = await Promise.allSettled(fetchers.map(f => f()));
     for (const r of results) {
@@ -236,26 +240,6 @@
       const xml = await fetchWithProxyRace(feedUrl);
       if (xml) {
         const results = parseRSS(xml, src, maxItems);
-        if (results.length > 0) { cacheSet(cacheKey, results, ttl); recordSource(src, true); return results; }
-      }
-    } catch (e) {}
-    try {
-      const ctrl = new AbortController();
-      setTimeout(() => ctrl.abort(), 9000);
-      const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`, { signal: ctrl.signal });
-      const data = await r.json();
-      if (data.status === 'ok' && data.items?.length > 0) {
-        const results = data.items.map(i => {
-          const title = (i.title || '').replace(/<[^>]+>/g, '').trim();
-          const desc = clip((i.description || i.content || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').trim(), 220);
-          return { src, title, url: i.link || i.guid || '', date: (i.pubDate || '').slice(0, 16),
-            ts: parseTs(i.pubDate), desc, image: (i.thumbnail || i.enclosure?.link || ''),
-            topic: classifyTopic(title, desc) };
-        })
-          .filter(i => i.title && i.url && passesQualityCheck(i.title, i.desc, i.date, src))
-          .filter(i => src === 'arxiv' || AI_RELEVANCE.test(i.title) || AI_RELEVANCE.test(i.desc || ''))
-          .filter(i => !SPAM_NEG.test(i.title + ' ' + i.desc))
-          .slice(0, maxItems);
         if (results.length > 0) { cacheSet(cacheKey, results, ttl); recordSource(src, true); return results; }
       }
     } catch (e) {}
@@ -354,28 +338,6 @@
   };
   // Fetch + parse one arXiv feed URL (RSS <item> or Atom <entry>). No cache.
   async function fetchPapersFromUrl(feedUrl) {
-    try {
-      const ctrl = new AbortController();
-      setTimeout(() => ctrl.abort(), 9000);
-      const r = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`, { signal: ctrl.signal });
-      const data = await r.json();
-      if (data.status === 'ok' && data.items?.length > 0) {
-        const results = data.items.slice(0, 30).map(item => {
-          const cats = Array.isArray(item.categories) ? item.categories : [];
-          const catMatch = cats.find(c => PAPER_CAT_MAP[c]) || cats[0] || 'cs.AI';
-          const catInfo = PAPER_CAT_MAP[catMatch] || { label: 'AI', cls: 'cat-llm' };
-          return {
-            title: (item.title || '').replace(/\[.*?\]/g, '').replace(/<[^>]+>/g, '').trim(),
-            url: item.link || item.guid || '',
-            desc: (item.description || item.content || '').replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/gi, ' ').trim().slice(0, 300) + '…',
-            cat: catInfo.label, cls: catInfo.cls,
-            authors: (item.author || 'arXiv').replace(/<[^>]+>/g, '').trim(),
-            date: (item.pubDate || '').slice(0, 10), src: 'arxiv',
-          };
-        }).filter(p => p.title && p.url);
-        if (results.length) return results;
-      }
-    } catch (e) {}
     const xml = await fetchWithProxyRace(feedUrl);
     if (!xml) return [];
     const doc = new DOMParser().parseFromString(xml, 'text/xml');

@@ -403,6 +403,29 @@ await check('one cache number for every script in every page and in sw.js', asyn
   assert(!bad.length, bad.slice(0, 8).join('\n     ') + (bad.length > 8 ? '\n     … ' + (bad.length - 8) + ' more' : '') + '\n     run: node tools/bump-version.mjs');
 });
 
+// Architecture step 6 (18 Dec 2026): when /api/feeds can't be reached, the
+// cards come from the last copy the browser saved, never from outside proxies.
+await check('no outside proxies; a failed feed call shows the last saved copy', async () => {
+  const eng = read('pai-feed-engine.js');
+  for (const host of ['allorigins', 'corsproxy', 'rss2json.com/v1']) assert(!eng.includes(host + (host.includes('/') ? '' : '.')), 'pai-feed-engine.js still calls ' + host);
+  const store = { pai_apifeeds: JSON.stringify({ ts: Date.now() - 3 * 864e5, t: 300000, data: { news: [{ title: 'Saved story', url: 'https://example.com/a', src: 'tc' }], papers: [] } }) };
+  const ctx = {
+    console, setTimeout, clearTimeout, AbortController, URL, Promise, Date, Math, JSON,
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
+    fetch: async () => { throw new Error('offline'); },
+    document: { addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } },
+    navigator: { onLine: false }, location: { href: 'https://promptai.in/', search: '', hostname: 'promptai.in' },
+  };
+  ctx.window = ctx; ctx.self = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(eng, ctx);
+  const P = ctx.PAI || ctx.window.PAI;
+  assert(P && P.fetchTech, 'feed engine did not load');
+  const tech = await P.fetchTech();
+  assert(tech.length === 1 && tech[0].title === 'Saved story', 'offline cards were not the saved copy (' + tech.length + ')');
+  assert(store.pai_apifeeds, 'the saved copy was thrown away');
+});
+
 // ── Limit guard (architecture step 7, 18 Dec 2026) ─────────────────────────
 // 13 to 16 Dec: the free plan's 1,000 KV writes a day ran out with no way to
 // see which writes; after Resend's 100 emails a day, every run tried again.
