@@ -386,6 +386,23 @@ await check('every server function file loads (no missing import or export)', as
   assert(!bad.length, bad.join('\n     '));
 });
 
+// Architecture step 3 (18 Dec 2026): the ?v= cache number is the same for
+// every script in every page and in sw.js (tools/bump-version.mjs sets it).
+await check('one cache number for every script in every page and in sw.js', async () => {
+  const { htmlFiles, currentStamp } = await import('../tools/bump-version.mjs');
+  const stamp = currentStamp();
+  assert(stamp, 'sw.js has no pai-app.js?v= number');
+  const bad = [];
+  for (const f of [...htmlFiles(), path.join(ROOT, 'sw.js')]) {
+    const t = fs.readFileSync(f, 'utf8');
+    for (const m of t.matchAll(/pai-[a-z-]+\.(?:js|css)\?v=([A-Za-z0-9]+)/g)) if (m[1] !== stamp) bad.push(path.relative(ROOT, f) + ': ' + m[0]);
+    for (const m of t.matchAll(/["'(]\/?(?:\.\.\/)*(pai-[a-z-]+\.(?:js|css))[?"']/g)) {
+      if (!fs.existsSync(path.join(ROOT, m[1]))) bad.push(path.relative(ROOT, f) + ' loads missing ' + m[1]);
+    }
+  }
+  assert(!bad.length, bad.slice(0, 8).join('\n     ') + (bad.length > 8 ? '\n     … ' + (bad.length - 8) + ' more' : '') + '\n     run: node tools/bump-version.mjs');
+});
+
 // ── Limit guard (architecture step 7, 18 Dec 2026) ─────────────────────────
 // 13 to 16 Dec: the free plan's 1,000 KV writes a day ran out with no way to
 // see which writes; after Resend's 100 emails a day, every run tried again.
