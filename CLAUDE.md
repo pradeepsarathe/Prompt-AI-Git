@@ -11,6 +11,16 @@ it auto-deploys to production via Cloudflare Pages.
 - Pull / read the live files from git first, base edits on those, then hand back changes
   to deploy into the repo.
 
+## Where things live (architecture step 2, 18 Dec 2026)
+- `site/`: the website itself, exactly what Cloudflare publishes (pages,
+  pai-*.js, sw.js, images, _headers, _redirects, editors-take.json,
+  sponsor.json). Cloudflare's build output directory is `site`.
+- `functions/`: the server code (Pages Functions). It must stay at the top,
+  not inside site/.
+- `tests/`, `tools/`, `android/`, notes (*.md): never published.
+A file added at the top is no longer on the website: put new pages and
+scripts in site/.
+
 ## Run the automatic check before every push
 `node tests/run.mjs` (plain Node, no packages, takes a second). It holds the
 bugs that came back before: the same news shown twice, "Today in 60 seconds"

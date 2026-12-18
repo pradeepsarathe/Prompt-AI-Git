@@ -14,10 +14,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = path.join(ROOT, 'site'); // the website's files (architecture step 2)
 const SKIP = new Set(['.git', 'node_modules', 'android', 'uploads', 'screenshots', 'tests', 'functions', 'tools']);
 const REF = /(pai-[a-z-]+\.(?:js|css))\?v=([A-Za-z0-9]+)/g;
 
-export function htmlFiles(dir = ROOT) {
+export function htmlFiles(dir = SITE) {
   const out = [];
   for (const f of fs.readdirSync(dir)) {
     if (SKIP.has(f) || f.startsWith('.')) continue;
@@ -29,7 +30,7 @@ export function htmlFiles(dir = ROOT) {
 }
 
 export function currentStamp() {
-  const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const sw = fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8');
   const m = sw.match(/pai-app\.js\?v=([A-Za-z0-9]+)/);
   return m ? m[1] : null;
 }
@@ -49,13 +50,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const stamp = process.argv[2] || nextStamp(old);
   if (!/^[A-Za-z0-9]+$/.test(stamp)) { console.error('Use letters and digits only.'); process.exit(1); }
   let files = 0, refs = 0;
-  for (const f of [...htmlFiles(), path.join(ROOT, 'sw.js')]) {
+  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js')]) {
     const t = fs.readFileSync(f, 'utf8');
     let n = 0;
     let out = t.replace(REF, (all, name) => { n++; return name + '?v=' + stamp; });
-    if (f.endsWith('sw.js')) out = out.replace(/const VERSION = 'pai-v(\d+)';/, (a, v) => "const VERSION = 'pai-v" + (Number(v) + 1) + "';");
+    if (f.endsWith('sw.js') && stamp !== old) out = out.replace(/const VERSION = 'pai-v(\d+)';/, (a, v) => "const VERSION = 'pai-v" + (Number(v) + 1) + "';");
     if (out !== t) { fs.writeFileSync(f, out); files++; refs += n; }
   }
-  const ver = (fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8').match(/const VERSION = '([^']+)'/) || [])[1];
+  const ver = (fs.readFileSync(path.join(SITE, 'sw.js'), 'utf8').match(/const VERSION = '([^']+)'/) || [])[1];
   console.log('Cache number ' + old + ' -> ' + stamp + ' in ' + refs + ' places across ' + files + ' files; sw.js VERSION now ' + ver + '.');
 }

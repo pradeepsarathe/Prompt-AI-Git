@@ -15,7 +15,10 @@ import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
 import { isQuotaError } from '../functions/lib/mailguard.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// The website's files live in site/ (architecture step 2, 18 Dec 2026);
+// server code, tests and the Android app stay at the top.
+const SITE = path.join(ROOT, 'site');
+const read = f => fs.readFileSync(fs.existsSync(path.join(SITE, f)) ? path.join(SITE, f) : path.join(ROOT, f), 'utf8');
 const fixture = () => JSON.parse(read('tests/fixtures/news-2026-12-15.json'));
 const NOW = Math.max(...fixture().map(s => (s.ts > 1e11 ? s.ts : s.ts * 1000) || 0)) + 2 * 36e5;
 
@@ -239,13 +242,13 @@ await check('Hindi: source names stay in English and "Read at" keeps the name an
 
 await check('every page asks for the same script version, so phones load new files together', () => {
   const vers = new Set();
-  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+  for (const f of fs.readdirSync(SITE).filter(f => f.endsWith('.html'))) {
     for (const m of read(f).matchAll(/pai-(?:lang|translate|nav|app|metrics|google-ui)\.js\?v=(\w+)/g)) vers.add(m[1]);
   }
   for (const m of read('sw.js').matchAll(/pai-[a-z-]+\.js\?v=(\w+)/g)) vers.add(m[1]);
   assert(vers.size === 1, 'versions in use: ' + [...vers].join(', '));
   // round 3 test: the app, metrics and briefing scripts carry the version too
-  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+  for (const f of fs.readdirSync(SITE).filter(f => f.endsWith('.html'))) {
     assert(!/src="\/?pai-(?:app|metrics|google-ui)\.js"/.test(read(f)), f + ' loads a script with no version');
   }
 });
@@ -280,7 +283,7 @@ await check('round 3: one way to move on laptops, the day count follows Read mor
   assert(/history\.replaceState\(history\.state,'',location\.pathname\+location\.hash\)/.test(html), '?saved=1 stays in the address');
 });
 await check('round 3: links use clean addresses, More menu tiles are the same everywhere, headline list follows the cards', () => {
-  for (const f of fs.readdirSync(ROOT).filter(f => f.endsWith('.html'))) {
+  for (const f of fs.readdirSync(SITE).filter(f => f.endsWith('.html'))) {
     assert(!/href="\/?(?:contact|privacy|terms|prompts|education|archive|methodology|glossary|home|index)\.html/.test(read(f)), f + ' still links to a .html address');
   }
   const nav = read('pai-nav.js');
@@ -352,7 +355,7 @@ await check('every inline script in index.html parses', () => {
 // Round 4 test (16 Dec 2026): the widget's ?card= code took the name of the
 // code that opens a card's AI summary, so tapping a card opened nothing.
 await check('no function name is declared twice in one script (card tap opens the summary)', () => {
-  const files = fs.readdirSync(ROOT).filter(f => /\.html$/.test(f) || /^pai-.*\.js$/.test(f));
+  const files = fs.readdirSync(SITE).filter(f => /\.html$/.test(f) || /^pai-.*\.js$/.test(f));
   for (const f of files) {
     const t = read(f);
     const parts = /\.html$/.test(f) ? [...t.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]) : [t];
@@ -393,11 +396,11 @@ await check('one cache number for every script in every page and in sw.js', asyn
   const stamp = currentStamp();
   assert(stamp, 'sw.js has no pai-app.js?v= number');
   const bad = [];
-  for (const f of [...htmlFiles(), path.join(ROOT, 'sw.js')]) {
+  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js')]) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/pai-[a-z-]+\.(?:js|css)\?v=([A-Za-z0-9]+)/g)) if (m[1] !== stamp) bad.push(path.relative(ROOT, f) + ': ' + m[0]);
     for (const m of t.matchAll(/["'(]\/?(?:\.\.\/)*(pai-[a-z-]+\.(?:js|css))[?"']/g)) {
-      if (!fs.existsSync(path.join(ROOT, m[1]))) bad.push(path.relative(ROOT, f) + ' loads missing ' + m[1]);
+      if (!fs.existsSync(path.join(SITE, m[1]))) bad.push(path.relative(ROOT, f) + ' loads missing ' + m[1]);
     }
   }
   assert(!bad.length, bad.slice(0, 8).join('\n     ') + (bad.length > 8 ? '\n     … ' + (bad.length - 8) + ' more' : '') + '\n     run: node tools/bump-version.mjs');

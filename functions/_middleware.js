@@ -18,8 +18,9 @@ import { SRC_META } from './lib/sources.js';
 import { guardEnv, flushTally } from './lib/kvguard.js';
 
 // Internal working files that live in the repo but are not part of the site
-// (notes, reviews, uploads, screenshots). They stay in the repo; visitors and
-// search engines get the normal 404 page instead.
+// (notes, reviews, uploads, screenshots). Since 18 Dec 2026 Cloudflare only
+// publishes site/, so these are not published at all; this list stays as a
+// second guard in case the build folder is ever set back to the top.
 const PUBLIC_TXT = new Set(['/llms.txt', '/robots.txt']);
 function isInternalPath(pathname) {
   let p = pathname;

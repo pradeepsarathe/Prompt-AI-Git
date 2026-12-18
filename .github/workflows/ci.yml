@@ -35,7 +35,7 @@ jobs:
       - name: Syntax-check client scripts
         run: |
           set -e
-          for f in pai-*.js prompts-data.js sw.js; do
+          for f in site/pai-*.js site/prompts-data.js site/sw.js; do
             [ -f "$f" ] || continue
             echo "checking $f"
             node --check "$f"
@@ -44,7 +44,7 @@ jobs:
       - name: Validate JSON files
         run: |
           set -e
-          for f in tools.json manifest.webmanifest; do
+          for f in site/tools.json site/manifest.webmanifest site/sponsor.json site/editors-take.json; do
             [ -f "$f" ] || continue
             echo "checking $f"
             node -e "JSON.parse(require('fs').readFileSync('$f','utf8')); console.log('  ok')"
