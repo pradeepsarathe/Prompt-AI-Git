@@ -2,7 +2,7 @@
   "id": "/",
   "name": "PromptAI: Today in AI, in 60 seconds",
   "short_name": "PromptAI",
-  "description": "The 60-second AI brief for working professionals in India.",
+  "description": "The 60-second AI brief for working professionals.",
   "lang": "en",
   "dir": "ltr",
   "categories": ["news", "education", "productivity"],

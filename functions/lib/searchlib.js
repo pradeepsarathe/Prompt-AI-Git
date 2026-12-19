@@ -271,7 +271,7 @@ export function diversify(ranked, items, perSource, windowSize) {
 export function answerPrompt(question, picks) {
   const list = picks.map((p, i) => `[${i + 1}] ${p.title}\nSource: ${p.srcLabel || p.src}${p.date ? ', ' + p.date : ''}\nWhat it says: ${String(p.desc || '').replace(/\s+/g, ' ').slice(0, 420)}`).join('\n\n');
   return [
-    { role: 'system', content: 'You are the search assistant of PromptAI, a daily AI-news site for working professionals in India. Answer ONLY from the numbered stories you are given. Plain, friendly English, no hype, no jargon unless the reader used it. Never add facts, names, numbers or dates that are not in the stories.' },
+    { role: 'system', content: 'You are the search assistant of PromptAI, a daily AI-news site for working professionals. Answer ONLY from the numbered stories you are given. Plain, friendly English, no hype, no jargon unless the reader used it. Never add facts, names, numbers or dates that are not in the stories.' },
     { role: 'user', content: `Reader's search: "${question}"\n\nStories:\n${list}\n\nWrite a short answer of 2 to 4 sentences (at most 90 words) that tells the reader what these stories say about their search. End every sentence with the number of the story it comes from, like [2] or [1][3]. If none of the stories is really about the search, reply with exactly: NONE` },
   ];
 }

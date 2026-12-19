@@ -100,7 +100,7 @@ export async function webSources(q) {
 export function webAnswerPrompt(question, sources) {
   const list = sources.map((p, i) => `[${i + 1}] ${p.title}\nSource: ${p.srcLabel}${p.date ? ', ' + p.date : ''}\nWhat it says: ${p.desc}`).join('\n\n');
   return [
-    { role: 'system', content: 'You are the search assistant of PromptAI, a daily AI-news site for working professionals in India. Answer ONLY from the numbered web sources you are given. Plain, friendly English, no hype. Never add facts, names, numbers or dates that are not in the sources.' },
+    { role: 'system', content: 'You are the search assistant of PromptAI, a daily AI-news site for working professionals. Answer ONLY from the numbered web sources you are given. Plain, friendly English, no hype. Never add facts, names, numbers or dates that are not in the sources.' },
     { role: 'user', content: `Reader's question: "${question}"\n\nWeb sources:\n${list}\n\nWrite a short answer of 2 to 4 sentences (at most 90 words). End every sentence with the number of the source it comes from, like [2] or [1][3]. If none of the sources answers the question, reply with exactly: NONE` },
   ];
 }
@@ -108,7 +108,7 @@ export function webAnswerPrompt(question, sources) {
 // Last resort: the AI's own general knowledge, clearly labelled on the page.
 export function generalPrompt(question) {
   return [
-    { role: 'system', content: 'You are the search assistant of PromptAI, an AI-news site for working professionals in India. Plain, friendly English. Only state well-established facts you are sure of. Your knowledge has a cut-off date, so never claim to know the latest news.' },
+    { role: 'system', content: 'You are the search assistant of PromptAI, an AI-news site for working professionals. Plain, friendly English. Only state well-established facts you are sure of. Your knowledge has a cut-off date, so never claim to know the latest news.' },
     { role: 'user', content: `Reader's question: "${question}"\n\nIf this is a general question about AI or technology with a stable answer (a concept, how something works, a well-known company or person), answer it in 2 or 3 short sentences, at most 70 words, with no lists. If it asks about recent news, prices, releases, dates, or anything you are not sure of, or it is not a real question, reply with exactly: NONE` },
   ];
 }

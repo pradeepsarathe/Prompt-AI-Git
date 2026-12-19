@@ -212,7 +212,7 @@
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +
         '</div>' +
         '<div class="pm-foot"><a href="/methodology">About and standards</a><a href="/contact">Contact us</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/feed.xml">RSS</a><a href="/widget">Widget</a></div>' +
-        '<p class="pm-promise">PromptAI: the 60-second AI brief for working professionals in India. Free every day.</p>' +
+        '<p class="pm-promise">PromptAI: the 60-second AI brief for working professionals. Free every day.</p>' +
       '</div>';
     document.body.appendChild(bg); document.body.appendChild(sheet);
     sheet.classList.add('ready');
@@ -340,7 +340,7 @@
       }
       if (m === 'share') {
         e.preventDefault();
-        var text = 'The 60-second AI brief for working professionals in India, free every day: https://promptai.in';
+        var text = 'The 60-second AI brief for working professionals, free every day: https://promptai.in';
         close(function () {
           try { if (window.PromptAIApp && window.PromptAIApp.share) { window.PromptAIApp.share(text); return; } } catch (er) {}
           if (navigator.share) { navigator.share({ title: 'PromptAI', text: text }).catch(function () {}); return; }

@@ -139,7 +139,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   ${body}
   <div class="cta" id="get-briefing">
     <h4>Get the briefing</h4>
-    <p>The 60-second AI brief for working professionals in India, in your inbox. Free.</p>
+    <p>The 60-second AI brief for working professionals, in your inbox. Free.</p>
     <form id="cta-form"><input type="email" name="email" placeholder="you@example.com" aria-label="Email" required/><button type="submit">Subscribe free</button></form>
     <div class="msg" id="cta-msg" role="status"></div>
     <a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">Or follow on WhatsApp</a>
@@ -165,10 +165,10 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/feed.xml">RSS</a>
   <a href="/app">Get the app</a>
 </footer>
-<script src="/pai-metrics.js?v=20261219d" defer></script>
-<script src="/pai-app.js?v=20261219d" defer></script>
-<script src="/pai-lang.js?v=20261219d" defer></script>
-<script src="/pai-nav.js?v=20261219d" defer></script>
+<script src="/pai-metrics.js?v=20261219e" defer></script>
+<script src="/pai-app.js?v=20261219e" defer></script>
+<script src="/pai-lang.js?v=20261219e" defer></script>
+<script src="/pai-nav.js?v=20261219e" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

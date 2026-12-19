@@ -710,5 +710,11 @@ await check('in the app, More shows a Full website button beside WhatsApp and Li
   assert(/'app_full_site_click'/.test(read('functions/api/event.js')), 'Full website taps are not counted');
 });
 
+await check('worldwide: the promise line no longer says "in India" anywhere', () => {
+  const files = ['home.html', 'index.html', 'archive.html', 'education.html', 'app.html', 'manifest.webmanifest', 'pai-nav.js',
+    'functions/send-digest.js', 'functions/lib/page.js', 'functions/lib/feedlib.js', 'functions/lib/searchlib.js', 'functions/lib/websearch.js'];
+  for (const n of files) assert(!/(professionals|working people) in India/i.test(read(n)), n + ' still says "in India" in the promise line');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
