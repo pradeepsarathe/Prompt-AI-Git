@@ -318,13 +318,6 @@ export function renumberAnswer(ans, items) {
   return Object.assign({}, ans, { text, cites: order.map((_, i) => i + 1), picked: order.map(n => items[n - 1]) });
 }
 
-// When the reader asks about India (or Hindi), say so if the answer doesn't.
-export function placeNote(question, text) {
-  if (!/\b(india|indian|bharat|hindi)\b|भारत|हिंदी/i.test(question || '')) return text;
-  if (/\b(india|indian)\b/i.test(text || '')) return text;
-  return (text || '').trim() + ' None of these sources says whether this applies in India yet.';
-}
-
 // Normalised form of a search, for caching.
 export function normQuery(q) {
   return String(q || '').toLowerCase().replace(/[“”"'’‘]/g, '').replace(/[?!.,;:]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);

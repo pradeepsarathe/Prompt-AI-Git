@@ -24,7 +24,7 @@
 
 import { aiRun, bulletIsGrounded, withTimeout } from '../lib/feedlib.js';
 import { SRC_META } from '../lib/sources.js';
-import { queryTerms, docTokens, bm25, fuse, diversify, nearest, quantize, unpackVectors, urlId, answerPrompt, checkAnswer, renumberAnswer, placeNote, normQuery, hasDevanagari } from '../lib/searchlib.js';
+import { queryTerms, docTokens, bm25, fuse, diversify, nearest, quantize, unpackVectors, urlId, answerPrompt, checkAnswer, renumberAnswer, normQuery, hasDevanagari } from '../lib/searchlib.js';
 import { VEC_KEY, DIM, embed, readVecs } from '../lib/searchindex.js';
 import { webSources, webAnswerPrompt, generalPrompt, checkGeneral } from '../lib/websearch.js';
 
@@ -207,7 +207,6 @@ export async function onRequest(context) {
           if (answer && !answer.cites.length) answer = null;
           if (answer) {
             answer.from = 'stories';
-            answer.text = placeNote(qRaw, answer.text);
             answer.stories = answer.picked;
           }
           if (answer) delete answer.picked;
@@ -218,7 +217,7 @@ export async function onRequest(context) {
           if (web.length) {
             const wraw = await aiRun(env, { messages: webAnswerPrompt(question, web), max_tokens: 260, temperature: 0.2 }, 15000);
             const w = wraw ? renumberAnswer(checkAnswer(wraw, web, bulletIsGrounded), web) : null;
-            if (w && w.cites.length) answer = { text: placeNote(question, w.text), cites: w.cites, from: 'web', sources: w.picked.map(x => ({ title: x.title, url: x.url, srcLabel: x.srcLabel, kind: x.kind, date: x.date || '' })) };
+            if (w && w.cites.length) answer = { text: w.text, cites: w.cites, from: 'web', sources: w.picked.map(x => ({ title: x.title, url: x.url, srcLabel: x.srcLabel, kind: x.kind, date: x.date || '' })) };
           }
         }
         if (!answer && question.split(/\s+/).length >= 2) {

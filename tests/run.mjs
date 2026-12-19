@@ -8,8 +8,8 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, isDev, isThin, tidyIssue, badLead } from '../functions/lib/deck.js';
-import { syncSummaryToDeck, plainHeadline, indiaWhy, bulletsInDeckOrder } from '../functions/lib/feedlib.js';
-import { renumberAnswer, placeNote } from '../functions/lib/searchlib.js';
+import { syncSummaryToDeck, plainHeadline, vagueWhy, bulletsInDeckOrder } from '../functions/lib/feedlib.js';
+import { renumberAnswer } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
 import { isQuotaError } from '../functions/lib/mailguard.js';
@@ -218,19 +218,19 @@ await check('end screen wording and Read again go back to the top, photos have a
   assert(/window\.scrollTo\(0,0\)/.test(html), 'Read again does not scroll to the top');
   assert(/function preloadPics\(/.test(html) && /@keyframes picload/.test(html), 'no photo preload or loading shimmer');
 });
-await check('search answer numbers its sources from 1 and says when India is not covered', () => {
+await check('search answer numbers its sources from 1 and adds no India note (worldwide, 19 Dec)', () => {
   const items = [{ title: 'A' }, { title: 'B' }, { title: 'C' }];
   const r = renumberAnswer({ text: 'First fact here today. [2] Second fact here today. [3][2]', cites: [2, 3] }, items);
   assert(/\[1\]/.test(r.text) && !/\[3\]/.test(r.text), 'numbers not from 1: ' + r.text);
   assert(r.picked[0].title === 'B' && r.picked[1].title === 'C', 'wrong stories sent with the answer');
-  assert(/India/.test(placeNote('Gemini agent India', 'Google launched an agent.')), 'no India note');
-  assert(placeNote('Gemini agent', 'x') === 'x', 'India note added when not asked');
+  assert(!/applies in India/.test(read('functions/lib/searchlib.js')) && !/placeNote/.test(read('functions/api/search.js')), 'search answers still add an India note');
   assert(/a\.stories/.test(ui), 'page does not use the stories sent with the answer');
 });
-await check('a why line never says "the listed regions"; it says plainly when India is left out', () => {
+await check('a why line never says "the listed regions", and names no one country (worldwide, 19 Dec)', () => {
   const s = { title: 'Google launches new Gemini agent in select countries', desc: 'Available in the US and UK.', why: 'If you live in the listed regions, you can try it now.' };
-  indiaWhy(s);
-  assert(!/listed regions/i.test(s.why) && /India/.test(s.why), 'why line: ' + s.why);
+  vagueWhy(s);
+  assert(!/listed regions/i.test(s.why) && !/India/.test(s.why) && /some countries/.test(s.why), 'why line: ' + s.why);
+  assert(!/available in India yet/.test(read('functions/lib/feedlib.js')), 'India why line still in the code');
 });
 await check('Hindi: source names stay in English and "Read at" keeps the name and arrow together', () => {
   assert(/'TechCrunch'/.test(tr) && /'The Verge'/.test(tr), 'source names not kept');

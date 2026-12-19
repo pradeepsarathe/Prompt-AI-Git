@@ -642,7 +642,7 @@ export async function aiWhyAndTopics(env, items) {
     const out = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing for busy working professionals who are not AI experts. Flat, factual, plain everyday words. No hype. Never claim anything the material does not say.' },
-        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | EASY | HEADLINE | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nEASY: a number from 1 to 5 for how easily an ordinary office worker who is not technical would understand this story and care about it. 5 = everyday news anyone gets (jobs, money, apps people use, safety, big companies, rules, India). 1 = only researchers or engineers would follow it (model sizes, parameters, training methods, niche tools, lab science).\nHEADLINE: the headline rewritten in plain words, at most 12 words, keeping the real names of companies, products and people and their exact job titles (write CEO if the material says CEO). No jargon such as parameters, MoE, weights or benchmark. Not a question.\nWHY: one sentence of at most 20 words that starts from the reader, such as "If you use…", "This means…" or "Your…", on what changes for people at work or in daily life (cost, jobs, safety, access, rules). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer, mitigate, leverage. The readers live in India: if the material names the countries where something is available and India is not one of them, say plainly that it is not available in India yet. Never write "the listed regions" or "select countries". If the material is too thin, write SKIP as the WHY.\nNo other text.` },
+        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | EASY | HEADLINE | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nEASY: a number from 1 to 5 for how easily an ordinary office worker who is not technical would understand this story and care about it. 5 = everyday news anyone gets (jobs, money, apps people use, safety, big companies, rules, India). 1 = only researchers or engineers would follow it (model sizes, parameters, training methods, niche tools, lab science).\nHEADLINE: the headline rewritten in plain words, at most 12 words, keeping the real names of companies, products and people and their exact job titles (write CEO if the material says CEO). No jargon such as parameters, MoE, weights or benchmark. Not a question.\nWHY: one sentence of at most 20 words that starts from the reader, such as "If you use…", "This means…" or "Your…", on what changes for people at work or in daily life (cost, jobs, safety, access, rules). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer, mitigate, leverage. The readers live all over the world: if the material names the countries where something is available, name them plainly (for example "It is only out in the US for now"). Never write "the listed regions" or "select countries". If the material is too thin, write SKIP as the WHY.\nNo other text.` },
       ],
       max_tokens: 1300,
     }, 28000);
@@ -791,21 +791,18 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
 // top story stays first. The plain headline becomes the title readers see and
 // the source's own headline is kept as `orig`.
 // Round 2 test (15 Dec 2026): a why line written for "the listed regions"
-// tells a reader in India nothing. When the story names where it is available
-// and India isn't one of them, say that plainly instead.
-const PLACES = /\b(u\.?s\.?a?|united states|america|canada|australia|south korea|korea|japan|uk|united kingdom|britain|europe|eu|germany|france|brazil|mexico|singapore)\b/i;
-export function indiaWhy(s) {
+// tells a reader nothing. 19 Dec (Pradeep: "we are serving worldwide"; asked to
+// remove the India note): say plainly that it is only out in some places, with
+// no one country singled out.
+export function vagueWhy(s) {
   if (!s || !s.why) return s;
-  const text = [s.title, s.orig, s.desc, s.brief].filter(Boolean).join(' ');
   const vague = /\b(listed (regions|countries|markets)|select(ed)? (countries|regions|markets)|those (countries|regions)|these (countries|regions)|supported (countries|regions))\b/i.test(s.why);
-  if (!vague) return s;
-  if (/\bindia\b/i.test(text)) { s.why = s.why.replace(/\b(the )?(listed|select(ed)?|those|these|supported) (regions|countries|markets)\b/i, 'India'); return s; }
-  if (PLACES.test(text)) s.why = "It isn't available in India yet, so for now this is one to watch.";
+  if (vague) s.why = "It's only out in some countries for now, so check whether it has reached you.";
   return s;
 }
 export function plainFirst(list) {
   const out = (list || []).slice();
-  out.forEach(s => { if (s && s.head && !s.orig) { s.orig = s.title; s.title = s.head; } if (s) delete s.head; indiaWhy(s); });
+  out.forEach(s => { if (s && s.head && !s.orig) { s.orig = s.title; s.title = s.head; } if (s) delete s.head; vagueWhy(s); });
   const lead = out[0] && out[0].top ? [out.shift()] : [];
   const win = out.slice(0, 20), rest = out.slice(20);
   const tier = s => (s.ez >= 4 ? 0 : s.ez === 3 || !s.ez ? 1 : 2);
