@@ -703,10 +703,10 @@ await check('review fix: the app download link is PromptAI.apk and the build pub
   assert(/PromptAI\.apk/.test(read('.github/workflows/android.yml')), 'build does not publish PromptAI.apk');
 });
 
-await check('in the app, More shows a Full website button beside WhatsApp and LinkedIn', () => {
+await check('More shows a Full website button beside WhatsApp and LinkedIn in the app and in phone browsers, plus Get the app in browsers', () => {
   const nav = read('pai-nav.js');
   const f = nav.slice(nav.indexOf("'<h3>Follow PromptAI</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>") + 1200);
-  assert(/\(isApp \|\| standalone\) \?[\s\S]{0,200}href="\/home"[^>]*app_full_site_click[\s\S]{0,60}Full website: promptai\.in/.test(f), 'no Full website button in the app');
+  assert(/href="\/home"[^>]*app_full_site_click[\s\S]{0,60}Full website: promptai\.in<\/a>' \+ \(\(isApp \|\| standalone\) \? '' : [^\n]*Get the app/.test(f), 'Full website should show for everyone, with Get the app outside the app');
   assert(/'app_full_site_click'/.test(read('functions/api/event.js')), 'Full website taps are not counted');
 });
 

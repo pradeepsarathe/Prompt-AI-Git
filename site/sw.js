@@ -19,11 +19,11 @@
 //   • The embeddable widget (/embed/*, /widget.js, /api/widget) is left to
 //     the network: it runs on other people's sites.
 // Bump VERSION whenever cached assets change shape (purges old caches on activate).
-const VERSION = 'pai-v59';
+const VERSION = 'pai-v60';
 const PAGES = ['/', '/home', '/archive', '/education', '/prompts', '/glossary', '/methodology', '/app'];
 const ASSETS = [
-  '/pai-feed-engine.js', '/pai-google-ui.js?v=20261219e', '/pai-account.js', '/pai-translate.js?v=20261219e', '/pai-playground.js',
-  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js?v=20261219e', '/pai-learn.js', '/pai-lang.js?v=20261219e', '/pai-app.js?v=20261219e', '/pai-nav.js?v=20261219e',
+  '/pai-feed-engine.js', '/pai-google-ui.js?v=20261219f', '/pai-account.js', '/pai-translate.js?v=20261219f', '/pai-playground.js',
+  '/pai-chrome.css', '/pai-chrome.js', '/pai-actions.js', '/pai-metrics.js?v=20261219f', '/pai-learn.js', '/pai-lang.js?v=20261219f', '/pai-app.js?v=20261219f', '/pai-nav.js?v=20261219f',
   '/manifest.webmanifest', '/icon-192.png?v=4', '/icon-512.png?v=4', '/icon-maskable-192.png?v=4', '/apple-touch-icon.png?v=4',
 ];
 

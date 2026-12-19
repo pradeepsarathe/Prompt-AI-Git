@@ -204,9 +204,7 @@
         '<h3>Follow PromptAI</h3><div class="pm-follow">' +
           '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
           '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
-          ((isApp || standalone) ?
-            /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp) */
-            '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
+          /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp; then "on swipe page show the full website on mobile browsers as well") */ '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' + ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
         '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +
