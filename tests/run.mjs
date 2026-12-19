@@ -603,5 +603,10 @@ await check('cards keep coming: every story is in the deck from the start and mo
   assert(/function topUp\(\)\{[\s\S]{0,200}fetchMore\(true\)/.test(html), 'more stories do not load by themselves near the end');
 });
 
+await check('cards keep coming: the top progress bar is hidden (screen readers still get it), the count stays', () => {
+  assert(/\.prog-row \.progress\{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect\(0 0 0 0\)/.test(html), 'the dotted progress bar still shows at the top');
+  assert(/role','progressbar'/.test(html), 'progress bar removed for screen readers too');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

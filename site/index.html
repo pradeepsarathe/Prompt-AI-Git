@@ -352,8 +352,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .brand-stack .brand-name{display:none;}
   .top-sub{display:none;font-size:.68rem;font-weight:600;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .prog-row{display:flex;align-items:center;gap:10px;padding:0 18px 11px;flex:none;}
-  .prog-row .progress{flex:1;padding:0;}
-  .prog-row .count2{display:none;font-family:var(--mono);font-size:.66rem;color:var(--text-3);white-space:nowrap;}
+  /* 19 Dec (Pradeep: "no need of that top bar" once cards keep coming): the bar
+     stays for screen readers only; the small "N of M" count stays on phones. */
+  .prog-row .progress{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0;margin:0;}
+  .prog-row .count2{margin-left:auto;display:none;font-family:var(--mono);font-size:.66rem;color:var(--text-3);white-space:nowrap;}
   .title-row .date{font-family:inherit;}
   @media (max-width:600px){
     .appbar>.brand>b{display:none;}
