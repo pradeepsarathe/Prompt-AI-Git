@@ -42,13 +42,10 @@ export function deckCandidates(list) {
 // jargon: a specialist story full of model sizes and benchmarks. The cards
 //         leave it out.
 // past:   a story that led one of the last two issues moves below the top 10.
-// India:  when none of the first 5 cards is about India and an everyday India
-//         story is in the next 15, it moves up to card 5.
 export const VENDOR_BLOGS = ['databricks', 'cohere', 'langchain', 'mistral', 'perplexity'];
 const PROMO_URL = /\/(customer-stories|customers|case-stud(y|ies)|success-stories|events?|webinars?)\//i;
 const PROMO_TEXT = /\b(holiday|festive|christmas|santa|elf|elves|gift guide|season'?s greetings|customer story|case study|webinar|join us at|register now)\b|^(the )?(\d+ )?best\b.{0,40}\b(platforms|tools|apps|providers|services|software)\b|^top \d+\b/i;
 const JARGON = /\b\d+(\.\d+)?\s?[bmt]\b(?! ?(dollars|users|people))|\bparameters?\b|\bmoe\b|mixture[- ]of[- ]experts|\bbenchmarks?\b|\bsota\b|\blora\b|quantiz|\bfine-?tun|\btokens? per second\b|\bablation|\binference (latency|throughput)\b/i;
-const INDIA = /\b(india|indian|bengaluru|bangalore|mumbai|delhi|hyderabad|chennai|pune|rupee|crore|lakh)\b/i;
 export function isPromo(s) {
   if (!s) return false;
   if (VENDOR_BLOGS.includes(s.src)) return true;
@@ -58,7 +55,6 @@ export function isJargon(s) {
   const t = String(s.orig || s.title || '') + ' ' + String(s.desc || '');
   return (t.match(new RegExp(JARGON.source, 'gi')) || []).length >= 2;
 }
-export function isIndia(s) { return INDIA.test(String(s.title || '') + ' ' + String(s.orig || '') + ' ' + String(s.desc || '') + ' ' + String(s.why || '')); }
 // dev:    a story only software developers follow (a code library or tool
 //         release, a GitHub project, a "ranking of N" list). It goes after
 //         the everyday stories, just before the adverts (18 Dec 2026).
@@ -100,10 +96,6 @@ export function deckRules(out, pastLeads, tier) {
   list = list.filter(s => !ledBefore(s));
   const cut = Math.min(10, list.length);
   list = list.slice(0, cut).concat(before, list.slice(cut), thin, dev, promo);
-  if (!list.slice(0, 5).some(isIndia)) {
-    const j = list.findIndex((s, i) => i >= 5 && i < 20 && tier(s) <= 1 && !ledBefore(s) && !isPromo(s) && !isDev(s) && !thin.includes(s) && isIndia(s));
-    if (j > 0 && list.length > 5) { const s = list.splice(j, 1)[0]; list.splice(4, 0, s); }
-  }
   return list;
 }
 

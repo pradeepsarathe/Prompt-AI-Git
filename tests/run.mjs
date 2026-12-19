@@ -171,10 +171,14 @@ await check('yesterday’s lead moves below the first 10 cards (Apple delays Sir
   const i = out.findIndex(s => /delays siri/i.test(s.title + ' ' + (s.orig || '')));
   assert(i >= 10, 'past lead is card ' + (i + 1));
 });
-await check('an everyday India story is in the top 5 when there is one', () => {
+await check('worldwide: an India story gets no special place in the cards (19 Dec)', () => {
   const out = deckOrder(JSON.parse(JSON.stringify(fullDeck())), PAST, NOW);
   const i = out.findIndex(s => /pune/i.test(s.title));
-  assert(i >= 0 && i < 5, 'India story is card ' + (i + 1));
+  const plain = fullDeck().map(s => /pune/i.test(s.title) ? Object.assign({}, s, { title: 'Startup brings AI tutors to schools in Lyon' }) : s);
+  const out2 = deckOrder(JSON.parse(JSON.stringify(plain)), PAST, NOW);
+  const k = out2.findIndex(s => /lyon/i.test(s.title));
+  assert(i === k, 'India story is card ' + (i + 1) + ' but the same story without India is card ' + (k + 1));
+  for (const n of ['functions/lib/deck.js', 'site/pai-feed-engine.js']) assert(!/isIndia|INDIA/.test(read(n)), n + ' still has the India rule');
 });
 await check('server and phone still agree with all the story rules on', () => {
   const news = fullDeck();
