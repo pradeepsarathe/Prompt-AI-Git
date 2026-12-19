@@ -107,11 +107,11 @@ export async function onRequest(context) {
       dateModified: date,
       url: `https://promptai.in/issue/${date}`,
       mainEntityOfPage: `https://promptai.in/issue/${date}`,
-      image: ['https://promptai.in/og-image-v2.jpg'],
+      image: ['https://promptai.in/og-image-v2.jpg?v=4'],
       author: { '@type': 'Organization', name: 'PromptAI', url: 'https://promptai.in/' },
       publisher: {
         '@type': 'Organization', name: 'PromptAI', url: 'https://promptai.in/',
-        logo: { '@type': 'ImageObject', url: 'https://promptai.in/icon-512.png' },
+        logo: { '@type': 'ImageObject', url: 'https://promptai.in/icon-512.png?v=4' },
       },
       isAccessibleForFree: true,
       description,

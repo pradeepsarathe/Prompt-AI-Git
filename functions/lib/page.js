@@ -8,7 +8,7 @@ import { esc } from './feedlib.js';
 import { SRC_META } from './sources.js';
 
 // New logo (same mark as the rest of the site).
-const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><path d="M9.5 10.5 14.5 16l-5 5.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><line x1="16.5" y1="21.5" x2="23" y2="21.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><rect x="8" y="6" width="16" height="12.5" rx="6.25" fill="#fff"/><rect x="8" y="11" width="4.75" height="15" rx="2.375" fill="#fff"/><rect x="14.5" y="9.75" width="6" height="2" rx="1" fill="var(--accent)"/><rect x="14.5" y="13.25" width="3.75" height="2" rx="1" fill="var(--accent)"/></svg>';
 
 // Readable source name: "TechCrunch", not "tc". Hacker News links name the publisher.
 export function srcName(s) {
@@ -39,7 +39,7 @@ export function pageShell({ title, description, canonical, body, breadcrumbs, js
 <meta property="og:site_name" content="PromptAI"/>
 <meta property="og:title" content="${esc(title)} — PromptAI"/>
 <meta property="og:description" content="${esc(description)}"/>
-<meta property="og:image" content="https://promptai.in/og-image-v2.jpg"/>
+<meta property="og:image" content="https://promptai.in/og-image-v2.jpg?v=4"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="alternate" type="application/rss+xml" title="PromptAI — AI Research Feed" href="/feed.xml"/>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
@@ -116,7 +116,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   footer a{color:var(--text-2)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"/>
-<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>

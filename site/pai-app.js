@@ -89,7 +89,7 @@
       ? '<b>Add PromptAI to your Home Screen</b><p>Two taps in Safari:</p>' +
         '<ol><li>Tap the Share button ' + SHARE_ICON + ' in Safari’s toolbar.</li><li>Scroll down and tap <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li></ol>'
       : '<b>Get PromptAI as an app</b><p>Today’s AI brief in one tap from your home screen. Free, small, and works when the signal drops.</p>';
-    card.innerHTML = '<div class="pai-ia-row"><img src="/icon-192.png?v=3" alt=""/><div>' + body + '</div></div>' +
+    card.innerHTML = '<div class="pai-ia-row"><img src="/icon-192.png?v=4" alt=""/><div>' + body + '</div></div>' +
       '<div class="pai-ia-btns">' + (iosSteps ? '<button class="no" data-x="close">Got it</button>'
         : '<button class="no" data-x="later">Not now</button><button class="go" data-x="install">Install</button>') + '</div>';
     card.addEventListener('click', function (e) {

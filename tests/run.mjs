@@ -578,5 +578,14 @@ await check('batch 3: a topic in More opens the cards on that topic alone, and n
   assert(/No '\+miss\+' stories today/.test(html), 'an empty topic leaves a blank deck');
 });
 
+// ── 10. New logo (19 Dec 2026, speech-bubble P) ─────────────────────────────
+await check('logo: no page still shows the old >_ mark, and the icons carry the new cache number', () => {
+  const walk = (d) => fs.readdirSync(d).flatMap(f => { const q = path.join(d, f); return fs.statSync(q).isDirectory() ? walk(q) : [q]; });
+  const files = walk(path.join(ROOT, 'site')).concat(walk(path.join(ROOT, 'functions'))).filter(f => /\.(html|js|css)$/.test(f));
+  const old = files.filter(f => fs.readFileSync(f, 'utf8').includes('M9.5 10.5 14.5 16l-5 5.5'));
+  assert(!old.length, 'old >_ logo still in ' + old.slice(0, 3).join(', '));
+  assert(!/icon-(?:192|512)\.png\?v=3/.test(fs.readFileSync(path.join(ROOT, 'site/manifest.webmanifest'), 'utf8')), 'manifest still points at the old icon files');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
