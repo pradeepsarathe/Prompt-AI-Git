@@ -50,6 +50,7 @@
     prompt: I('M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM9.5 13.5 6 10l3.5-3.5 1.06 1.06L8.12 10l2.44 2.44zm5 0-1.06-1.06L15.88 10l-2.44-2.44L14.5 6.5 18 10z'),
     issues: I('M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14zM7 10h5v5H7z'),
     archive: I('M20.54 5.23 19.15 3.55A1.45 1.45 0 0 0 18 3H6a1.49 1.49 0 0 0-1.16.55L3.46 5.23A2 2 0 0 0 3 6.5V19a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.5a2 2 0 0 0-.46-1.27zM12 17.5 6.5 12H10v-2h4v2h3.5zM5.12 5l.81-1h12l.94 1z'),
+    deep: I('M3 5h7a3 3 0 0 1 3 3v12a2.5 2.5 0 0 0-2.5-2.5H3zm18 0h-7a3 3 0 0 0-3 3v12a2.5 2.5 0 0 1 2.5-2.5H21z'),
     book: I('M18 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM6 4h5v8l-2.5-1.5L6 12z'),
     app: I('M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z'),
     share: I('M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A3 3 0 1 0 15 5a3 3 0 0 0 .09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16a2.9 2.9 0 1 0 2.84-2.27z'),
@@ -183,6 +184,8 @@
         '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
         '<h3>Read</h3><div class="pm-list">' +
           row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
+          /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
+          row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
           row('/education', ICON.learn, 'Learn AI', 'A free path for beginners') +
           row('/prompts', ICON.prompt, 'Prompt library', 'Ready-to-use prompts') +
           row('/issues', ICON.issues, 'Past issues', 'Every day\u2019s brief') +

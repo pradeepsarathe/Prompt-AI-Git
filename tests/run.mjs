@@ -572,7 +572,8 @@ await check('batch 3: card photos load through the image resizer, with the publi
 await check('batch 3: a topic in More opens the cards on that topic alone, and never moves the day\'s saved place', () => {
   const nav = read('pai-nav.js');
   assert(/'<a href="\/\?topic=' \+ t\[0\]/.test(nav), 'More topics do not open topic cards');
-  assert(!/sec\('deepdives'\)/.test(nav), 'More still sends topics to the full site');
+  const chips = nav.slice(nav.indexOf("'<h3>Topics</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>"));
+  assert(chips && !/sec\(/.test(chips), 'More still sends topics to the full site');
   assert(/function persist\(\)\{if\(TOPIC\)return;/.test(html), 'a topic view overwrites the day\'s saved place');
   assert(/var only=list\.filter\(function\(a\)\{return a&&a\.topic===TOPIC;\}\)/.test(html), 'topic view does not filter the cards');
   assert(/No '\+miss\+' stories today/.test(html), 'an empty topic leaves a blank deck');
@@ -606,6 +607,15 @@ await check('cards keep coming: every story is in the deck from the start and mo
 await check('cards keep coming: the top progress bar is hidden (screen readers still get it), the count stays', () => {
   assert(/\.prog-row \.progress\{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect\(0 0 0 0\)/.test(html), 'the dotted progress bar still shows at the top');
   assert(/role','progressbar'/.test(html), 'progress bar removed for screen readers too');
+});
+
+// ── 11. Deep dives back in More (19 Dec 2026) ───────────────────────────────
+await check('More lists Deep dives under Read, opening the full Deep dives list', () => {
+  const nav = read('pai-nav.js');
+  const readList = nav.slice(nav.indexOf("'<h3>Read</h3>"), nav.indexOf("'<h3>Topics</h3>"));
+  assert(/row\(sec\('deepdives'\), ICON\.deep, 'Deep dives'/.test(readList), 'no Deep dives row in More > Read');
+  assert(/var sec = function \(h\) \{ return onHome \? '#' \+ h : '\/home#' \+ h; \};/.test(nav), 'Deep dives row does not open /home#deepdives');
+  assert(/id="view-deepdives"/.test(read('home.html')), 'the Deep dives list page is gone from home.html');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

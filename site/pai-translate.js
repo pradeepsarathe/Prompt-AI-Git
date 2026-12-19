@@ -52,7 +52,8 @@
       'Search AI news': 'AI ख़बरें खोजें', 'Topics': 'विषय', 'Learn AI': 'AI सीखें',
       'Follow PromptAI': 'PromptAI को फ़ॉलो करें', 'Follow on WhatsApp': 'WhatsApp पर फ़ॉलो करें',
       'Follow on LinkedIn': 'LinkedIn पर फ़ॉलो करें', 'About and standards': 'हमारे बारे में',
-      'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में'
+      'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में',
+      'Longer reads and explainers': 'लंबे लेख और आसान व्याख्याएं'
     }
   };
   // Round 2 test (15 Dec 2026): a few words the machine gets wrong in AI news.
