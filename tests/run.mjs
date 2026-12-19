@@ -713,7 +713,7 @@ await check('More shows a Full website button beside WhatsApp and LinkedIn in th
 await check('worldwide: the promise line no longer says "in India" anywhere', () => {
   const files = ['home.html', 'index.html', 'archive.html', 'education.html', 'app.html', 'manifest.webmanifest', 'pai-nav.js',
     'functions/send-digest.js', 'functions/lib/page.js', 'functions/lib/feedlib.js', 'functions/lib/searchlib.js', 'functions/lib/websearch.js'];
-  for (const n of files) assert(!/(professionals|working people) in India/i.test(read(n)), n + ' still says "in India" in the promise line');
+  for (const n of files) assert(!/(professionals|working people)( |%20)in( |%20)India/i.test(read(n)), n + ' still says "in India" in the promise line');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
