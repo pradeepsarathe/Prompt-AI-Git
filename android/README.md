@@ -2,7 +2,7 @@
 
 A small Android app for promptai.in:
 
-- **Home-screen widget** "Today in AI" (0.5.7): one top story with its photo
+- **Home-screen widget** "Today in AI" (0.5.9, new speech-bubble P icon): one top story with its photo
   on top (a teal box with the topic when it has none), its source and time,
   plain headline and "Why it matters", then two more headlines, each with a
   small source and time, in the same order as the swipe cards. Read from

@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- PromptAI logo for the widget header: speech-bubble P (19 Dec 2026). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp" android:height="24dp"
     android:viewportWidth="32" android:viewportHeight="32">
-    <path android:fillColor="#0F766E"
-        android:pathData="M9.5,1.5h13a8,8 0 0 1 8,8v13a8,8 0 0 1 -8,8h-13a8,8 0 0 1 -8,-8v-13a8,8 0 0 1 8,-8z" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.4"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M9.5,10.5L14.5,16L9.5,21.5" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.4"
-        android:strokeLineCap="round" android:pathData="M16.5,21.5L23,21.5" />
+    <path android:fillColor="#0F766E" android:pathData="M8,0H24A8,8 0 0 1 32,8V24A8,8 0 0 1 24,32H8A8,8 0 0 1 0,24V8A8,8 0 0 1 8,0Z" />
+    <path android:fillColor="#FFFFFF" android:fillType="nonZero"
+        android:pathData="M14.25,6H17.75A6.25,6.25 0 0 1 24,12.25V12.25A6.25,6.25 0 0 1 17.75,18.5H14.25A6.25,6.25 0 0 1 8,12.25V12.25A6.25,6.25 0 0 1 14.25,6ZM10.375,11H10.375A2.375,2.375 0 0 1 12.75,13.375V23.625A2.375,2.375 0 0 1 10.375,26H10.375A2.375,2.375 0 0 1 8,23.625V13.375A2.375,2.375 0 0 1 10.375,11ZM15.5,9.75A1,1 0 0 0 14.5,10.75V10.75A1,1 0 0 0 15.5,11.75H19.5A1,1 0 0 0 20.5,10.75V10.75A1,1 0 0 0 19.5,9.75ZM15.5,13.25A1,1 0 0 0 14.5,14.25V14.25A1,1 0 0 0 15.5,15.25H17.25A1,1 0 0 0 18.25,14.25V14.25A1,1 0 0 0 17.25,13.25Z" />
 </vector>

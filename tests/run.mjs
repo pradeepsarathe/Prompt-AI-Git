@@ -587,5 +587,12 @@ await check('logo: no page still shows the old >_ mark, and the icons carry the 
   assert(!/icon-(?:192|512)\.png\?v=3/.test(fs.readFileSync(path.join(ROOT, 'site/manifest.webmanifest'), 'utf8')), 'manifest still points at the old icon files');
 });
 
+await check('logo: the Android app icon and widget header use the new mark, not the old >_', () => {
+  const fg = read('android/app/src/main/res/drawable/ic_launcher_foreground.xml');
+  const lg = read('android/app/src/main/res/drawable/ic_logo.xml');
+  assert(!/M37,40L50,54L37,68/.test(fg) && /Speech-bubble P/.test(fg), 'app icon still shows the old >_ mark');
+  assert(!/M9\.5,10\.5L14\.5,16/.test(lg), 'widget header logo still shows the old >_ mark');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

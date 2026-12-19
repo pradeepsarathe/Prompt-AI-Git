@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Speech-bubble P (new logo, 19 Dec 2026). One white shape; the two short
+     lines are holes so the teal background shows through, which also keeps
+     them visible in Android's themed (monochrome) icons. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="7"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M37,40L50,54L37,68" />
-    <path android:strokeColor="#FFFFFF" android:strokeWidth="7"
-        android:strokeLineCap="round" android:pathData="M56,68L72,68" />
+    <path android:fillColor="#FFFFFF" android:fillType="nonZero"
+        android:pathData="M50.0625,31.5H57.9375A14.0625,14.0625 0 0 1 72,45.5625V45.5625A14.0625,14.0625 0 0 1 57.9375,59.625H50.0625A14.0625,14.0625 0 0 1 36,45.5625V45.5625A14.0625,14.0625 0 0 1 50.0625,31.5ZM41.3438,42.75H41.3438A5.3438,5.3438 0 0 1 46.6875,48.0938V71.1562A5.3438,5.3438 0 0 1 41.3438,76.5H41.3438A5.3438,5.3438 0 0 1 36,71.1562V48.0938A5.3438,5.3438 0 0 1 41.3438,42.75ZM52.875,39.9375A2.25,2.25 0 0 0 50.625,42.1875V42.1875A2.25,2.25 0 0 0 52.875,44.4375H61.875A2.25,2.25 0 0 0 64.125,42.1875V42.1875A2.25,2.25 0 0 0 61.875,39.9375ZM52.875,47.8125A2.25,2.25 0 0 0 50.625,50.0625V50.0625A2.25,2.25 0 0 0 52.875,52.3125H56.8125A2.25,2.25 0 0 0 59.0625,50.0625V50.0625A2.25,2.25 0 0 0 56.8125,47.8125Z" />
 </vector>
