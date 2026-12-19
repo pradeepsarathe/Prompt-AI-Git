@@ -53,7 +53,10 @@
       'Follow PromptAI': 'PromptAI को फ़ॉलो करें', 'Follow on WhatsApp': 'WhatsApp पर फ़ॉलो करें',
       'Follow on LinkedIn': 'LinkedIn पर फ़ॉलो करें', 'About and standards': 'हमारे बारे में',
       'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में',
-      'Longer reads and explainers': 'लंबे लेख और आसान व्याख्याएं'
+      'Longer reads and explainers': 'लंबे लेख और आसान व्याख्याएं',
+      'Older stories': 'पिछले हफ़्तों की ख़बरें खोजें', 'Every day\u2019s brief': 'हर दिन का सार',
+      'Every news story, newest first': 'सारी ख़बरें, सबसे नई पहले', 'New AI apps and tools to try': 'आज़माने के लिए नए AI ऐप और टूल',
+      'New papers in plain words': 'नए रिसर्च पेपर, आसान शब्दों में', 'All stories': 'सारी ख़बरें'
     }
   };
   // Round 2 test (15 Dec 2026): a few words the machine gets wrong in AI news.
@@ -171,8 +174,26 @@
       .then(function () { saveCache(lang); return c; });
   }
 
+  // 19 Dec review, bug 8: count the translations still on their way, so "Translated"
+  // shows only once the cards that appeared meanwhile are in the new language too.
+  var inflight = 0;
   function applyTo(nodes, lang) {
     if (!nodes.length) return Promise.resolve();
+    inflight++;
+    var done = function () { inflight = Math.max(0, inflight - 1); };
+    return applyTo0(nodes, lang).then(done, function (e) { done(); throw e; });
+  }
+  function whenSettled(maxMs) {
+    var t0 = Date.now(), quiet = 0;
+    return new Promise(function (res) {
+      (function tick() {
+        quiet = inflight ? 0 : quiet + 1;
+        if (quiet >= 3 || Date.now() - t0 > maxMs) return res();
+        setTimeout(tick, 150);
+      })();
+    });
+  }
+  function applyTo0(nodes, lang) {
     var strings = nodes.map(function (n) {
       var o = origMap.get(n); if (o === undefined) { o = n.nodeValue; origMap.set(n, o); }
       return o.trim();
@@ -283,7 +304,7 @@
     // engines announce/treat the content correctly (a11y + i18n correctness).
     try { document.documentElement.setAttribute('lang', code); } catch (e) {}
     if (window.toast) window.toast('Translating…');
-    translatePage(code).then(function () { if (window.toast) window.toast('✓ Translated'); });
+    translatePage(code).then(function () { return whenSettled(20000); }).then(function () { if (window.toast) window.toast('✓ Translated'); });
   };
 
   function boot() {

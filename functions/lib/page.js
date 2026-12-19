@@ -73,6 +73,9 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .topbar nav a.sub{background:var(--accent);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600}
   .topbar nav a.sub:hover{text-decoration:none;background:var(--accent-2)}
   @media (max-width:640px){.topbar nav a:not(.sub){display:none}}
+  /* 19 Dec review, bug 14: these pages had no search; phones search from More */
+  .topbar .srch input{width:170px;padding:7px 12px;border:1px solid var(--border-soft);border-radius:999px;background:var(--card,#fff);color:var(--text);font:inherit;font-size:.85rem}
+  @media (max-width:640px){.topbar .srch{display:none}}
   main{max-width:720px;margin:0 auto;padding:34px 20px 80px}
   .crumbs{font-size:.8rem;color:var(--text-3);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
   .crumbs .sep{color:var(--text-3)}
@@ -127,6 +130,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
     <a href="/">Cards</a>
     <a href="/education">Learn AI</a>
     <a href="/issues">Past issues</a>
+    <form class="srch" action="/home" method="get" role="search"><input name="q" type="search" placeholder="Search AI news" aria-label="Search AI news" autocomplete="off"/></form>
     <a class="sub" href="#get-briefing">Subscribe</a>
   </nav>
 </header>
@@ -161,10 +165,10 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/feed.xml">RSS</a>
   <a href="/app">Get the app</a>
 </footer>
-<script src="/pai-metrics.js?v=20261215g" defer></script>
-<script src="/pai-app.js?v=20261215g" defer></script>
-<script src="/pai-lang.js?v=20261215g" defer></script>
-<script src="/pai-nav.js?v=20261215g" defer></script>
+<script src="/pai-metrics.js?v=20261219c" defer></script>
+<script src="/pai-app.js?v=20261219c" defer></script>
+<script src="/pai-lang.js?v=20261219c" defer></script>
+<script src="/pai-nav.js?v=20261219c" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

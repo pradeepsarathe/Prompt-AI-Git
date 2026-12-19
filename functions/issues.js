@@ -28,7 +28,7 @@ function groupedList(days, leads) {
     groups[groups.length - 1].days.push(d);
   });
   return groups.map(g => `<h2 class="month">${esc(g.label)}</h2><ul class="issue-list">${g.days.map(d =>
-    `<li><span class="d">${esc(shortDay(d))}</span><a href="/issue/${d}">${leads[d] ? esc(plain(leads[d])) : 'AI briefing, ' + esc(prettyDate(d))}</a></li>`).join('')}</ul>`).join('');
+    `<li><span class="d">${esc(shortDay(d))}</span><a href="/issue/${d}">${leads[d] ? esc(plain(leads[d])) : 'The day\u2019s top AI stories'}</a></li>`).join('')}</ul>`).join('');
 }
 
 function prettyDate(d) {
@@ -79,7 +79,9 @@ export async function onRequest(context) {
     <h1>Past issues</h1>
     <p class="lede">Every PromptAI daily briefing, the same one subscribers get by email. Tap a day to read it.</p>
     <div class="topics">
-      ${['LLMs', 'Agents', 'Business', 'Tools', 'Policy', 'Security', 'Science', 'Research', 'Vision', 'Robotics'].map(t => `<a href="/topic/${t.toLowerCase()}">${t}</a>`).join('')}
+      ${/* 19 Dec review, bug 14: the plain topic names used on the cards, not LLMs or Agents */
+        [['LLMs', 'AI models'], ['Agents', 'AI assistants'], ['Business', 'Business and money'], ['Tools', 'Tools and apps'], ['Policy', 'Rules and safety'], ['Security', 'Scams and security'], ['Science', 'Health and science'], ['Research', 'Research'], ['Vision', 'Photos and video'], ['Robotics', 'Robots']]
+          .map(([t, l]) => `<a href="/topic/${t.toLowerCase()}">${l}</a>`).join('')}
     </div>
     ${days.length
       ? groupedList(days, leads)

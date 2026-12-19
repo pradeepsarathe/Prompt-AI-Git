@@ -85,7 +85,7 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="../home.html" aria-label="PromptAI home" data-no-translate>
+  <a class="brand" href="/home" aria-label="PromptAI home" data-no-translate>
     <span class="brand-mark"><svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><rect x="8" y="6" width="16" height="12.5" rx="6.25" fill="#fff"/><rect x="8" y="11" width="4.75" height="15" rx="2.375" fill="#fff"/><rect x="14.5" y="9.75" width="6" height="2" rx="1" fill="var(--accent)"/><rect x="14.5" y="13.25" width="3.75" height="2" rx="1" fill="var(--accent)"/></svg></span>
     <span class="brand-text">Prompt<b>AI</b></span>
   </a>
@@ -115,18 +115,18 @@
   <p class="sub-note">No spam. Unsubscribe anytime.</p>
 </div>
 <nav class="tabs" aria-label="Sections">
-  <a class="tab" href="../home.html#home">Home</a>
-  <a class="tab" href="../home.html#news">News</a>
-  <a class="tab" href="../home.html#deepdives">Deep dives</a>
-  <a class="tab" href="../home.html#research">Research</a>
-  <a class="tab" href="../education.html">Learn AI</a>
-  <a class="tab" href="../home.html#tools">Tools</a>
-  <a class="tab active" href="../prompts.html">Prompts</a>
-  <a class="tab" href="../archive.html">Archive</a>
+  <a class="tab" href="/home#home">Home</a>
+  <a class="tab" href="/home#news">News</a>
+  <a class="tab" href="/home#deepdives">Deep dives</a>
+  <a class="tab" href="/home#research">Research</a>
+  <a class="tab" href="/education">Learn AI</a>
+  <a class="tab" href="/home#tools">Tools</a>
+  <a class="tab active" href="/prompts">Prompts</a>
+  <a class="tab" href="/archive">Archive</a>
 </nav>
 <div class="canvas" data-screen-label="Prompt: Steelman both sides">
   <main class="main">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="../prompts.html">Prompt library</a> <span>›</span> <span aria-current="page">Research</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/prompts">Prompt library</a> <span>›</span> <span aria-current="page">Research</span></nav>
     <div class="p-head">
       <span class="cat-pill">Research</span>
       <h1>Steelman both sides</h1>
@@ -170,12 +170,12 @@ Do not tell me which side is right.</pre>
     <h2 class="g-h">When not to use it</h2>
     <p class="g-p">Not for questions with a settled factual answer. Treating those as two equal sides gives a false picture.</p>
     </section>
-    <div class="cta"><b>Want a new prompt every week?</b> The PromptAI briefing brings today's top AI story, the headlines, one new paper and a prompt worth stealing — <a href="../home.html">subscribe free →</a></div>
+    <div class="cta"><b>Want a new prompt every week?</b> The PromptAI briefing brings today's top AI story, the headlines, one new paper and a prompt worth stealing — <a href="/home">subscribe free →</a></div>
     <h2 class="rel-h">More prompts like this</h2>
     <div class="rel-grid">
-      <a class="rel-card" href="paper-deconstruction.html"><span class="rc-cat">Research</span><h3>Paper deconstruction</h3></a>
-      <a class="rel-card" href="learning-roadmap-for-any-topic.html"><span class="rc-cat">Research</span><h3>Learning roadmap for any topic</h3></a>
-      <a class="rel-card" href="assumption-auditor.html"><span class="rc-cat">Research</span><h3>Assumption auditor</h3></a>
+      <a class="rel-card" href="/prompt/paper-deconstruction"><span class="rc-cat">Research</span><h3>Paper deconstruction</h3></a>
+      <a class="rel-card" href="/prompt/learning-roadmap-for-any-topic"><span class="rc-cat">Research</span><h3>Learning roadmap for any topic</h3></a>
+      <a class="rel-card" href="/prompt/assumption-auditor"><span class="rc-cat">Research</span><h3>Assumption auditor</h3></a>
     </div>
   </main>
 </div>
@@ -211,6 +211,6 @@ document.getElementById('copy-btn').addEventListener('click', function () {
 (function(){var b=document.getElementById('share-link');if(!b)return;b.addEventListener('click',function(){var u='https://promptai.in/prompt/steelman-both-sides';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){if(window.toast)toast('Link copied — share it anywhere');b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1500);},function(){if(window.toast)toast('Copy failed — copy the address bar URL');});});})();
 </script>
 <script>(function(){var t=document.getElementById("prompt-text");if(!t)return;var p=t.textContent.trim(),q=encodeURIComponent(p);var cg=document.getElementById("open-chatgpt");if(cg)cg.href="https://chatgpt.com/?q="+q;var cl=document.getElementById("open-claude");if(cl)cl.href="https://claude.ai/new?q="+q;var gm=document.getElementById("open-gemini");if(gm)gm.addEventListener("click",function(){var done=function(){window.open("https://gemini.google.com/app","_blank","noopener");};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){if(window.toast)toast("Prompt copied \u2014 paste it into Gemini");done();},done);}else{done();}});})();</script>
-<script src="/pai-app.js?v=20261219b" defer></script>
+<script src="/pai-app.js?v=20261219c" defer></script>
 </body>
 </html>

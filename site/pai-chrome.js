@@ -160,7 +160,8 @@
     if (e.key !== 'Enter') return;
     const q = (e.target.value || '').trim();
     try { if (q) sessionStorage.setItem('pai_pending_search', q); } catch (err) {}
-    location.href = 'index.html#news';
+    // 19 Dec review: the header search on inner pages went to the swipe cards and the search never ran
+    location.href = '/home' + (q ? '?q=' + encodeURIComponent(q) : '');
   };
   // mobile: magnifier button reveals the search bar under the top bar
   window.toggleMobileSearch = function (e) {
@@ -260,10 +261,11 @@
     if (!b) {
       b = document.createElement('div');
       b.id = 'offline-bar'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
-      b.textContent = 'You\u2019re offline — showing saved content';
       document.body.appendChild(b);
     }
-    var sync = function () { b.classList.toggle('show', !navigator.onLine); };
+    // 19 Dec review, bug 17: the words are there only while offline, so screen readers
+    // and page readers don't find "You're offline" on a page that is online.
+    var sync = function () { var off = !navigator.onLine; b.classList.toggle('show', off); b.textContent = off ? 'You\u2019re offline — showing saved content' : ''; };
     window.addEventListener('online', sync); window.addEventListener('offline', sync); sync();
   }
 
@@ -281,7 +283,7 @@
     var base = /(^|\/)\.\.\//.test(src) ? '../' : '';
     var a = document.createElement('a');
     a.className = 'swipe-return';
-    a.href = base + 'index.html';
+    a.href = '/';
     a.setAttribute('aria-label', 'Back to the Swipe deck');
     a.title = 'Back to the daily Swipe deck';
     a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe';
@@ -367,7 +369,7 @@
       if (crumbCur) {
         var cat = crumbCur.textContent.trim();
         var a = document.createElement('a');
-        a.href = '../prompts.html?cat=' + encodeURIComponent(cat);
+        a.href = '/prompts?cat=' + encodeURIComponent(cat);
         a.textContent = cat;
         crumbCur.parentNode.replaceChild(a, crumbCur);
       }

@@ -716,7 +716,9 @@ export async function aiPaperLines(env, papers) {
 }
 
 export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
-  const list = (payload.news || []).slice(0, 20).filter(s => s && s.url && s.title);
+  // 19 Dec review, bug 5: cards 11 to 14 of the deck had no "Why it matters" line because only
+  // the first 20 stories in feed order were looked at. Look at 30; the call limit stays the same.
+  const list = (payload.news || []).slice(0, 30).filter(s => s && s.url && s.title);
   const now = Date.now();
   let map = {};
   try { map = JSON.parse(await kv.get(WT_KEY) || '{}') || {}; } catch (e) { map = {}; }

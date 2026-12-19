@@ -396,7 +396,7 @@ await check('one cache number for every script in every page and in sw.js', asyn
   const stamp = currentStamp();
   assert(stamp, 'sw.js has no pai-app.js?v= number');
   const bad = [];
-  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js')]) {
+  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js'), path.join(ROOT, 'functions', 'lib', 'page.js')]) {
     const t = fs.readFileSync(f, 'utf8');
     for (const m of t.matchAll(/pai-[a-z-]+\.(?:js|css)\?v=([A-Za-z0-9]+)/g)) if (m[1] !== stamp) bad.push(path.relative(ROOT, f) + ': ' + m[0]);
     for (const m of t.matchAll(/["'(]\/?(?:\.\.\/)*(pai-[a-z-]+\.(?:js|css))[?"']/g)) {
@@ -616,6 +616,91 @@ await check('More lists Deep dives under Read, opening the full Deep dives list'
   assert(/row\(sec\('deepdives'\), ICON\.deep, 'Deep dives'/.test(readList), 'no Deep dives row in More > Read');
   assert(/var sec = function \(h\) \{ return onHome \? '#' \+ h : '\/home#' \+ h; \};/.test(nav), 'Deep dives row does not open /home#deepdives');
   assert(/id="view-deepdives"/.test(read('home.html')), 'the Deep dives list page is gone from home.html');
+});
+
+// ── 12. Review fixes (19 Dec 2026, Pradeep: "Let's fix all") ─────────────────
+await check('review fix: a link from a WhatsApp, LinkedIn or email post starts at card 1, not mid-deck', () => {
+  assert(/var FROM_POST=\(function\(\)\{[\s\S]{0,200}whatsapp\|linkedin\|email\|newsletter/.test(html), 'post links do not mark where the reader came from');
+  assert(/function fromPost\(\)\{state\.index=0;/.test(html), 'post links still resume mid-deck');
+  assert(/var fresh=TOPIC_ON\?0:FROM_POST\?fromPost\(\):resume\(\);/.test(html), 'startWith does not start post links at card 1');
+});
+
+await check('review fix: a long day reads "top 10 in about 3 min", not 60 minutes', () => {
+  assert(/top 10 in about 3 min/.test(html), 'day line still says how long all stories take');
+});
+
+await check('review fix: a topic view keeps ?topic= in the link and offers "All stories"', () => {
+  assert(/className='topic-out';x\.textContent='All stories'/.test(html), 'no way back to all stories from a topic');
+  assert(/if\(!TOPIC_ON\)\{[^}]*replaceState/.test(html) || !/TOPIC_ON[\s\S]{0,80}replaceState\(null,'',location\.pathname\)/.test(html), 'topic is wiped from the link on load');
+});
+
+await check('review fix: More lists News, Tools and Research papers next to Deep dives', () => {
+  const nav = read('pai-nav.js');
+  ['news', 'tools', 'research'].forEach(h => assert(new RegExp("row\\(sec\\('" + h + "'\\)").test(nav), 'More has no ' + h + ' row'));
+});
+
+await check('review fix: Most read shows each story once and no read counts', () => {
+  const mr = ui.slice(ui.indexOf('function renderMostRead'), ui.indexOf('function renderMostRead') + 2500);
+  assert(/seenMR/.test(mr), 'Most read does not drop repeats');
+  assert(!/reads?\b[^']*'\s*\+\s*|toLocaleString\(\)\s*\+\s*' reads/.test(mr) || !/ reads/.test(mr), 'Most read still shows read counts');
+});
+
+await check('review fix: "Translated" shows only after the page has finished changing language', () => {
+  assert(/function whenSettled\(maxMs\)/.test(tr), 'no wait for translation to settle');
+  assert(/translatePage\(code\)\.then\(\(\) => whenSettled\(20000\)\)/.test(tr) || /whenSettled\(20000\)/.test(tr), 'toast does not wait for the page');
+});
+
+await check('review fix: no local .html links left on the site (emails aside)', () => {
+  const walk = (d) => fs.readdirSync(d).flatMap(f => { const q = path.join(d, f); return fs.statSync(q).isDirectory() ? (f === 'emails' ? [] : walk(q)) : [q]; });
+  const bad = walk(SITE).filter(f => /\.(html|js)$/.test(f)).filter(f => /href=["'](?!https?:|\/\/|mailto:|#)[^"']*\.html\b/.test(fs.readFileSync(f, 'utf8')));
+  assert(!bad.length, 'old .html links in ' + bad.slice(0, 3).map(f => path.relative(SITE, f)).join(', '));
+});
+
+await check('review fix: header search on inner pages opens search results, not the swipe cards', () => {
+  const ch = read('pai-chrome.js');
+  assert(/location\.href = '\/home' \+ \(q \? '\?q=' \+ encodeURIComponent\(q\) : ''\)/.test(ch), 'header search does not go to /home?q=');
+  assert(/new URLSearchParams\(location\.search\)\.get\('q'\)/.test(ui), '/home does not read ?q=');
+  assert(/action="\/home" method="get" role="search"/.test(read('functions/lib/page.js')), 'issue and topic pages have no search box');
+});
+
+await check('review fix: two different stories from the same site are never joined as "Also covered by"', () => {
+  const a = { title: 'Jev 1.16 decision model beats rivals on agent benchmarks', url: 'https://www.marktechpost.com/a', src: 'mtp', desc: 'A new decision model for AI agents was released today with open weights and benchmark results.', ts: NOW, topic: 'LLMs', ez: 3 };
+  const b = { title: 'Perplexity Guardian 1 Decider, a decision model for AI agents', url: 'https://www.marktechpost.com/b', src: 'mtp', desc: 'A new decision model for AI agents was released today with open weights and benchmark results.', ts: NOW, topic: 'LLMs', ez: 3 };
+  const out = mergeSameEvent([a, b]);
+  assert(out.length === 2, 'two different marktechpost stories were joined into one card');
+});
+
+await check('review fix: hiring posts and "in pure C" code projects never lead the day', () => {
+  assert(badLead('Acme (YC W24) is hiring founding engineers'), 'hiring post can lead');
+  assert(badLead('A tiny transformer in pure C'), '"in pure C" project can lead');
+  assert(!badLead('Google launches Gemini 4 for every Workspace user'), 'a normal story cannot lead');
+});
+
+await check('review fix: archive pages use plain topic names and never "AI briefing, <date>"', () => {
+  const is = read('functions/issues.js');
+  assert(/'Business', 'Business and money'/.test(is) && /'Agents', 'AI assistants'/.test(is), 'archive topic chips still use raw tags');
+  assert(/The day\\u2019s top AI stories/.test(is), 'a day with no lead still shows "AI briefing, date"');
+});
+
+await check('review fix: why lines are written for the first 30 news stories, not 20', () => {
+  assert(/\(payload\.news \|\| \[\]\)\.slice\(0, 30\)/.test(read('functions/lib/feedlib.js')), 'why window still 20');
+});
+
+await check('review fix: the offline bar holds no words while the reader is online', () => {
+  assert(/b\.textContent = off \? 'You\\u2019re offline/.test(read('pai-chrome.js')), 'offline words always in the page');
+});
+
+await check('review fix: search shows today\'s matches at once while the archive is still loading', () => {
+  assert(/if \(total && srv && srv\.loading\)/.test(ui), 'no early matches note while the archive loads');
+});
+
+await check('review fix: story links from Most read fill in the summary from the archive', () => {
+  assert(/const enrich = \(\) =>/.test(ui) && /\/api\/search\?q=/.test(ui.slice(ui.indexOf('function openStoryFromUrl'))), 'shared story links open with no summary');
+});
+
+await check('review fix: the app download link is PromptAI.apk and the build publishes it', () => {
+  assert(/android-latest\/PromptAI\.apk/.test(read('pai-app.js')) && /android-latest\/PromptAI\.apk/.test(read('app.html')), 'app link still uses the old file name');
+  assert(/PromptAI\.apk/.test(read('.github/workflows/android.yml')), 'build does not publish PromptAI.apk');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

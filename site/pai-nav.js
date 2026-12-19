@@ -186,6 +186,10 @@
           row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
           /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
           row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
+          /* 19 Dec review, bug 6: News, Tools and Research papers went missing from More on 18 Dec */
+          row(sec('news'), ICON.issues, 'News', 'Every news story, newest first') +
+          row(sec('tools'), ICON.app, 'Tools', 'New AI apps and tools to try') +
+          row(sec('research'), ICON.book, 'Research papers', 'New papers in plain words') +
           row('/education', ICON.learn, 'Learn AI', 'A free path for beginners') +
           row('/prompts', ICON.prompt, 'Prompt library', 'Ready-to-use prompts') +
           row('/issues', ICON.issues, 'Past issues', 'Every day\u2019s brief') +

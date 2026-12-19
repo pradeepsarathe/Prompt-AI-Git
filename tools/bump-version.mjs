@@ -50,7 +50,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const stamp = process.argv[2] || nextStamp(old);
   if (!/^[A-Za-z0-9]+$/.test(stamp)) { console.error('Use letters and digits only.'); process.exit(1); }
   let files = 0, refs = 0;
-  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js')]) {
+  // 19 Dec review: the server-built pages (/issues, /issue/<day>, /topic/<x>, /learn) load the
+  // same scripts from functions/lib/page.js, which still asked for 15 Dec copies.
+  for (const f of [...htmlFiles(), path.join(SITE, 'sw.js'), path.join(ROOT, 'functions', 'lib', 'page.js')]) {
     const t = fs.readFileSync(f, 'utf8');
     let n = 0;
     let out = t.replace(REF, (all, name) => { n++; return name + '?v=' + stamp; });

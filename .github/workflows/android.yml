@@ -41,9 +41,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          cp android/app/build/outputs/apk/debug/app-debug.apk promptai-widget-test.apk
+          # 19 Dec review: readers download PromptAI.apk; the old test name stays for old links.
+          cp android/app/build/outputs/apk/debug/app-debug.apk PromptAI.apk
+          cp PromptAI.apk promptai-widget-test.apk
           gh release delete android-latest --yes --cleanup-tag || true
-          gh release create android-latest promptai-widget-test.apk \
+          gh release create android-latest PromptAI.apk promptai-widget-test.apk \
             --prerelease \
             --title "PromptAI Android test app" \
             --notes "Test build of the PromptAI Android app with the Today in AI home-screen widget. Built from ${GITHUB_SHA::7}. Install by opening this file on an Android phone (allow installs from your browser when asked). To update, uninstall the old version first."

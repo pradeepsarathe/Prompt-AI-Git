@@ -638,7 +638,12 @@
   function renderMostRead() {
     const panel = $('#mostread-panel'), box = $('#mostread-list');
     if (!panel || !box) return;
-    const all = _news.concat(_blogs, _papers);
+    // 19 Dec review, bug 10: a story in both news and blogs showed twice. One entry per story.
+    const seenMR = new Set();
+    const all = _news.concat(_blogs, _papers).filter(s => {
+      const k = String(s.url || '').replace(/[?#].*$/, '').replace(/\/$/, '');
+      if (!k || seenMR.has(k)) return false; seenMR.add(k); return true;
+    });
     const hits = all
       .map(s => [_popular[s.url] || 0, s])
       .filter(x => x[0] > 0)
@@ -653,7 +658,7 @@
     box.innerHTML = '';
     hits.forEach(([n, s], i) => {
       const d = el('div', 'trend-item');
-      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(P.srcLabel(s.src))} · ${n} read${n === 1 ? '' : 's'}</span></div>`;
+      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(P.srcLabel(s.src))}</span></div>`;
       actionable(d, () => openModal(s), s.title);
       box.appendChild(d);
     });
@@ -663,11 +668,11 @@
   //    prompt library (50), glossary (16), learn paths (3), key pages.
   //    Keeps search truly site-wide without a server round-trip.
   const SITE_INDEX = [
-    { u: 'prompts.html', t: 'Prompt library — 58 battle-tested prompts', d: 'Copy-paste prompts for writing, coding, learning, marketing and planning.', k: 'Page' },
-    { u: 'glossary.html', t: 'AI glossary — plain-English definitions', d: 'LLM, RAG, tokens, fine-tuning and more, explained without jargon.', k: 'Page' },
-    { u: 'education.html', t: 'Learn AI — curated learning paths', d: 'Three structured paths from beginner to research level.', k: 'Page' },
-    { u: 'archive.html', t: 'Archive — every story we\u2019ve covered', d: 'Browse past news, papers and explainers by day and topic.', k: 'Page' },
-    { u: 'methodology.html', t: 'Methodology — how we pick sources', d: 'Source list and editorial rules behind the feed.', k: 'Page' },
+    { u: '/prompts', t: 'Prompt library — 58 battle-tested prompts', d: 'Copy-paste prompts for writing, coding, learning, marketing and planning.', k: 'Page' },
+    { u: '/glossary', t: 'AI glossary — plain-English definitions', d: 'LLM, RAG, tokens, fine-tuning and more, explained without jargon.', k: 'Page' },
+    { u: '/education', t: 'Learn AI — curated learning paths', d: 'Three structured paths from beginner to research level.', k: 'Page' },
+    { u: '/archive', t: 'Archive — every story we\u2019ve covered', d: 'Browse past news, papers and explainers by day and topic.', k: 'Page' },
+    { u: '/methodology', t: 'Methodology — how we pick sources', d: 'Source list and editorial rules behind the feed.', k: 'Page' },
     { u: 'learn/use-ai-productively', t: 'Use AI productively (Beginner path)', d: 'Integrate AI into your daily work — no coding required. ~20 hrs, free.', k: 'Learn path' },
     { u: 'learn/build-ai-applications', t: 'Build AI applications (Intermediate path)', d: 'Ship products on AI APIs, fine-tuning and RAG. Python, ~60 hrs.', k: 'Learn path' },
     { u: 'learn/research-ai-systems', t: 'Research AI systems (Advanced path)', d: 'Read papers fluently, build GPT from scratch, follow the frontier. ~120 hrs.', k: 'Learn path' },
@@ -965,6 +970,12 @@
       toolHits.slice(0, 6).forEach(t => grid.appendChild(toolCard(t)));
       frag.appendChild(grid);
       total += toolHits.length;
+    }
+    // Search speed (19 Dec review): today's matches show at once; a quiet line says the archive is still coming.
+    if (total && srv && srv.loading) {
+      const n = el('div', 'search-more-note'); n.textContent = 'Still looking through older stories\u2026';
+      n.style.cssText = 'font-size:0.85rem;color:var(--text-3);margin:0.5rem 0 0.75rem';
+      frag.insertBefore(n, frag.children[1] || null);
     }
     box.appendChild(frag);
     const loading = !_loaded.news || !_loaded.research || !_loaded.deepdives || (srv && srv.loading);
@@ -1546,7 +1557,23 @@
     let dom = '';
     try { dom = new URL(P.srcFavicon(src) || 'https://x.invalid/').searchParams.get('domain') || ''; } catch (e) {}
     const host = P.domainOf(u);
-    if (dom && t && (host === dom || host.endsWith('.' + dom))) return open({ url: u, title: t, src, desc: '', topic: '' });
+    // 19 Dec review, bugs 11 and 12: a story opened from a link alone had only the
+    // link's short title and no "Why it matters". Open it at once, then fill in the
+    // full title, summary and why line from PromptAI's own story archive when it has them.
+    const enrich = () => {
+      if (!t) return;
+      fetch('/api/search?q=' + encodeURIComponent(t.slice(0, 120)))
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          const hit = d && (d.results || []).find(x => x && x.url === u);
+          if (!hit || _modalUrl !== u || !$('#modal').classList.contains('open')) return;
+          if (_modalStory) Object.assign(_modalStory, { title: hit.title || t, why: hit.why || '', desc: hit.desc || '' });
+          if (hit.title && hit.title.length > t.length) $('#m-title').textContent = hit.title;
+          const w = $('#m-why'), wt = $('#m-why-t');
+          if (hit.why && w && wt) { wt.textContent = hit.why; w.hidden = false; }
+        }).catch(() => {});
+    };
+    if (dom && t && (host === dom || host.endsWith('.' + dom))) { open({ url: u, title: t, src, desc: '', topic: '' }); enrich(); return; }
     // Older stories from past issues and the archive (Hacker News items and
     // the like): open only if PromptAI's own story archive holds that link,
     // and use the archive's own title and text.

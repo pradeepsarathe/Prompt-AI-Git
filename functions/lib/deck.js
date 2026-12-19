@@ -191,6 +191,10 @@ export function mergeSameEvent(list) {
       if (gone.has(j)) continue;
       const s = items[j];
       if (Math.abs(ms(lead) - ms(s)) > 48 * 36e5) continue;
+      // 19 Dec review: one site's two different stories ("Jev 1.16 decision model" and
+      // "Guardian 1 Decider, a decision model") were joined, hiding one and showing it as
+      // "Also covered by". The same site is never a second source for its own story.
+      if (s.src && s.src === lead.src && s.url !== lead.url) continue;
       if (score(i, j) < SAME_EVENT_MIN) continue;
       gone.add(j);
       lead.also = lead.also || [];
@@ -212,8 +216,13 @@ export function mergeSameEvent(list) {
 // held four Databricks posts. The issue page tidies what it shows; the saved
 // issue is not changed (no storage writes).
 const normLead = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+// 19 Dec review, bug 14: job adverts ("X (YC F25) is hiring engineers"), coding hobby
+// posts ("GPT-2 in pure CMake"), developer releases and adverts don't name a day well either.
+const WEAK_LEAD = /\bis hiring\b|\bwe'?re hiring\b|\(YC [A-Z]\d{2}\)|\bin pure [A-Za-z+#]+\b|^implementation of\b|^AI briefing,/i;
 export function badLead(title, prevLead) {
-  return SHOW_HN.test(String(title || '')) || (!!prevLead && normLead(title) === normLead(prevLead));
+  const t = String(title || '');
+  return SHOW_HN.test(t) || WEAK_LEAD.test(t) || isDev({ title: t }) || isPromo({ title: t, url: '' })
+    || (!!prevLead && normLead(title) === normLead(prevLead));
 }
 export function tidyIssue(issue, prevLead) {
   const out = Object.assign({}, issue);

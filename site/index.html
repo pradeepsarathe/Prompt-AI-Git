@@ -350,6 +350,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       1: the day line says the date, how many stories and how long it takes. */
   .brand-stack{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1;}
   .brand-stack .brand-name{display:none;}
+  .topic-out{color:var(--accent-2);font-weight:700;text-decoration:underline;}
   .top-sub{display:none;font-size:.68rem;font-weight:600;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .prog-row{display:flex;align-items:center;gap:10px;padding:0 18px 11px;flex:none;}
   /* 19 Dec (Pradeep: "no need of that top bar" once cards keep coming): the bar
@@ -739,6 +740,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html.desk .hover-btns{display:none!important;}
   /* round 3 test: the saved list has no big icon at the top, so it starts with the list */
   #ov-done.browse .ico{display:none;}
+  /* 19 Dec review, bug 13: the saved list starts at the top, not in the middle of an empty page */
+  #ov-done.browse .done-wrap{margin:0 auto;}
   #ov-done .ico{margin-bottom:2px;}
   #ov-done h2{margin-bottom:0;}
   #ov-done #done-sub{margin:0;max-width:none;}
@@ -1064,9 +1067,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('date').textContent=DAY_TXT;
   // round 3, idea 1: the day line (date, how many stories, how long)
   function paintDayLine(n){
-    var t=(TOPIC_ON?topicName(TOPIC_ON):DAY_TXT)+(n?' \u00b7 '+n+(n===1?' story':' stories')+' \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min':'');
-    var a=document.getElementById('top-sub');if(a)a.textContent=t;
-    document.getElementById('date').textContent=t;
+    // 19 Dec review, bug 2: "73 stories · about 22 min" fought the 60-second promise.
+    // A long day now reads as the top 10 in about 3 min, then how many in all.
+    var t=(TOPIC_ON?topicName(TOPIC_ON):DAY_TXT)+(!n?'':n>10?' \u00b7 top 10 in about 3 min \u00b7 '+n+' in all':' \u00b7 '+n+(n===1?' story':' stories')+' \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min');
+    var a=document.getElementById('top-sub'),d=document.getElementById('date');
+    if(a)a.textContent=t;d.textContent=t;
+    // 19 Dec review, bug 7: a topic view has its own way back to all of today's stories
+    if(TOPIC_ON){[a,d].forEach(function(el){if(!el)return;var x=document.createElement('a');x.href='/';x.className='topic-out';x.textContent='All stories';el.appendChild(document.createTextNode(' \u00b7 '));el.appendChild(x);});}
   }
   var TOPIC_ON='';
   function topicName(t){try{return window.PAI&&PAI.topicLabel?PAI.topicLabel(t):t;}catch(e){return t;}}
@@ -1248,6 +1255,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // Inshorts plan item 10 (18 Dec 2026): /?topic=Tools shows only that topic's cards.
   // A topic view keeps its own place in memory and never touches the day's saved place.
   var TOPICS=['Agents','LLMs','Tools','Business','Policy','Security','Science','Research'];
+  // 19 Dec review, bug 1: a reader who taps a WhatsApp, LinkedIn or email post
+  // starts on the day's lead story (the one the post talks about), not where they left off.
+  var FROM_POST=(function(){try{var q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase();if(!/^(whatsapp|linkedin|email|newsletter)$/.test(s))return '';['utm_source','utm_medium','utm_campaign'].forEach(function(k){q.delete(k);});var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);return s;}catch(e){return '';}})();
   var TOPIC=(function(){try{var t=new URLSearchParams(location.search).get('topic')||'';return TOPICS.indexOf(t)>=0?t:'';}catch(e){return '';}})();
   if(!TOPIC){try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}}
   try{saved=JSON.parse(localStorage.getItem(SAVED_STORE))||[];}catch(e){saved=[];}
@@ -1895,7 +1905,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var only=list.filter(function(a){return a&&a.topic===TOPIC;});
       if(only.length){list=only;TOPIC_ON=TOPIC;window.PAI_TOPIC=TOPIC;}
       else{var miss=topicName(TOPIC);TOPIC='';setTimeout(function(){toast('No '+miss+' stories today, so here are all of them');},300);}
-      try{history.replaceState(history.state,'',location.pathname);}catch(e){}
+      // 19 Dec review, bug 7: keep ?topic= in the address while the topic view is on, so a refresh keeps it
+      if(!TOPIC_ON){try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
     }
     POOL=list;
     // one subscribe card mid-deck (highest-engagement moment) — skip for confirmed subscribers
@@ -1907,7 +1918,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     // 19 Dec (Pradeep: "if someone start swiping stories should constantly come"):
     // every story of the day is in the deck from the start, no "Read more" stop.
     shown=POOL.length;
-    var fresh=TOPIC_ON?0:resume();
+    var fresh=TOPIC_ON?0:FROM_POST?fromPost():resume();
     if(openCardFromLink())fresh=0;
     ARTICLES=POOL.slice(0,shown);
     paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
@@ -1934,6 +1945,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // Coming back later the same day: the stories you already swiped past go
   // first and you start at the first one you haven't seen, wherever it ranks.
   // Returns how many unseen stories are waiting if you had reached the end.
+  function fromPost(){state.index=0;state.history=[];state.done=false;persist();return 0;}
   function resume(){
     var seen=state.seen;
     if(!seen||!seen.length)return 0;
@@ -2317,8 +2329,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261219b" defer></script>
-<script src="/pai-app.js?v=20261219b" defer></script>
-<script src="/pai-nav.js?v=20261219b" defer></script>
+<script src="/pai-lang.js?v=20261219c" defer></script>
+<script src="/pai-app.js?v=20261219c" defer></script>
+<script src="/pai-nav.js?v=20261219c" defer></script>
 </body>
 </html>
