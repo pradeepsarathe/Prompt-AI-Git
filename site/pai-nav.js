@@ -40,6 +40,7 @@
   var ICON = {
     cards: I('M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z'),
     more: I('M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z'),
+    web: I('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.07 16zm2.95-8H5.07a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.02 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4z'),
     back: I('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z'),
     search: I('M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z'),
     saved: I('M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z'),
@@ -203,7 +204,9 @@
         '<h3>Follow PromptAI</h3><div class="pm-follow">' +
           '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
           '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
-          ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
+          ((isApp || standalone) ?
+            /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp) */
+            '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
         '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +

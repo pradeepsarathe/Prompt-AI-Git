@@ -703,5 +703,12 @@ await check('review fix: the app download link is PromptAI.apk and the build pub
   assert(/PromptAI\.apk/.test(read('.github/workflows/android.yml')), 'build does not publish PromptAI.apk');
 });
 
+await check('in the app, More shows a Full website button beside WhatsApp and LinkedIn', () => {
+  const nav = read('pai-nav.js');
+  const f = nav.slice(nav.indexOf("'<h3>Follow PromptAI</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>") + 1200);
+  assert(/\(isApp \|\| standalone\) \?[\s\S]{0,200}href="\/home"[^>]*app_full_site_click[\s\S]{0,60}Full website: promptai\.in/.test(f), 'no Full website button in the app');
+  assert(/'app_full_site_click'/.test(read('functions/api/event.js')), 'Full website taps are not counted');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
