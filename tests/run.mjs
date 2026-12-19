@@ -594,5 +594,14 @@ await check('logo: the Android app icon and widget header use the new mark, not 
   assert(!/M9\.5,10\.5L14\.5,16/.test(lg), 'widget header logo still shows the old >_ mark');
 });
 
+// ── 11. Endless cards (19 Dec 2026, Pradeep: stories should constantly come) ──
+await check('cards keep coming: every story is in the deck from the start and more load quietly near the end', () => {
+  assert(/function startWith[\s\S]{0,2000}shown=POOL\.length;/.test(html), 'deck still stops after 10 stories');
+  assert(!/shown=Math\.min\(shown\+8/.test(html), 'stories still come 8 at a time behind a button');
+  const r = html.slice(html.indexOf('function render(){'), html.indexOf('function render(){') + 2000);
+  assert(/topUp\(\)/.test(r), 'render does not top up the deck');
+  assert(/function topUp\(\)\{[\s\S]{0,200}fetchMore\(true\)/.test(html), 'more stories do not load by themselves near the end');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -1541,6 +1541,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var nx=ARTICLES[state.index+1];if(nx)ensureFull(nx,null);
     }
     syncStack(top);
+    topUp();
     buildProgress();
     btnUndo.disabled=prevIndex()<0;
     if(window.PAI_arrows)PAI_arrows();
@@ -1901,7 +1902,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var askedAlready=false;try{askedAlready=!!sessionStorage.getItem('pai_asked');}catch(e){}
     if(visitDays<2||askedThisVisit||askedAlready||TOPIC_ON)isSub=true; // first day: let them read; the end screen still offers the email
     if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
-    shown=Math.min(10,POOL.length);
+    // 19 Dec (Pradeep: "if someone start swiping stories should constantly come"):
+    // every story of the day is in the deck from the start, no "Read more" stop.
+    shown=POOL.length;
     var fresh=TOPIC_ON?0:resume();
     if(openCardFromLink())fresh=0;
     ARTICLES=POOL.slice(0,shown);
@@ -1951,20 +1954,35 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   }
   function onLoadMore(){
     if(state.done){state.done=false;persist();}
-    if(shown<POOL.length){shown=Math.min(shown+8,POOL.length);ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();return;}
-    if(moreLoading)return;
+    if(shown<POOL.length){shown=POOL.length;ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();return;}
+    fetchMore(false);
+  }
+  // 19 Dec: cards keep coming. A few cards before the end, more stories load
+  // quietly and join the deck, so a reader who keeps swiping never meets a
+  // "Read more" stop. The end screen shows only when nothing more is left.
+  function fetchMore(quiet){
+    if(moreLoading||noMoreFetch)return;
     var calls=[];try{if(window.PAI){if(PAI.fetchBlogs)calls.push(PAI.fetchBlogs());if(PAI.fetchPapers)calls.push(PAI.fetchPapers('all'));}}catch(e){}
-    if(!calls.length){toast('That’s everything for today');return;}
-    moreLoading=true;var lm=document.getElementById('load-more');lm.disabled=true;lm.textContent='Loading…';
+    if(!calls.length){noMoreFetch=true;if(!quiet)toast('That’s everything for today');return;}
+    moreLoading=true;var lm=document.getElementById('load-more');if(lm&&!quiet){lm.disabled=true;lm.textContent='Loading…';}
     Promise.allSettled(calls).then(function(res){
       var add=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))add=add.concat(r.value);});
       add=normalize(add);
       var have={};POOL.forEach(function(x){have[x.url]=1;});
       var fresh=add.filter(function(x){return !have[x.url]&&(!TOPIC_ON||x.topic===TOPIC_ON);});
-      moreLoading=false;lm.disabled=false;paintLoadMore();
-      if(fresh.length){POOL=POOL.concat(fresh);shown=Math.min(shown+8,POOL.length);ARTICLES=POOL.slice(0,shown);ovDone.classList.remove('show','browse');render();}
-      else{toast('That’s everything for today');noMoreFetch=true;paintLoadMore();}
+      moreLoading=false;
+      if(fresh.length){
+        var atEnd=state.index>=ARTICLES.length;
+        POOL=POOL.concat(fresh);shown=POOL.length;ARTICLES=POOL.slice(0,shown);
+        if(atEnd||!quiet){if(state.done){state.done=false;persist();}ovDone.classList.remove('show','browse');render();}
+        else{buildProgress();paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);if(window.PAI_arrows)PAI_arrows();}
+      }else{noMoreFetch=true;if(!quiet)toast('That’s everything for today');}
+      paintLoadMore();
     });
+  }
+  function topUp(){
+    if(shown<POOL.length){shown=POOL.length;ARTICLES=POOL.slice(0,shown);return;}
+    if(ARTICLES.length-state.index<=4)fetchMore(true);
   }
   function showLoadError(){ovLoading.classList.remove('show');ovDone.classList.remove('show');ovError.classList.add('show');}
   function boot(){
