@@ -417,18 +417,23 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .card-pic.wide .ps img.pic-img{position:relative;object-fit:contain;}
   .card-pic .ps img.bk{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(18px) brightness(.78);transform:scale(1.05);}
   /* 11: phones swipe; no Back and Next buttons and no help line under the card.
-     A one-time tip appears if the reader does nothing for 5 seconds. */
+     New readers get a swipe nudge (see the script near the end). */
   @media (max-width:700px),(pointer:coarse){
     html:not(.desk) #controls,html:not(.desk) #hint{display:none!important;}
     html:not(.desk) .deck-wrap{margin-bottom:10px;}
   }
   .swipe-tip{position:absolute;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:90;display:flex;align-items:center;gap:10px;
-    padding:11px 18px 11px 14px;border-radius:999px;border:none;background:var(--text);color:var(--bg);font:inherit;font-size:.92rem;font-weight:700;
+    padding:8px 15px 8px 11px;border-radius:999px;border:none;background:var(--text);color:var(--bg);font:inherit;font-size:.84rem;font-weight:700;
     box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;white-space:nowrap;}
-  .swipe-tip.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;}
-  .swipe-tip svg{width:24px;height:24px;fill:currentColor;animation:tipSwipe 1.6s ease-in-out infinite;}
+  .swipe-tip.show{opacity:1;transform:translate(-50%,0);}
+  .swipe-tip svg{width:20px;height:20px;fill:currentColor;animation:tipSwipe 1.1s ease-in-out infinite;}
+  /* swipe nudge (Pradeep, 19 Dec): the first card slides a little to the left
+     and back, twice, so the next card peeks out. Uses translate/rotate (not
+     transform) so it never fights the drag code's inline transform. */
+  @keyframes paiNudge{0%,100%{translate:0 0;rotate:0deg}38%,58%{translate:-58px 0;rotate:-3deg}}
+  .swipe-card.pos-0.nudge{animation:paiNudge 1.1s cubic-bezier(.45,0,.25,1) 2;}
   @keyframes tipSwipe{0%,100%{transform:translateX(6px)}50%{transform:translateX(-8px) rotate(-10deg)}}
-  @media (prefers-reduced-motion:reduce){.swipe-tip svg{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.swipe-tip svg,.swipe-card.pos-0.nudge{animation:none;}}
   /* 10: on the language screen the logo and promise sit high and large */
   .coach.lang-step{align-items:flex-start;padding-top:max(34px,7vh);overflow-y:auto;}
   .coach.lang-step .coach-lang .cl-brand{flex-direction:column;gap:10px;margin-bottom:10px;}
@@ -899,7 +904,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <div class="ctl-col"><button class="ctl skip nav-next" data-cap="Next" id="btn-skip" aria-label="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg></button><span class="ctl-cap">Next</span></div>
   </div>
   <div class="hint" id="hint">Swipe left for the next story · right to go back · tap the bookmark to save</div>
-  <button type="button" class="swipe-tip" id="swipe-tip" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span>Swipe left for the next story</span></button>
+  <button type="button" class="swipe-tip" id="swipe-tip" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11.24V7.5a2.5 2.5 0 0 1 5 0v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg><span>Swipe for next</span></button>
 
   <!-- first-run coach -->
   <div class="coach" id="coach" hidden>
@@ -2235,32 +2240,54 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('pi-strip').addEventListener('click',onIssueClick);
   buildPastIssues();
 
-  // round 3, idea 11 (Pradeep, 14 Dec): no Back/Next buttons on phones. If a
-  // reader does nothing for 5 seconds (no tap, swipe or scroll) one tip shows:
-  // "Swipe left for the next story". It shows once per visitor, never to
-  // someone who has already swiped, and goes away at the first touch.
+  // Swipe nudge for new readers (Pradeep, 19 Dec; replaces the 14 Dec
+  // one-time 5-second tip). Phones, phone browsers and the app only. When a
+  // reader who has never swiped stays on the first card for 4 seconds, that
+  // card slides a little to the left and back (twice) with a small
+  // "Swipe for next" label. At most once per visit, only on the first 3
+  // visits (pai_nudge_visits), and never again once they have swiped
+  // (pai_hint_seen, set by the first swipe). Any touch stops it at once.
   (function(){
     var tip=document.getElementById('swipe-tip');if(!tip)return;
-    var KEY='pai_swipe_tip',timer=0,up=false;
-    function seen(){try{return !!localStorage.getItem(KEY)||!!localStorage.getItem('pai_hint_seen');}catch(e){return true;}}
+    var VKEY='pai_nudge_visits',MAX_VISITS=3,WAIT=4000,timer=0,hideT=0,shown=false,card=null;
+    function swiped(){try{return !!localStorage.getItem('pai_hint_seen');}catch(e){return true;}}
     function phone(){try{return getComputedStyle(controlsEl).display==='none';}catch(e){return false;}}
+    // count this visit once per browser session (a reload is the same visit)
+    var visit=MAX_VISITS+1;
+    if(phone()&&!swiped()){
+      try{
+        visit=+sessionStorage.getItem(VKEY)||0;
+        if(!visit){visit=(+localStorage.getItem(VKEY)||0)+1;localStorage.setItem(VKEY,String(visit));sessionStorage.setItem(VKEY,String(visit));}
+      }catch(e){visit=MAX_VISITS+1;}
+    }
+    function allowed(){return !shown&&visit<=MAX_VISITS&&!swiped()&&phone();}
     function busyNow(){
       if(!ARTICLES.length||state.index>=ARTICLES.length||document.hidden)return true;
       var co=document.getElementById('coach');if(co&&!co.hidden&&(co.classList.contains('lang-step')||!co.classList.contains('no-guide')))return true;
       if(readerEl.classList.contains('open')||ovDone.classList.contains('show')||ovLoading.classList.contains('show'))return true;
+      if(deck.classList.contains('sliding')||document.documentElement.classList.contains('pai-more-open'))return true;
       if(document.querySelector('.sheet.open,.swipe-card.expanded,.fl-card,.pai-ia,.modal.open,.modal-overlay.open,.onb-overlay.open'))return true;
       return (window.scrollY||0)>40;
     }
-    function hide(){tip.classList.remove('show');tip.setAttribute('aria-hidden','true');}
-    function fire(){
-      if(up||seen()||!phone())return;
-      if(busyNow()){arm();return;}
-      up=true;tip.classList.add('show');tip.removeAttribute('aria-hidden');try{localStorage.setItem(KEY,'1');}catch(e){}ev('swipe_tip_shown');
-      setTimeout(hide,10000);
+    function stop(){
+      clearTimeout(hideT);
+      if(card){card.classList.remove('nudge');card=null;}
+      tip.classList.remove('show');tip.setAttribute('aria-hidden','true');
     }
-    function arm(){clearTimeout(timer);if(up||seen())return;timer=setTimeout(fire,5000);}
+    function fire(){
+      if(!allowed())return;
+      if(busyNow()){arm();return;}
+      card=deck.querySelector('.swipe-card.pos-0');if(!card){arm();return;}
+      shown=true;
+      card.classList.add('nudge');
+      tip.classList.add('show');tip.removeAttribute('aria-hidden');
+      ev('swipe_nudge_shown');
+      var c=card;c.addEventListener('animationend',function(){c.classList.remove('nudge');},{once:true});
+      hideT=setTimeout(stop,3600);
+    }
+    function arm(){clearTimeout(timer);if(!allowed())return;timer=setTimeout(fire,WAIT);}
     ['pointerdown','touchstart','keydown','wheel','scroll'].forEach(function(t){
-      window.addEventListener(t,function(){if(up)hide();else arm();},{passive:true,capture:true});
+      window.addEventListener(t,function(){if(card||tip.classList.contains('show'))stop();arm();},{passive:true,capture:true});
     });
     armTip=arm;arm();
   })();
@@ -2277,7 +2304,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   coach.hidden=false;
   function dismiss(){coach.classList.add('out');try{localStorage.setItem(KEY,'1');}catch(e){}setTimeout(function(){coach.hidden=true;},300);}
   // round 3, idea 11: on phones the coach only carries the first-visit
-  // language screen; the swipe guide card is replaced by the one-time tip.
+  // language screen; the swipe guide card is replaced by the swipe nudge.
   var phone=false;try{phone=(matchMedia('(max-width:700px)').matches||matchMedia('(pointer:coarse)').matches)&&!document.documentElement.classList.contains('desk');}catch(e){}
   if(phone){
     coach.classList.add('no-guide');

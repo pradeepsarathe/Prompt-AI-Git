@@ -720,5 +720,18 @@ await check('worldwide: the promise line no longer says "in India" anywhere', ()
   for (const n of files) assert(!/(professionals|working people)( |%20)in( |%20)India/i.test(read(n)), n + ' still says "in India" in the promise line');
 });
 
+await check('swipe nudge: new readers on phones get one left-and-back nudge after 4 seconds, first 3 visits only, never after a swipe', () => {
+  const i = html.indexOf("var VKEY='pai_nudge_visits'");
+  assert(i > 0, 'the swipe nudge is missing');
+  const js = html.slice(i, i + 3000);
+  assert(/MAX_VISITS=3/.test(js) && /WAIT=4000/.test(js), 'nudge should wait 4 seconds and stop after 3 visits');
+  assert(/localStorage\.getItem\('pai_hint_seen'\)/.test(js), 'nudge must stop once the reader has swiped');
+  assert(/sessionStorage\.setItem\(VKEY/.test(js), 'a reload must not count as a new visit');
+  assert(/classList\.add\('nudge'\)/.test(js) && /\.swipe-card\.pos-0\.nudge\{animation:paiNudge/.test(html), 'the first card should slide left and back');
+  assert(/<span>Swipe for next<\/span>/.test(html), 'label should read "Swipe for next"');
+  assert(!/pai_swipe_tip/.test(html) && !/setTimeout\(fire,5000\)/.test(html), 'the old 5-second tip should be gone, so only one hint shows');
+  assert(/@keyframes paiNudge\{[^}]*translate:/.test(html), 'nudge must use translate, not transform, so it never fights the drag code');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
