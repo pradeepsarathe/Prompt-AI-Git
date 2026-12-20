@@ -96,6 +96,13 @@
     return t;
   }
 
+  // 20 Dec review, fix 12: a search result shows one whole sentence, never a cut one
+  function firstSentence(desc) {
+    const t = String(desc || '').replace(/\s+/g, ' ').trim();
+    const m = t.match(/^[\s\S]{30,260}?[.!?](?=\s|$)/);
+    return m ? m[0] : goodExcerpt(desc, 34);
+  }
+
   // ── SAVE / LIKE (R28 — backend lives in pai-account.js + /auth) ──
   function inList(kind, url) {
     try { return !!(window.paiAccount && window.paiAccount.getData()[kind] || []).some(x => x.url === url); }
@@ -161,7 +168,7 @@
       `<div class="card-row">
          <div class="card-body">
            <h3>${esc(s.title)}</h3>
-           ${goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
+           ${opts.whole ? (firstSentence(s.desc) ? `<p class="excerpt whole">${esc(firstSentence(s.desc))}</p>` : '') : goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
            ${sumCue()}
            <div class="card-meta">${time ? `<span>${time}</span>` : ''}${byLine(s)}</div>
          </div>
@@ -944,7 +951,7 @@
         const list = raw.filter(r => r.type !== 'paper').concat(raw.filter(r => r.type === 'paper'));
         list.forEach(r => shown.add(r.url));
         total += searchGroup('From our archive',
-          list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image }), frag, list.length);
+          list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image, whole: true }), frag, list.length);
         if (list.length > 8 && !srv.more) {
           const w = el('div', 'load-more-wrap');
           const b = el('button', 'load-more'); b.type = 'button'; b.textContent = 'Show ' + Math.min(16, list.length - 8) + ' more matches';

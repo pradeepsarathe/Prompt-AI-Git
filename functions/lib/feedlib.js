@@ -80,7 +80,7 @@ export function firstImgIn(html) {
 const TOPIC_RULES = [
   // Order matters: the first rule that matches wins. Policy sits above
   // Security so "security clearances" stories read as policy.
-  ['Policy',   /\b(regulat\w*|polic(?:y|ies)|governance|lawmakers?|senat(?:e|or)s?|congress\w*|government\w*|officials|courts?|judges?|lawsuits?|sues?|sued|copyright|bans?|banned|eu ai act|ai office|nationali[sz]\w*|elections?|deepfakes?|watermark\w*|c2pa|synthid|safety|safeguards?|harmful|harm|ethic\w*|alignment|white house|antitrust)\b/i],
+  ['Policy',   /\b(regulat\w*|public polic(?:y|ies)|government polic(?:y|ies)|policy ?makers?|lawmakers?|legislat\w*|senat(?:e|or)s?|congress\w*|government\w*|courts?|judges?|lawsuits?|sues?|sued|copyright|bans?|banned|eu ai act|ai act|ai office|nationali[sz]\w*|elections?|deepfakes?|watermark\w*|c2pa|synthid|ai safety|child safety|safety (?:rules|laws|standards|institute)|white house|antitrust|whistleblower)\b/i],
   ['Security', /\b(security|cyber\w*|vulnerabilit\w*|exploits?|malware|backdoors?|hack(?:s|ers?|ed|ing)?|phishing|encryption|jailbreaks?|prompt injection|breach\w*|ransomware|appsec)\b/i],
   ['Business', /\b(funding|raises|raised|valuation|revenue|profits?|earnings|acquir\w*|acquisition|mergers?|ipo|investors?|investments?|layoffs?|startups?|shuts? down|partners?|partnership|deal|market share|economy|pricing|price cut)\b|\$\d/i],
   ['Robotics', /\b(robots?|robotics|robotic|embodied|drones?|self[- ]?driving|autonomous vehicles?|humanoids?|manipulation)\b/i],
@@ -642,14 +642,18 @@ export async function aiWhyAndTopics(env, items) {
     const out = await aiRun(env, {
       messages: [
         { role: 'system', content: 'You are the editor of PromptAI, a daily AI-news briefing for busy working professionals who are not AI experts. Flat, factual, plain everyday words. No hype. Never claim anything the material does not say.' },
-        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | EASY | HEADLINE | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nEASY: a number from 1 to 5 for how easily an ordinary office worker who is not technical would understand this story and care about it. 5 = everyday news anyone gets (jobs, money, apps people use, safety, big companies, rules, India). 1 = only researchers or engineers would follow it (model sizes, parameters, training methods, niche tools, lab science).\nHEADLINE: the headline rewritten in plain words, at most 12 words, keeping the real names of companies, products and people and their exact job titles (write CEO if the material says CEO). No jargon such as parameters, MoE, weights or benchmark. Not a question.\nWHY: one sentence of at most 20 words that starts from the reader, such as "If you use…", "This means…" or "Your…", on what changes for people at work or in daily life (cost, jobs, safety, access, rules). Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer, mitigate, leverage. The readers live all over the world: if the material names the countries where something is available, name them plainly (for example "It is only out in the US for now"). Never write "the listed regions" or "select countries". If the material is too thin, write SKIP as the WHY.\nNo other text.` },
+        { role: 'user', content: `Stories:\n${list}\n\nFor EACH story write one line in this exact form:\nN | TOPIC | EASY | KIND | HEADLINE | WHY\n\nTOPIC: exactly one of ${TOPIC_HELP}.\nEASY: a number from 1 to 5 for how easily an ordinary office worker who is not technical would understand this story and care about it. 5 = everyday news anyone gets (jobs, money, apps people use, safety, big companies, rules). 1 = only researchers or engineers would follow it (model sizes, parameters, training methods, niche tools, lab science).\nKIND: NEWS for reported news, OPINION for one writer's view (a column, review, essay or argument), PODCAST for a podcast or show episode, COMPANY for a company's own blog post about itself.\nHEADLINE: the headline rewritten in plain words, at most 12 words, keeping the real names of companies, products and people and their exact job titles (write CEO if the material says CEO). No jargon such as parameters, MoE, weights or benchmark. Not a question. If KIND is OPINION, keep it as that writer's view (for example "Verge writer argues AI can't make GTA VI"), never as a plain fact.\nWHY: one sentence of at most 20 words that names who is affected and what changes for them for people at work or in daily life (cost, jobs, safety, access, rules), for example "Anyone with ChatGPT on a phone can now point the camera and ask about what it sees." Do not start with "This means". Do not repeat the headline. Avoid vague words like crucial, significant, potential, landscape, game-changer, mitigate, leverage. The readers live all over the world: if the material names the countries where something is available, name them plainly (for example "It is only out in the US for now"). Never write "the listed regions" or "select countries". If the material is too thin, write SKIP as the WHY.\nNo other text.` },
       ],
-      max_tokens: 1300,
+      max_tokens: 1500,
     }, 28000);
     const res = [];
     for (const line of (out || '').split('\n')) {
       const parts = line.replace(/^[\s*\-•]+/, '').split('|').map(x => x.trim());
       if (parts.length < 5) continue;
+      // 20 Dec review: a KIND column (news, opinion, podcast, company) after EASY
+      let kind = '';
+      if (parts.length >= 6 && /^(news|opinion|podcast|company)$/i.test(parts[3])) { kind = parts[3].toLowerCase(); parts.splice(3, 1); }
+      if (kind === 'news') kind = '';
       const n = parts[0].match(/^(\d{1,2})/);
       if (!n) continue;
       const i = +n[1] - 1;
@@ -661,7 +665,7 @@ export async function aiWhyAndTopics(env, items) {
       let why = parts.slice(4).join(' | ').replace(/^["'“]|["'”]$/g, '').trim();
       const words = why.split(/\s+/).filter(Boolean);
       if (/^skip\b/i.test(why) || words.length < 6 || words.length > 30 || !whyIsUseful(items[i].title, why)) why = '';
-      res[i] = { why, topic, ez, head };
+      res[i] = { why, topic, ez, head, kind };
     }
     return res;
   } catch (e) { return []; }
@@ -732,6 +736,7 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
       if (hit.t) { s.topic = hit.t; tagged++; }
       if (hit.e) s.ez = hit.e;
       if (hit.h && plainHeadline(s.title, hit.h)) s.head = hit.h;
+      if (hit.k) s.kind = hit.k;
       continue;
     }
     // Lines made by the older one-story-per-call version are still good.
@@ -750,8 +755,9 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
       if (r.topic) { s.topic = r.topic; tagged++; }
       if (r.ez) s.ez = r.ez;
       if (r.head) s.head = r.head;
+      if (r.kind) s.kind = r.kind;
       // A story with no usable line is asked again in 6 hours, not every run.
-      map[s._h] = { w, t: r.topic || '', e: r.ez || 0, h: r.head || '', x: now + ((w && r.ez) ? 30 * 864e5 : 6 * 36e5) };
+      map[s._h] = { w, t: r.topic || '', e: r.ez || 0, h: r.head || '', k: r.kind || '', x: now + ((w && r.ez) ? 30 * 864e5 : 6 * 36e5) };
       changed = true;
     });
   }
@@ -798,6 +804,9 @@ export function vagueWhy(s) {
   if (!s || !s.why) return s;
   const vague = /\b(listed (regions|countries|markets)|select(ed)? (countries|regions|markets)|those (countries|regions)|these (countries|regions)|supported (countries|regions))\b/i.test(s.why);
   if (vague) s.why = "It's only out in some countries for now, so check whether it has reached you.";
+  // 20 Dec review: nearly every line opened "This means…"; say the thing itself.
+  const m = /^(this|that|it) means( that)?,?\s+(.+)$/i.exec(s.why);
+  if (m && m[3].length > 12) s.why = m[3].charAt(0).toUpperCase() + m[3].slice(1);
   return s;
 }
 export function plainFirst(list) {

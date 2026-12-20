@@ -95,7 +95,17 @@ export function plainDesc(it) {
       ? 'A link that engineers are talking about on Hacker News, a tech forum. Open it to read the post and the comments.'
       : '';
   }
-  return d.slice(0, 300);
+  return wholeBlurb(d, 300);
+}
+// 20 Dec review, fix 12: a result's blurb ends on a whole sentence, not mid-word
+export function wholeBlurb(d, max) {
+  d = String(d || '').replace(/\s*(\u2026|\.\.\.|\[\u2026\])\s*$/, '').trim();
+  if (d.length <= max && /[.!?)"\u201d]$/.test(d)) return d;
+  const cut = d.slice(0, max);
+  const m = cut.match(/^[\s\S]*[.!?](?=\s|$)/);
+  if (m && m[0].length >= 60) return m[0];
+  if (d.length <= max) return d;
+  return cut.replace(/\s+\S*$/, '').replace(/[,;:\-\s]+$/, '') + '\u2026';
 }
 
 function shape(it, extra) {

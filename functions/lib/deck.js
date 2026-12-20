@@ -65,14 +65,16 @@ const DEV_URL = /^https?:\/\/(www\.)?(github\.com|gitlab\.com|huggingface\.co|py
 const DEV_HEAD = /\branking of \d+\b|\b(ranking|ranked|leaderboard)\b.{0,40}\b(models|llms|tools|agents)\b|\bleaderboard\b|\bv?\d+\.\d+\.\d+\b/i;
 const DEV_TEXT = /\b(sdk|apis?|cli|repo|repository|github|open[- ]source|library|libraries|framework|python|typescript|javascript|rust|golang|java|jvm|kotlin|npm|pip|compiler|runtime|type[- ]?safe|type checking|kubernetes|docker|devops|codebase|pull requests?|developers?|programmers?|coding agents?|dev tools?|endpoints?|long[- ]term support|self[- ]host\w*|open[- ]weights?|sandbox(ed)?)\b/gi;
 const DEV_SRC = ['marktechpost'];
+// 20 Dec review: a company's "how we built it" engineering post is developer reading.
+const HOW_WE = /\bhow we (built|made|scaled|designed|trained)\b|\/how-we-(built|made|scaled|designed|trained)\b/i;
 const TEASER = /\b(read more|continue reading|click here|find out (more|how|why|what)|here'?s (what|how|why)|subscribe to)\b|(\u2026|\.\.\.)\s*\]?\s*$/i;
 export function isDev(s) {
   if (!s) return false;
   const head = String(s.orig || '') + ' ' + String(s.title || '');
-  if (DEV_URL.test(s.url || '') || DEV_HEAD.test(head)) return true;
+  if (DEV_URL.test(s.url || '') || DEV_HEAD.test(head) || HOW_WE.test(head + ' ' + (s.url || ''))) return true;
   // a developer-news site counts once, and so does a version number in the headline
   const hits = ((head + ' ' + String(s.desc || '')).match(DEV_TEXT) || []).length
-    + (DEV_SRC.includes(s.src) ? 1 : 0) + (/\b\d+\.\d{1,2}\b(?!%)/.test(head) ? 1 : 0);
+    + (DEV_SRC.includes(s.src) ? 2 : 0) + (/\b\d+\.\d{1,2}\b(?!%)/.test(head) ? 1 : 0);
   return hits >= 3;
 }
 export function isThin(s) {
@@ -80,12 +82,76 @@ export function isThin(s) {
   const d = String(s.desc || '').replace(/\s+/g, ' ').trim();
   return TEASER.test(d) || !/[.!?"\u201d)]$/.test(d) || d.split(' ').filter(Boolean).length < 20;
 }
-export function deckRules(out, pastLeads, tier) {
+// ── 20 Dec review (Pradeep picked all 13 fixes) ───────────────────────────
+// podcast: a podcast or show episode. It is not news, so it never sits in
+//          the top 10, and its card says Podcast.
+// opinion: one writer's view (a column, review or essay). Its card says Opinion.
+// company: a company's own blog post. Its card says From the company.
+// maker:   the company a story is about. No company gets more than 2 of the
+//          top 10 (on 20 Dec, 4 of the first 6 cards were about OpenAI).
+// stale:   a story more than 2 days old never sits in the top 10.
+// sources: news that several outlets covered comes before news only one has.
+// promo:   adverts and customer stories leave the cards (Deep dives keeps them).
+const PODCAST = /\/(podcasts?|episodes?)\/|\b(podcast|vergecast)\b|\bepisode \d+\b/i;
+const OPINION_URL = /\/(opinions?|columns?|editorials?|commentary|op-?eds?|essays?)\//i;
+const OPINION_HEAD = /^(opinion|op-ed|column|analysis|commentary|essay)\s*[:|-]|^(of course|why (we|you|i)\b|stop |it'?s time|we need|the case (for|against)|in defen[cs]e of|i (tried|used|asked|spent|tested)\b)/i;
+export const COMPANY_SRC = ['openai', 'google', 'deepmind', 'anthropic', 'metaai', 'msr', 'hf', 'databricks', 'cohere', 'langchain', 'mistral', 'perplexity', 'wandb'];
+const SRC_MAKER = { openai: 'openai', google: 'google', deepmind: 'google', anthropic: 'anthropic', metaai: 'meta', msr: 'microsoft' };
+const MAKERS = [
+  ['openai', /\b(openai|chatgpt|sora|gpt-?\d[\w.]*|codex|sam altman)\b/i],
+  ['google', /\b(google|gemini|deepmind|alphabet|sundar pichai|waymo)\b/i],
+  ['anthropic', /\b(anthropic|claude)\b/i],
+  ['meta', /\b(meta|llama|zuckerberg)\b/i],
+  ['microsoft', /\b(microsoft|copilot|satya nadella)\b/i],
+  ['apple', /\b(apple|siri|iphone|tim cook)\b/i],
+  ['amazon', /\b(amazon|aws|alexa)\b/i],
+  ['nvidia', /\b(nvidia|jensen huang)\b/i],
+  ['xai', /\b(xai|grok)\b/i],
+];
+export function isPodcast(s) {
+  if (!s) return false;
+  return s.kind === 'podcast' || PODCAST.test(String(s.url || '')) || PODCAST.test(String(s.orig || '') + ' ' + String(s.title || ''));
+}
+export function storyKind(s) {
+  if (!s) return '';
+  if (isPodcast(s)) return 'podcast';
+  if (s.kind === 'opinion' || OPINION_URL.test(String(s.url || '')) || OPINION_HEAD.test(String(s.orig || s.title || ''))) return 'opinion';
+  if (s.kind === 'company' || COMPANY_SRC.includes(s.src)) return 'company';
+  return '';
+}
+export function makerOf(s) {
+  if (!s) return '';
+  if (SRC_MAKER[s.src]) return SRC_MAKER[s.src];
+  const head = String(s.title || '') + ' ' + String(s.orig || '');
+  for (const [name, re] of MAKERS) { if (re.test(head)) return name; }
+  return '';
+}
+function capMakers(list, size, most) {
+  const top = [], over = [], per = {};
+  for (const s of list) {
+    const m = makerOf(s);
+    if (top.length >= size || (m && (per[m] || 0) >= most)) { over.push(s); continue; }
+    if (m) per[m] = (per[m] || 0) + 1;
+    top.push(s);
+  }
+  return { top, over };
+}
+function byCoverage(list, tier) {
+  if (list.length < 3) return list;
+  const one = s => (s.also && s.also.length ? 0 : 1);
+  const rest = list.slice(1).map((s, i) => [s, i]).sort((a, b) => (tier(a[0]) - tier(b[0])) || (one(a[0]) - one(b[0])) || (a[1] - b[1])).map(x => x[0]);
+  return [list[0]].concat(rest);
+}
+function isStale(s, now) {
+  const t = s ? (s.ts > 1e11 ? s.ts : s.ts ? s.ts * 1000 : s.time ? s.time * 1000 : 0) : 0;
+  return !!t && now - t > 48 * 36e5;
+}
+export function deckRules(out, pastLeads, tier, now) {
+  now = now || Date.now();
   const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const past = (pastLeads || []).map(norm).filter(Boolean);
   const ledBefore = s => past.includes(norm(s.title)) || (s.orig && past.includes(norm(s.orig)));
   let list = out.filter(s => s && !(tier(s) >= 2 && isJargon(s)));
-  const promo = list.filter(isPromo);
   list = list.filter(s => !isPromo(s));
   const dev = list.filter(isDev);
   list = list.filter(s => !isDev(s));
@@ -94,9 +160,17 @@ export function deckRules(out, pastLeads, tier) {
   list = list.filter(s => !thin.includes(s));
   const before = list.filter(ledBefore);
   list = list.filter(s => !ledBefore(s));
+  const pods = list.filter(isPodcast);
+  list = list.filter(s => !isPodcast(s));
+  const old = list.filter(s => isStale(s, now));
+  const capped = capMakers(byCoverage(list.filter(s => !old.includes(s)), tier), 10, 2);
+  list = capped.top;
+  // a quiet day: older stories, then a third story about one company, fill
+  // the top 10 only when there are too few new ones
+  while (list.length < 10 && old.length) list.push(old.shift());
+  list = list.concat(capped.over);
   const cut = Math.min(10, list.length);
-  list = list.slice(0, cut).concat(before, list.slice(cut), thin, dev, promo);
-  return list;
+  return list.slice(0, cut).concat(before, list.slice(cut), old, pods, thin, dev);
 }
 
 // pastLeads: the lead headlines of the last two issues before today.
@@ -131,7 +205,7 @@ export function deckOrder(list, pastLeads, now) {
     const stale = ms(t) && now - ms(t) > 36 * 36e5;
     if (!ledBefore && !stale && tier(t) <= 1) { out.splice(ti, 1); out.unshift(t); }
   }
-  return deckRules(out, pastLeads, tier);
+  return deckRules(out, pastLeads, tier, now);
 }
 
 // ── same event, different headline (round 2 test, 15 Dec 2026) ─────────────

@@ -129,6 +129,15 @@
     '.pai-more .pm-follow .ap{background:var(--card,#fff);color:var(--accent,#0f766e);border:1px solid var(--accent,#0f766e)}.pai-more .pm-follow .ap svg{fill:var(--accent,#0f766e)}' +
     '.pai-more .pm-foot{display:flex;flex-wrap:wrap;gap:2px 16px;margin:20px 4px 0;font-size:13px}' +
     '.pai-more .pm-foot a{color:var(--text-2,#57534e);text-decoration:none;padding:7px 0}' +
+    '.pai-more .pm-all{margin-top:18px}' +
+    '.pai-more .pm-all > summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px 8px 14px;list-style:none;cursor:pointer;' +
+      'background:var(--card,#fff);border:1px solid var(--border-soft,#e5e1d8);border-radius:14px;font-size:15px;font-weight:600;line-height:1.25;color:var(--text,#1c1917)}' +
+    '.pai-more .pm-all > summary::-webkit-details-marker{display:none}' +
+    '.pai-more .pm-all > summary svg{width:22px;height:22px;fill:var(--accent,#0f766e);flex:none}' +
+    '.pai-more .pm-all > summary span{flex:1;min-width:0}' +
+    '.pai-more .pm-all > summary small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--text-3,#6f6a64)}' +
+    '.pai-more .pm-all > summary svg:last-child{width:18px;height:18px;fill:var(--text-3,#6f6a64);transition:transform .2s}' +
+    '.pai-more .pm-all[open] > summary svg:last-child{transform:rotate(90deg)}' +
     '.pai-more .pm-promise{margin:14px 4px 0;font-size:12.5px;line-height:1.5;color:var(--text-3,#6f6a64)}' +
     'html.pai-more-open,html.pai-more-open body{overflow:hidden}';
 
@@ -180,13 +189,26 @@
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
           '<a href="/home">' + ICON.brief + 'Briefing</a>' +
         '</div>' +
-        /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
-        (hasTheme ? '<div class="pm-list" style="margin-top:10px"><button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button></div>' : '') +
-        '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
         '<h3>Read</h3><div class="pm-list">' +
           row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
           /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
           row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
+          /* 19 Dec (Pradeep: share the full website link in the app; "on swipe page show the full website on mobile browsers as well") */
+          '<a href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + '<span>Full website: promptai.in<small>Every section of PromptAI</small></span>' + ICON.chev + '</a>' +
+        '</div>' +
+        '<h3>Topics</h3><div class="pm-chips">' +
+          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
+          topicChips() +
+        '</div>' +
+        '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
+        /* 20 Dec review, fix 10: More keeps the few things people use; everything else folds into one row */
+        '<details class="pm-all"><summary>' + ICON.more + '<span>Everything else<small>Follow us, Learn AI, prompts, past issues and more</small></span>' + ICON.chev + '</summary>' +
+        '<h3>Follow PromptAI</h3><div class="pm-follow">' +
+          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
+          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
+          ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
+        '</div>' +
+        '<h3>More to read</h3><div class="pm-list">' +
           /* 19 Dec review, bug 6: News, Tools and Research papers went missing from More on 18 Dec */
           row(sec('news'), ICON.issues, 'News', 'Every news story, newest first') +
           row(sec('tools'), ICON.app, 'Tools', 'New AI apps and tools to try') +
@@ -197,19 +219,13 @@
           row('/archive', ICON.archive, 'Archive', 'Older stories') +
           row('/glossary', ICON.book, 'Glossary', 'AI words in plain English') +
         '</div>' +
-        '<h3>Topics</h3><div class="pm-chips">' +
-          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
-          topicChips() +
-        '</div>' +
-        '<h3>Follow PromptAI</h3><div class="pm-follow">' +
-          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
-          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
-          /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp; then "on swipe page show the full website on mobile browsers as well") */ '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' + ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
-        '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
+          /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
+          (hasTheme ? '<button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button>' : '') +
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +
         '</div>' +
         '<div class="pm-foot"><a href="/methodology">About and standards</a><a href="/contact">Contact us</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/feed.xml">RSS</a><a href="/widget">Widget</a></div>' +
+        '</details>' +
         '<p class="pm-promise">PromptAI: the 60-second AI brief for working professionals. Free every day.</p>' +
       '</div>';
     document.body.appendChild(bg); document.body.appendChild(sheet);

@@ -103,7 +103,7 @@
 </div>
 <div class="sub-menu" id="sub-menu">
   <h5>Get the briefing</h5>
-  <p class="sub-lead">Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, your call.</p>
+  <p class="sub-lead">The 60-second AI brief: today's top AI stories in plain words, plus good reads and one new paper. Daily or weekly, your call.</p>
   <form data-act-submit="doTopSubscribe">
     <input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>
     <div class="freq-row" role="radiogroup" aria-label="How often">
@@ -214,6 +214,6 @@ document.getElementById('copy-btn').addEventListener('click', function () {
 (function(){var b=document.getElementById('share-link');if(!b)return;b.addEventListener('click',function(){var u='https://promptai.in/prompt/language-sparring-partner';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){if(window.toast)toast('Link copied — share it anywhere');b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1500);},function(){if(window.toast)toast('Copy failed — copy the address bar URL');});});})();
 </script>
 <script>(function(){var t=document.getElementById("prompt-text");if(!t)return;var p=t.textContent.trim(),q=encodeURIComponent(p);var cg=document.getElementById("open-chatgpt");if(cg)cg.href="https://chatgpt.com/?q="+q;var cl=document.getElementById("open-claude");if(cl)cl.href="https://claude.ai/new?q="+q;var gm=document.getElementById("open-gemini");if(gm)gm.addEventListener("click",function(){var done=function(){window.open("https://gemini.google.com/app","_blank","noopener");};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){if(window.toast)toast("Prompt copied \u2014 paste it into Gemini");done();},done);}else{done();}});})();</script>
-<script src="/pai-app.js?v=20261219g" defer></script>
+<script src="/pai-app.js?v=20261220a" defer></script>
 </body>
 </html>

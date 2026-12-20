@@ -54,6 +54,9 @@
       'Follow on LinkedIn': 'LinkedIn पर फ़ॉलो करें', 'About and standards': 'हमारे बारे में',
       'Dark or light': 'डार्क या लाइट', 'Share PromptAI': 'PromptAI शेयर करें', 'AI words in plain English': 'AI शब्द, आसान भाषा में',
       'Longer reads and explainers': 'लंबे लेख और आसान व्याख्याएं',
+      'Everything else': 'बाकी सब', 'More to read': 'और पढ़ें', 'Every section of PromptAI': 'PromptAI के सभी हिस्से',
+      'Opinion': 'राय', 'Podcast': 'पॉडकास्ट', 'From the company': 'कंपनी की ओर से', 'Extra read': 'और पढ़ने को', 'Top 10 done': 'टॉप 10 पूरे',
+      'You\u2019ve read today\u2019s top 10': 'आपने आज की टॉप 10 ख़बरें पढ़ लीं', 'Keep swiping for extra reads.': 'और पढ़ने के लिए स्वाइप करते रहें।',
       'Older stories': 'पिछले हफ़्तों की ख़बरें खोजें', 'Every day\u2019s brief': 'हर दिन का सार',
       'Every news story, newest first': 'सारी ख़बरें, सबसे नई पहले', 'New AI apps and tools to try': 'आज़माने के लिए नए AI ऐप और टूल',
       'New papers in plain words': 'नए रिसर्च पेपर, आसान शब्दों में', 'All stories': 'सारी ख़बरें'
