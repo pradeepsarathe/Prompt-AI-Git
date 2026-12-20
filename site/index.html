@@ -410,6 +410,17 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .card-content.ins .earlier,.card-kicker{display:block;height:15px;line-height:15px;margin:0 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .card-kicker.blank{visibility:hidden;}
   .card-kind{font-weight:800;}
+  /* Trial look B (20 Dec review, items 5 and 8; only with ?look=b). 5: on phones every story card is
+     the same height, so the deck doesn't grow and shrink as you swipe; a long story scrolls inside,
+     a short one leaves room above the Why it matters box, which always sits at the card's foot.
+     8: the time, "Read at <source>" and Share line moves below the Why it matters box, last and small. */
+  html.look-b:not(.desk) .swipe-card{height:min(100%,calc(clamp(150px,31vh,260px) + 360px));max-height:100%;}
+  html.look-b:not(.desk) .swipe-card.expanded{height:auto;}
+  html.look-b:not(.desk) .swipe-card .card-content.ins{flex:1 1 auto;}
+  html.look-b:not(.desk) .swipe-card .card-strip{margin-top:auto;}
+  html.look-b .swipe-card .card-strip+.card-meta.src-last{padding:0 17px 10px;margin-top:-4px;}
+  html.look-b:not(.desk) .swipe-card .card-strip+.card-meta.src-last{padding:0 16px 12px;margin-top:-6px;}
+  html.look-b .card-meta.src-last .meta-share{width:30px;height:30px;}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
   .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
@@ -876,6 +887,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 /* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
 (function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
 /* phones and the Android app: Inshorts-style single card screen, everything else under More (pai-nav.js keeps this in step) */
+/* 20 Dec review, items 5 and 8: a trial card look, shown only with ?look=b (kept for the visit; ?look=a turns it off) until Pradeep picks it */
+(function(){try{var q=location.search,h=document.documentElement;if(/[?&]look=a\b/.test(q))sessionStorage.removeItem('pai_look');else if(/[?&]look=b\b/.test(q))sessionStorage.setItem('pai_look','b');if(sessionStorage.getItem('pai_look')==='b')h.classList.add('look-b');}catch(e){}})();
 (function(){try{var h=document.documentElement;if(!h.classList.contains('desk')&&(/PromptAIAndroid\//.test(navigator.userAgent)||matchMedia('(max-width:640px)').matches))h.classList.add('pai-ph');}catch(e){}})();
 </script>
 
@@ -1433,12 +1446,16 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(a._extra&&a.plain)return '<p>'+esc(wholeSentences(a.plain))+'</p>';
     return previewHTML(a,80);
   }
+  var LOOK_B=document.documentElement.classList.contains('look-b');
   function cardHTML(a){
     if(a._fin)return finCardHTML();
     if(a._sub)return subCardHTML();
     var sv=isSaved(a.url);
     var lead=!!(a.top&&ARTICLES[0]===a);
     var noPic=!((typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))||picsOf(a).length);
+    var metaH='<div class="card-meta'+(LOOK_B?' src-last':'')+'"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'"><span>Read at</span> <span data-no-translate>'+esc(srcName(a))+' ↗</span></a>'+
+          '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>';
     return ''+
       '<div class="tint read" aria-hidden="true"></div><div class="tint skip" aria-hidden="true"></div>'+
       '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
@@ -1454,13 +1471,12 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
           (!noPic?'<span class="card-kicker">'+kickerHTML(a,a.src==='arxiv'?'Research':'AI news')+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
-        '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'"><span>Read at</span> <span data-no-translate>'+esc(srcName(a))+' ↗</span></a>'+
-          '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>'+
+        (LOOK_B?'':metaH)+
         '</div><div class="scroll-fade"></div></div>'+
       '</div>'+
       '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(a.why)+' ':'')+
-        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span>'+(a.why?'</div>':'')+'</div>';
+        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span>'+(a.why?'</div>':'')+'</div>'+
+      (LOOK_B?metaH:'');
   }
 
   // photo slideshow on the top card: next photo every 3.5 s, tap a dot or
