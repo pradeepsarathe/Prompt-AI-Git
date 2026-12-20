@@ -847,12 +847,11 @@ await check('20 Dec review: one promise, the 60-second brief, everywhere', () =>
   assert(!/5 headlines, 5 good reads/.test(read('functions/subscribe.js')), 'the welcome email still promises 5 headlines');
 });
 
-await check('20 Dec review: card look B (steady height, source below Why it matters) only with ?look=b', () => {
+await check('20 Dec review: card look B (steady height, source below Why it matters) is on for everyone', () => {
   const h = read('index.html');
-  assert(/sessionStorage\.getItem\('pai_look'\)==='b'\)h\.classList\.add\('look-b'\)/.test(h), 'the look-b flag is not read from ?look=b');
+  assert(/catch\(e\)\{\}h\.classList\.add\('look-b'\);\}\)\(\);/.test(h), 'look B is not on by default');
   assert(/html\.look-b:not\(\.desk\) \.swipe-card\{height:/.test(h), 'look B has no steady card height');
   assert(/\(LOOK_B\?'':metaH\)/.test(h) && /\(LOOK_B\?metaH:''\)/.test(h), 'look B does not move the source line below the strip');
-  assert(!/classList\.add\('look-b'\)\s*;?\s*\}\s*catch/.test(h.replace(/if\(sessionStorage[^;]*;/, '')), 'look B must stay off unless asked for');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

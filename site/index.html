@@ -887,8 +887,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 /* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
 (function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
 /* phones and the Android app: Inshorts-style single card screen, everything else under More (pai-nav.js keeps this in step) */
-/* 20 Dec review, items 5 and 8: a trial card look, shown only with ?look=b (kept for the visit; ?look=a turns it off) until Pradeep picks it */
-(function(){try{var q=location.search,h=document.documentElement;if(/[?&]look=a\b/.test(q))sessionStorage.removeItem('pai_look');else if(/[?&]look=b\b/.test(q))sessionStorage.setItem('pai_look','b');if(sessionStorage.getItem('pai_look')==='b')h.classList.add('look-b');}catch(e){}})();
+/* 20 Dec review, items 5 and 8: card look B is the look for everyone (Pradeep, 20 Dec 7:51 PM IST: "Switch it on").
+   ?look=a shows the old look for the visit, to compare; ?look=b brings the new one back. */
+(function(){var h=document.documentElement;try{var q=location.search;if(/[?&]look=a\b/.test(q))sessionStorage.setItem('pai_look','a');else if(/[?&]look=b\b/.test(q))sessionStorage.removeItem('pai_look');if(sessionStorage.getItem('pai_look')==='a')return;}catch(e){}h.classList.add('look-b');})();
 (function(){try{var h=document.documentElement;if(!h.classList.contains('desk')&&(/PromptAIAndroid\//.test(navigator.userAgent)||matchMedia('(max-width:640px)').matches))h.classList.add('pai-ph');}catch(e){}})();
 </script>
 
