@@ -421,6 +421,12 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html.look-b .swipe-card .card-strip+.card-meta.src-last{padding:0 17px 10px;margin-top:-4px;}
   html.look-b:not(.desk) .swipe-card .card-strip+.card-meta.src-last{padding:0 16px 12px;margin-top:-6px;}
   html.look-b .card-meta.src-last .meta-share{width:30px;height:30px;}
+  /* Trial look C (20 Dec nav review, item 6; only with ?look=c until Pradeep says yes). On phones a card
+     keeps look B's steady height as its least, but a long story grows the card down into the empty space
+     below it (never past the screen), so the summary shows whole more often; the photo and headline stay
+     where they are. The topic label above the headline keeps its full height instead of being squeezed. */
+  html.look-c:not(.desk) .swipe-card{height:auto;min-height:min(100%,calc(clamp(150px,31vh,260px) + 360px));max-height:100%;}
+  html.look-c .swipe-card .card-kicker,html.look-c .swipe-card .card-content.ins .earlier{flex:none;height:auto;min-height:15px;line-height:1.3;}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
   .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
@@ -913,7 +919,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 /* phones and the Android app: Inshorts-style single card screen, everything else under More (pai-nav.js keeps this in step) */
 /* 20 Dec review, items 5 and 8: card look B is the look for everyone (Pradeep, 20 Dec 7:51 PM IST: "Switch it on").
    ?look=a shows the old look for the visit, to compare; ?look=b brings the new one back. */
-(function(){var h=document.documentElement;try{var q=location.search;if(/[?&]look=a\b/.test(q))sessionStorage.setItem('pai_look','a');else if(/[?&]look=b\b/.test(q))sessionStorage.removeItem('pai_look');if(sessionStorage.getItem('pai_look')==='a')return;}catch(e){}h.classList.add('look-b');})();
+(function(){var h=document.documentElement;try{var q=location.search;if(/[?&]look=a\b/.test(q))sessionStorage.setItem('pai_look','a');else if(/[?&]look=c\b/.test(q))sessionStorage.setItem('pai_look','c');else if(/[?&]look=b\b/.test(q))sessionStorage.removeItem('pai_look');var lk=sessionStorage.getItem('pai_look');if(lk==='a')return;if(lk==='c')h.classList.add('look-c');}catch(e){}h.classList.add('look-b');})();
 (function(){try{var h=document.documentElement;if(!h.classList.contains('desk')&&(/PromptAIAndroid\//.test(navigator.userAgent)||matchMedia('(max-width:640px)').matches))h.classList.add('pai-ph');}catch(e){}})();
 </script>
 
@@ -2551,8 +2557,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261220c" defer></script>
-<script src="/pai-app.js?v=20261220c" defer></script>
-<script src="/pai-nav.js?v=20261220c" defer></script>
+<script src="/pai-lang.js?v=20261220d" defer></script>
+<script src="/pai-app.js?v=20261220d" defer></script>
+<script src="/pai-nav.js?v=20261220d" defer></script>
 </body>
 </html>

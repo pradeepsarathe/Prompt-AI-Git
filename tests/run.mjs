@@ -851,6 +851,11 @@ await check('20 Dec review: card look B (steady height, source below Why it matt
   const h = read('index.html');
   assert(/catch\(e\)\{\}h\.classList\.add\('look-b'\);\}\)\(\);/.test(h), 'look B is not on by default');
   assert(/html\.look-b:not\(\.desk\) \.swipe-card\{height:/.test(h), 'look B has no steady card height');
+  // nav review item 6 (20 Dec): look C is a trial behind ?look=c only; the topic label must not be squeezed there
+  assert(/look=c\\b\/\.test\(q\)\)sessionStorage\.setItem\('pai_look','c'\)/.test(h), 'look C cannot be turned on with ?look=c');
+  assert(/if\(lk==='c'\)h\.classList\.add\('look-c'\)/.test(h) && !/h\.classList\.add\('look-c'\);\}\)\(\);/.test(h), 'look C is on by default (it needs his yes first)');
+  assert(/html\.look-c \.swipe-card \.card-kicker[^{]*\{flex:none;height:auto;/.test(h), 'look C still lets the topic label shrink');
+  assert(/html\.look-c:not\(\.desk\) \.swipe-card\{height:auto;min-height:/.test(h), 'look C card does not grow for long stories');
   assert(/\(LOOK_B\?'':metaH\)/.test(h) && /\(LOOK_B\?metaH:''\)/.test(h), 'look B does not move the source line below the strip');
 });
 
