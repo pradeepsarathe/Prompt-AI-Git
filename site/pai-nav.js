@@ -71,6 +71,12 @@
     'html.pai-ph.has-bnav #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #offline-bar{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav .pai-ia,html.pai-ph.has-bnav .fl-card{bottom:calc(70px + env(safe-area-inset-bottom))!important}' +
+    '.pai-tmore{display:none}' +
+    'html.pai-ph .pai-tmore{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;margin-left:4px;border:1px solid var(--border,#d6d3cb);border-radius:17px;' +
+      'background:var(--card,#fff);color:var(--text,#1c1917);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    'html.pai-ph .pai-tmore svg{width:18px;height:18px;fill:currentColor}' +
+    'html.pai-ph.has-tnav .tabs,html.pai-ph.has-tnav .topbar-actions > :not(.swipe-return):not(.pai-tmore){display:none!important}' +
+    'html.pai-ph.has-tnav .topbar .search-wrap{display:none!important}' +
     'html.pai-ph .pai-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--card,#fff);' +
       'border-top:1px solid var(--border-soft,#e5e1d8);padding:3px 8px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.05)}' +
     '.pai-bnav a,.pai-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
@@ -97,7 +103,7 @@
     '.pai-more form input{flex:1;min-width:0;height:44px;border:0;background:none;outline:none;font:inherit;font-size:15px;color:var(--text,#1c1917);-webkit-appearance:none;appearance:none}' +
     '.pai-more form button{height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--accent,#0f766e);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}' +
     ':root[data-theme="dark"] .pai-more form button{color:#17181c}' +
-    '.pai-more .pm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}' +
+    '.pai-more .pm-quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}' +
     '.pai-more .pm-quick a,.pai-more .pm-quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:8px 4px;' +
       'border:1px solid var(--border-soft,#e5e1d8);border-radius:14px;background:var(--card,#fff);color:var(--text,#1c1917);font:inherit;font-size:12.5px;font-weight:600;' +
       'line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;position:relative}' +
@@ -146,8 +152,18 @@
     if (!document.querySelector(onSwipe ? '.appbar' : '.topbar')) return;
     var st = document.createElement('style'); st.id = 'pai-nav-css'; st.textContent = css; document.head.appendChild(st);
 
-    /* ── bottom bar on every page but the cards page ── */
-    if (!onSwipe) {
+    /* ── nav review (20 Dec 2026), issue 5: More sits top right on every page, as
+       on the cards page. Pages with no top-bar buttons keep the bottom bar. ── */
+    var tActs = onSwipe ? null : document.querySelector('.topbar .topbar-actions');
+    if (tActs) {
+      root.classList.add('has-tnav');
+      var mb = document.createElement('button');
+      mb.type = 'button'; mb.className = 'pai-more-open pai-tmore';
+      mb.setAttribute('aria-haspopup', 'dialog'); mb.setAttribute('aria-expanded', 'false');
+      mb.setAttribute('aria-label', 'More: search, saved, language, learn and more');
+      mb.innerHTML = ICON.more + '<span>More</span>';
+      tActs.appendChild(mb);
+    } else if (!onSwipe) {
       root.classList.add('has-bnav');
       var nav = document.createElement('nav');
       nav.className = 'pai-bnav';
@@ -187,14 +203,13 @@
         '<div class="pm-quick">' +
           '<a href="/?saved=1" data-more="saved">' + ICON.saved + 'Saved<span class="n" hidden></span></a>' +
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
-          '<a href="/home">' + ICON.brief + 'Briefing</a>' +
         '</div>' +
         '<h3>Read</h3><div class="pm-list">' +
-          row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
           /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
           row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
-          /* 19 Dec (Pradeep: share the full website link in the app; "on swipe page show the full website on mobile browsers as well") */
-          '<a href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + '<span>Full website: promptai.in<small>Every section of PromptAI</small></span>' + ICON.chev + '</a>' +
+          /* 19 Dec (Pradeep: share the full website link in the app; "on swipe page show the full website on mobile browsers as well").
+             nav review (20 Dec): this is now the one way to /home in More; the Briefing tile and "Today's full briefing" row went */
+          '<a href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + '<span>Full website: promptai.in<small>Today\u2019s briefing and every section</small></span>' + ICON.chev + '</a>' +
         '</div>' +
         '<h3>Topics</h3><div class="pm-chips">' +
           /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */

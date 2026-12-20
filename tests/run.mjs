@@ -823,13 +823,13 @@ await check('20 Dec review: the sign-up card asks once, with one button, and ski
 await check('20 Dec review: More keeps the main items and folds the rest under Everything else', () => {
   const nav = read('pai-nav.js');
   const top = nav.slice(nav.indexOf("'<div class=\"pm-quick\">"), nav.indexOf("'<details class=\"pm-all\">"));
-  ['Today\\u2019s full briefing', 'Deep dives', 'Full website', 'pm-chips', 'pm-lang', 'data-more="saved"', 'pm-q'].forEach(w => assert(top.includes(w) || nav.slice(0, nav.indexOf("'<details")).includes(w), 'More lost ' + w));
+  ['Deep dives', 'Full website', 'pm-chips', 'pm-lang', 'data-more="saved"', 'pm-q'].forEach(w => assert(top.includes(w) || nav.slice(0, nav.indexOf("'<details")).includes(w), 'More lost ' + w));
   ['Learn AI', 'Prompt library', 'Past issues', 'Follow on WhatsApp', 'Share PromptAI', 'pm-foot'].forEach(w => assert(!top.includes(w), w + ' is still in the short part of More'));
   assert(/Everything else/.test(nav) && /'Everything else':/.test(read('pai-translate.js')), 'no Everything else row, or no Hindi label for it');
 });
 await check('20 Dec review: laptops list today\'s top 10 beside the card, and a click opens that card', () => {
   assert(/<aside class="desk-list" id="desk-list"/.test(html), 'no list beside the card');
-  assert(/function paintDeskList\(\)\{[\s\S]{0,500}n<10[\s\S]{0,300}data-jump/.test(html), 'the list is not today\'s top 10');
+  assert(/function paintDeskList\(\)\{[\s\S]{0,1500}data-jump[\s\S]{0,400}n<10/.test(html), 'the list is not today\'s top 10');
   assert(/function jumpTo\(i\)\{/.test(html) && /closest\('\[data-jump\]'\)/.test(html), 'a click in the list does nothing');
   assert(/paintDeskList\(\);/.test(html.slice(html.indexOf('function render(){'))), 'the list does not follow the card');
   assert(/<span class="desk-tag"/.test(html), 'the laptop header is not one row');
@@ -852,6 +852,57 @@ await check('20 Dec review: card look B (steady height, source below Why it matt
   assert(/catch\(e\)\{\}h\.classList\.add\('look-b'\);\}\)\(\);/.test(h), 'look B is not on by default');
   assert(/html\.look-b:not\(\.desk\) \.swipe-card\{height:/.test(h), 'look B has no steady card height');
   assert(/\(LOOK_B\?'':metaH\)/.test(h) && /\(LOOK_B\?metaH:''\)/.test(h), 'look B does not move the source line below the strip');
+});
+
+// ── navigation and design review (20 Dec 2026; Pradeep: "All 8") ────────────
+await check('nav review 1: one set of tabs on every page, the logo opens the cards, teal buttons', () => {
+  assert(/<nav class="desk-tabs" aria-label="Sections">[\s\S]{0,300}>Cards<[\s\S]{0,200}>Briefing</.test(html), 'the laptop cards page has no section tabs');
+  for (const f of ['home.html', 'archive.html', 'education.html', 'glossary.html', 'prompts.html', 'methodology.html', 'pai-chrome.js']) {
+    const t = read(f);
+    assert(!/Swipe<\/a>/.test(t), f + ' still has the old Swipe button');
+    assert(/>Cards(<|')/.test(t), f + ' has no Cards tab');
+    assert(!/class="brand" href="\/home"/.test(t), f + ': the logo still opens /home');
+  }
+  assert(!/#full-site\{[^}]*gradient/.test(html), 'the Briefing button is still a gradient');
+  assert(!/\.swipe-return\s*\{[^}]*gradient/.test(read('pai-chrome.css')), 'the Cards button is still a gradient');
+});
+await check('nav review 2: opening a story on /home adds a history step, so Back closes it', () => {
+  const g = read('pai-google-ui.js');
+  assert(/history\.pushState\(\{\s*paiModal:\s*1\s*\}/.test(g), 'openModal adds no history step');
+  assert(/addEventListener\('popstate'[\s\S]{0,200}closeModal\(true\)/.test(g), 'Back does not close the story');
+  assert(/openModal\(s, \{ noPush: true \}\)/.test(g), 'a shared story link adds a second history step');
+});
+await check('nav review 3: a headline under the cards opens that card, and the laptop list skips the top 10', () => {
+  assert(/#below-fold \.ssr-headlines a[\s\S]{0,300}jumpTo\(j\)/.test(html), 'a headline click does not open its card');
+  assert(/function tidyBelowHeadlines\(\)/.test(html) && /try\{tidyBelowHeadlines\(\);\}/.test(html), 'the list under the laptop cards repeats the top 10');
+});
+await check('nav review 4: the area under the laptop cards is full width and past issues are plain links', () => {
+  assert(/html\.desk #below-fold\{width:min\(100% - 32px/.test(html), 'the area under the laptop cards is still phone width');
+  assert(/html\.desk \.pi-strip\{display:grid/.test(html), 'past issues are still cut off on laptops');
+  assert(!/role="listitem" href="\/issue\//.test(html) && !/id="pi-strip" role="list"/.test(html), 'past issues still read as list items, not links');
+});
+await check('nav review 5: More opens /home once and sits top right on every page', () => {
+  const nav = read('pai-nav.js');
+  const panel = nav.slice(nav.indexOf("sheet.innerHTML ="), nav.indexOf("'<details class=\"pm-all\">"));
+  assert((panel.match(/href="\/home"/g) || []).length === 1, 'More still has more than one way to /home');
+  assert(/classList\.add\('has-tnav'\)/.test(nav) && /pai-more-open pai-tmore/.test(nav), 'More is not in the top bar on inner pages');
+});
+await check('nav review 7: the top-10 done card has next steps, and the laptop list goes past card 10', () => {
+  assert(/data-cardact="fin-next"/.test(html) && /data-cardact="fin-brief"/.test(html), 'the done card has no buttons');
+  assert(/act==='fin-next'\)\{ev\('fin_next'\);decide\('next'\)/.test(html), 'Keep reading does not move on');
+  assert(/id="desk-ol2" class="more"/.test(html) && /counter-reset:dl 10/.test(html), 'the laptop list stops at card 10');
+});
+await check('nav review 8: a news outlet is never "From the company", old stories stay out of the top, old why lines are plain', () => {
+  assert(storyKind({ src: 'verge', kind: 'company', title: 'OpenAI model solves a maths problem', url: 'https://www.theverge.com/ai/1' }) === '', 'a Verge story is labelled From the company');
+  assert(storyKind({ src: 'openai', title: 'Our new model', url: 'https://openai.com/index/x' }) === 'company', 'a company post lost its label');
+  const d = 'Twelve plain words about artificial intelligence at work for every reader here today now.';
+  const fresh = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => ({ title: 'Fresh story number ' + n + ' about a new app', url: 'https://ex.com/f' + n, src: 'tc', desc: d, ez: 4, why: 'w', ts: NOW - n * 36e5 }));
+  const old = { title: 'Week old story about phones', url: 'https://ex.com/old', src: 'ars', desc: d, ez: 5, why: 'w', date: new Date(NOW - 6 * 864e5).toUTCString() };
+  const out = deckOrder(JSON.parse(JSON.stringify([old].concat(fresh))), [], NOW);
+  assert(out.findIndex(s => s.url === old.url) >= 10, 'a 6-day-old story with only a date is in the top 10');
+  const g = read('pai-google-ui.js');
+  assert(/function plainWhy\(w\)/.test(g) && /plainWhy\(hit\.why\)/.test(g), '/home still shows "This means" why lines');
+  assert(/vis-img'\)\) img\.outerHTML = '<div class="vis-ph"/.test(g), 'a failed Deep dives photo leaves a broken card');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

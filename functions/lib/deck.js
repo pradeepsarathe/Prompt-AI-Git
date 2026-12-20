@@ -96,6 +96,7 @@ const PODCAST = /\/(podcasts?|episodes?)\/|\b(podcast|vergecast)\b|\bepisode \d+
 const OPINION_URL = /\/(opinions?|columns?|editorials?|commentary|op-?eds?|essays?)\//i;
 const OPINION_HEAD = /^(opinion|op-ed|column|analysis|commentary|essay)\s*[:|-]|^(of course|why (we|you|i)\b|stop |it'?s time|we need|the case (for|against)|in defen[cs]e of|i (tried|used|asked|spent|tested)\b)/i;
 export const COMPANY_SRC = ['openai', 'google', 'deepmind', 'anthropic', 'metaai', 'msr', 'hf', 'databricks', 'cohere', 'langchain', 'mistral', 'perplexity', 'wandb'];
+export const NEWS_OUTLETS = ['tc', 'verge', 'venturebeat', 'ars', 'marktechpost', 'analytics', 'mit'];
 const SRC_MAKER = { openai: 'openai', google: 'google', deepmind: 'google', anthropic: 'anthropic', metaai: 'meta', msr: 'microsoft' };
 const MAKERS = [
   ['openai', /\b(openai|chatgpt|sora|gpt-?\d[\w.]*|codex|sam altman)\b/i],
@@ -116,7 +117,9 @@ export function storyKind(s) {
   if (!s) return '';
   if (isPodcast(s)) return 'podcast';
   if (s.kind === 'opinion' || OPINION_URL.test(String(s.url || '')) || OPINION_HEAD.test(String(s.orig || s.title || ''))) return 'opinion';
-  if (s.kind === 'company' || COMPANY_SRC.includes(s.src)) return 'company';
+  // nav review (20 Dec): a news outlet's story is never a company's own post,
+  // even when the AI tag says so (The Verge's OpenAI maths story was labelled one)
+  if (COMPANY_SRC.includes(s.src) || (s.kind === 'company' && !NEWS_OUTLETS.includes(s.src))) return 'company';
   return '';
 }
 export function makerOf(s) {
@@ -143,7 +146,9 @@ function byCoverage(list, tier) {
   return [list[0]].concat(rest);
 }
 function isStale(s, now) {
-  const t = s ? (s.ts > 1e11 ? s.ts : s.ts ? s.ts * 1000 : s.time ? s.time * 1000 : 0) : 0;
+  // nav review (20 Dec): read the date too, as the rest of the deck does; a
+  // story with only a date string was never counted as old
+  const t = ms(s);
   return !!t && now - t > 48 * 36e5;
 }
 export function deckRules(out, pastLeads, tier, now) {
@@ -167,10 +172,13 @@ export function deckRules(out, pastLeads, tier, now) {
   list = capped.top;
   // a quiet day: older stories, then a third story about one company, fill
   // the top 10 only when there are too few new ones
-  while (list.length < 10 && old.length) list.push(old.shift());
-  list = list.concat(capped.over);
+  // nav review (20 Dec): only stories from the last 3 days fill a quiet day
+  const near = old.filter(s => now - ms(s) <= 72 * 36e5);
+  while (list.length < 10 && near.length) { const x = near.shift(); old.splice(old.indexOf(x), 1); list.push(x); }
+  // older stories come after the day's own, and yesterday's lead still stays below card 10
+  list = list.concat(capped.over, old);
   const cut = Math.min(10, list.length);
-  return list.slice(0, cut).concat(before, list.slice(cut), old, pods, thin, dev);
+  return list.slice(0, cut).concat(before, list.slice(cut), pods, thin, dev);
 }
 
 // pastLeads: the lead headlines of the last two issues before today.

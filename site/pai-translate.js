@@ -42,7 +42,7 @@
     hi: {
       'Back': 'वापस', 'Next': 'अगला', 'Save': 'सेव करें', 'Saved': 'सेव किया', 'Read': 'पढ़ें', 'Share': 'शेयर करें',
       'Briefing': 'ब्रीफ़िंग', 'Cards': 'कार्ड', 'Learn': 'सीखें', 'More': 'और', 'Search': 'खोजें',
-      'Saved stories': 'सेव की गई ख़बरें', 'Past issues': 'पिछले अंक', 'Archive': 'पुरानी ख़बरें', 'Full site': 'पूरी साइट',
+      'Saved stories': 'सेव की गई ख़बरें', 'Past issues': 'पिछले अंक', 'Archive': 'पुरानी ख़बरें', 'Full site': 'पूरी साइट', 'Full website': 'पूरी वेबसाइट', 'Today’s briefing': 'आज की ब्रीफ़िंग', 'Keep reading': 'पढ़ते रहें', 'Share PromptAI': 'PromptAI शेयर करें', 'More of today’s stories': 'आज की और ख़बरें',
       'News': 'ख़बरें', 'Deep dives': 'विस्तार से', 'Tools': 'टूल्स', 'Prompts': 'प्रॉम्प्ट', 'Glossary': 'शब्दकोश',
       'Research papers': 'रिसर्च पेपर', 'Get the app': 'ऐप पाएं', 'Your account': 'आपका अकाउंट', 'Sign in': 'साइन इन करें',
       'Why it matters': 'यह क्यों ज़रूरी है', 'In short': 'संक्षेप में', 'Why it matters:': 'यह क्यों ज़रूरी है:', 'Full AI summary': 'पूरा AI सारांश',
