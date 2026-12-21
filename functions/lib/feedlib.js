@@ -701,7 +701,7 @@ export async function aiPaperLines(env, papers) {
         { role: 'system', content: 'You explain AI research papers to busy working people who are not researchers. Plain everyday words, no jargon, no hype. Never claim anything the abstract does not say.' },
         { role: 'user', content: `Papers:\n${list}\n\nFor EACH paper write one line in this exact form:\nN | LINE\n\nLINE: one sentence of at most 24 words saying, in plain English, what the researchers tried to do or found. No technical terms unless you explain them in the same sentence. Do not start with "This paper". If the abstract is too unclear, write SKIP.\nNo other text.` },
       ],
-      max_tokens: 520,
+      max_tokens: Math.min(1000, 120 + 55 * papers.length),
     }, 25000);
     const res = [];
     for (const line of (out || '').split('\n')) {
@@ -759,7 +759,16 @@ export async function attachWhyTopics(env, kv, payload, maxCalls, paperCalls) {
     });
   }
   // Plain-English line for the top research papers (refresh runs only).
-  const papers = (payload.papers || []).slice(0, 8).filter(p => p && p.url && p.title);
+  // The top 8, plus the newest 2 of each kind (Robotics, Vision...), so every
+  // Research chip opens on papers with a plain line (live test 21 Dec).
+  const allP = (payload.papers || []).filter(p => p && p.url && p.title);
+  const papers = allP.slice(0, 8);
+  const perCat = {};
+  papers.forEach(p => { perCat[p.cat] = (perCat[p.cat] || 0) + 1; });
+  for (const p of allP.slice(8)) {
+    if (papers.length >= 16) break;
+    if ((perCat[p.cat] || 0) < 2) { papers.push(p); perCat[p.cat] = (perCat[p.cat] || 0) + 1; }
+  }
   const pPending = [];
   for (const p of papers) {
     const h = 'p:' + await urlHash(p.url);

@@ -977,6 +977,8 @@ await check('live test 21 Dec: no markdown stars in summaries, chips keep plain 
   assert(/\\\*\\\*\|__/.test(read('index.html')), 'swipe summary does not strip markdown');
   const fe = read('pai-feed-engine.js');
   assert(/hits\.length >= 8/.test(fe) && /hits\.concat\(/.test(fe), 'paper chips drop the plain papers when few match');
+  const fl = read('functions/lib/feedlib.js');
+  assert(/perCat\[p\.cat\]/.test(fl) && /papers\.length >= 16/.test(fl), 'server gives plain lines only to the top 8 papers, so the kind chips show raw abstracts');
   assert(/48 \* 3600e3/.test(ui) && /fresh\.concat\(/.test(ui), 'Home top 10 does not put fresh stories first');
 });
 
