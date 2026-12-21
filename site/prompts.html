@@ -284,7 +284,7 @@
 
 <script src="pai-actions.js"></script>
 <script src="pai-chrome.js"></script>
-<script src="pai-metrics.js?v=20261221d" defer></script>
+<script src="pai-metrics.js?v=20261221e" defer></script>
 <script src="prompts-data.js"></script>
 <script>
 (function () {
@@ -401,7 +401,7 @@
       const h = document.createElement('div'); h.className = 'ph';
       const pill = document.createElement('span'); pill.className = 'cat-pill'; pill.textContent = p.cat;
       const t = document.createElement('h3');
-      const ta = document.createElement('a'); ta.href = 'prompt/' + slug + '.html'; ta.textContent = p.title; t.appendChild(ta);
+      const ta = document.createElement('a'); ta.href = '/prompt/' + slug; ta.textContent = p.title; t.appendChild(ta);
       h.appendChild(pill); h.appendChild(t);
       const why = document.createElement('p'); why.className = 'why'; why.textContent = p.why;
       const pre = document.createElement('pre'); pre.textContent = p.prompt;
@@ -439,7 +439,7 @@
   const surprise = $('#surprise-btn');
   if (surprise) surprise.addEventListener('click', () => {
     const pick = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
-    if (pick) window.location = 'prompt/' + slugOf(pick.title) + '.html';
+    if (pick) window.location = '/prompt/' + slugOf(pick.title);
   });
   document.addEventListener('keydown', function (e) {
     const el = e.target, tag = el && el.tagName;
@@ -450,7 +450,7 @@
   chips(); render(); renderRecent();
 })();
 </script>
-<script src="/pai-app.js?v=20261221d" defer></script>
-<script src="/pai-nav.js?v=20261221d" defer></script>
+<script src="/pai-app.js?v=20261221e" defer></script>
+<script src="/pai-nav.js?v=20261221e" defer></script>
 </body>
 </html>

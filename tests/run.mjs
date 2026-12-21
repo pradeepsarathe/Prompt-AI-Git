@@ -755,5 +755,35 @@ await check('laptops and desktops open the full website; phones, tablets and the
   assert(/a\.href = '\/\?cards=1'/.test(read('pai-chrome.js')), 'injected Swipe button must open /?cards=1');
 });
 
+await check('21 Dec check: Cards on past issue and topic pages opens the cards on a laptop too', () => {
+  const pg = fs.readFileSync(path.join(ROOT, 'functions', 'lib', 'page.js'), 'utf8');
+  assert(/<a href="\/\?cards=1">Cards<\/a>/.test(pg), 'server page header Cards link must be /?cards=1, since / sends laptops to /home');
+  assert(!/<a href="\/">Cards<\/a>/.test(pg), 'old Cards link to / is still there');
+});
+
+await check('21 Dec check: prompt and glossary pages get the phone Cards/More bar', () => {
+  for (const d of ['prompt', 'glossary']) {
+    for (const f of fs.readdirSync(path.join(SITE, d)).filter((x) => x.endsWith('.html'))) {
+      assert(/<script src="\/pai-nav\.js\?v=[A-Za-z0-9]+" defer><\/script>/.test(read(d + '/' + f)), d + '/' + f + ' misses pai-nav.js');
+    }
+  }
+});
+
+await check('21 Dec check: prompt titles on /prompts use clean links', () => {
+  const p = read('prompts.html');
+  assert(!/'prompt\/' \+ slug \+ '\.html'/.test(p) && !/'prompt\/' \+ slugOf\(pick\.title\) \+ '\.html'/.test(p), '/prompts still builds prompt/x.html links');
+  assert(/ta\.href = '\/prompt\/' \+ slug;/.test(p), '/prompts title links should be /prompt/<slug>');
+});
+
+await check('21 Dec check: "subscribe free" on prompt and glossary pages opens the sign-up box', () => {
+  for (const d of ['prompt', 'glossary']) {
+    for (const f of fs.readdirSync(path.join(SITE, d)).filter((x) => x.endsWith('.html'))) {
+      const t = read(d + '/' + f);
+      assert(!/<a href="\/home">(subscribe )?free →<\/a>/.test(t), d + '/' + f + ' subscribe link still goes to /home');
+      assert(/data-act="toggleSubscribe" data-prevent="found">(subscribe )?free →<\/a>/.test(t) && /id="sub-menu"/.test(t), d + '/' + f + ' subscribe link should open the sign-up box');
+    }
+  }
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

@@ -127,7 +127,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a class="brand" href="/" aria-label="PromptAI home" data-no-translate>${LOGO}<span>Prompt<b>AI</b></span></a>
   <nav aria-label="Site">
     <a href="/home">Briefing</a>
-    <a href="/">Cards</a>
+    <a href="/?cards=1">Cards</a>
     <a href="/education">Learn AI</a>
     <a href="/issues">Past issues</a>
     <form class="srch" action="/home" method="get" role="search"><input name="q" type="search" placeholder="Search AI news" aria-label="Search AI news" autocomplete="off"/></form>
@@ -165,10 +165,10 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   <a href="/feed.xml">RSS</a>
   <a href="/app">Get the app</a>
 </footer>
-<script src="/pai-metrics.js?v=20261221d" defer></script>
-<script src="/pai-app.js?v=20261221d" defer></script>
-<script src="/pai-lang.js?v=20261221d" defer></script>
-<script src="/pai-nav.js?v=20261221d" defer></script>
+<script src="/pai-metrics.js?v=20261221e" defer></script>
+<script src="/pai-app.js?v=20261221e" defer></script>
+<script src="/pai-lang.js?v=20261221e" defer></script>
+<script src="/pai-nav.js?v=20261221e" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

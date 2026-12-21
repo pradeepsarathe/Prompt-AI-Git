@@ -172,7 +172,7 @@ Rules:
     <h2 class="g-h">When not to use it</h2>
     <p class="g-p">The walk-through is not a test suite. Run your real tests before merging, and add them first if you have none.</p>
     </section>
-    <div class="cta"><b>Want a new prompt every week?</b> The PromptAI briefing brings today's top AI story, the headlines, one new paper and a prompt worth stealing — <a href="/home">subscribe free →</a></div>
+    <div class="cta"><b>Want a new prompt every week?</b> The PromptAI briefing brings today's top AI story, the headlines, one new paper and a prompt worth stealing — <a href="/home" data-act="toggleSubscribe" data-prevent="found">subscribe free →</a></div>
     <h2 class="rel-h">More prompts like this</h2>
     <div class="rel-grid">
       <a class="rel-card" href="/prompt/code-review-like-a-senior-engineer"><span class="rc-cat">Coding</span><h3>Code review like a senior engineer</h3></a>
@@ -213,6 +213,7 @@ document.getElementById('copy-btn').addEventListener('click', function () {
 (function(){var b=document.getElementById('share-link');if(!b)return;b.addEventListener('click',function(){var u='https://promptai.in/prompt/refactor-but-prove-nothing-broke';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){if(window.toast)toast('Link copied — share it anywhere');b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1500);},function(){if(window.toast)toast('Copy failed — copy the address bar URL');});});})();
 </script>
 <script>(function(){var t=document.getElementById("prompt-text");if(!t)return;var p=t.textContent.trim(),q=encodeURIComponent(p);var cg=document.getElementById("open-chatgpt");if(cg)cg.href="https://chatgpt.com/?q="+q;var cl=document.getElementById("open-claude");if(cl)cl.href="https://claude.ai/new?q="+q;var gm=document.getElementById("open-gemini");if(gm)gm.addEventListener("click",function(){var done=function(){window.open("https://gemini.google.com/app","_blank","noopener");};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){if(window.toast)toast("Prompt copied \u2014 paste it into Gemini");done();},done);}else{done();}});})();</script>
-<script src="/pai-app.js?v=20261221d" defer></script>
+<script src="/pai-nav.js?v=20261221e" defer></script>
+<script src="/pai-app.js?v=20261221e" defer></script>
 </body>
 </html>
