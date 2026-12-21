@@ -936,7 +936,7 @@ await check('web review 21 Dec: "what is" search shows our definition; Research 
 await check('web review 21 Dec: News newest first in Today/Earlier, Deep dives 2 per publisher, Home top 10 with the date', () => {
   const ui = read('pai-google-ui.js');
   assert(/function newestFirst\(/.test(ui) && /_hdr:\s*'Today'/.test(ui) && /_hdr: t\.length \? 'Earlier'/.test(ui), 'News is not grouped into Today and Earlier');
-  assert(/rest\.slice\(0, 9\)/.test(ui) && /home-date/.test(ui), 'Home does not show the top 10 and the date');
+  assert(/\.slice\(0, 9\)/.test(ui) && /home-date/.test(ui), 'Home does not show the top 10 and the date');
   const home = read('home.html');
   assert(/id="home-date"/.test(home) && /The rest of today\u2019s top 10|The rest of today's top 10/.test(home), 'Home has no date line or top 10 heading');
   assert(!/linear-gradient\([^)]*#0f766e[^)]*#/.test(read('pai-chrome.css').match(/\.swipe-return[^}]*\}/)[0] || ''), 'Swipe button is still a gradient');
@@ -964,6 +964,20 @@ await check('web review 21 Dec: one header, one tab row and one footer on every 
   assert(cp.includes(JSON.stringify(P.region)) && cp.includes(JSON.stringify(P.footer)), 'server pages use an old header or footer');
   const pg = read('functions/lib/page.js');
   assert(/\$\{CHROME_REGION\}\n\$\{CHROME_TABS\}/.test(pg) && /\$\{CHROME_FOOTER\}/.test(pg) && /pai-shell\.css/.test(pg), 'issue, topic and archive pages do not use the shared header and footer');
+});
+
+await check('live test 21 Dec: no markdown stars in summaries, chips keep plain papers, Home top 10 prefers fresh stories', () => {
+  const ui = read('pai-google-ui.js');
+  const m = ui.match(/function plainMd\(t\) \{[\s\S]*?\n  \}/);
+  assert(m, 'plainMd is missing');
+  const plainMd = new Function(m[0] + '; return plainMd;')();
+  assert(plainMd('the film *CRITTERZ* into a **game**') === 'the film CRITTERZ into a game', 'plainMd leaves stars');
+  assert(plainMd('2*3*4 and a*b') === '2*3*4 and a*b', 'plainMd breaks maths');
+  assert(/#m-text[^\n]*plainMd\(/.test(ui), 'story pop-up summary does not strip markdown');
+  assert(/\\\*\\\*\|__/.test(read('index.html')), 'swipe summary does not strip markdown');
+  const fe = read('pai-feed-engine.js');
+  assert(/hits\.length >= 8/.test(fe) && /hits\.concat\(/.test(fe), 'paper chips drop the plain papers when few match');
+  assert(/48 \* 3600e3/.test(ui) && /fresh\.concat\(/.test(ui), 'Home top 10 does not put fresh stories first');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

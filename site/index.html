@@ -1191,7 +1191,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       body:JSON.stringify({url:a.url,title:a.title||'',desc:(a.desc||'').slice(0,2000)})})
       .then(function(r){clearTimeout(to);return r.ok?r.json():null;})
       .then(function(d){var t=d&&d.summary?String(d.summary):null;
-        var ps=t?t.split(/\n\s*\n+/).map(function(x){return x.replace(/\s+/g,' ').trim();}).filter(Boolean):null;
+        var ps=t?t.split(/\n\s*\n+/).map(function(x){return x.replace(/\*\*|__/g,'').replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g,'$1$2').replace(/\s+/g,' ').trim();}).filter(Boolean):null;
         sumCache[a.url]=ps&&ps.length?ps:null;return sumCache[a.url];})
       .catch(function(){clearTimeout(to);return null;});
   }
@@ -2360,8 +2360,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261221j" defer></script>
-<script src="/pai-app.js?v=20261221j" defer></script>
-<script src="/pai-nav.js?v=20261221j" defer></script>
+<script src="/pai-lang.js?v=20261221k" defer></script>
+<script src="/pai-app.js?v=20261221k" defer></script>
+<script src="/pai-nav.js?v=20261221k" defer></script>
 </body>
 </html>

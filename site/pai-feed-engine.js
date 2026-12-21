@@ -400,7 +400,13 @@
       const info = PAPER_CAT_MAP[cat];
       const want = info ? info.label : cat;
       const hits = p.papers.filter(x => x.cat === want);
-      if (hits.length >= 3) return hits;
+      if (hits.length >= 8) return hits;
+      // Few papers of this kind in today's set: keep the ones with plain lines
+      // first, then fill up from arXiv directly (those show the paper's own words).
+      let more = [];
+      try { more = await legacyFetchPapers(cat); } catch (e) { more = []; }
+      const seen = new Set(hits.map(x => x.url));
+      return hits.concat(more.filter(x => !seen.has(x.url)).map(x => Object.assign({}, x, { authors: 'arXiv' })));
     }
     return legacyFetchPapers(cat);
   }

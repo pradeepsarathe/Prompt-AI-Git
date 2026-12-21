@@ -147,10 +147,10 @@ ${CHROME_SHEET}<div id="toast" role="status" aria-live="polite"></div>
 <script src="/pai-actions.js"></script>
 <script src="/pai-chrome.js"></script>
 <script src="/pai-account.js"></script>
-<script src="/pai-metrics.js?v=20261221j" defer></script>
-<script src="/pai-app.js?v=20261221j" defer></script>
-<script src="/pai-lang.js?v=20261221j" defer></script>
-<script src="/pai-nav.js?v=20261221j" defer></script>
+<script src="/pai-metrics.js?v=20261221k" defer></script>
+<script src="/pai-app.js?v=20261221k" defer></script>
+<script src="/pai-lang.js?v=20261221k" defer></script>
+<script src="/pai-nav.js?v=20261221k" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;

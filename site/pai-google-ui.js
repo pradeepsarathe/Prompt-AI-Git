@@ -258,6 +258,11 @@
     return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   }
   window.PAI_paperText = { cleanPaperTitle, niceDate };
+  // AI summaries sometimes carry markdown (*Title*, **bold**, # heading); show plain words.
+  function plainMd(t) {
+    return String(t || '').replace(/\*\*|__/g, '').replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g, '$1$2').replace(/^\s*#+\s*/gm, '');
+  }
+  window.PAI_plainMd = plainMd;
 
   // ── PAPER CARD ────────────────────────────────────────
   function paperCard(p) {
@@ -460,7 +465,11 @@
       const rest = _news.filter((s, i) => i !== li && goodExcerpt(s.brief || s.desc, 20) && !/^discussion on hacker news$/i.test((s.desc || '').trim()));
       rest.sort((a, b) => (pos[a.url] ?? 1e3) - (pos[b.url] ?? 1e3));
       // web review 21 Dec: the lead plus 9 more = today's top 10, under the date
-      fill($('#home-top'), rest.slice(0, 9), s => storyCard(s));
+      // Fresh stories (last 48 hours) first; older ones only fill an empty slot.
+      const freshMs = Date.now() - 48 * 3600e3;
+      const fresh = rest.filter(s => (P.storyMs(s) || 0) >= freshMs);
+      const top9 = fresh.concat(rest.filter(s => (P.storyMs(s) || 0) < freshMs)).slice(0, 9);
+      fill($('#home-top'), top9, s => storyCard(s));
       const hd = $('#home-date');
       if (hd) { try { hd.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {} }
       renderNewSince();
@@ -1288,7 +1297,7 @@
   // until the summary arrives (usually ~5 s); on failure the text stays.
   const _sumCache = new Map();
   function showSummary(s, summary) {
-    $('#m-text').innerHTML = summary.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(summary);
+    $('#m-text').innerHTML = summary.split(/\n\s*\n/).map(p => plainMd(p).trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(plainMd(summary));
     const note = $('#m-note');
     if (note) note.innerHTML = `AI summary, may miss nuance · source: <strong>${esc(srcName(s))}</strong>`;
   }
