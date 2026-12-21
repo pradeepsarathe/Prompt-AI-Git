@@ -8,7 +8,9 @@ import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, isDev, isThin, tidyIssue, badLead } from '../functions/lib/deck.js';
-import { syncSummaryToDeck, plainHeadline, vagueWhy, bulletsInDeckOrder } from '../functions/lib/feedlib.js';
+import { syncSummaryToDeck, plainHeadline, vagueWhy, bulletsInDeckOrder, srcKey, clusterStories, bigHnStory, markTopStory, mergeIntoArchive } from '../functions/lib/feedlib.js';
+import { hnOutlet, pageDesc, attachMedia } from '../functions/lib/media.js';
+import { urlHash } from '../functions/lib/feedlib.js';
 import { renumberAnswer } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
@@ -850,6 +852,49 @@ await check('stats page: data needs the password, masks addresses and keeps out 
   assert(/<meta name="robots" content="noindex, nofollow"\/>/.test(page) && /'Authorization': 'Bearer ' \+ pw/.test(page), 'stats page not private');
   assert(/\/dashboard\n  X-Robots-Tag: noindex/.test(read('_headers')), '_headers does not keep /dashboard out of search');
   assert(/meta:sendLog/.test(read('functions/send-digest.js')), 'daily sends are not logged');
+});
+
+
+await check('web review 21 Dec: a news site linked from Hacker News counts as that site', () => {
+  const a = { src: 'hn', url: 'https://www.cnbc.com/2026/12/21/x.html', title: 'Nvidia buys chip startup for 2 billion dollars in big AI deal' };
+  const b = { src: 'hn', url: 'https://www.reuters.com/tech/y', title: 'Nvidia buys chip startup for 2 billion dollars in big AI deal today' };
+  assert(srcKey(a) === 'hn:cnbc.com' && srcKey({ src: 'hn', url: 'https://news.ycombinator.com/item?id=1' }) === 'hn' && srcKey({ src: 'verge' }) === 'verge', 'srcKey wrong');
+  const out = clusterStories([a, b]);
+  assert(out.length === 1 && out[0].also && out[0].also.length === 1, 'two outlets found through Hacker News did not join as one story');
+  const big = { src: 'hn', url: 'https://www.ft.com/z', title: 'Big AI news', score: 450, ts: Date.now() - 36e5 };
+  assert(bigHnStory(big) && !bigHnStory({ ...big, url: 'https://github.com/a/b' }) && !bigHnStory({ ...big, title: 'Show HN: my app' }) && !bigHnStory({ ...big, score: 120 }), 'bigHnStory wrong');
+  const top = markTopStory([{ src: 'verge', url: 'https://v/1', title: 'Small', ts: Date.now() - 36e5 }, big]);
+  assert(top[0] === big && big.top === true, 'a 300+ point story on a news site does not lead');
+  for (const f of ['functions/lib/deck.js', 'pai-feed-engine.js']) {
+    assert(/hn:/.test(read(f)) && /keyOf\(s\)/.test(read(f)), f + ' still caps all Hacker News links as one source');
+  }
+});
+
+await check('web review 21 Dec: no "Discussion on Hacker News" filler; outlet links get a real description', async () => {
+  assert(!/'Discussion on Hacker News'/.test(read('functions/lib/feedlib.js')), 'the feed still writes the filler');
+  assert(/discussion on hacker news/i.test(read('pai-google-ui.js')) && /hacker news/i.test(read('archive.html')), 'pages do not hide old filler');
+  assert(hnOutlet('https://www.bbc.co.uk/news/x') && !hnOutlet('https://github.com/a/b') && !hnOutlet('https://news.ycombinator.com/item?id=2'), 'hnOutlet wrong');
+  const long = 'Twelve plain words that explain what the news story is about for every reader here';
+  assert(pageDesc({ 'og:description': long }) === long && !pageDesc({ 'og:description': 'Too short' }), 'pageDesc wrong');
+  const s = { src: 'hn', url: 'https://www.bbc.co.uk/news/x', title: 'T', desc: '' };
+  const h = await urlHash(s.url);
+  const kv = { get: async () => JSON.stringify({ s: { [h]: { d: long } } }) };
+  await attachMedia(kv, { news: [s] });
+  assert(s.desc === long, 'an outlet link did not take the page description');
+  let saved = null;
+  const akv = { get: async () => JSON.stringify([{ url: 'https://a/1', title: 'A', desc: 'Discussion on Hacker News', type: 'news', savedAt: Date.now() }]), put: async (k, v) => { saved = v; } };
+  await mergeIntoArchive(akv, { news: [{ url: 'https://a/1', title: 'A', desc: long, src: 'hn' }] });
+  assert(saved && JSON.parse(saved)[0].desc === long, 'the archive keeps the filler when a real description arrives');
+  const { plainDesc } = await import('../functions/api/search.js');
+  assert(!/Hacker News/.test(plainDesc({ src: 'hn', url: 'https://www.bbc.co.uk/news/x', desc: 'Discussion on Hacker News' })) && /Hacker News/.test(plainDesc({ src: 'hn', url: 'https://news.ycombinator.com/item?id=3', desc: '' })), 'search gives outlet links the Hacker News filler');
+});
+
+await check('web review 21 Dec: a story has its own link and Back closes it; a search has its own link', () => {
+  const ui = read('pai-google-ui.js');
+  assert(/history\.pushState\(\{\s*paiModal:\s*1\s*\}/.test(ui) && /history\.replaceState\(\{\s*paiModal:\s*1\s*\}/.test(ui), 'opening a story does not give it its own link');
+  assert(/addEventListener\('popstate'[\s\S]{0,200}closeModal\(true\)/.test(ui), 'Back does not close the story');
+  assert(/openModal\(s, \{ noPush: true \}\)/.test(ui), 'a shared story link adds an extra Back step');
+  assert(/function setSearchUrl/.test(ui) && /searchParams\.set\('q'/.test(ui) && /searchParams\.delete\('q'\)/.test(ui), 'search has no link of its own');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

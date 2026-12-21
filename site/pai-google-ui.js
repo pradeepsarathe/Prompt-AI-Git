@@ -85,9 +85,17 @@
   const sumCue = () => `<span class="sum-cue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z"/></svg>Read the full AI summary<span class="sum-cue-arr" aria-hidden="true">→</span></span>`;
   // The source goes last and small, at the end of the time line (his rule:
   // "the user will choose that at last").
-  const byLine = s => `<span class="by"><img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>${esc(P.srcLabel(s.src))}</span>`;
+  // 21 Dec web review, item 1: a Hacker News post that links to a news site
+  // is named by that site (cnbc.com), the way the swipe cards already do.
+  const srcName = s => {
+    if (s && s.src === 'hn') { try { const h = new URL(s.url).hostname.replace(/^www\./, ''); if (h !== 'news.ycombinator.com') return h; } catch (e) {} }
+    return P.srcLabel(s && s.src);
+  };
+  const byLine = s => `<span class="by"><img src="${P.srcFavicon(s.src, s.url)}" alt="" loading="lazy" data-onerror="hide"/>${esc(srcName(s))}</span>`;
   // Clean excerpt → '' when the source 'description' is really just a URL / junk.
   function goodExcerpt(desc, words) {
+    // 21 Dec web review, item 8: older saved stories still carry this filler.
+    if (/^discussion on hacker news\.?$/i.test(String(desc || '').trim())) return '';
     const t = P.summarizeContent(desc, words || 34);
     if (!t) return '';
     const letters = t.replace(/[^a-z]/gi, '').length;
@@ -108,7 +116,7 @@
       window.paiAccount.unrecord(kind, s.url);
       toast(kind === 'saved' ? 'Removed from saved' : 'Unliked');
     } else {
-      window.paiAccount.record(kind, { url: s.url, title: s.title, src: P.srcLabel(s.src) });
+      window.paiAccount.record(kind, { url: s.url, title: s.title, src: srcName(s) });
       toast(kind === 'saved' ? '🔖 Saved — find it in your account' : '❤️ Liked');
       if (!window.paiAccount.getSession || !window.paiAccount.getSession()) {
         // gentle nudge, once per session
@@ -528,7 +536,7 @@
     box.innerHTML = '';
     show.forEach(s => {
       const d = el('div', 'trend-item');
-      d.innerHTML = '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + ' · ' + esc((P.topicLabel ? P.topicLabel(s.topic || '') : s.topic || '')) + '</span></div>';
+      d.innerHTML = '<div><h5>' + esc(s.title) + '</h5><span>' + esc(srcName(s)) + ' · ' + esc((P.topicLabel ? P.topicLabel(s.topic || '') : s.topic || '')) + '</span></div>';
       actionable(d, () => openModal(s), s.title);
       box.appendChild(d);
     });
@@ -626,7 +634,7 @@
     if (!top.length) { box.innerHTML = '<div class="empty" style="padding:18px">No data yet.</div>'; return; }
     top.forEach((s, i) => {
       const d = el('div', 'trend-item');
-      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(P.srcLabel(s.src))} · ${P.timeAgo(P.storyMs(s)) || ''}</span></div>`;
+      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(srcName(s))} · ${P.timeAgo(P.storyMs(s)) || ''}</span></div>`;
       actionable(d, () => openModal(s), s.title);
       box.appendChild(d);
     });
@@ -658,7 +666,7 @@
     box.innerHTML = '';
     hits.forEach(([n, s], i) => {
       const d = el('div', 'trend-item');
-      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(P.srcLabel(s.src))}</span></div>`;
+      d.innerHTML = `<span class="trend-num">${i + 1}</span><div><h5>${esc(s.title)}</h5><span>${esc(srcName(s))}</span></div>`;
       actionable(d, () => openModal(s), s.title);
       box.appendChild(d);
     });
@@ -716,7 +724,7 @@
   }
   function scoreItem(s, f) {
     if (f.source) {
-      const label = (P.srcLabel(s.src) || '').toLowerCase();
+      const label = (srcName(s) || '').toLowerCase();
       if ((s.src || '').toLowerCase() !== f.source && !label.replace(/\s+/g, '').includes(f.source.replace(/\s+/g, ''))) return 0;
     }
     if (f.topic) {
@@ -774,6 +782,21 @@
     });
     box.classList.toggle('open', !!(sugg.length || titles.length || site.length));
   }
+  // review 21 Dec: a search has its own link (/home?q=...), so it can be shared
+  // and a refresh keeps it. replaceState only, so Back still leaves search.
+  let _qUrlT = 0;
+  function setSearchUrl(q) {
+    clearTimeout(_qUrlT);
+    _qUrlT = setTimeout(() => {
+      try {
+        const u = new URL(location.href);
+        const v = (q || '').trim();
+        if (v) u.searchParams.set('q', v.slice(0, 200)); else u.searchParams.delete('q');
+        if (v) u.hash = '';
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+    }, 400);
+  }
   window.onSearch = function (q) {
     _query = (q || '').trim().toLowerCase();
     renderSuggest(_query);
@@ -788,7 +811,9 @@
       if (!_loaded.deepdives) loadDeepdives();
       renderSearch();
       scheduleArchiveSearch(_query);
+      setSearchUrl(q);
     } else if (_view === 'search') {
+      setSearchUrl('');
       go(_prevView || 'home');
     }
   };
@@ -1022,6 +1047,8 @@
   window.go = function (view) {
     // navigating away from search clears the query
     if (_query) { _query = ''; const si = $('#pai-search'); if (si) si.value = ''; }
+    clearTimeout(_qUrlT);
+    if (/[?&]q=/.test(location.search)) { try { const u = new URL(location.href); u.searchParams.delete('q'); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) {} }
     showView(view);
     if (view === 'research' && !_loaded.research) loadResearch('all');
     if (view === 'deepdives' && !_loaded.deepdives) loadDeepdives();
@@ -1107,19 +1134,33 @@
       const d = el('div', 'm-next-item');
       const topic = (s.topic && s.topic !== 'General') ? ' · ' + esc((P.topicLabel ? P.topicLabel(s.topic) : s.topic)) : (s.cat ? ' · ' + esc(s.cat) : '');
       d.innerHTML = '<img src="' + P.srcFavicon(s.src, s.url) + '" alt="" loading="lazy" data-onerror="hide"/>' +
-        '<div><h5>' + esc(s.title) + '</h5><span>' + esc(P.srcLabel(s.src)) + topic + '</span></div>';
+        '<div><h5>' + esc(s.title) + '</h5><span>' + esc(srcName(s)) + topic + '</span></div>';
       actionable(d, () => { P.event && P.event('next_story'); openModal(s); }, s.title);
       list.appendChild(d);
     });
     box.appendChild(list);
   }
-  window.openModal = function (s) {
-    _modalOpener = document.activeElement;
+  // 21 Dec web review, item 2: each open story gets its own address
+  // (?story=...) and a step in the browser's history, so Back closes the
+  // story and the address can be copied or shared. A story opened from
+  // "Up next" replaces that step instead of adding another.
+  function storyAddr(s) {
+    return location.pathname + '?story=' + encodeURIComponent(s.url) + '&t=' + encodeURIComponent(String(s.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(s.src || '') + location.hash;
+  }
+  window.openModal = function (s, opt) {
+    try {
+      const wasOpen = $('#modal').classList.contains('open');
+      if (!(opt && opt.noPush) && s && /^https?:/.test(s.url || '')) {
+        if (wasOpen && history.state && history.state.paiModal) history.replaceState({ paiModal: 1 }, '', storyAddr(s));
+        else if (!wasOpen) history.pushState({ paiModal: 1 }, '', storyAddr(s));
+      }
+    } catch (e) {}
+    if (!$('#modal').classList.contains('open')) _modalOpener = document.activeElement;
     _modalUrl = s.url;
     _modalStory = s;
     P.bumpReadCount(s.url);
     P.event && P.event('modal_open');
-    if (window.paiAccount) window.paiAccount.record('history', { url: s.url, title: s.title, src: P.srcLabel(s.src) });
+    if (window.paiAccount) window.paiAccount.record('history', { url: s.url, title: s.title, src: srcName(s) });
     // Story sheet (review item 5): the topic sits in the top bar; the source
     // is named once, last and small, under the buttons.
     $('#m-src').textContent = (s.topic && s.topic !== 'General') ? (P.topicLabel ? P.topicLabel(s.topic) : s.topic) : 'Story';
@@ -1130,9 +1171,9 @@
     { const w = $('#m-why'), wt = $('#m-why-t'); if (w && wt) { wt.textContent = s.why || ''; w.hidden = !s.why; } }
     $('#m-text').innerHTML = s.brief ? '<p>' + esc(s.brief) + '</p>'
       : (goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.');
-    $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : '');
+    $('#m-note').innerHTML = `Based on reporting by <strong>${esc(srcName(s))}</strong> (${P.domainOf(s.url)}).` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : '');
     $('#m-read').href = s.url;
-    $('#m-read').textContent = `Read the original at ${P.srcLabel(s.src)} ↗`;
+    $('#m-read').textContent = `Read the original at ${srcName(s)} ↗`;
     // Share our own story page, so friends land on PromptAI (Dec 2026 review).
     _shareUrl = 'https://promptai.in/home?story=' + encodeURIComponent(s.url) + '&t=' + encodeURIComponent(String(s.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(s.src || '');
     const su = encodeURIComponent(_shareUrl), st = encodeURIComponent(s.title + ' via PromptAI');
@@ -1162,7 +1203,7 @@
       }
     }
     // The 60-word brief, when the feed has one, is the story; otherwise the AI summary.
-    if (s.brief) { const n = $('#m-note'); if (n) n.innerHTML = `AI summary · source: <strong>${esc(P.srcLabel(s.src))}</strong>` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : ''); }
+    if (s.brief) { const n = $('#m-note'); if (n) n.innerHTML = `AI summary · source: <strong>${esc(srcName(s))}</strong>` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : ''); }
     else loadModalSummary(s); // ~100-word AI summary for any item (news, research, blogs…)
     renderModalNext(s);  // "Up next" — related reads to keep the session going
     renderContinue();    // reflect this open in the "Recently read" rail
@@ -1178,12 +1219,12 @@
   function showSummary(s, summary) {
     $('#m-text').innerHTML = summary.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => '<p>' + esc(p) + '</p>').join('') || esc(summary);
     const note = $('#m-note');
-    if (note) note.innerHTML = `AI summary, may miss nuance · source: <strong>${esc(P.srcLabel(s.src))}</strong>`;
+    if (note) note.innerHTML = `AI summary, may miss nuance · source: <strong>${esc(srcName(s))}</strong>`;
   }
   async function loadModalSummary(s) {
     if (!s || !s.url || !/^https?:/.test(s.url)) return;
     const note = $('#m-note'), text = $('#m-text');
-    const fallbackNote = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).`;
+    const fallbackNote = `Based on reporting by <strong>${esc(srcName(s))}</strong> (${P.domainOf(s.url)}).`;
     if (_sumCache.has(s.url)) { showSummary(s, _sumCache.get(s.url)); return; }
     let wait = null, slow = null;
     let preview = '';
@@ -1240,12 +1281,17 @@
       box.innerHTML = '<div class="explain-loading">Explainer isn\u2019t available right now — open the paper below.</div>';
     }
   }
-  window.closeModal = function () {
+  window.closeModal = function (fromPop) {
+    if (!$('#modal').classList.contains('open')) return;
+    if (fromPop !== true && history.state && history.state.paiModal) { try { history.back(); return; } catch (e) {} }
     $('#modal').classList.remove('open'); document.body.style.overflow = '';
     if (_modalBackTo) { _modalBackTo = ''; _modalOpener = null; try { history.back(); return; } catch (e) {} }
     if (_modalOpener && _modalOpener.focus) { try { _modalOpener.focus(); } catch (e) {} }
     _modalOpener = null;
   };
+  window.addEventListener('popstate', () => {
+    if ($('#modal').classList.contains('open') && !(history.state && history.state.paiModal)) window.closeModal(true);
+  });
   window.copyLink = function () {
     const lbl = document.querySelector('#m-copy .lbl');
     const url = _shareUrl || _modalUrl, title = (_modalStory && _modalStory.title) || document.title;
@@ -1542,7 +1588,7 @@
     if (!/^https:\/\//i.test(u)) return;
     const open = (s) => {
       try { P.event && P.event('email_story_open'); } catch (e) {}
-      window.openModal(s);
+      window.openModal(s, { noPush: true });
       // round 3 test (15 Dec 2026): a story opened from another PromptAI page
       // (an issue, a topic, the archive) closes back to that page, not to this one.
       try {

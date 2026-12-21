@@ -91,7 +91,9 @@ function srcLabel(k) { return (SRC_META[k] && SRC_META[k].label) || k || ''; }
 export function plainDesc(it) {
   let d = String(it.desc || '').replace(/\s+/g, ' ').trim();
   if (!d || /^discussion on hacker news$/i.test(d)) {
-    d = it.src === 'hn' || /news\.ycombinator\.com/.test(it.url || '')
+    // 21 Dec web review, item 8: a link to a news site gets no filler; its own
+    // description fills in once the archive has it.
+    d = /news\.ycombinator\.com/.test(it.url || '') || (it.src === 'hn' && !/^https?:\/\//.test(it.url || ''))
       ? 'A link that engineers are talking about on Hacker News, a tech forum. Open it to read the post and the comments.'
       : '';
   }

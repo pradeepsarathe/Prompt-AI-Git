@@ -567,8 +567,10 @@
     // Editorial pick rule (Dec 2026): no single source gets more than 2 of the
     // top 10. Overflow moves just below the top 10, in the same order.
     const top = [], rest = [], per = {};
+    // A Hacker News post counts as the site it links to (21 Dec web review; same as lib/deck.js).
+    const keyOf = s => { if (s.src === 'hn') { try { const h = new URL(s.url).hostname.replace(/^www\./, ''); if (h !== 'news.ycombinator.com') return 'hn:' + h; } catch (e) {} } return s.src || ''; };
     sorted.forEach(s => {
-      const k = s.src || '';
+      const k = keyOf(s);
       if (top.length < 10 && (per[k] || 0) < 2) { top.push(s); per[k] = (per[k] || 0) + 1; }
       else rest.push(s);
     });

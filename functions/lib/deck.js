@@ -112,7 +112,7 @@ export function deckOrder(list, pastLeads, now) {
   });
   const top = [], rest = [], per = {};
   sorted.forEach(s => {
-    const k = s.src || '';
+    const k = keyOf(s) || '';
     if (top.length < 10 && (per[k] || 0) < 2) { top.push(s); per[k] = (per[k] || 0) + 1; }
     else rest.push(s);
   });
@@ -152,6 +152,9 @@ const slugOf = u => { try { return (new URL(u).pathname.split('/').filter(Boolea
 const headWords = s => new Set([...sameWords(s.title), ...sameWords(s.orig), ...sameWords(slugOf(s.url))]);
 
 export const SAME_EVENT_MIN = 0.3;
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const keyOf = s => (s.src === 'hn' && hostOf(s.url) && hostOf(s.url) !== 'news.ycombinator.com') ? 'hn:' + hostOf(s.url) : s.src;
+const sameSrc = (a, b) => keyOf(a) === keyOf(b);
 
 export function sameEventScores(list) {
   const heads = (list || []).map(headWords);
@@ -186,7 +189,8 @@ export function mergeSameEvent(list) {
       // 19 Dec review: one site's two different stories ("Jev 1.16 decision model" and
       // "Guardian 1 Decider, a decision model") were joined, hiding one and showing it as
       // "Also covered by". The same site is never a second source for its own story.
-      if (s.src && s.src === lead.src && s.url !== lead.url) continue;
+      // A Hacker News post counts as the site it links to (srcKey, 21 Dec web review).
+      if (s.src && sameSrc(s, lead) && s.url !== lead.url) continue;
       if (score(i, j) < SAME_EVENT_MIN) continue;
       gone.add(j);
       lead.also = lead.also || [];

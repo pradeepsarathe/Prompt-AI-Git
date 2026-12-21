@@ -317,7 +317,10 @@ export async function fetchHNStories(max) {
         url: i.url || `https://news.ycombinator.com/item?id=${i.id}`,
         ts: (i.time || 0) * 1000, date: i.time ? new Date(i.time * 1000).toUTCString().slice(0, 16) : '',
         score: i.score || 0, image: '',
-        desc: cleanBlurb(i.text ? truncate(decodeEntities(i.text), 200) : '') || 'Discussion on Hacker News',
+        // 21 Dec web review, item 8: no "Discussion on Hacker News" filler. A post
+        // that links to a news site gets that page's own description and a
+        // 60-word brief from /api/warm-media (lib/media.js), like any other story.
+        desc: cleanBlurb(i.text ? truncate(decodeEntities(i.text), 200) : ''),
         topic: classifyTopic(i.title, i.text || ''),
       }));
   } catch (e) { return []; }
@@ -843,6 +846,18 @@ function sameUrl(a, b) {
   return !!a && n(a) === n(b);
 }
 
+// 21 Dec web review, item 1: every Hacker News post has src 'hn', but the
+// posts link to different news sites. For "is this the same source?" a post
+// counts as the site it links to, so CNBC and another outlet's copy of the
+// same news (both found through Hacker News) can join as one story.
+export function srcKey(s) {
+  if (s && s.src === 'hn') {
+    const h = domainOf(s.url || '');
+    if (h && h !== 'news.ycombinator.com') return 'hn:' + h;
+  }
+  return (s && s.src) || '';
+}
+
 export function clusterStories(list) {
   const leads = [];
   const toks = [];
@@ -854,7 +869,7 @@ export function clusterStories(list) {
       if (!sameUrl(s.url, leads[i].url) && !toks[i].some(x => overlap(t, x) >= 0.62)) continue;
       const lead = leads[i];
       lead.also = lead.also || [];
-      if (lead.also.length < 6 && lead.src !== s.src && !lead.also.some(x => x.src === s.src)) {
+      if (lead.also.length < 6 && srcKey(lead) !== srcKey(s) && !lead.also.some(x => srcKey(x) === srcKey(s))) {
         lead.also.push({ src: s.src, url: s.url, title: s.title });
       }
       // Take the better assets from whichever copy has them.
@@ -873,11 +888,20 @@ export function clusterStories(list) {
 // The story the most separate sources are covering (from clusterStories'
 // `also` list) leads, marked top:true. Needs 2+ sources and to be under
 // 36 hours old; ties go to the newer story. Without one, order is unchanged.
+const CODE_HOST = /^(github\.com|gitlab\.com|huggingface\.co|pypi\.org|npmjs\.com|crates\.io|news\.ycombinator\.com|arxiv\.org)$/i;
+export function bigHnStory(s) {
+  if (!s || s.src !== 'hn' || (s.score || 0) < 300) return false;
+  const h = domainOf(s.url || '');
+  return !!h && !CODE_HOST.test(h) && !/^(show|ask|tell) hn\b/i.test(s.title || '');
+}
 export function markTopStory(list) {
   const now = Date.now();
   let best = -1, bestN = 0;
   (list || []).slice(0, 30).forEach((s, i) => {
-    const n = (s.also || []).length;
+    // 21 Dec web review, item 1: a Hacker News post with 300+ points that links
+    // to a news site is a story many readers are talking about, so it counts
+    // as one more source.
+    const n = (s.also || []).length + (bigHnStory(s) ? 1 : 0);
     if (!n || !s.ts || now - s.ts > 36 * 3600 * 1000) return;
     if (n > bestN || (n === bestN && best >= 0 && s.ts > list[best].ts)) { best = i; bestN = n; }
   });
@@ -1044,9 +1068,15 @@ export async function mergeIntoArchive(kv, payload) {
 
   const byUrl = new Map(existing.map(i => [i.url, i]));
   let added = 0;
+  let improved = 0;
   for (const it of incoming) {
     if (!it.url || !it.title) continue;
-    if (!byUrl.has(it.url)) { byUrl.set(it.url, it); added++; }
+    if (!byUrl.has(it.url)) { byUrl.set(it.url, it); added++; continue; }
+    // 21 Dec web review, item 8: an entry saved with no blurb (or the old
+    // "Discussion on Hacker News" filler) takes the real one once it exists.
+    const old = byUrl.get(it.url);
+    const thin = !old.desc || /^Discussion on Hacker News$/i.test(old.desc.trim());
+    if (thin && it.desc && it.desc.split(/\s+/).length >= 12) { old.desc = it.desc; improved++; }
   }
   const cutoff = now - NEWS_TTL_MS;
   let merged = [...byUrl.values()]
@@ -1077,7 +1107,7 @@ export async function mergeIntoArchive(kv, payload) {
     }
   }
   // Only write when something changed (storage budget, Dec 2026).
-  const written = added > 0 || rolled > 0 || merged.length !== existing.length;
+  const written = added > 0 || rolled > 0 || improved > 0 || merged.length !== existing.length;
   if (written) await kv.put(ARCH_KEY, JSON.stringify(merged));
   return { count: merged.length, added, rolled, written };
 }

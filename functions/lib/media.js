@@ -53,6 +53,15 @@ export function goodImageUrl(raw, base) {
   return s;
 }
 
+// The page's own one-line description, when it is a real sentence (12+ words).
+export function pageDesc(meta) {
+  for (const k of ['og:description', 'description', 'twitter:description']) {
+    const d = String(meta[k] || '').replace(/\s+/g, ' ').trim();
+    if (wordCount(d) >= 12 && d.length <= 600) return d;
+  }
+  return '';
+}
+
 export function pageImage(meta, base) {
   const w = parseInt(meta['og:image:width'] || '0', 10);
   if (w && w < 400) return null;
@@ -82,8 +91,17 @@ export function pageVideo(meta, html) {
 // ── which stories ──────────────────────────────────────────────────
 // The swipe deck shows the news (not Hacker News threads) first, then deep
 // dives when a reader asks for more; the home page leads with the same news.
+const CODE_SITE = /^(github\.com|gitlab\.com|huggingface\.co|pypi\.org|npmjs\.com|crates\.io|news\.ycombinator\.com|arxiv\.org)$/i;
+export function hnOutlet(u) {
+  try { const h = new URL(u).hostname.replace(/^www\./, ''); return !CODE_SITE.test(h); } catch (e) { return false; }
+}
+const wordCount = t => String(t || '').trim().split(/\s+/).filter(Boolean).length;
+
 export function mediaCandidates(payload) {
-  const news = (payload.news || []).filter(s => s && s.src !== 'hn').slice(0, 18);
+  // 21 Dec web review, item 1: a Hacker News post that links to a news site
+  // (not a Hacker News thread, not a code site) is read like any other story,
+  // so the day's big story found through Hacker News gets a photo and a brief.
+  const news = (payload.news || []).filter(s => s && (s.src !== 'hn' || hnOutlet(s.url))).slice(0, 18);
   const blogs = (payload.blogs || []).slice(0, 6);
   const seen = new Set(), out = [];
   for (const s of news.concat(blogs)) {
@@ -122,7 +140,9 @@ export async function warmMedia(env, stories, opts = {}) {
     const e = map.s[h] || null;
     const needPage = !e || (!e.pd && (e.pa || 0) < MAX_TRIES);
     const needBrief = !e || (!e.b && (e.ba || 0) < MAX_TRIES);
-    if (needPage || needBrief) todo.push({ s, h, e: e || { t: now }, needPage, needBrief });
+    // A story with no blurb of its own (a Hacker News link) keeps the page's description.
+    const needDesc = wordCount(s.desc) < 12 && (!e || (!e.d && (e.da || 0) < MAX_TRIES));
+    if (needPage || needBrief || needDesc) todo.push({ s, h, e: e || { t: now }, needPage, needBrief, needDesc });
     if (todo.length >= 8) break;
   }
   res.looked = todo.length;
@@ -134,8 +154,14 @@ export async function warmMedia(env, stories, opts = {}) {
     fetchLeft--;
     const page = await fetchHtml(j.s.url, 400000);
     res.fetched++;
-    if (!page) { if (j.needPage) j.e.pa = (j.e.pa || 0) + 1; return; }
+    if (!page) { if (j.needPage) j.e.pa = (j.e.pa || 0) + 1; if (j.needDesc) j.e.da = (j.e.da || 0) + 1; return; }
     const meta = metaTags(page.html);
+    if (j.needDesc) {
+      j.e.da = (j.e.da || 0) + 1;
+      const d = pageDesc(meta);
+      if (d) { j.e.d = d; j.s.desc = d; }
+      changed = true;
+    }
     if (j.needPage) {
       const own = pageImage(meta, page.url) || goodImageUrl(j.s.image || '', j.s.url);
       j.e.p = own ? [[own, j.s.src || '']] : [];
@@ -201,6 +227,7 @@ export async function attachMedia(kv, payload) {
     if (e.p && e.p.length) s.pics = e.p.map(p => ({ u: p[0], s: p[1] || '' }));
     if (e.y) s.yt = e.y;
     if (e.b) s.brief = e.b;
+    if (e.d && wordCount(s.desc) < 12) s.desc = e.d;
     n++;
   }
   return n;

@@ -425,7 +425,7 @@ function renderCard(item) {
       <span style="display:flex;align-items:center;gap:8px;">${item.topic && item.topic !== 'General' ? `<span style="font-size:0.7rem;color:var(--accent);font-weight:600;">${escH(item.topic)}</span>` : ''}<span class="card-time">${formatDate(item.savedAt)}</span></span>
     </div>
     <div class="card-title">${escH(plainText(item.title, item.type === 'paper'))}</div>
-    ${item.desc ? `<div class="card-desc">${escH(plainText(item.desc, item.type === 'paper'))}</div>` : ''}
+    ${item.desc && !/^discussion on hacker news\.?$/i.test(item.desc.trim()) ? `<div class="card-desc">${escH(plainText(item.desc, item.type === 'paper'))}</div>` : ''}
     <div class="card-footer">
       <a class="card-domain card-src" href="${escH(item.url)}" target="_blank" rel="noopener">Read at ${escH(domainOf(item.url))} ↗</a>
       <span class="card-read">AI summary →</span>
@@ -613,10 +613,10 @@ async function fetchServerArchive() {
 </aside>
 <div id="toast"></div>
 <script src="pai-actions.js"></script>
-<script src="pai-translate.js?v=20261221f"></script>
+<script src="pai-translate.js?v=20261221g"></script>
 <script src="pai-chrome.js"></script>
 <script src="pai-account.js"></script>
-<script src="/pai-app.js?v=20261221f" defer></script>
-<script src="/pai-nav.js?v=20261221f" defer></script>
+<script src="/pai-app.js?v=20261221g" defer></script>
+<script src="/pai-nav.js?v=20261221g" defer></script>
 </body>
 </html>
