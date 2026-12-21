@@ -910,5 +910,29 @@ await check('nav review 8: a news outlet is never "From the company", old storie
   assert(/vis-img'\)\) img\.outerHTML = '<div class="vis-ph"/.test(g), 'a failed Deep dives photo leaves a broken card');
 });
 
+// ── 21 Dec 2026, Pradeep: "so many links don't work also the more option is fully changed and became buggy /
+//    Also moving to full site form swipe page doesn't work" ──
+await check('21 Dec: a link in More loads its page straight away (no step Back first that the app can drop)', () => {
+  const nav = read('pai-nav.js');
+  assert(/function leave\(href\)/.test(nav) && /if \(mine\) location\.replace\(href\)/.test(nav), 'More links do not replace the open menu with the new page');
+  assert(!/close\(function \(\) \{ location\.href = href; \}\)/.test(nav), 'a More link still steps Back before loading the page');
+  assert(!/close\(function \(\) \{ location\.hash = href; \}\)/.test(nav), 'a section link in More still steps Back first');
+  assert(/leave\(href\);\s*\}\s*sheet\.querySelector\('form'\)/.test(nav), 'search from More still steps Back first');
+});
+await check('21 Dec: every inner page has the same labelled Cards and More buttons at the top', () => {
+  const nav = read('pai-nav.js');
+  assert(/var tBar = onSwipe \? null : document\.querySelector\('\.topbar'\)/.test(nav), 'Cards and More only show on pages with top-bar buttons');
+  assert(/class="pai-tcards" href="\/">' \+ ICON\.cards \+ '<span>Cards<\/span>/.test(nav), 'the Cards button has no label');
+  assert(/has-tnav \.topbar > :not\(\.brand\):not\(\.pai-tnav\)\{display:none!important\}/.test(nav), 'the rest of the top bar still crowds the phone');
+  const walk = d => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? walk(p) : (f.endsWith('.html') ? [p] : []); });
+  const missing = walk(SITE).filter(p => /<header class="topbar/.test(fs.readFileSync(p, 'utf8')) && !/pai-nav\.js/.test(fs.readFileSync(p, 'utf8'))).map(p => path.relative(SITE, p)).filter(p => !/^(widget|embed|emails)\b/.test(p));
+  assert(!missing.length, 'pages with no More menu: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' and ' + (missing.length - 5) + ' more' : ''));
+  assert(/pai-nav\.js/.test(read('functions/lib/page.js')), 'past issues, topics and Learn pages have no More menu');
+});
+await check('21 Dec: Sign in in More works on pages that have no sign-in of their own', () => {
+  assert(/else location\.href = '\/\?signin=1';/.test(read('pai-nav.js')), 'Sign in in More does nothing on past issues, prompts and glossary pages');
+  assert(/get\('signin'\) === '1'/.test(read('pai-account.js')) && /maybeSignInFromLink\(\); \}/.test(read('pai-account.js')), 'the cards page does not open sign-in for /?signin=1');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

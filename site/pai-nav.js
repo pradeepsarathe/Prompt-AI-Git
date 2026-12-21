@@ -72,6 +72,15 @@
     'html.pai-ph.has-bnav #offline-bar{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav .pai-ia,html.pai-ph.has-bnav .fl-card{bottom:calc(70px + env(safe-area-inset-bottom))!important}' +
     '.pai-tmore{display:none}' +
+    /* 21 Dec (Pradeep: "so many links don't work ... the more option ... became buggy"): every inner page now gets the
+       same two labelled buttons at the top right, Cards and More, and the rest of the top bar folds into More */
+    '.pai-tnav{display:none}' +
+    'html.pai-ph.has-tnav .topbar{display:flex;align-items:center}' +
+    'html.pai-ph.has-tnav .topbar > :not(.brand):not(.pai-tnav){display:none!important}' +
+    'html.pai-ph .pai-tnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}' +
+    'html.pai-ph .pai-tcards{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border:1px solid var(--border,#d6d3cb);border-radius:17px;' +
+      'background:var(--card,#fff);color:var(--text,#1c1917);font-size:.84rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
+    'html.pai-ph .pai-tcards svg{width:18px;height:18px;fill:currentColor}' +
     'html.pai-ph .pai-tmore{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;margin-left:4px;border:1px solid var(--border,#d6d3cb);border-radius:17px;' +
       'background:var(--card,#fff);color:var(--text,#1c1917);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     'html.pai-ph .pai-tmore svg{width:18px;height:18px;fill:currentColor}' +
@@ -154,15 +163,16 @@
 
     /* ── nav review (20 Dec 2026), issue 5: More sits top right on every page, as
        on the cards page. Pages with no top-bar buttons keep the bottom bar. ── */
-    var tActs = onSwipe ? null : document.querySelector('.topbar .topbar-actions');
-    if (tActs) {
+    /* 21 Dec: every inner page, the server-made ones (past issues, topics, Learn) and the prompt and glossary
+       pages included, gets the same labelled Cards and More buttons in its top bar */
+    var tBar = onSwipe ? null : document.querySelector('.topbar');
+    if (tBar) {
       root.classList.add('has-tnav');
-      var mb = document.createElement('button');
-      mb.type = 'button'; mb.className = 'pai-more-open pai-tmore';
-      mb.setAttribute('aria-haspopup', 'dialog'); mb.setAttribute('aria-expanded', 'false');
-      mb.setAttribute('aria-label', 'More: search, saved, language, learn and more');
-      mb.innerHTML = ICON.more + '<span>More</span>';
-      tActs.appendChild(mb);
+      var tn = document.createElement('div'); tn.className = 'pai-tnav';
+      tn.innerHTML = '<a class="pai-tcards" href="/">' + ICON.cards + '<span>Cards</span></a>' +
+        '<button type="button" class="pai-more-open pai-tmore" aria-haspopup="dialog" aria-expanded="false" aria-label="More: search, saved, language, learn and more">' +
+        ICON.more + '<span>More</span></button>';
+      tBar.appendChild(tn);
     } else if (!onSwipe) {
       root.classList.add('has-bnav');
       var nav = document.createElement('nav');
@@ -304,6 +314,19 @@
     window.addEventListener('popstate', function () {
       if (isOpen()) { pushed = false; closeNow(); runThen(); }
     });
+    /* 21 Dec (Pradeep: "so many links don't work"): going to another page from More used to step Back first and then
+       load the page, which the app's browser could drop. Now the new page simply takes the place of the open menu in
+       the history, so it always loads and Back still returns to the page you came from. */
+    function leave(href) {
+      var mine = pushed && history.state && history.state.paiMore;
+      pushed = false; pendingThen = null;
+      closeNow();
+      try {
+        if (href.charAt(0) === '#') { if (mine) location.replace(href); else location.hash = href; return; }
+        if (mine) location.replace(href); else location.href = href;
+      } catch (e) { location.href = href; }
+    }
+    window.PAI_moreLeave = leave;
     window.addEventListener('pageshow', function (e) { if (e.persisted && isOpen()) { pushed = false; closeNow(); } });
     window.PAI_openMore = open;
     window.PAI_closeMore = close;
@@ -328,7 +351,7 @@
       setTimeout(function () { searching = false; }, 1500);
       try { if (window.PAI && PAI.event) PAI.event('more_search'); } catch (er) {}
       var href = '/home?q=' + encodeURIComponent(q);
-      close(function () { location.href = href; });
+      leave(href);
     }
     sheet.querySelector('form').addEventListener('submit', runSearch);
     sheet.querySelector('form button[type=submit]').addEventListener('click', runSearch);
@@ -364,6 +387,8 @@
           if (typeof window.openSheet === 'function') window.openSheet();
           else if (ab && ab.style.display !== 'none') ab.click();
           else if (sbn) sbn.click();
+          // 21 Dec: pages with no sign-in of their own (past issues, prompts, glossary, topics) did nothing here
+          else location.href = '/?signin=1';
         });
         return;
       }
@@ -382,9 +407,13 @@
         var href = t.getAttribute('href');
         if (!href || e.defaultPrevented) return;
         e.preventDefault();
-        if (onHome && href === '/home' && typeof window.go === 'function') { close(function () { window.go('home'); window.scrollTo(0, 0); }); return; }
-        if (href.charAt(0) === '#') { close(function () { location.hash = href; }); return; }
-        close(function () { location.href = href; });
+        if (onHome && href === '/home' && typeof window.go === 'function') {
+          var mine = pushed && history.state && history.state.paiMore;
+          pushed = false; closeNow();
+          try { if (mine) history.replaceState(null, '', '/home'); } catch (er) {}
+          window.go('home'); window.scrollTo(0, 0); return;
+        }
+        leave(href);
       }
     });
 
