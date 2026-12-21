@@ -733,5 +733,13 @@ await check('swipe nudge: new readers on phones get one left-and-back nudge afte
   assert(/@keyframes paiNudge\{[^}]*translate:/.test(html), 'nudge must use translate, not transform, so it never fights the drag code');
 });
 
+await check('full website on phones keeps the site tabs (Home, News, Deep dives, Learn AI and the rest)', () => {
+  const nav = read('pai-nav.js');
+  assert(!/has-bnav \.tabs\{display:none/.test(nav), 'phones must not hide the site tabs');
+  assert(/has-bnav \.tabs\{display:flex!important\}/.test(nav), 'phones should show the site tabs');
+  const home = read('home.html');
+  for (const t of ['Home', 'News', 'Deep dives', 'Research', 'Learn AI', 'Tools', 'Prompts', 'Archive']) assert(home.includes('>' + t + '</'), 'home tabs miss ' + t);
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

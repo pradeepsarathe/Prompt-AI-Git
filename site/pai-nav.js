@@ -66,7 +66,8 @@
     /* ── phones and the app, every page except the cards page: Cards | More ── */
     'html.pai-ph.has-bnav body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}' +
     'html.pai-ph.has-bnav .topbar .swipe-return,html.pai-ph.has-bnav .topbar [data-act="toggleThemeMenu"]{display:none!important}' +
-    'html.pai-ph.has-bnav .tabs{display:none!important}' +
+    /* 21 Dec (Pradeep: "Once somebody click on full website ... it should open the full website with all header like home page news deep dive learn ai etc"): keep the site tabs on phones */
+    'html.pai-ph.has-bnav .tabs{display:flex!important}' +
     'html.pai-ph.has-bnav #to-top{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #offline-bar{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
