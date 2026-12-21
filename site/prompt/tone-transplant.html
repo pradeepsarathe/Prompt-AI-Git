@@ -91,7 +91,7 @@
   </a>
   <div class="search-wrap">
     <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-    <input id="pai-search" type="search" placeholder="Search AI news, papers, tools…" autocomplete="off" data-act-key="onChromeSearch"/>
+    <input id="pai-search" type="search" placeholder="Search or ask anything about AI…" autocomplete="off" data-act-key="onChromeSearch"/>
   </div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
@@ -252,7 +252,7 @@ document.getElementById('copy-btn').addEventListener('click', function () {
 (function(){var b=document.getElementById('share-link');if(!b)return;b.addEventListener('click',function(){var u='https://promptai.in/prompt/tone-transplant';(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(u):Promise.reject()).then(function(){if(window.toast)toast('Link copied — share it anywhere');b.classList.add('ok');setTimeout(function(){b.classList.remove('ok');},1500);},function(){if(window.toast)toast('Copy failed — copy the address bar URL');});});})();
 </script>
 <script>(function(){var t=document.getElementById("prompt-text");if(!t)return;var p=t.textContent.trim(),q=encodeURIComponent(p);var cg=document.getElementById("open-chatgpt");if(cg)cg.href="https://chatgpt.com/?q="+q;var cl=document.getElementById("open-claude");if(cl)cl.href="https://claude.ai/new?q="+q;var gm=document.getElementById("open-gemini");if(gm)gm.addEventListener("click",function(){var done=function(){window.open("https://gemini.google.com/app","_blank","noopener");};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(p).then(function(){if(window.toast)toast("Prompt copied \u2014 paste it into Gemini");done();},done);}else{done();}});})();</script>
-<script src="/pai-nav.js?v=20261221i" defer></script>
-<script src="/pai-app.js?v=20261221i" defer></script>
+<script src="/pai-nav.js?v=20261221j" defer></script>
+<script src="/pai-app.js?v=20261221j" defer></script>
 </body>
 </html>

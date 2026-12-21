@@ -917,6 +917,8 @@ await check('web review 21 Dec: "what is" search shows our definition; Research 
   assert(fns.niceDate('Mon, 21 Dec 2026 00:00:00 GMT') === '21 Dec 2026', 'paper dates are not readable');
   assert(/<h3>\$\{esc\(p\.plain \|\| cleanPaperTitle\(p\.title\)\)\}<\/h3>/.test(ui), 'paper cards do not lead with the plain line');
   assert(ui.includes("['cs.RO','Robotics']"), 'no Robotics chip');
+  for (const f of ['home.html', 'archive.html', 'education.html', 'pai-chrome.js']) assert(!read(f).includes('No spam. Unsubscribe anytime.'), f + ': old subscribe wording');
+  assert(!/Search AI news, papers, tools/.test(read('archive.html') + read('privacy.html') + read('functions/lib/chrome-parts.js')), 'header search box has the old hint');
   for (const f of ['home.html', 'pai-chrome.css']) assert(read(f).includes('.gloss-def {') && read(f).includes('.card .paper-title {'), f + ': the definition box or paper subtitle has no style');
   for (const f of ['functions/lib/sources.js', 'pai-feed-engine.js']) assert(/cat:cs\.CV\+OR\+cat:cs\.RO&/.test(read(f)) && /'cs\.RO': 'https:\/\/export\.arxiv\.org/.test(read(f)), f + ': Robotics papers are not fetched');
 });

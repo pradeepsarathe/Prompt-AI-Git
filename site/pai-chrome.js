@@ -72,7 +72,7 @@
       '</div>' +
       '<button type="submit">Subscribe free</button>' +
     '</form>' +
-    '<p class="sub-note">No spam. Unsubscribe anytime. \u00b7 <a href="/issues">Read a sample briefing \u2192</a></p>';
+    '<p class="sub-note">Always free \u00b7 No ads \u00b7 No spam \u00b7 Unsubscribe anytime \u00b7 <a href="/issues">Read a sample briefing \u2192</a></p>';
   function ensureSubMenu() {
     const m = document.getElementById('sub-menu');
     if (!m) return;
