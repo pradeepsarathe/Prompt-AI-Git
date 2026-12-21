@@ -13,7 +13,7 @@
 // minutes so refreshing the page doesn't repeat ~200 KV reads and a list.
 //
 // Sources (all free):
-//   STATS v:day:<d>, a:day:<d>     people (visit beacon) and story reads per UTC day
+//   STATS v:day:<d>, a:day:<d>     visits (visit beacon, self-named bots left out) and story reads per UTC day
 //   STATS d:<d>                    lib/traffic.js: countries, cities, devices,
 //                                  sources, hours, bot and browser page loads
 //   STATS kvw:<d>:<colo>           today's KV writes (limit guard)
@@ -75,6 +75,20 @@ function group(fields, prefix, top) {
 
 function cache() { try { return caches.default; } catch (e) { return null; } }
 
+export const MAX_WRONG = 10;
+async function wrongTries(ip, add) {
+  const c = cache();
+  if (!c) return 0;
+  const url = 'https://promptai.in/__edge/dashpw/' + encodeURIComponent(ip) + '/' + Math.floor(Date.now() / 3600000);
+  let n = 0;
+  try { const hit = await c.match(url); if (hit) n = ((await hit.json()) || {}).n || 0; } catch (e) {}
+  if (add) {
+    n++;
+    try { await c.put(url, new Response(JSON.stringify({ n }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=3600' } })); } catch (e) {}
+  }
+  return n;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -83,7 +97,12 @@ export async function onRequest(context) {
   const authz = request.headers.get('Authorization') || '';
   const key = authz.startsWith('Bearer ') ? authz.slice(7).trim() : '';
   if (!env.CRON_SECRET && !env.DASHBOARD_KEY) return json({ error: 'No password is set up in Cloudflare yet (CRON_SECRET or DASHBOARD_KEY).' }, 503);
-  if (!passwordOk(env, key)) return json({ error: 'Wrong password' }, 401);
+  // At most 10 wrong passwords an hour from one address; past that every
+  // try is refused for the rest of the hour (edge cache, no KV writes).
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  const tries = await wrongTries(ip, false);
+  if (tries >= MAX_WRONG) return json({ error: 'Too many wrong passwords. Try again in an hour.' }, 429);
+  if (!passwordOk(env, key)) { await wrongTries(ip, true); return json({ error: 'Wrong password' }, 401); }
   if (!env.STATS) return json({ error: 'No STATS storage on this copy of the site (the preview has none).' }, 503);
 
   const days = [7, 30, 90].includes(parseInt(url.searchParams.get('days'), 10)) ? parseInt(url.searchParams.get('days'), 10) : 30;
@@ -202,8 +221,9 @@ async function build(env, days) {
       joinedToday: since(1), joined7: since(7), joined30: since(30),
       joinedSeries: dates.map((d) => ({ date: d, n: joinedByDay[d] })),
       sources: Object.entries(srcCount).map(([k, n]) => ({ k, n })).sort((a, b) => b.n - a.n).slice(0, 10),
-      recent: withDate.slice(0, 15).map((x) => ({
-        who: maskEmail(x.email), at: when(x.r),
+      // Everyone on the list, newest first (his word 21 Dec: show the emails).
+      recent: withDate.concat(recs.filter((x) => !when(x.r))).slice(0, 1000).map((x) => ({
+        who: x.email, at: when(x.r),
         freq: x.r.frequency === 'daily' ? 'daily' : 'weekly',
         source: String(x.r.source || '').slice(0, 60),
       })),
@@ -220,7 +240,7 @@ async function build(env, days) {
   const resendEmails = (list.data || []).map((e) => ({
     at: resendTime(e.created_at),
     subject: String(e.subject || '').slice(0, 160),
-    to: (Array.isArray(e.to) ? e.to : [e.to]).filter(Boolean).slice(0, 3).map(maskEmail),
+    to: (Array.isArray(e.to) ? e.to : [e.to]).filter(Boolean).slice(0, 3).map((t) => String(t).slice(0, 200)),
     status: String(e.last_event || 'unknown'),
   }));
   const emails = {

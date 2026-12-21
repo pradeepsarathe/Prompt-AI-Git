@@ -21,7 +21,7 @@
 
 import { readTotal, readVisitDays } from './lib/totals.js';
 import { bufferCounters } from './lib/edge.js';
-import { countTraffic, visitFields } from './lib/traffic.js';
+import { countTraffic, visitFields, botName } from './lib/traffic.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -137,7 +137,10 @@ export async function onRequest(context) {
         return json(await snapshot(kv));
       }
 
-      // Default: a visit.
+      // Default: a visit. A visitor that names itself as a bot or script
+      // (Googlebot, curl, Python and so on) isn't counted as a visit
+      // (21 Dec 2026, private stats page).
+      if (botName(request.headers.get('User-Agent') || '')) return json(await snapshot(kv));
       // One write: the day counter. The lifetime total is folded in once a day
       // by /api/refresh-feeds (lib/totals.js). Day buckets expire after ~120
       // days so the "days of history" stays sane.

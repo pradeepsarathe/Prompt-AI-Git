@@ -123,6 +123,7 @@
   dl.glossary dt{font-weight:700;margin-top:10px;font-size:.9rem}
   dl.glossary dd{color:var(--ink-2);font-size:.88rem}
   .hidden{display:none !important}
+.tbl-wrap.tall{max-height:420px;overflow:auto}
 </style>
 </head>
 <body>
@@ -130,7 +131,7 @@
 <div id="gate" class="gate">
   <form id="gateForm" autocomplete="off">
     <h1>PromptAI stats</h1>
-    <p>Private page. Type the dashboard password to see visitors, bots, countries, subscribers and emails.</p>
+    <p>Private page. Type the dashboard password to see visits, bots, countries, subscribers and emails.</p>
     <input id="pw" type="password" placeholder="Password" aria-label="Password" required/>
     <label class="rem"><input id="remember" type="checkbox" checked/> Remember on this device</label>
     <button class="btn" type="submit">Open stats</button>
@@ -154,12 +155,12 @@
   <div class="tiles" id="tiles"></div>
 
   <div class="card">
-    <h2>People per day</h2>
-    <div class="lead">Each bar is the number of visits by real browsers that ran the site's own script. One person opening the site twice in a day can count twice.</div>
+    <h2>Visits per day</h2>
+    <div class="lead">Each bar counts browser visits that ran the site's own script. One person who opens the site in 3 tabs, or opens the app 3 times, counts 3 times, so this is visits, not people.</div>
     <div class="chart" id="chartPeople"></div>
   </div>
 
-  <div class="section"><h2>People or bots?</h2><div class="lead" id="botLead"></div></div>
+  <div class="section"><h2>Real visitors or bots?</h2><div class="lead" id="botLead"></div></div>
   <div class="grid">
     <div class="card">
       <h2>Page loads</h2>
@@ -198,7 +199,7 @@
   <div class="tiles" id="subTiles"></div>
   <div class="grid">
     <div class="card"><h2>New subscribers per day</h2><div class="chart" id="chartSubs"></div></div>
-    <div class="card"><h2>Latest sign-ups</h2><div class="lead">Addresses are partly hidden on purpose.</div><div class="tbl-wrap"><table id="recentSubs"></table></div></div>
+    <div class="card"><h2>Everyone on the list</h2><div class="lead">Newest first. Scroll the table to see more.</div><div class="tbl-wrap tall"><table id="recentSubs"></table></div></div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Where they signed up</h2><ul class="bars" id="subSources"></ul></div>
 
@@ -223,8 +224,8 @@
   <div class="section"><h2>What these numbers mean</h2></div>
   <div class="card">
     <dl class="glossary">
-      <dt>People (visits)</dt>
-      <dd>A browser that opened the site and ran its script. Counted once per browser tab session, so it's visits, not unique people. Simple bots don't run the script, so they are left out.</dd>
+      <dt>Visits</dt>
+      <dd>A browser that opened the site and ran its script, counted once per tab session (each app open is a new session). It is visits, not unique people. Simple bots don't run the script, and from 21 Dec 2026 a visitor that names itself as a bot or script is left out. Days before that may include some bot visits.</dd>
       <dt>Page loads, bots and browsers</dt>
       <dd>Every page the server sent. A visitor that names itself as a bot (Google, ChatGPT, WhatsApp link previews and so on) counts as a bot. Everything else counts as a browser. A bot that pretends to be a normal browser can't be told apart for free, so the real bot number is likely a bit higher.</dd>
       <dt>New or returning</dt>
@@ -232,7 +233,7 @@
       <dt>Countries, cities, devices, came from, time of day</dt>
       <dd>For people only, counted from 21 Dec 2026. "Came from" uses the link's utm_source tag when there is one, otherwise the site that sent the visitor. "Direct or bookmark" includes apps like WhatsApp that hide where a click came from.</dd>
       <dt>Subscribers</dt>
-      <dd>Everyone on the email list right now. Daily or weekly is what each person chose.</dd>
+      <dd>Everyone on the email list right now, with full addresses. Keep this page's link and password to yourself. Daily or weekly is what each person chose.</dd>
       <dt>Emails</dt>
       <dd>The daily briefing runs, plus every email Resend has on record (up to the newest 100). Status is Resend's latest word on each email: delivered, opened, bounced and so on.</dd>
     </dl>
@@ -363,12 +364,12 @@
 
     var pagesRange = t.botPages + t.browserPages;
     $('tiles').innerHTML =
-      tile('People today', fmt(P.today), 'Yesterday: ' + fmt(P.yesterday)) +
-      tile('People, last 7 days', fmt(P.last7), 'Last ' + d.rangeDays + ' days: ' + fmt(P.range)) +
+      tile('Visits today', fmt(P.today), 'Yesterday: ' + fmt(P.yesterday)) +
+      tile('Visits, last 7 days', fmt(P.last7), 'Last ' + d.rangeDays + ' days: ' + fmt(P.range)) +
       tile('Subscribers', d.subscribers ? fmt(d.subscribers.total) : '–', d.subscribers ? ('+' + fmt(d.subscribers.joined7) + ' in the last 7 days') : 'No subscriber storage') +
       tile('Page loads by bots', pagesRange ? pct(t.botPages, pagesRange) + '%' : '–', pagesRange ? fmt(t.botPages) + ' of ' + fmt(pagesRange) + ' loads' : 'Counting from 21 Dec');
 
-    columns($('chartPeople'), d.series.map(function(r){ return { label: shortDate(r.date), v: r.people, tip: shortDate(r.date) + ': ' + fmt(r.people) + ' people, ' + fmt(r.reads) + ' stories opened' }; }), { aria: 'People per day', labels: 8 });
+    columns($('chartPeople'), d.series.map(function(r){ return { label: shortDate(r.date), v: r.people, tip: shortDate(r.date) + ': ' + fmt(r.people) + ' visits, ' + fmt(r.reads) + ' stories opened' }; }), { aria: 'Visits per day', labels: 8 });
 
     var since = t.trackedFrom ? shortDate(t.trackedFrom) : null;
     $('botLead').textContent = since
@@ -380,7 +381,7 @@
     else $('chartBots').innerHTML = '';
     barList($('botList'), t.bots, { bot: true, empty: 'No bots counted yet.' });
 
-    $('whereLead').textContent = since ? 'People only, since ' + since + '.' : 'Counting started on 21 Dec 2026; the first numbers appear within about 6 hours.';
+    $('whereLead').textContent = since ? 'Visits only, since ' + since + '.' : 'Counting started on 21 Dec 2026; the first numbers appear within about 6 hours.';
     barList($('countries'), t.countries, { label: function(r){ return flag(r.k) + regionName(r.k); } });
     barList($('cities'), t.cities.map(function(c){ return { k: c.name, cc: c.cc, n: c.n }; }), { label: function(r){ return r.k + ', ' + regionName(r.cc); } });
     barList($('sources'), t.sources);
@@ -398,7 +399,7 @@
         tile('Joined, last 7 days', fmt(S.joined7), 'Last 30 days: ' + fmt(S.joined30)) +
         tile('Daily / weekly', fmt(S.daily) + ' / ' + fmt(S.weekly), 'what each person chose');
       columns($('chartSubs'), S.joinedSeries.map(function(r){ return { label: shortDate(r.date), v: r.n, tip: shortDate(r.date) + ': ' + fmt(r.n) + ' joined' }; }), { aria: 'New subscribers per day', labels: 6 });
-      $('recentSubs').innerHTML = '<tr><th>Who</th><th>Joined (India time)</th><th>Gets</th></tr>' + (S.recent.length ? S.recent.map(function(r){ return '<tr><td>' + esc(r.who) + '</td><td>' + esc(ist(r.at, true)) + '</td><td>' + esc(r.freq) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="empty">No sign-ups with a date yet.</td></tr>');
+      $('recentSubs').innerHTML = '<tr><th>Email</th><th>Joined (India time)</th><th>Gets</th></tr>' + (S.recent.length ? S.recent.map(function(r){ return '<tr><td>' + esc(r.who) + '</td><td>' + esc(r.at ? ist(r.at, true) : 'not recorded') + '</td><td>' + esc(r.freq) + '</td></tr>'; }).join('') : '<tr><td colspan="3" class="empty">Nobody on the list yet.</td></tr>');
       barList($('subSources'), S.sources);
     } else {
       $('subTiles').innerHTML = '<div class="empty">Subscriber storage isn\'t connected on this copy of the site.</div>';

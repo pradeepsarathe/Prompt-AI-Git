@@ -846,12 +846,22 @@ await check('stats page: data needs the password, masks addresses and keeps out 
   const j = await r.json();
   assert(j.people.today === 5 && j.traffic.botPages === 9 && j.traffic.countries[0].k === 'IN' && j.traffic.bots[0].k === 'Googlebot', 'traffic numbers wrong: ' + JSON.stringify(j.traffic).slice(0, 200));
   assert(j.subscribers.total === 1 && j.subscribers.pending === 1 && j.subscribers.joinedToday === 1, 'subscriber numbers wrong: ' + JSON.stringify(j.subscribers).slice(0, 200));
-  assert(!JSON.stringify(j).includes('pradeep@example.com') && j.subscribers.recent[0].who === 'pr•••@example.com', 'a full address is in the answer');
+  // 21 Dec: he asked to see full addresses on his private page.
+  assert(j.subscribers.recent[0].who === 'pradeep@example.com', 'full subscriber address missing');
   assert(j.emails.sendLog.length === 1 && j.emails.resend.ok === false, 'send log missing');
   const page = read('dashboard.html');
   assert(/<meta name="robots" content="noindex, nofollow"\/>/.test(page) && /'Authorization': 'Bearer ' \+ pw/.test(page), 'stats page not private');
   assert(/\/dashboard\n  X-Robots-Tag: noindex/.test(read('_headers')), '_headers does not keep /dashboard out of search');
   assert(/meta:sendLog/.test(read('functions/send-digest.js')), 'daily sends are not logged');
+});
+
+await check('stats page: self-named bots are not counted as visits; wrong passwords are limited', () => {
+  const st = read('functions/stats.js');
+  assert(/if \(botName\(request\.headers\.get\('User-Agent'\) \|\| ''\)\) return json\(await snapshot\(kv\)\);[\s\S]*bufferCounters\(env, context, \{ \[dayKey\(\)\]: 1 \}\)/.test(st), 'a bot visit still counts');
+  const dd = read('functions/dashboard-data.js');
+  assert(/tries >= MAX_WRONG\) return json\(\{ error: 'Too many wrong passwords/.test(dd) && /MAX_WRONG = 10/.test(dd), 'password guesses are not limited');
+  const wt = dd.slice(dd.indexOf('async function wrongTries'), dd.indexOf('export async function onRequest'));
+  assert(wt.includes('caches') === false && wt.includes('cache()') && !/env\.|kv\./.test(wt), 'password limit should use the edge cache, not KV');
 });
 
 
