@@ -13,6 +13,8 @@ import { renumberAnswer } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
 import { isQuotaError } from '../functions/lib/mailguard.js';
+import { botName, deviceOf, sourceOf, visitFields, pageFields, isPageView } from '../functions/lib/traffic.js';
+import { onRequest as dashboardData, maskEmail, resendTime } from '../functions/dashboard-data.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 // The website's files live in site/ (architecture step 2, 18 Dec 2026);
@@ -783,6 +785,71 @@ await check('21 Dec check: "subscribe free" on prompt and glossary pages opens t
       assert(/data-act="toggleSubscribe" data-prevent="found">(subscribe )?free →<\/a>/.test(t) && /id="sub-menu"/.test(t), d + '/' + f + ' subscribe link should open the sign-up box');
     }
   }
+});
+
+
+// ── Private stats page (21 Dec 2026) ──
+await check('stats page: bots and people are told apart by the visitor\'s label', () => {
+  const chrome = 'Mozilla/5.0 (Linux; Android 14; CPH2619) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+  assert(botName(chrome) === '', 'a phone browser counted as a bot');
+  assert(botName('Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)') === 'Googlebot', 'Googlebot not named');
+  assert(botName('Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)') === 'ChatGPT / OpenAI', 'GPTBot not named');
+  assert(botName('WhatsApp/2.23.20.0') === 'WhatsApp preview', 'WhatsApp preview not named');
+  assert(botName('curl/8.4.0') === 'Scripts (curl, Python, ...)', 'curl not counted as a script');
+  assert(botName('') === 'No name given', 'empty label not counted as a bot');
+  assert(botName('SomeCrawler/1.0') === 'Other bots', 'unknown non-browser not counted as a bot');
+  assert(deviceOf(chrome) === 'phone' && deviceOf(chrome + ' PromptAIAndroid/0.5.7') === 'app' && deviceOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131') === 'computer', 'device sorting wrong');
+  assert(sourceOf('whatsapp', '', 'promptai.in') === 'WhatsApp' && sourceOf('', 'www.google.com', 'promptai.in') === 'Google' && sourceOf('', 'promptai.in', 'promptai.in') === 'Direct or bookmark' && sourceOf('', 'www.linkedin.com', 'promptai.in') === 'LinkedIn', 'source sorting wrong');
+});
+
+await check('stats page: a visit records country, city, device and source; field names stay splittable', () => {
+  const req = { url: 'https://promptai.in/stats', cf: { country: 'IN', city: 'St. Pune|x' }, headers: new Headers({ 'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) Mobile Safari' }) };
+  const f = visitFields(req, { first: true, ref: 'https://www.linkedin.com/feed/', utm: '' });
+  assert(f.people === 1 && f['c.IN'] === 1 && f['dev.phone'] === 1 && f.new === 1 && f['src.LinkedIn'] === 1, 'visit fields wrong: ' + JSON.stringify(f));
+  const city = Object.keys(f).find((k) => k.startsWith('ct.'));
+  assert(city && city.split('|').length === 2 && !city.slice(3).split('|')[0].includes('.'), 'city name breaks the field format: ' + city);
+  const bot = pageFields({ cf: { country: 'US' }, headers: new Headers({ 'User-Agent': 'Mozilla/5.0 (compatible; bingbot/2.0)' }) });
+  assert(bot['pv.bot'] === 1 && bot['b.Bing'] === 1, 'bot page fields wrong');
+  const html = new Response('<p>x</p>', { headers: { 'content-type': 'text/html' } });
+  assert(isPageView({ method: 'GET', url: 'https://promptai.in/home' }, html), 'a page view was not counted');
+  assert(!isPageView({ method: 'GET', url: 'https://promptai.in/dashboard' }, html), 'the stats page counts itself');
+  assert(!isPageView({ method: 'GET', url: 'https://promptai.in/x.js' }, new Response('', { headers: { 'content-type': 'text/javascript' } })), 'a script counted as a page view');
+});
+
+await check('stats page: counting never writes KV per request (edge buffer, 6-hour save, busy-day wait)', () => {
+  const t = read('functions/lib/traffic.js');
+  assert(/FLUSH_MS = 6 \* 60 \* 60 \* 1000/.test(t) && /edgeWritesToday\(\)\) < STATS_FLUSH_WAIT_AT/.test(t), 'traffic save is not batched or ignores busy days');
+  assert(!/\.list\(/.test(t), 'traffic counting lists KV');
+  const mw = read('functions/_middleware.js');
+  assert(/countTraffic\(context\.env, context, pageFields\(context\.request\)\)/.test(mw) && /isPageView\(context\.request, res\)/.test(mw), 'middleware does not count page loads');
+  assert(/countTraffic\(env, context, visitFields\(request, body\)\)/.test(read('functions/stats.js')), 'visit beacon does not count countries');
+  assert(/first, utm: utm\.slice\(0, 40\), ref:/.test(read('pai-feed-engine.js')), 'visit beacon does not send new/returning and source');
+});
+
+await check('stats page: data needs the password, masks addresses and keeps out of search', async () => {
+  assert(maskEmail('pradeep@example.com') === 'pr•••@example.com' && maskEmail('a@b.co') === 'a•••@b.co', 'masking wrong');
+  assert(resendTime('2026-12-21 01:30:12.123+00') === '2026-12-21T01:30:12.123Z', 'Resend time not read');
+  const store = (o) => ({ get: async (k) => (k in o ? o[k] : null), list: async ({ prefix = '' } = {}) => ({ keys: Object.keys(o).filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }), put: async () => {} });
+  const today = new Date().toISOString().slice(0, 10);
+  const env = {
+    CRON_SECRET: 'sekret',
+    STATS: store({ ['v:day:' + today]: '5', ['d:' + today]: JSON.stringify({ 'c.IN': 4, 'c.US': 1, 'pv.bot': 9, 'pv.browser': 6, 'b.Googlebot': 9, 'ct.Pune|IN': 2, 'h.9': 3 }) }),
+    SUBSCRIBERS: store({ 'pradeep@example.com': JSON.stringify({ subscribedAt: today + 'T03:00:00Z', frequency: 'daily', source: 'promptai.in (signup form)' }), 'meta:lastRun': '{"at":"x","sent":1}', 'pending:z@z.z': '1', 'rl:1': '1',
+      'meta:sendLog': JSON.stringify([{ at: today + 'T01:30:00Z', recipients: 1, sent: 1, remaining: 0, subject: 'S', stories: ['A'] }]) }),
+  };
+  const call = (auth) => dashboardData({ request: new Request('https://promptai.in/dashboard-data?days=7', { headers: auth ? { Authorization: 'Bearer ' + auth } : {} }), env });
+  assert((await call('')).status === 401 && (await call('wrong')).status === 401, 'data readable without the right password');
+  const r = await call('sekret');
+  assert(r.status === 200 && /noindex/.test(r.headers.get('X-Robots-Tag') || '') && /no-store/.test(r.headers.get('Cache-Control') || ''), 'data answer is cacheable or indexable');
+  const j = await r.json();
+  assert(j.people.today === 5 && j.traffic.botPages === 9 && j.traffic.countries[0].k === 'IN' && j.traffic.bots[0].k === 'Googlebot', 'traffic numbers wrong: ' + JSON.stringify(j.traffic).slice(0, 200));
+  assert(j.subscribers.total === 1 && j.subscribers.pending === 1 && j.subscribers.joinedToday === 1, 'subscriber numbers wrong: ' + JSON.stringify(j.subscribers).slice(0, 200));
+  assert(!JSON.stringify(j).includes('pradeep@example.com') && j.subscribers.recent[0].who === 'pr•••@example.com', 'a full address is in the answer');
+  assert(j.emails.sendLog.length === 1 && j.emails.resend.ok === false, 'send log missing');
+  const page = read('dashboard.html');
+  assert(/<meta name="robots" content="noindex, nofollow"\/>/.test(page) && /'Authorization': 'Bearer ' \+ pw/.test(page), 'stats page not private');
+  assert(/\/dashboard\n  X-Robots-Tag: noindex/.test(read('_headers')), '_headers does not keep /dashboard out of search');
+  assert(/meta:sendLog/.test(read('functions/send-digest.js')), 'daily sends are not logged');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

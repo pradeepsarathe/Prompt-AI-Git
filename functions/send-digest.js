@@ -261,6 +261,21 @@ export async function onRequest(context) {
         counts: { news: content.news.length, blogs: content.blogs.length, paper: content.paper ? 1 : 0 },
         contentFrom: content.from || 'feeds', take: take ? take.date : null,
       }));
+      // Send history for the private stats page (/dashboard, 21 Dec 2026):
+      // the last 60 bulk runs, counts and headlines only (no addresses).
+      // One extra write per bulk run.
+      if (!guardSingle) {
+        let log = [];
+        try { log = JSON.parse((await env.SUBSCRIBERS.get('meta:sendLog')) || '[]') || []; } catch (e) { log = []; }
+        if (!Array.isArray(log)) log = [];
+        log.unshift({
+          at: new Date().toISOString(), freq: guardFreq, recipients: recipientsTotal,
+          alreadySent: alreadySent.size, sent, remaining, subject,
+          stories: [...content.news, ...content.blogs].slice(0, 6).map(s => String(s.title || '').slice(0, 140)),
+          error: lastResendError ? String(lastResendError).slice(0, 200) : null,
+        });
+        await env.SUBSCRIBERS.put('meta:sendLog', JSON.stringify(log.slice(0, 60)));
+      }
     } catch (e) { /* non-fatal */ }
   }
 

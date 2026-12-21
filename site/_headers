@@ -47,3 +47,11 @@
 /widget.js
   Cache-Control: public, max-age=3600
   Access-Control-Allow-Origin: *
+
+# Private stats page (21 Dec 2026): never indexed, never cached.
+/dashboard
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+/dashboard.html
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store

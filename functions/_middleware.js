@@ -16,6 +16,7 @@
 import { readFeedPayload, esc } from './lib/feedlib.js';
 import { SRC_META } from './lib/sources.js';
 import { guardEnv, flushTally } from './lib/kvguard.js';
+import { countTraffic, pageFields, isPageView } from './lib/traffic.js';
 
 // Internal working files that live in the repo but are not part of the site
 // (notes, reviews, uploads, screenshots). Since 18 Dec 2026 Cloudflare only
@@ -73,6 +74,14 @@ function inDeckOrder(payload) {
 export async function onRequest(context) {
   try { guardEnv(context.env); } catch (e) {}
   const res = await handle(context);
+  // Page loads by bots and by browsers, for the private stats page
+  // (lib/traffic.js): edge cache only, saved to KV every 6 h. 21 Dec 2026.
+  try {
+    if (isPageView(context.request, res)) {
+      const job = countTraffic(context.env, context, pageFields(context.request)).catch(() => {});
+      if (context.waitUntil) context.waitUntil(job);
+    }
+  } catch (e) {}
   try {
     const colo = (context.request.cf && context.request.cf.colo) || '';
     const job = flushTally(context.env, colo).catch(() => {});

@@ -626,8 +626,16 @@
   async function syncStats() {
     try {
       const already = sessionStorage.getItem('pai_visit_sent');
+      // Private stats page (21 Dec 2026): new or returning, and where the
+      // visit came from (referring site or ?utm_source=). No personal data.
+      let first = false, utm = '';
+      if (!already) {
+        try { first = !localStorage.getItem('pai_seen'); localStorage.setItem('pai_seen', '1'); } catch (e) {}
+        try { utm = new URLSearchParams(location.search).get('utm_source') || ''; } catch (e) {}
+      }
       const r = await fetch('/stats', already ? { method: 'GET' } : {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'visit', visit: true }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'visit', visit: true, first, utm: utm.slice(0, 40), ref: (document.referrer || '').slice(0, 300) }),
       });
       const data = await r.json();
       if (!already) sessionStorage.setItem('pai_visit_sent', '1');

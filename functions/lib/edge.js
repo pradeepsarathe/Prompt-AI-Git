@@ -110,3 +110,12 @@ async function flushNow(kv, pending) {
   }
   await Promise.all(writes);
 }
+
+// Stats counts in this data centre not written to KV yet (private stats
+// page, 21 Dec 2026): { kvKey: n }.
+export async function unsavedCounters() {
+  const c = cache();
+  if (!c) return {};
+  const buf = await readJson(c, BUF_URL);
+  return (buf && buf.c) || {};
+}

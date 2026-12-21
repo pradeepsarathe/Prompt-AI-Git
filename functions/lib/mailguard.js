@@ -68,3 +68,26 @@ export async function resendFetch(url, init) {
   }
   return r;
 }
+
+// Read-only: the newest emails Resend has on record (subject, recipients,
+// time, latest status), for the private stats page (/dashboard, 21 Dec 2026).
+// Listing sends nothing and doesn't count toward the 100-a-day limit. Needs
+// a full-access API key; a sending-only key answers 401, which the page
+// explains instead of failing.
+export async function resendListEmails(env, limit = 100) {
+  if (!env || !env.RESEND_API_KEY) return { ok: false, status: 0, error: 'RESEND_API_KEY not set', data: [] };
+  try {
+    const r = await fetch('https://api.resend.com/emails?limit=' + Math.max(1, Math.min(100, limit)), {
+      headers: { 'Authorization': 'Bearer ' + env.RESEND_API_KEY },
+    });
+    if (!r.ok) {
+      let t = '';
+      try { t = (await r.text()).slice(0, 200); } catch (e) {}
+      return { ok: false, status: r.status, error: t, data: [] };
+    }
+    const j = await r.json();
+    return { ok: true, status: r.status, data: Array.isArray(j && j.data) ? j.data : [] };
+  } catch (e) {
+    return { ok: false, status: 0, error: String(e && e.message || e), data: [] };
+  }
+}

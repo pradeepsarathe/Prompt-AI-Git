@@ -21,6 +21,7 @@
 
 import { readTotal, readVisitDays } from './lib/totals.js';
 import { bufferCounters } from './lib/edge.js';
+import { countTraffic, visitFields } from './lib/traffic.js';
 
 const json = (obj, status = 200) =>
   new Response(JSON.stringify(obj), {
@@ -141,6 +142,9 @@ export async function onRequest(context) {
       // by /api/refresh-feeds (lib/totals.js). Day buckets expire after ~120
       // days so the "days of history" stays sane.
       await bufferCounters(env, context, { [dayKey()]: 1 });
+      // Country, city, device, new/returning, source and hour for the private
+      // stats page (lib/traffic.js): edge cache, saved to KV every 6 h.
+      try { await countTraffic(env, context, visitFields(request, body)); } catch (e) {}
       return json(await snapshot(kv));
     }
 
