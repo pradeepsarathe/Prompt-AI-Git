@@ -416,14 +416,6 @@
   window.paiAccount = { record, unrecord, getSession, getData, pullData, renderUser };
 
   // ── boot ──────────────────────────────────────────────
-  // 21 Dec: More's "Sign in" on a page with no sign-in of its own lands here as /?signin=1
-  function maybeSignInFromLink() {
-    let want = false;
-    try { want = new URLSearchParams(location.search).get('signin') === '1'; } catch (e) {}
-    if (!want) return;
-    try { const q = new URLSearchParams(location.search); q.delete('signin'); const qs = q.toString(); history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
-    setTimeout(function () { if (typeof window.openSheet === 'function') window.openSheet(); }, 400);
-  }
-  function boot() { renderUser(); validate(); maybeResetFromLink(); maybeSignInFromLink(); }
+  function boot() { renderUser(); validate(); maybeResetFromLink(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

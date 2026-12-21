@@ -71,21 +71,6 @@
     'html.pai-ph.has-bnav #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #offline-bar{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav .pai-ia,html.pai-ph.has-bnav .fl-card{bottom:calc(70px + env(safe-area-inset-bottom))!important}' +
-    '.pai-tmore{display:none}' +
-    /* 21 Dec (Pradeep: "so many links don't work ... the more option ... became buggy"): every inner page now gets the
-       same two labelled buttons at the top right, Cards and More, and the rest of the top bar folds into More */
-    '.pai-tnav{display:none}' +
-    'html.pai-ph.has-tnav .topbar{display:flex;align-items:center}' +
-    'html.pai-ph.has-tnav .topbar > :not(.brand):not(.pai-tnav){display:none!important}' +
-    'html.pai-ph .pai-tnav{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}' +
-    'html.pai-ph .pai-tcards{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;border:1px solid var(--border,#d6d3cb);border-radius:17px;' +
-      'background:var(--card,#fff);color:var(--text,#1c1917);font-size:.84rem;font-weight:600;text-decoration:none;-webkit-tap-highlight-color:transparent}' +
-    'html.pai-ph .pai-tcards svg{width:18px;height:18px;fill:currentColor}' +
-    'html.pai-ph .pai-tmore{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px 0 11px;margin-left:4px;border:1px solid var(--border,#d6d3cb);border-radius:17px;' +
-      'background:var(--card,#fff);color:var(--text,#1c1917);font:inherit;font-size:.84rem;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-    'html.pai-ph .pai-tmore svg{width:18px;height:18px;fill:currentColor}' +
-    'html.pai-ph.has-tnav .tabs,html.pai-ph.has-tnav .topbar-actions > :not(.swipe-return):not(.pai-tmore){display:none!important}' +
-    'html.pai-ph.has-tnav .topbar .search-wrap{display:none!important}' +
     'html.pai-ph .pai-bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--card,#fff);' +
       'border-top:1px solid var(--border-soft,#e5e1d8);padding:3px 8px calc(3px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.05)}' +
     '.pai-bnav a,.pai-bnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
@@ -112,7 +97,7 @@
     '.pai-more form input{flex:1;min-width:0;height:44px;border:0;background:none;outline:none;font:inherit;font-size:15px;color:var(--text,#1c1917);-webkit-appearance:none;appearance:none}' +
     '.pai-more form button{height:34px;padding:0 14px;border:0;border-radius:17px;background:var(--accent,#0f766e);color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}' +
     ':root[data-theme="dark"] .pai-more form button{color:#17181c}' +
-    '.pai-more .pm-quick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}' +
+    '.pai-more .pm-quick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}' +
     '.pai-more .pm-quick a,.pai-more .pm-quick button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:74px;padding:8px 4px;' +
       'border:1px solid var(--border-soft,#e5e1d8);border-radius:14px;background:var(--card,#fff);color:var(--text,#1c1917);font:inherit;font-size:12.5px;font-weight:600;' +
       'line-height:1.2;text-align:center;text-decoration:none;cursor:pointer;position:relative}' +
@@ -144,15 +129,6 @@
     '.pai-more .pm-follow .ap{background:var(--card,#fff);color:var(--accent,#0f766e);border:1px solid var(--accent,#0f766e)}.pai-more .pm-follow .ap svg{fill:var(--accent,#0f766e)}' +
     '.pai-more .pm-foot{display:flex;flex-wrap:wrap;gap:2px 16px;margin:20px 4px 0;font-size:13px}' +
     '.pai-more .pm-foot a{color:var(--text-2,#57534e);text-decoration:none;padding:7px 0}' +
-    '.pai-more .pm-all{margin-top:18px}' +
-    '.pai-more .pm-all > summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px 8px 14px;list-style:none;cursor:pointer;' +
-      'background:var(--card,#fff);border:1px solid var(--border-soft,#e5e1d8);border-radius:14px;font-size:15px;font-weight:600;line-height:1.25;color:var(--text,#1c1917)}' +
-    '.pai-more .pm-all > summary::-webkit-details-marker{display:none}' +
-    '.pai-more .pm-all > summary svg{width:22px;height:22px;fill:var(--accent,#0f766e);flex:none}' +
-    '.pai-more .pm-all > summary span{flex:1;min-width:0}' +
-    '.pai-more .pm-all > summary small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--text-3,#6f6a64)}' +
-    '.pai-more .pm-all > summary svg:last-child{width:18px;height:18px;fill:var(--text-3,#6f6a64);transition:transform .2s}' +
-    '.pai-more .pm-all[open] > summary svg:last-child{transform:rotate(90deg)}' +
     '.pai-more .pm-promise{margin:14px 4px 0;font-size:12.5px;line-height:1.5;color:var(--text-3,#6f6a64)}' +
     'html.pai-more-open,html.pai-more-open body{overflow:hidden}';
 
@@ -161,19 +137,8 @@
     if (!document.querySelector(onSwipe ? '.appbar' : '.topbar')) return;
     var st = document.createElement('style'); st.id = 'pai-nav-css'; st.textContent = css; document.head.appendChild(st);
 
-    /* ── nav review (20 Dec 2026), issue 5: More sits top right on every page, as
-       on the cards page. Pages with no top-bar buttons keep the bottom bar. ── */
-    /* 21 Dec: every inner page, the server-made ones (past issues, topics, Learn) and the prompt and glossary
-       pages included, gets the same labelled Cards and More buttons in its top bar */
-    var tBar = onSwipe ? null : document.querySelector('.topbar');
-    if (tBar) {
-      root.classList.add('has-tnav');
-      var tn = document.createElement('div'); tn.className = 'pai-tnav';
-      tn.innerHTML = '<a class="pai-tcards" href="/">' + ICON.cards + '<span>Cards</span></a>' +
-        '<button type="button" class="pai-more-open pai-tmore" aria-haspopup="dialog" aria-expanded="false" aria-label="More: search, saved, language, learn and more">' +
-        ICON.more + '<span>More</span></button>';
-      tBar.appendChild(tn);
-    } else if (!onSwipe) {
+    /* ── bottom bar on every page but the cards page ── */
+    if (!onSwipe) {
       root.classList.add('has-bnav');
       var nav = document.createElement('nav');
       nav.className = 'pai-bnav';
@@ -213,27 +178,15 @@
         '<div class="pm-quick">' +
           '<a href="/?saved=1" data-more="saved">' + ICON.saved + 'Saved<span class="n" hidden></span></a>' +
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
+          '<a href="/home">' + ICON.brief + 'Briefing</a>' +
         '</div>' +
+        /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
+        (hasTheme ? '<div class="pm-list" style="margin-top:10px"><button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button></div>' : '') +
+        '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
         '<h3>Read</h3><div class="pm-list">' +
+          row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
           /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
           row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
-          /* 19 Dec (Pradeep: share the full website link in the app; "on swipe page show the full website on mobile browsers as well").
-             nav review (20 Dec): this is now the one way to /home in More; the Briefing tile and "Today's full briefing" row went */
-          '<a href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + '<span>Full website: promptai.in<small>Today\u2019s briefing and every section</small></span>' + ICON.chev + '</a>' +
-        '</div>' +
-        '<h3>Topics</h3><div class="pm-chips">' +
-          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
-          topicChips() +
-        '</div>' +
-        '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
-        /* 20 Dec review, fix 10: More keeps the few things people use; everything else folds into one row */
-        '<details class="pm-all"><summary>' + ICON.more + '<span>Everything else<small>Follow us, Learn AI, prompts, past issues and more</small></span>' + ICON.chev + '</summary>' +
-        '<h3>Follow PromptAI</h3><div class="pm-follow">' +
-          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
-          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
-          ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
-        '</div>' +
-        '<h3>More to read</h3><div class="pm-list">' +
           /* 19 Dec review, bug 6: News, Tools and Research papers went missing from More on 18 Dec */
           row(sec('news'), ICON.issues, 'News', 'Every news story, newest first') +
           row(sec('tools'), ICON.app, 'Tools', 'New AI apps and tools to try') +
@@ -244,13 +197,19 @@
           row('/archive', ICON.archive, 'Archive', 'Older stories') +
           row('/glossary', ICON.book, 'Glossary', 'AI words in plain English') +
         '</div>' +
+        '<h3>Topics</h3><div class="pm-chips">' +
+          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
+          topicChips() +
+        '</div>' +
+        '<h3>Follow PromptAI</h3><div class="pm-follow">' +
+          '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
+          '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
+          /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp; then "on swipe page show the full website on mobile browsers as well") */ '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' + ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
+        '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
-          /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
-          (hasTheme ? '<button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button>' : '') +
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +
         '</div>' +
         '<div class="pm-foot"><a href="/methodology">About and standards</a><a href="/contact">Contact us</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/feed.xml">RSS</a><a href="/widget">Widget</a></div>' +
-        '</details>' +
         '<p class="pm-promise">PromptAI: the 60-second AI brief for working professionals. Free every day.</p>' +
       '</div>';
     document.body.appendChild(bg); document.body.appendChild(sheet);
@@ -314,19 +273,6 @@
     window.addEventListener('popstate', function () {
       if (isOpen()) { pushed = false; closeNow(); runThen(); }
     });
-    /* 21 Dec (Pradeep: "so many links don't work"): going to another page from More used to step Back first and then
-       load the page, which the app's browser could drop. Now the new page simply takes the place of the open menu in
-       the history, so it always loads and Back still returns to the page you came from. */
-    function leave(href) {
-      var mine = pushed && history.state && history.state.paiMore;
-      pushed = false; pendingThen = null;
-      closeNow();
-      try {
-        if (href.charAt(0) === '#') { if (mine) location.replace(href); else location.hash = href; return; }
-        if (mine) location.replace(href); else location.href = href;
-      } catch (e) { location.href = href; }
-    }
-    window.PAI_moreLeave = leave;
     window.addEventListener('pageshow', function (e) { if (e.persisted && isOpen()) { pushed = false; closeNow(); } });
     window.PAI_openMore = open;
     window.PAI_closeMore = close;
@@ -351,7 +297,7 @@
       setTimeout(function () { searching = false; }, 1500);
       try { if (window.PAI && PAI.event) PAI.event('more_search'); } catch (er) {}
       var href = '/home?q=' + encodeURIComponent(q);
-      leave(href);
+      close(function () { location.href = href; });
     }
     sheet.querySelector('form').addEventListener('submit', runSearch);
     sheet.querySelector('form button[type=submit]').addEventListener('click', runSearch);
@@ -387,8 +333,6 @@
           if (typeof window.openSheet === 'function') window.openSheet();
           else if (ab && ab.style.display !== 'none') ab.click();
           else if (sbn) sbn.click();
-          // 21 Dec: pages with no sign-in of their own (past issues, prompts, glossary, topics) did nothing here
-          else location.href = '/?signin=1';
         });
         return;
       }
@@ -407,13 +351,9 @@
         var href = t.getAttribute('href');
         if (!href || e.defaultPrevented) return;
         e.preventDefault();
-        if (onHome && href === '/home' && typeof window.go === 'function') {
-          var mine = pushed && history.state && history.state.paiMore;
-          pushed = false; closeNow();
-          try { if (mine) history.replaceState(null, '', '/home'); } catch (er) {}
-          window.go('home'); window.scrollTo(0, 0); return;
-        }
-        leave(href);
+        if (onHome && href === '/home' && typeof window.go === 'function') { close(function () { window.go('home'); window.scrollTo(0, 0); }); return; }
+        if (href.charAt(0) === '#') { close(function () { location.hash = href; }); return; }
+        close(function () { location.href = href; });
       }
     });
 

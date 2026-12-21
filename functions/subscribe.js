@@ -216,7 +216,7 @@ function confirmHtml(confirmUrl, frequency) {
       <div style="font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#2563eb;">One last step</div>
       <h1 style="margin:12px 0 0;font-family:Georgia,serif;font-size:30px;line-height:1.2;color:#0a1628;font-weight:normal;">Confirm your subscription</h1></td></tr>
     <tr><td style="padding:18px 40px 6px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.7;color:#475569;">
-      <p style="margin:0 0 14px;">Tap the button below and your first PromptAI briefing — today's top AI stories in plain words, plus good reads and one new paper — lands right away. Then ${cadenceLine(frequency)}.</p></td></tr>
+      <p style="margin:0 0 14px;">Tap the button below and your first PromptAI briefing — today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — lands right away. Then ${cadenceLine(frequency)}.</p></td></tr>
     <tr><td align="center" style="padding:16px 40px 32px;">
       <a href="${confirmUrl}" style="display:inline-block;padding:15px 36px;background:#2563eb;border-radius:10px;font-family:Helvetica,Arial,sans-serif;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;">Confirm &amp; get my first briefing →</a></td></tr>
     <tr><td style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:24px 40px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:1.7;color:#94a3b8;text-align:center;">

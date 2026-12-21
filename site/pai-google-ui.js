@@ -13,13 +13,6 @@
   let _newsTopic = 'All', _researchCat = 'all', _toolCat = 'all';
   let _view = 'home', _query = '', _prevView = 'home';
   const PAGE = { news:8, research:8, deepdives:8, tools:6 };
-  // nav review (20 Dec): older stories in the archive still open "This means…";
-  // say the thing itself, as the cards do (functions/lib/feedlib.js vagueWhy)
-  function plainWhy(w) {
-    w = String(w || '');
-    const m = /^(this|that|it) means( that)?,?\s+(.+)$/i.exec(w);
-    return (m && m[3].length > 12) ? m[3].charAt(0).toUpperCase() + m[3].slice(1) : w;
-  }
   let _limit = { news:PAGE.news, research:PAGE.research, deepdives:PAGE.deepdives, tools:PAGE.tools };
 
   // ── TOOLS DATA — loaded from tools.json (R35); this list is the
@@ -103,13 +96,6 @@
     return t;
   }
 
-  // 20 Dec review, fix 12: a search result shows one whole sentence, never a cut one
-  function firstSentence(desc) {
-    const t = String(desc || '').replace(/\s+/g, ' ').trim();
-    const m = t.match(/^[\s\S]{30,260}?[.!?](?=\s|$)/);
-    return m ? m[0] : goodExcerpt(desc, 34);
-  }
-
   // ── SAVE / LIKE (R28 — backend lives in pai-account.js + /auth) ──
   function inList(kind, url) {
     try { return !!(window.paiAccount && window.paiAccount.getData()[kind] || []).some(x => x.url === url); }
@@ -175,7 +161,7 @@
       `<div class="card-row">
          <div class="card-body">
            <h3>${esc(s.title)}</h3>
-           ${opts.whole ? (firstSentence(s.desc) ? `<p class="excerpt whole">${esc(firstSentence(s.desc))}</p>` : '') : goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
+           ${goodExcerpt(s.desc, 34) ? `<p class="excerpt">${esc(goodExcerpt(s.desc, 34))}</p>` : ''}
            ${sumCue()}
            <div class="card-meta">${time ? `<span>${time}</span>` : ''}${byLine(s)}</div>
          </div>
@@ -244,17 +230,8 @@
       return;
     }
     if (img.classList.contains('lead-img')) img.outerHTML = GRAD();
-    // nav review (20 Dec): a Deep dives card keeps its picture space, so the
-    // grid stays even when a photo fails
-    else if (img.classList.contains('vis-img')) img.outerHTML = '<div class="vis-ph" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 8H7V9h10v2zm0 4H7v-2h10v2zm-4 4H7v-2h6v2z"/></svg></div>';
     else img.remove();
   };
-  // a logo or a tracking dot is not a photo: treat a tiny picture as a failed one
-  document.addEventListener('load', function (e) {
-    const img = e.target;
-    if (!img || img.tagName !== 'IMG' || !img.classList || !(img.classList.contains('vis-img') || img.classList.contains('lead-img'))) return;
-    if (img.naturalWidth && img.naturalWidth < 80 && img.naturalHeight < 80) { img.removeAttribute('data-direct'); window.paiImgFallback(img); }
-  }, true);
   window.GRAD = () => '<div class="lead-grad"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 8H7V9h10v2zm0 4H7v-2h10v2zm-4 4H7v-2h6v2z"/></svg></div>';
 
   // ── PAPER CARD ────────────────────────────────────────
@@ -836,7 +813,7 @@
   let _srvTimer = 0, _aiTimer = 0, _srvCtrl = null, _aiCtrl = null;
   function srvStory(r) {
     return { url: r.url, title: r.title, desc: r.desc, src: r.src, topic: r.topic || (r.type === 'paper' ? 'Research' : ''),
-      image: r.image || '', why: plainWhy(r.why), ts: r.ts || 0, date: r.date };
+      image: r.image || '', why: r.why || '', ts: r.ts || 0, date: r.date };
   }
   function scheduleArchiveSearch(q) {
     clearTimeout(_srvTimer); clearTimeout(_aiTimer);
@@ -967,7 +944,7 @@
         const list = raw.filter(r => r.type !== 'paper').concat(raw.filter(r => r.type === 'paper'));
         list.forEach(r => shown.add(r.url));
         total += searchGroup('From our archive',
-          list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image, whole: true }), frag, list.length);
+          list.slice(0, srv.more ? 24 : 8), r => storyCard(srvStory(r), { noThumb: !r.image }), frag, list.length);
         if (list.length > 8 && !srv.more) {
           const w = el('div', 'load-more-wrap');
           const b = el('button', 'load-more'); b.type = 'button'; b.textContent = 'Show ' + Math.min(16, list.length - 8) + ' more matches';
@@ -1136,21 +1113,8 @@
     });
     box.appendChild(list);
   }
-  // 20 Dec nav review, fix 2: opening a story adds a step to the browser's
-  // history (with ?story= in the address), so Back closes the story instead
-  // of leaving the page. A story opened from "Up next" replaces that step.
-  function storyAddr(s) {
-    return location.pathname + '?story=' + encodeURIComponent(s.url) + '&t=' + encodeURIComponent(String(s.title || '').slice(0, 200)) + '&src=' + encodeURIComponent(s.src || '') + location.hash;
-  }
-  window.openModal = function (s, opt) {
-    try {
-      const wasOpen = $('#modal').classList.contains('open');
-      if (!(opt && opt.noPush) && s && /^https?:/.test(s.url || '')) {
-        if (wasOpen && history.state && history.state.paiModal) history.replaceState({ paiModal: 1 }, '', storyAddr(s));
-        else if (!wasOpen) history.pushState({ paiModal: 1 }, '', storyAddr(s));
-      }
-    } catch (e) {}
-    if (!$('#modal').classList.contains('open')) _modalOpener = document.activeElement;
+  window.openModal = function (s) {
+    _modalOpener = document.activeElement;
     _modalUrl = s.url;
     _modalStory = s;
     P.bumpReadCount(s.url);
@@ -1163,7 +1127,7 @@
     $('#m-title').textContent = s.title;
     const _ms = P.storyMs(s); const time = P.timeAgo(_ms);
     $('#m-meta').innerHTML = time ? `<time datetime="${_ms ? new Date(_ms).toISOString() : ''}">${time}</time>` : '';
-    { const w = $('#m-why'), wt = $('#m-why-t'); if (w && wt) { wt.textContent = plainWhy(s.why); w.hidden = !s.why; } }
+    { const w = $('#m-why'), wt = $('#m-why-t'); if (w && wt) { wt.textContent = s.why || ''; w.hidden = !s.why; } }
     $('#m-text').innerHTML = s.brief ? '<p>' + esc(s.brief) + '</p>'
       : (goodExcerpt(s.desc, 80) ? esc(goodExcerpt(s.desc, 80)) : 'The full AI summary will appear here.');
     $('#m-note').innerHTML = `Based on reporting by <strong>${esc(P.srcLabel(s.src))}</strong> (${P.domainOf(s.url)}).` + (s.orig ? `<br>Original headline: ${esc(s.orig)}` : '');
@@ -1276,17 +1240,12 @@
       box.innerHTML = '<div class="explain-loading">Explainer isn\u2019t available right now — open the paper below.</div>';
     }
   }
-  window.closeModal = function (fromPop) {
-    if (!$('#modal').classList.contains('open')) return;
-    if (fromPop !== true && history.state && history.state.paiModal) { try { history.back(); return; } catch (e) {} }
+  window.closeModal = function () {
     $('#modal').classList.remove('open'); document.body.style.overflow = '';
     if (_modalBackTo) { _modalBackTo = ''; _modalOpener = null; try { history.back(); return; } catch (e) {} }
     if (_modalOpener && _modalOpener.focus) { try { _modalOpener.focus(); } catch (e) {} }
     _modalOpener = null;
   };
-  window.addEventListener('popstate', () => {
-    if ($('#modal').classList.contains('open') && !(history.state && history.state.paiModal)) window.closeModal(true);
-  });
   window.copyLink = function () {
     const lbl = document.querySelector('#m-copy .lbl');
     const url = _shareUrl || _modalUrl, title = (_modalStory && _modalStory.title) || document.title;
@@ -1583,7 +1542,7 @@
     if (!/^https:\/\//i.test(u)) return;
     const open = (s) => {
       try { P.event && P.event('email_story_open'); } catch (e) {}
-      window.openModal(s, { noPush: true });
+      window.openModal(s);
       // round 3 test (15 Dec 2026): a story opened from another PromptAI page
       // (an issue, a topic, the archive) closes back to that page, not to this one.
       try {
@@ -1611,7 +1570,7 @@
           if (_modalStory) Object.assign(_modalStory, { title: hit.title || t, why: hit.why || '', desc: hit.desc || '' });
           if (hit.title && hit.title.length > t.length) $('#m-title').textContent = hit.title;
           const w = $('#m-why'), wt = $('#m-why-t');
-          if (hit.why && w && wt) { wt.textContent = plainWhy(hit.why); w.hidden = false; }
+          if (hit.why && w && wt) { wt.textContent = hit.why; w.hidden = false; }
         }).catch(() => {});
     };
     if (dom && t && (host === dom || host.endsWith('.' + dom))) { open({ url: u, title: t, src, desc: '', topic: '' }); enrich(); return; }

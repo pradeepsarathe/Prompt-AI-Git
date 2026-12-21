@@ -28,7 +28,6 @@ const ALLOW = new Set([
   'app_get_click', 'android_apk_click',    // 'Get the app' button beside the follow buttons
   'app_full_site_click',                   // in the app: 'Full website' button beside the follow buttons
   'card_save', 'card_share', 'card_video_play', // Inshorts-style swipe card (Dec 2026)
-  'desk_list_jump', // laptop top-10 list beside the card (20 Dec 2026)
 ]);
 
 function noContent() {

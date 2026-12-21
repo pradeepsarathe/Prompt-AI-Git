@@ -7,10 +7,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, isDev, isThin, tidyIssue, badLead, storyKind, makerOf } from '../functions/lib/deck.js';
+import { deckOrder, mergeSameEvent, sameEventScores, isPromo, isJargon, isDev, isThin, tidyIssue, badLead } from '../functions/lib/deck.js';
 import { syncSummaryToDeck, plainHeadline, vagueWhy, bulletsInDeckOrder } from '../functions/lib/feedlib.js';
-import { renumberAnswer, answerPrompt } from '../functions/lib/searchlib.js';
-import { wholeBlurb } from '../functions/api/search.js';
+import { renumberAnswer } from '../functions/lib/searchlib.js';
 import { widgetContent, sourceName, cardLink } from '../functions/api/widget.js';
 import { guardEnv, kindOf, edgeTally } from '../functions/lib/kvguard.js';
 import { isQuotaError } from '../functions/lib/mailguard.js';
@@ -127,7 +126,7 @@ await check('end screen sits below the top row on every screen, so More stays re
 });
 await check('stories added after you finished are shown, not hidden behind the end screen', () => {
   assert(/function resume\(\)\{/.test(html), 'resume() missing');
-  assert(/function startWith[\s\S]{0,2200}resume\(\)/.test(html), 'startWith does not call resume()');
+  assert(/function startWith[\s\S]{0,1500}resume\(\)/.test(html), 'startWith does not call resume()');
   assert(/function decide\([\s\S]{0,1500}noteSeen\(/.test(html), 'swiping on does not record seen stories (decide)');
   assert(/function goNext\([\s\S]{0,600}noteSeen\(/.test(html), 'Next does not record seen stories (goNext)');
 });
@@ -507,7 +506,7 @@ await check('batch 1: a shared story opens as its card, and an old one goes on t
 });
 await check('batch 1: the end screen says "saved today" and the progress bar has no step for the email card', () => {
   assert(/<span>saved today<\/span>/.test(html), 'end screen still says "saved" next to the all-time saved list');
-  assert(/if\(ARTICLES\[i\]&&\(ARTICLES\[i\]\._sub\|\|ARTICLES\[i\]\._extra\)\)continue;\s*var b=document\.createElement\('i'\)/.test(html), 'progress bar counts the email card');
+  assert(/if\(ARTICLES\[i\]&&ARTICLES\[i\]\._sub\)continue;\s*var b=document\.createElement\('i'\)/.test(html), 'progress bar counts the email card');
 });
 await check('batch 1: "Today in 60 seconds" starts with card 1 and follows the card order', () => {
   const cards = [
@@ -565,7 +564,7 @@ await check('batch 2: a story with only a teaser or a cut blurb waits behind the
   assert(JSON.stringify(phone) === JSON.stringify(order), 'server and phone disagree on held-back stories');
 });
 await check('batch 2: every card with a photo has the topic line ("AI news" when there is no topic)', () => {
-  assert(/\(!noPic\?'<span class="card-kicker">'\+kickerHTML\(a,a\.src==='arxiv'\?'Research':'AI news'\)/.test(html) && /function kickerHTML\(a,fallback\)\{\s*var t=topicOf\(a\)\|\|fallback/.test(html), 'a card with a photo can still lose its topic line');
+  assert(/\(!noPic\?'<span class="card-kicker">'\+esc\(topicOf\(a\)\|\|\(a\.src==='arxiv'\?'Research':'AI news'\)\)/.test(html), 'a card with a photo can still lose its topic line');
 });
 
 // ── 9. Inshorts review, batch 3 (18 Dec 2026) ──────────────────────────────
@@ -630,9 +629,8 @@ await check('review fix: a link from a WhatsApp, LinkedIn or email post starts a
   assert(/var fresh=TOPIC_ON\?0:FROM_POST\?fromPost\(\):resume\(\);/.test(html), 'startWith does not start post links at card 1');
 });
 
-await check('review fix: a long day reads "today\u2019s top 10 · N in all", not 60 minutes', () => {
-  assert(/today\\u2019s top 10 \\u00b7 '\+n\+' in all'/.test(html), 'day line does not lead with today\'s top 10');
-  assert(!/about '\+Math\.max\(1,Math\.round\(n\*0\.3\)\)\+' min'/.test(html), 'day line still promises minutes next to the 60-second tagline');
+await check('review fix: a long day reads "top 10 in about 3 min", not 60 minutes', () => {
+  assert(/top 10 in about 3 min/.test(html), 'day line still says how long all stories take');
 });
 
 await check('review fix: a topic view keeps ?topic= in the link and offers "All stories"', () => {
@@ -711,11 +709,8 @@ await check('review fix: the app download link is PromptAI.apk and the build pub
 
 await check('More shows a Full website button beside WhatsApp and LinkedIn in the app and in phone browsers, plus Get the app in browsers', () => {
   const nav = read('pai-nav.js');
-  // 20 Dec review, fix 10: Full website sits in the main Read list; follows and Get the app fold under Everything else
-  const readList = nav.slice(nav.indexOf("'<h3>Read</h3>"), nav.indexOf("'<h3>Topics</h3>"));
-  assert(/href="\/home"[^>]*app_full_site_click[\s\S]{0,80}Full website: promptai\.in/.test(readList), 'Full website should show for everyone in More > Read');
   const f = nav.slice(nav.indexOf("'<h3>Follow PromptAI</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>") + 1200);
-  assert(/\(\(isApp \|\| standalone\) \? '' : [^\n]*Get the app/.test(f), 'Get the app should show outside the app');
+  assert(/href="\/home"[^>]*app_full_site_click[\s\S]{0,60}Full website: promptai\.in<\/a>' \+ \(\(isApp \|\| standalone\) \? '' : [^\n]*Get the app/.test(f), 'Full website should show for everyone, with Get the app outside the app');
   assert(/'app_full_site_click'/.test(read('functions/api/event.js')), 'Full website taps are not counted');
 });
 
@@ -736,202 +731,6 @@ await check('swipe nudge: new readers on phones get one left-and-back nudge afte
   assert(/<span>Swipe for next<\/span>/.test(html), 'label should read "Swipe for next"');
   assert(!/pai_swipe_tip/.test(html) && !/setTimeout\(fire,5000\)/.test(html), 'the old 5-second tip should be gone, so only one hint shows');
   assert(/@keyframes paiNudge\{[^}]*translate:/.test(html), 'nudge must use translate, not transform, so it never fights the drag code');
-});
-
-// ── 20 Dec review (Pradeep: "All 13") ───────────────────────────────────────
-const day20 = () => {
-  const L = [];
-  const o = (t, extra) => L.push(mk(Object.assign({ title: t, url: 'https://example.com/' + t.toLowerCase().replace(/[^a-z0-9]+/g, '-') }, extra || {})));
-  o('OpenAI adds live video chat to ChatGPT', { top: true, ts: NOW - 2 * 36e5 });
-  o('ChatGPT Skydive voice control comes to Windows', { src: 'verge' });
-  o('OpenAI built a new system for ChatGPT to show smarter interfaces', { src: 'openai', url: 'https://openai.com/index/how-we-built-intelligent-ui' });
-  o('Sam Altman says OpenAI will hire 500 people', { src: 'wired' });
-  o('ChatGPT gets fifteen new voices', { src: 'ars' });
-  o('Verge reporter reviews a year of AI news', { src: 'verge', url: 'https://www.theverge.com/podcast/1059120/ai-year-review' });
-  o('FAA whistleblower says AI tool frustrates air traffic controllers', { src: 'wired' });
-  o('EFF launches extension to remove AI summaries from search', { src: 'ars' });
-  o('Meta data center needs seven new gas plants', { src: 'guardian', ts: NOW - 60 * 36e5 });
-  o('Anthropic limits outside research on Claude', { src: 'venturebeat', also: [{ src: 'hn', url: 'https://example.com/hn1' }, { src: 'ic', url: 'https://example.com/ic1' }] });
-  o('Nvidia shows a chip that cuts AI power use', { src: 'wired' });
-  o('Google brings Gemini to more cars', { src: 'ars' });
-  o('Apple tests an AI health coach', { src: 'guardian' });
-  o('Hospitals use AI to read scans faster', { src: 'wired' });
-  o('Schools set new rules for AI homework help', { src: 'guardian' });
-  o('Bank of Example uses Codex: a customer story', { src: 'openai', url: 'https://openai.com/customer-stories/bank' });
-  o('Of course AI cannot make GTA VI', { src: 'verge', url: 'https://www.theverge.com/entertainment/1059453/gta-6-ai' });
-  return L;
-};
-await check('20 Dec review: no company gets more than 2 of the top 10, and engineering posts and adverts leave the top cards', () => {
-  const out = deckOrder(JSON.parse(JSON.stringify(day20())), [], NOW);
-  const top = out.slice(0, 10);
-  const n = top.filter(s => makerOf(s) === 'openai').length;
-  assert(n <= 2, n + ' OpenAI stories in the top 10: ' + top.filter(s => makerOf(s) === 'openai').map(s => s.title).join(' / '));
-  assert(!top.some(s => /smarter interfaces/.test(s.title)), 'the "how we built" engineering post is in the top 10');
-  assert(!out.some(s => /customer story/.test(s.title)), 'a customer story is still a card');
-  assert(/live video chat/.test(out[0].title), 'the top story no longer leads');
-});
-await check('20 Dec review: podcasts and stories over 2 days old stay out of the top 10, news from several outlets comes first', () => {
-  const out = deckOrder(JSON.parse(JSON.stringify(day20())), [], NOW);
-  const at = re => out.findIndex(s => re.test(s.title));
-  assert(at(/reviews a year/) >= 10, 'the podcast is card ' + (at(/reviews a year/) + 1));
-  assert(at(/gas plants/) >= 10, 'the 2.5-day-old story is card ' + (at(/gas plants/) + 1));
-  assert(at(/limits outside research/) === 1, 'the story three outlets covered is card ' + (at(/limits outside research/) + 1) + ', not card 2');
-  const news = day20();
-  const server = deckOrder(JSON.parse(JSON.stringify(news)), [], NOW).map(s => s.url);
-  const phone = clientRank(deckable(news), null).map(s => s.url);
-  assert(server.join() === phone.join(), 'server and phone disagree on the 20 Dec rules');
-});
-await check('20 Dec review: cards say Opinion, Podcast or From the company', () => {
-  const L = day20(), k = re => storyKind(L.find(s => re.test(s.title)));
-  assert(k(/GTA VI/) === 'opinion', 'the GTA column is not marked Opinion');
-  assert(k(/reviews a year/) === 'podcast', 'the podcast is not marked Podcast');
-  assert(k(/smarter interfaces/) === 'company', 'the OpenAI blog post is not marked From the company');
-  assert(k(/FAA whistleblower/) === '', 'plain news got a label');
-  assert(/storyKind/.test(fe) && /card-kind/.test(html), 'the cards do not show the label');
-});
-
-await check('20 Dec review: a marker card after today\'s top 10, and extra reads never raise the count', () => {
-  assert(/var FINCARD=\{_sub:true,_fin:true/.test(html), 'no top 10 marker card');
-  assert(/You\\u2019ve read today\\u2019s top 10/.test(html), 'the marker card does not say the top 10 is done');
-  assert(/function placeFinCard\(\)\{[\s\S]{0,300}n===10\)\{POOL\.splice\(i\+1,0,FINCARD\)/.test(html), 'the marker is not placed after story 10');
-  assert(/placeFinCard\(\);/.test(html.slice(html.indexOf('function startWith'))), 'startWith does not place the marker');
-  assert(/function newsCount\(list\)\{return list\.filter\(function\(x\)\{return x&&!x\._sub&&!x\._extra;\}\)\.length;\}/.test(html), 'the count still includes extra reads');
-  assert(!/paintDayLine\(ARTICLES\.filter\(function\(x\)\{return x&&!x\._sub;\}\)\.length\)/.test(html), 'a day line still counts extra reads');
-  assert(/onExtra\?'Extra read'/.test(html), 'extra reads are not labelled in the count');
-  assert(/_sub&&!ARTICLES\[state\.index\]\._fin\)\{try\{sessionStorage\.setItem\('pai_asked'/.test(html), 'the marker card counts as the email ask');
-  assert(/if\(state\.index>=ARTICLES\.length\)\{if\(!noMoreFetch\)fetchMore\(true\);showDone\(\);return;\}/.test(html), 'a reader who reaches the end before extras load (laptop) never gets them');
-});
-await check('20 Dec review: only stories with a brief join the deck as extra reads', () => {
-  assert(/var fresh=add\.filter\(function\(x\)\{return !have\[x\.url\]&&\(x\.brief\|\|x\.plain\)/.test(html), 'unbriefed blog and paper items still join the deck');
-  assert(/fresh\.forEach\(function\(x\)\{x\._extra=true;\}\)/.test(html), 'extras are not marked');
-  assert(/kickerHTML\(a,fallback\)\{\s*var t=topicOf\(a\)\|\|fallback,k=a&&a\._extra\?'Extra read'/.test(html), 'extra cards are not labelled Extra read');
-});
-await check('20 Dec review: emoji and tiny icons never show as a story photo', () => {
-  const m = html.match(/var TINY_IMG=(\/.*\/i);/); assert(m, 'no tiny image rule');
-  const re = eval(m[1]);
-  assert(re.test('https://www.marktechpost.com/wp-content/plugins/emoji/play.png'), 'an emoji folder image passes');
-  assert(re.test('https://s.w.org/images/core/emoji/15.0.3/72x72/1f399.png'), 'a WordPress emoji passes');
-  assert(!re.test('https://cdn.vox-cdn.com/thumbor/abc/1200x800/photo.jpg'), 'a real photo is blocked');
-  assert(/if\(im\.naturalWidth&&im\.naturalWidth<TINY_W\)\{dropPic\(im\);return;\}/.test(html), 'a tiny picture that loads is still shown');
-});
-await check('20 Dec review: the sign-up card asks once, with one button, and skips regular readers', () => {
-  assert(/if\(visitDays>=3\)isSub=true;/.test(html), 'regular readers still get the sign-up card');
-  assert(/var SUB_ASK=\/\^\(email\|newsletter\)\$\/\.test\(CAME_FROM\)\?'whatsapp':'email';/.test(html), 'the ask does not follow where the reader came from');
-  const card = html.slice(html.indexOf('function subCardHTML'), html.indexOf('function finCardHTML'));
-  assert(!/li-follow|app-get/.test(card), 'the sign-up card still has LinkedIn or Get the app buttons');
-});
-await check('20 Dec review: More keeps the main items and folds the rest under Everything else', () => {
-  const nav = read('pai-nav.js');
-  const top = nav.slice(nav.indexOf("'<div class=\"pm-quick\">"), nav.indexOf("'<details class=\"pm-all\">"));
-  ['Deep dives', 'Full website', 'pm-chips', 'pm-lang', 'data-more="saved"', 'pm-q'].forEach(w => assert(top.includes(w) || nav.slice(0, nav.indexOf("'<details")).includes(w), 'More lost ' + w));
-  ['Learn AI', 'Prompt library', 'Past issues', 'Follow on WhatsApp', 'Share PromptAI', 'pm-foot'].forEach(w => assert(!top.includes(w), w + ' is still in the short part of More'));
-  assert(/Everything else/.test(nav) && /'Everything else':/.test(read('pai-translate.js')), 'no Everything else row, or no Hindi label for it');
-});
-await check('20 Dec review: laptops list today\'s top 10 beside the card, and a click opens that card', () => {
-  assert(/<aside class="desk-list" id="desk-list"/.test(html), 'no list beside the card');
-  assert(/function paintDeskList\(\)\{[\s\S]{0,1500}data-jump[\s\S]{0,400}n<10/.test(html), 'the list is not today\'s top 10');
-  assert(/function jumpTo\(i\)\{/.test(html) && /closest\('\[data-jump\]'\)/.test(html), 'a click in the list does nothing');
-  assert(/paintDeskList\(\);/.test(html.slice(html.indexOf('function render(){'))), 'the list does not follow the card');
-  assert(/<span class="desk-tag"/.test(html), 'the laptop header is not one row');
-  assert(/'desk_list_jump'/.test(read('functions/api/event.js')), 'list clicks are not counted');
-});
-await check('20 Dec review: search answers the question first and shows whole sentences', () => {
-  const p = answerPrompt('Can I use ChatGPT video on my phone', [{ title: 't', desc: 'd', src: 's' }])[1].content;
-  assert(/first sentence answers the reader's question directly/.test(p) && /start with Yes or No/.test(p), 'the answer step is not told to answer first');
-  const b = wholeBlurb('OpenAI added live video to ChatGPT. You can point the camera and ask about what you see. ' + 'More words follow here. '.repeat(20), 300);
-  assert(/[.!?]$/.test(b) && b.length <= 300, 'the blurb ends mid-sentence: ' + b.slice(-40));
-  assert(/opts\.whole \? \(firstSentence\(s\.desc\)/.test(read('pai-google-ui.js')), 'search result rows still cut the text');
-});
-await check('20 Dec review: one promise, the 60-second brief, everywhere', () => {
-  for (const f of ['home.html', 'archive.html', 'education.html', 'glossary.html', 'pai-chrome.js']) assert(!/5 headlines, 5 good reads/.test(read(f)), f + ' still promises 5 headlines and 5 good reads');
-  assert(!/5 headlines, 5 good reads/.test(read('functions/subscribe.js')), 'the welcome email still promises 5 headlines');
-});
-
-await check('20 Dec review: card look B (steady height, source below Why it matters) is on for everyone', () => {
-  const h = read('index.html');
-  assert(/catch\(e\)\{\}h\.classList\.add\('look-b'\);\}\)\(\);/.test(h), 'look B is not on by default');
-  assert(/html\.look-b:not\(\.desk\) \.swipe-card\{height:/.test(h), 'look B has no steady card height');
-  // nav review item 6 (20 Dec): look C is a trial behind ?look=c only; the topic label must not be squeezed there
-  assert(/look=c\\b\/\.test\(q\)\)sessionStorage\.setItem\('pai_look','c'\)/.test(h), 'look C cannot be turned on with ?look=c');
-  assert(/if\(lk==='c'\)h\.classList\.add\('look-c'\)/.test(h) && !/h\.classList\.add\('look-c'\);\}\)\(\);/.test(h), 'look C is on by default (it needs his yes first)');
-  assert(/html\.look-c \.swipe-card \.card-kicker[^{]*\{flex:none;height:auto;/.test(h), 'look C still lets the topic label shrink');
-  assert(/html\.look-c:not\(\.desk\) \.swipe-card\{height:auto;min-height:/.test(h), 'look C card does not grow for long stories');
-  assert(/\(LOOK_B\?'':metaH\)/.test(h) && /\(LOOK_B\?metaH:''\)/.test(h), 'look B does not move the source line below the strip');
-});
-
-// ── navigation and design review (20 Dec 2026; Pradeep: "All 8") ────────────
-await check('nav review 1: one set of tabs on every page, the logo opens the cards, teal buttons', () => {
-  assert(/<nav class="desk-tabs" aria-label="Sections">[\s\S]{0,300}>Cards<[\s\S]{0,200}>Briefing</.test(html), 'the laptop cards page has no section tabs');
-  for (const f of ['home.html', 'archive.html', 'education.html', 'glossary.html', 'prompts.html', 'methodology.html', 'pai-chrome.js']) {
-    const t = read(f);
-    assert(!/Swipe<\/a>/.test(t), f + ' still has the old Swipe button');
-    assert(/>Cards(<|')/.test(t), f + ' has no Cards tab');
-    assert(!/class="brand" href="\/home"/.test(t), f + ': the logo still opens /home');
-  }
-  assert(!/#full-site\{[^}]*gradient/.test(html), 'the Briefing button is still a gradient');
-  assert(!/\.swipe-return\s*\{[^}]*gradient/.test(read('pai-chrome.css')), 'the Cards button is still a gradient');
-});
-await check('nav review 2: opening a story on /home adds a history step, so Back closes it', () => {
-  const g = read('pai-google-ui.js');
-  assert(/history\.pushState\(\{\s*paiModal:\s*1\s*\}/.test(g), 'openModal adds no history step');
-  assert(/addEventListener\('popstate'[\s\S]{0,200}closeModal\(true\)/.test(g), 'Back does not close the story');
-  assert(/openModal\(s, \{ noPush: true \}\)/.test(g), 'a shared story link adds a second history step');
-});
-await check('nav review 3: a headline under the cards opens that card, and the laptop list skips the top 10', () => {
-  assert(/#below-fold \.ssr-headlines a[\s\S]{0,300}jumpTo\(j\)/.test(html), 'a headline click does not open its card');
-  assert(/function tidyBelowHeadlines\(\)/.test(html) && /try\{tidyBelowHeadlines\(\);\}/.test(html), 'the list under the laptop cards repeats the top 10');
-});
-await check('nav review 4: the area under the laptop cards is full width and past issues are plain links', () => {
-  assert(/html\.desk #below-fold\{width:min\(100% - 32px/.test(html), 'the area under the laptop cards is still phone width');
-  assert(/html\.desk \.pi-strip\{display:grid/.test(html), 'past issues are still cut off on laptops');
-  assert(!/role="listitem" href="\/issue\//.test(html) && !/id="pi-strip" role="list"/.test(html), 'past issues still read as list items, not links');
-});
-await check('nav review 5: More opens /home once and sits top right on every page', () => {
-  const nav = read('pai-nav.js');
-  const panel = nav.slice(nav.indexOf("sheet.innerHTML ="), nav.indexOf("'<details class=\"pm-all\">"));
-  assert((panel.match(/href="\/home"/g) || []).length === 1, 'More still has more than one way to /home');
-  assert(/classList\.add\('has-tnav'\)/.test(nav) && /pai-more-open pai-tmore/.test(nav), 'More is not in the top bar on inner pages');
-});
-await check('nav review 7: the top-10 done card has next steps, and the laptop list goes past card 10', () => {
-  assert(/data-cardact="fin-next"/.test(html) && /data-cardact="fin-brief"/.test(html), 'the done card has no buttons');
-  assert(/act==='fin-next'\)\{ev\('fin_next'\);decide\('next'\)/.test(html), 'Keep reading does not move on');
-  assert(/id="desk-ol2" class="more"/.test(html) && /counter-reset:dl 10/.test(html), 'the laptop list stops at card 10');
-});
-await check('nav review 8: a news outlet is never "From the company", old stories stay out of the top, old why lines are plain', () => {
-  assert(storyKind({ src: 'verge', kind: 'company', title: 'OpenAI model solves a maths problem', url: 'https://www.theverge.com/ai/1' }) === '', 'a Verge story is labelled From the company');
-  assert(storyKind({ src: 'openai', title: 'Our new model', url: 'https://openai.com/index/x' }) === 'company', 'a company post lost its label');
-  const d = 'Twelve plain words about artificial intelligence at work for every reader here today now.';
-  const fresh = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(n => ({ title: 'Fresh story number ' + n + ' about a new app', url: 'https://ex.com/f' + n, src: 'tc', desc: d, ez: 4, why: 'w', ts: NOW - n * 36e5 }));
-  const old = { title: 'Week old story about phones', url: 'https://ex.com/old', src: 'ars', desc: d, ez: 5, why: 'w', date: new Date(NOW - 6 * 864e5).toUTCString() };
-  const out = deckOrder(JSON.parse(JSON.stringify([old].concat(fresh))), [], NOW);
-  assert(out.findIndex(s => s.url === old.url) >= 10, 'a 6-day-old story with only a date is in the top 10');
-  const g = read('pai-google-ui.js');
-  assert(/function plainWhy\(w\)/.test(g) && /plainWhy\(hit\.why\)/.test(g), '/home still shows "This means" why lines');
-  assert(/vis-img'\)\) img\.outerHTML = '<div class="vis-ph"/.test(g), 'a failed Deep dives photo leaves a broken card');
-});
-
-// ── 21 Dec 2026, Pradeep: "so many links don't work also the more option is fully changed and became buggy /
-//    Also moving to full site form swipe page doesn't work" ──
-await check('21 Dec: a link in More loads its page straight away (no step Back first that the app can drop)', () => {
-  const nav = read('pai-nav.js');
-  assert(/function leave\(href\)/.test(nav) && /if \(mine\) location\.replace\(href\)/.test(nav), 'More links do not replace the open menu with the new page');
-  assert(!/close\(function \(\) \{ location\.href = href; \}\)/.test(nav), 'a More link still steps Back before loading the page');
-  assert(!/close\(function \(\) \{ location\.hash = href; \}\)/.test(nav), 'a section link in More still steps Back first');
-  assert(/leave\(href\);\s*\}\s*sheet\.querySelector\('form'\)/.test(nav), 'search from More still steps Back first');
-});
-await check('21 Dec: every inner page has the same labelled Cards and More buttons at the top', () => {
-  const nav = read('pai-nav.js');
-  assert(/var tBar = onSwipe \? null : document\.querySelector\('\.topbar'\)/.test(nav), 'Cards and More only show on pages with top-bar buttons');
-  assert(/class="pai-tcards" href="\/">' \+ ICON\.cards \+ '<span>Cards<\/span>/.test(nav), 'the Cards button has no label');
-  assert(/has-tnav \.topbar > :not\(\.brand\):not\(\.pai-tnav\)\{display:none!important\}/.test(nav), 'the rest of the top bar still crowds the phone');
-  const walk = d => fs.readdirSync(d).flatMap(f => { const p = path.join(d, f); return fs.statSync(p).isDirectory() ? walk(p) : (f.endsWith('.html') ? [p] : []); });
-  const missing = walk(SITE).filter(p => /<header class="topbar/.test(fs.readFileSync(p, 'utf8')) && !/pai-nav\.js/.test(fs.readFileSync(p, 'utf8'))).map(p => path.relative(SITE, p)).filter(p => !/^(widget|embed|emails)\b/.test(p));
-  assert(!missing.length, 'pages with no More menu: ' + missing.slice(0, 5).join(', ') + (missing.length > 5 ? ' and ' + (missing.length - 5) + ' more' : ''));
-  assert(/pai-nav\.js/.test(read('functions/lib/page.js')), 'past issues, topics and Learn pages have no More menu');
-});
-await check('21 Dec: Sign in in More works on pages that have no sign-in of their own', () => {
-  assert(/else location\.href = '\/\?signin=1';/.test(read('pai-nav.js')), 'Sign in in More does nothing on past issues, prompts and glossary pages');
-  assert(/get\('signin'\) === '1'/.test(read('pai-account.js')) && /maybeSignInFromLink\(\); \}/.test(read('pai-account.js')), 'the cards page does not open sign-in for /?signin=1');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

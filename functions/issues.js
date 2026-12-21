@@ -80,7 +80,7 @@ export async function onRequest(context) {
     <p class="lede">Every PromptAI daily briefing, the same one subscribers get by email. Tap a day to read it.</p>
     <div class="topics">
       ${/* 19 Dec review, bug 14: the plain topic names used on the cards, not LLMs or Agents */
-        [['LLMs', 'AI models'], ['Agents', 'AI assistants'], ['Business', 'Business and money'], ['Tools', 'Tools and apps'], ['Policy', 'Rules and safety'], ['Security', 'Scams and security'], ['Science', 'Health and science'], ['Research', 'Research'], ['Vision', 'Images, video and voice'], ['Robotics', 'Robots']]
+        [['LLMs', 'AI models'], ['Agents', 'AI assistants'], ['Business', 'Business and money'], ['Tools', 'Tools and apps'], ['Policy', 'Rules and safety'], ['Security', 'Scams and security'], ['Science', 'Health and science'], ['Research', 'Research'], ['Vision', 'Photos and video'], ['Robotics', 'Robots']]
           .map(([t, l]) => `<a href="/topic/${t.toLowerCase()}">${l}</a>`).join('')}
     </div>
     ${days.length

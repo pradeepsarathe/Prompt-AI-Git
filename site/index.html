@@ -409,24 +409,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   html:not(.desk) .deck.sliding .swipe-card.pos-1,html:not(.desk) .deck.sliding .swipe-card.pos-2{visibility:hidden;}
   .card-content.ins .earlier,.card-kicker{display:block;height:15px;line-height:15px;margin:0 0 4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .card-kicker.blank{visibility:hidden;}
-  .card-kind{font-weight:800;}
-  /* Trial look B (20 Dec review, items 5 and 8; only with ?look=b). 5: on phones every story card is
-     the same height, so the deck doesn't grow and shrink as you swipe; a long story scrolls inside,
-     a short one leaves room above the Why it matters box, which always sits at the card's foot.
-     8: the time, "Read at <source>" and Share line moves below the Why it matters box, last and small. */
-  html.look-b:not(.desk) .swipe-card{height:min(100%,calc(clamp(150px,31vh,260px) + 360px));max-height:100%;}
-  html.look-b:not(.desk) .swipe-card.expanded{height:auto;}
-  html.look-b:not(.desk) .swipe-card .card-content.ins{flex:1 1 auto;}
-  html.look-b:not(.desk) .swipe-card .card-strip{margin-top:auto;}
-  html.look-b .swipe-card .card-strip+.card-meta.src-last{padding:0 17px 10px;margin-top:-4px;}
-  html.look-b:not(.desk) .swipe-card .card-strip+.card-meta.src-last{padding:0 16px 12px;margin-top:-6px;}
-  html.look-b .card-meta.src-last .meta-share{width:30px;height:30px;}
-  /* Trial look C (20 Dec nav review, item 6; only with ?look=c until Pradeep says yes). On phones a card
-     keeps look B's steady height as its least, but a long story grows the card down into the empty space
-     below it (never past the screen), so the summary shows whole more often; the photo and headline stay
-     where they are. The topic label above the headline keeps its full height instead of being squeezed. */
-  html.look-c:not(.desk) .swipe-card{height:auto;min-height:min(100%,calc(clamp(150px,31vh,260px) + 360px));max-height:100%;}
-  html.look-c .swipe-card .card-kicker,html.look-c .swipe-card .card-content.ins .earlier{flex:none;height:auto;min-height:15px;line-height:1.3;}
   .card-pic.nopic .ban .lbl{display:none;}
   .card-pic.nopic .ban .ban-k{font-size:.74rem;}
   .card-pic.nopic .ban .ban-k svg{width:17px;height:17px;}
@@ -641,12 +623,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .coach-go:hover{background:var(--accent-2);}
   :root[data-theme="dark"] .coach-go{color:#17181c;}
   /* dynamic cross-link: open the full site */
-  /* 20 Dec nav review, fix 8: the Briefing button is the brand's own teal, not a purple-blue gradient */
-  #full-site{color:#fff;border:none;font-weight:700;background:var(--accent);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 30%,transparent);}
-  html.desk #full-site{display:none;} /* nav review (20 Dec): the Briefing tab does this on laptops */
+  #full-site{color:#fff;border:none;font-weight:700;background:linear-gradient(90deg,#0f766e,#2563eb,#7c3aed,#2563eb,#0f766e);background-size:220% 100%;animation:linkflow 6s ease-in-out infinite alternate;box-shadow:0 3px 12px color-mix(in srgb,#2563eb 32%,transparent);}
   #full-site:hover{color:#fff;filter:brightness(1.08);}
-  :root[data-theme="dark"] #full-site,:root[data-theme="dark"] #full-site:hover{color:#17181c;}
-  :root[data-theme="dark"] #full-site svg{fill:#17181c;}
   #full-site svg{fill:#fff;}
   @keyframes linkflow{from{background-position:0% 50%;}to{background-position:100% 50%;}}
   /* Below-the-fold: today's headlines (server-rendered by functions/_middleware.js)
@@ -698,15 +676,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .sub-form button:disabled{opacity:.6;cursor:default;}
   :root[data-theme="dark"] .sub-form button{color:#17181c;}
   .sub-note{font-size:.72rem;color:var(--text-3);margin-top:12px;}
-  .fin-acts{display:flex;flex-direction:column;gap:8px;margin-top:18px;}
-  .fin-acts button{height:44px;border-radius:12px;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;}
-  .fin-go{border:none;background:var(--accent);color:#fff;}
-  :root[data-theme="dark"] .fin-go{color:#17181c;}
-  .fin-alt{border:1px solid var(--border);background:transparent;color:var(--text);}
-  .fin-alt:hover{border-color:var(--accent);color:var(--accent);}
-  .fin-card .fin-tick{width:52px;height:52px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:#fff;background:var(--accent-2,#0f766e);}
   .sc-follow{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border-soft,var(--border));font-size:.78rem;color:var(--text-2);}
-  .sc-follow.one{border-top:0;margin-top:2px;padding-top:0;}
   .sc-follow .wa-follow,.sc-follow .li-follow,.sc-follow .app-get{height:34px;padding:0 14px;font-size:.8rem;}
 
   /* ══════════════════════════════════════════════════════════════════
@@ -725,35 +695,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .title-row .count:not(:empty) ~ .date{margin-left:10px;}
   .hover-btns{display:none;}
 
-  html.desk{--cw:min(460px,38%);--lw:300px;--lg:36px;}
-  /* 20 Dec review, fix 11: the card and today's top 10 sit side by side, centred together;
-     the header lines up over both in one row */
-  .desk-tag,.desk-list{display:none;}
-  html.desk .desk-list{display:block;position:absolute;top:0;bottom:6px;left:calc(50% - (var(--cw) + var(--lg) + var(--lw)) / 2 + var(--cw) + var(--lg));width:var(--lw);overflow-y:auto;}
-  html.desk .desk-list[hidden],html.desk .deck-wrap.done .desk-list{display:none;}
-  .desk-list h2{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:4px 0 8px;}
-  .desk-list ol{list-style:none;margin:0;padding:0;counter-reset:dl;}
-  .desk-list li{counter-increment:dl;}
-  .desk-list ol.more{counter-reset:dl 10;}
-  .desk-list h2#desk-h2b{margin-top:18px;}
-  .desk-list button{display:flex;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:none;color:var(--text);font:inherit;font-size:.86rem;line-height:1.35;text-align:left;cursor:pointer;}
-  .desk-list button::before{content:counter(dl);flex:none;width:18px;font-family:var(--mono);font-size:.72rem;color:var(--text-3);padding-top:2px;}
-  .desk-list button:hover{background:var(--card);}
-  .desk-list button.on{background:var(--card);box-shadow:inset 3px 0 0 var(--accent);font-weight:600;}
-  .desk-list button.seen{color:var(--text-2);}
-  html.desk .swipe-card{left:calc(50% - (var(--cw) + var(--lg) + var(--lw)) / 2)!important;margin-left:0!important;}
-  html.desk .title-row,html.desk .prog-row{width:min(100%,calc(var(--cw) + var(--lg) + var(--lw)))!important;margin-left:auto;margin-right:auto;padding-left:0;padding-right:0;}
-  html.desk .title-row .desk-tag{display:inline;font-size:.78rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-  html.desk .promise{display:none;}
+  html.desk{--cw:min(460px,38%);}
   html.desk .app{width:min(100% - 32px,1240px);}
-  /* 20 Dec nav review, fix 1: the top bar and the section tabs line up with the card and the top 10 below them */
-  html.desk .appbar{width:min(100%,calc(var(--cw) + var(--lg) + var(--lw)));margin:0 auto;padding-left:0;padding-right:0;}
-  .desk-tabs{display:none;}
-  html.desk .desk-tabs{display:flex;flex:none;gap:2px;width:min(100%,calc(var(--cw) + var(--lg) + var(--lw)));margin:2px auto 6px;border-bottom:1px solid var(--border-soft);overflow-x:auto;scrollbar-width:none;}
-  .desk-tabs::-webkit-scrollbar{display:none;}
-  .desk-tabs .tab{flex:none;display:inline-flex;align-items:center;height:40px;padding:0 11px;margin-bottom:-1px;border-bottom:3px solid transparent;color:var(--text-2);font-size:.88rem;font-weight:500;text-decoration:none;white-space:nowrap;}
-  .desk-tabs .tab:hover{color:var(--text);}
-  .desk-tabs .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
   html.desk .title-row,html.desk .progress{width:min(100%,560px);margin-left:auto;margin-right:auto;}
   html.desk .hint{width:100%;text-align:center;}
   html.desk .deck{margin:0 0 6px;}
@@ -881,10 +824,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   .pi-card .n{font-size:.7rem;color:var(--text-3);}
   .pi-card .t{font-size:.76rem;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .pi-card.read .t{color:var(--text-3);}
-  /* nav review (20 Dec), issue 4: on a laptop the area under the cards uses the
-     same width as the card and its list, and past issues wrap instead of cut off */
-  html.desk #below-fold{width:min(100% - 32px, calc(var(--cw) + var(--lg) + var(--lw)));padding-left:0;padding-right:0;}
-  html.desk .pi-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));overflow:visible;scroll-snap-type:none;}
   html.pai-tr-boot .app{visibility:hidden;}
 
   /* ── INSHORTS-STYLE PHONE SCREEN (15 Dec 2026) ─────────────────────
@@ -917,9 +856,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 /* laptop carousel layout, set before first paint (see LAPTOP CAROUSEL in <style>) */
 (function(){try{if(matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)document.documentElement.classList.add('desk');}catch(e){}})();
 /* phones and the Android app: Inshorts-style single card screen, everything else under More (pai-nav.js keeps this in step) */
-/* 20 Dec review, items 5 and 8: card look B is the look for everyone (Pradeep, 20 Dec 7:51 PM IST: "Switch it on").
-   ?look=a shows the old look for the visit, to compare; ?look=b brings the new one back. */
-(function(){var h=document.documentElement;try{var q=location.search;if(/[?&]look=a\b/.test(q))sessionStorage.setItem('pai_look','a');else if(/[?&]look=c\b/.test(q))sessionStorage.setItem('pai_look','c');else if(/[?&]look=b\b/.test(q))sessionStorage.removeItem('pai_look');var lk=sessionStorage.getItem('pai_look');if(lk==='a')return;if(lk==='c')h.classList.add('look-c');}catch(e){}h.classList.add('look-b');})();
 (function(){try{var h=document.documentElement;if(!h.classList.contains('desk')&&(/PromptAIAndroid\//.test(navigator.userAgent)||matchMedia('(max-width:640px)').matches))h.classList.add('pai-ph');}catch(e){}})();
 </script>
 
@@ -935,13 +871,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <button class="ab-btn ab-icon" id="avatar-btn" aria-label="Your account" title="Your account" style="display:none" data-act="openSheet"></button>
     <button class="ab-btn ab-icon" id="theme-btn" aria-label="Switch theme" title="Switch theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.89-3.41 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg></button>
     <button class="ab-btn saved" id="saved-btn" aria-label="Saved stories"><svg viewBox="0 0 24 24"><path d="M17 3H7a2 2 0 0 0-2 2v16l7-3 7 3V5a2 2 0 0 0-2-2z"/></svg><span id="saved-count">0</span></button>
-    <a class="ab-btn" id="full-site" href="/home" title="All of today's stories and every section on one page" aria-label="Briefing"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm0 4h10v2H4zm0 4h16v2H4zm0 4h10v2H4z"/></svg>Briefing</a>
+    <a class="ab-btn" id="full-site" href="/home" title="Open the full PromptAI site" aria-label="Full site">Full site
+      <svg viewBox="0 0 24 24"><path d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3zM5 5h5V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5h-2v5H5z"/></svg>
+    </a>
     <button type="button" class="ab-btn" id="more-btn" aria-label="More: search, saved, language, learn and more" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg><span>More</span></button>
   </div>
 
-  <!-- 20 Dec nav review, fix 1: laptops get the same section tabs as every other page; Cards is this page -->
-  <nav class="desk-tabs" aria-label="Sections"><a class="tab active" href="/" aria-current="page">Cards</a><a class="tab" href="/home#home">Briefing</a><a class="tab" href="/home#news">News</a><a class="tab" href="/home#deepdives">Deep dives</a><a class="tab" href="/home#research">Research</a><a class="tab" href="/education">Learn AI</a><a class="tab" href="/home#tools">Tools</a><a class="tab" href="/prompts">Prompts</a><a class="tab" href="/archive">Archive</a></nav>
-  <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="desk-tag" aria-hidden="true">The 60-second AI brief for working professionals</span><span class="count" id="deck-count" aria-live="polite"></span><span class="date" id="date"></span></div>
+  <div class="title-row"><span class="k">Discover</span><h1>Today in AI</h1><span class="count" id="deck-count" aria-live="polite"></span><span class="date" id="date"></span></div>
   <p class="promise">The 60-second AI brief for working professionals</p>
 
   <div class="prog-row"><div class="progress" id="progress"></div><span class="count2" id="deck-count2" aria-hidden="true"></span></div>
@@ -956,8 +892,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       <div class="sk-line sh"></div><div class="sk-line"></div><div class="sk-line" style="width:90%"></div><div class="sk-line" style="width:60%"></div>
     </div>
   </div>
-  <!-- 20 Dec review, fix 11: laptops list today's top 10 beside the card; a click opens that card -->
-  <aside class="desk-list" id="desk-list" aria-label="Today's top 10" hidden><h2>Today’s top 10</h2><ol id="desk-ol"></ol><h2 id="desk-h2b" hidden>More of today’s stories</h2><ol id="desk-ol2" class="more" hidden></ol></aside>
   <div class="hover-btns">
     <button class="hbtn prev" id="hb-prev" aria-label="Previous story" title="Previous story  K"><svg viewBox="0 0 24 24"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg><span class="tip">Previous</span></button>
     <button class="hbtn next" id="hb-next" aria-label="Next story" title="Next story"><svg viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg><span class="tip">Next</span></button>
@@ -996,7 +930,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <p>We can't reach today's stories right now. Check your connection and try again.</p>
     <div class="ov-actions">
       <button class="btn-primary" id="retry-btn">Try again</button>
-      <a class="btn-ghost" href="/home">Open today&rsquo;s briefing</a>
+      <a class="btn-ghost" href="/home">Open full site</a>
     </div>
   </div>
 
@@ -1013,7 +947,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       <button class="lnk done-only" id="done-back">&larr; Back to the last story</button>
       <button class="lnk done-only" id="done-saved" hidden>Your saved stories</button>
       <button class="lnk done-only" id="restart">Read today&rsquo;s stories again</button>
-      <a class="lnk" href="/home">Today&rsquo;s briefing</a>
+      <a class="lnk" href="/home">Full site</a>
       <a class="lnk" href="#signin" role="button" id="sync-saves-link" title="Sign in to sync your saved stories across devices" hidden>Sign in to sync saves</a>
       <button class="lnk browse-only" id="done-close">Back to deck</button>
     </div>
@@ -1067,7 +1001,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   <!--SSR:HOME-->
   <div class="past-issues" id="past-issues" hidden>
     <div class="pi-h"><h2>Past issues</h2><a href="/issues">All issues &rarr;</a></div>
-    <div class="pi-strip" id="pi-strip"></div>
+    <div class="pi-strip" id="pi-strip" role="list"></div>
   </div>
   <div class="below-about" aria-label="About PromptAI">
     <h2>About PromptAI</h2>
@@ -1075,7 +1009,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     <ul><li>Today’s top AI stories, each with a line on why it matters</li><li>Read in English or <span data-no-translate>हिंदी</span></li><li>Ready-to-use prompts and a free Learn AI path for beginners</li><li>Free and open — no paywalls, ever</li></ul><div class="about-cta"><span>Have feedback or an idea?</span><a class="about-cta-btn" href="/contact">Contact us</a></div><div class="wa-row"><span>Follow PromptAI for the 60-second brief</span><span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>Follow on <span data-no-translate>WhatsApp</span></span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>Follow on <span data-no-translate>LinkedIn</span></span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span></div><div class="share-ask"><span>Know a colleague who should read this?</span><a href="https://wa.me/?text=The%2060-second%20AI%20brief%20for%20working%20professionals%2C%20free%20every%20day%3A%20https%3A//promptai.in" target="_blank" rel="noopener" data-act="track" data-arg="share_ask_click">Share PromptAI →</a></div>
   </div>
   <nav class="below-nav" aria-label="PromptAI sections">
-    <a href="/home">Today's briefing</a>
+    <a href="/home">Full site</a>
     <a href="#" id="below-theme" role="button">Dark or light theme</a>
     <a href="/prompts">Prompt library</a>
     <a href="/education">Learn AI</a>
@@ -1138,11 +1072,9 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   document.getElementById('date').textContent=DAY_TXT;
   // round 3, idea 1: the day line (date, how many stories, how long)
   function paintDayLine(n){
-    // 20 Dec review, fix 13: one promise. The day line counts stories and no longer
-    // adds minutes next to the "60-second brief" tagline.
     // 19 Dec review, bug 2: "73 stories · about 22 min" fought the 60-second promise.
     // A long day now reads as the top 10 in about 3 min, then how many in all.
-    var t=(TOPIC_ON?topicName(TOPIC_ON):DAY_TXT)+(!n?'':n>10?' \u00b7 today\u2019s top 10 \u00b7 '+n+' in all':' \u00b7 '+n+(n===1?' story':' stories'));
+    var t=(TOPIC_ON?topicName(TOPIC_ON):DAY_TXT)+(!n?'':n>10?' \u00b7 top 10 in about 3 min \u00b7 '+n+' in all':' \u00b7 '+n+(n===1?' story':' stories')+' \u00b7 about '+Math.max(1,Math.round(n*0.3))+' min');
     var a=document.getElementById('top-sub'),d=document.getElementById('date');
     if(a)a.textContent=t;d.textContent=t;
     // 19 Dec review, bug 7: a topic view has its own way back to all of today's stories
@@ -1162,7 +1094,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function dropSubCardAhead(redraw){
     askedThisVisit=true;try{if(!sessionStorage.getItem('pai_asked'))sessionStorage.setItem('pai_asked','account');}catch(e){}
     try{
-      var at=-1;for(var i=state.index+1;i<POOL.length;i++){if(POOL[i]&&POOL[i]._sub&&!POOL[i]._fin){at=i;break;}}
+      var at=-1;for(var i=state.index+1;i<POOL.length;i++){if(POOL[i]&&POOL[i]._sub){at=i;break;}}
       if(at<0||at<=state.index+(redraw?0:2))return; // already on screen behind this card: leave it
       POOL.splice(at,1);
       if(at<shown)shown=Math.max(state.index+1,shown-1);
@@ -1209,13 +1141,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function srcName(a){if(a&&a.src==='hn'){try{var h=new URL(a.url).hostname.replace(/^www\./,'');if(h!=='news.ycombinator.com')return h;}catch(e){}}try{return (window.PAI&&PAI.srcLabel?PAI.srcLabel(a.src):'')||a.src||'Source';}catch(e){return a.src||'Source';}}
   function srcColorOf(a){try{return (window.PAI&&PAI.srcColor?PAI.srcColor(a.src):'')||'#0f766e';}catch(e){return '#0f766e';}}
   function timeOf(a){try{var ms=window.PAI&&PAI.storyMs?PAI.storyMs(a):0;return ms?PAI.timeAgo(ms):(a.date||'');}catch(e){return a.date||'';}}
-  // 20 Dec review, fix 4: opinion, podcasts and company posts say so on the card
-  var KIND_TXT={podcast:'Podcast',opinion:'Opinion',company:'From the company'};
-  function kindOf(a){try{return KIND_TXT[window.PAI&&PAI.storyKind?PAI.storyKind(a):'']||'';}catch(e){return '';}}
-  function kickerHTML(a,fallback){
-    var t=topicOf(a)||fallback,k=a&&a._extra?'Extra read':kindOf(a);
-    return (k?'<span class="card-kind">'+esc(k)+'</span>'+(t?' \u00b7 ':''):'')+esc(t);
-  }
   function topicOf(a){var t=a.topic||'';if(t==='General')return '';try{return window.PAI&&PAI.topicLabel?PAI.topicLabel(t):t;}catch(e){return t;}}
 
   /* ── card text: the source's own short blurb only. We no longer copy the
@@ -1337,7 +1262,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   var TOPICS=['Agents','LLMs','Tools','Business','Policy','Security','Science','Research'];
   // 19 Dec review, bug 1: a reader who taps a WhatsApp, LinkedIn or email post
   // starts on the day's lead story (the one the post talks about), not where they left off.
-  var CAME_FROM=(function(){try{return (new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();}catch(e){return '';}})();
   var FROM_POST=(function(){try{var q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase();if(!/^(whatsapp|linkedin|email|newsletter)$/.test(s))return '';['utm_source','utm_medium','utm_campaign'].forEach(function(k){q.delete(k);});var qs=q.toString();history.replaceState(history.state,'',location.pathname+(qs?'?'+qs:'')+location.hash);return s;}catch(e){return '';}})();
   var TOPIC=(function(){try{var t=new URLSearchParams(location.search).get('topic')||'';return TOPICS.indexOf(t)>=0?t:'';}catch(e){return '';}})();
   if(!TOPIC){try{var s=JSON.parse(localStorage.getItem(STORE));if(s&&s.day===todayKey)state=s;}catch(e){}}
@@ -1350,15 +1274,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function persistSaved(){try{localStorage.setItem(SAVED_STORE,JSON.stringify(saved));}catch(e){}}
   function isSaved(url){return saved.some(function(x){return x.url===url;});}
   function ev(name){try{if(window.PAI&&PAI.event)PAI.event(name);}catch(e){}}
-  // 20 Dec review, fix 2: the count is today's news only. Extra reads that load
-  // later are labelled as extras and never raise the total.
-  function newsCount(list){return list.filter(function(x){return x&&!x._sub&&!x._extra;}).length;}
 
-  // one WhatsApp follow button (the sign-up card's ask for readers who came from email)
-  // 20 Dec review, fix 9: one ask with one button. A reader who came from the
-  // daily email is asked to follow on WhatsApp; everyone else gets the email box.
-  var SUB_ASK=/^(email|newsletter)$/.test(CAME_FROM)?'whatsapp':'email';
-  var WA_BTN='<a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>WhatsApp</span></a>';
   /* ── in-deck subscribe card (inserted around position 7) ── */
   var SUBCARD={_sub:true,title:'Get this briefing in your inbox',url:'#subscribe',desc:'PromptAI daily briefing',topic:'PromptAI'};
   function subCardHTML(){
@@ -1367,57 +1283,24 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
       '<div class="sub-card-body">'+
         '<div class="sc-k">PromptAI briefing</div>'+
-        (SUB_ASK==='whatsapp'?
-        '<h2>Like this so far? Get it on WhatsApp</h2>'+
-        '<p>The day\u2019s top AI stories in one short post every morning, free.</p>':
         '<h2>Like this so far? Get it in your inbox</h2>'+
-        '<p>The day\u2019s top AI stories every morning, free. Unsubscribe anytime.</p>')+
-        (SUB_ASK==='whatsapp'?
-        '<div class="sc-follow one"><span class="follow-btns">'+WA_BTN+'</span></div>'+
-        '<div class="sub-note">Free \u00b7 one short post a day. Or swipe to keep reading.</div>':
+        '<p>The day\u2019s AI stories, triaged for you \u2014 every morning, free. Unsubscribe anytime.</p>'+
         '<form class="sub-form" novalidate>'+
           '<input type="email" name="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-label="Email address" required/>'+
           '<button type="submit">Subscribe free</button>'+
         '</form>'+
-        '<div class="sub-note">Always free \u00b7 no ads \u00b7 no spam \u00b7 unsubscribe in one click. Or swipe to keep reading.</div>')+
+        '<div class="sub-note">Always free \u00b7 no ads \u00b7 no spam \u00b7 unsubscribe in one click. Or swipe to keep reading.</div>'+
+        '<div class="sc-follow"><span>Or follow us for the 60-second brief</span><span class="follow-btns"><a class="wa-follow" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.03c-.24.68-1.42 1.32-1.95 1.36-.5.05-.97.23-3.27-.68-2.77-1.09-4.52-3.93-4.66-4.11-.13-.18-1.11-1.48-1.11-2.82 0-1.34.7-2 .95-2.27.25-.27.54-.34.72-.34l.52.01c.17.01.39-.06.61.47.23.54.77 1.88.84 2.02.07.13.11.29.02.47-.09.18-.13.29-.27.45-.13.16-.28.35-.4.47-.13.13-.27.28-.12.55.16.27.7 1.15 1.5 1.86 1.03.92 1.9 1.2 2.17 1.34.27.13.43.11.59-.07.16-.18.68-.79.86-1.06.18-.27.36-.23.61-.13.25.09 1.58.75 1.85.88.27.14.45.2.52.32.07.11.07.66-.17 1.33z"/></svg><span>WhatsApp</span></a><a class="li-follow" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.55V9h3.57v11.45z"/></svg><span>LinkedIn</span></a><a class="app-get" href="/app" data-act="track" data-arg="app_get_click"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10v14zm-5-1.5 3.5-3.5-1.4-1.4-1.1 1.1V8h-2v4.7l-1.1-1.1-1.4 1.4z"/></svg><span>Get the app</span></a></span></div>'+
       '</div>';
-  }
-
-  // 20 Dec review, fix 2: a marker after card 10, so a reader knows when the day's
-  // top stories are done. It is not a story: the count and the steps skip it.
-  var FINCARD={_sub:true,_fin:true,title:'Today\u2019s top 10 done',url:'#top10',desc:'',topic:'PromptAI'};
-  function finCardHTML(){
-    var left=0,past=false;for(var i=0;i<ARTICLES.length;i++){var x=ARTICLES[i];if(x&&x._fin){past=true;continue;}if(past&&x&&!x._sub&&!x._extra)left++;}
-    return ''+
-      '<div class="tint read" aria-hidden="true"></div><div class="tint skip" aria-hidden="true"></div>'+
-      '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
-      '<div class="sub-card-body fin-card">'+
-        '<div class="fin-tick" aria-hidden="true">\u2713</div>'+
-        '<div class="sc-k">You\u2019re up to date</div>'+
-        '<h2>You\u2019ve read today\u2019s top 10</h2>'+
-        '<p>'+(left?'There are '+left+' more of today\u2019s stories after this, then extra reads.':'Extra reads come next.')+'</p>'+
-        // nav review (20 Dec), issue 7: give the reader a clear next step
-        '<div class="fin-acts">'+
-          '<button type="button" class="fin-go" data-cardact="fin-next">'+(left?'Keep reading ('+left+' more)':'Keep reading')+'</button>'+
-          '<button type="button" class="fin-alt" data-cardact="fin-brief">Today\u2019s briefing</button>'+
-          '<button type="button" class="fin-alt" data-cardact="fin-share">Share PromptAI</button>'+
-        '</div>'+
-      '</div>';
-  }
-  function placeFinCard(){
-    if(TOPIC_ON||POOL.some(function(x){return x&&x._fin;}))return;
-    var n=0;for(var i=0;i<POOL.length;i++){var x=POOL[i];if(x&&!x._sub&&!x._extra){n++;if(n===10){POOL.splice(i+1,0,FINCARD);return;}}}
   }
 
   /* ── card markup ── */
   // "Why it matters" and the also-covered-by count both ride along on the
   // feed payload (generated at cron time by attachWhy / clusterStories), so
   // there is nothing to fetch here — render only when the field is present.
-  // nav review (20 Dec): stories briefed before 20 Dec still open "This means…"
-  function plainWhy(w){w=String(w||'');var m=/^(this|that|it) means( that)?,?\s+(.+)$/i.exec(w);return (m&&m[3].length>12)?m[3].charAt(0).toUpperCase()+m[3].slice(1):w;}
   function whyHTML(a){
     if(!a||!a.why)return '';
-    return '<div class="card-why"><b>Why it matters</b>'+esc(plainWhy(a.why))+'</div>';
+    return '<div class="card-why"><b>Why it matters</b>'+esc(a.why)+'</div>';
   }
   function alsoTag(a){
     var n=(a&&a.also&&a.also.length)||0;
@@ -1444,12 +1327,10 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // publisher's own photo is the backup if the resizer fails.
   function rsImg(u){return 'https://images.weserv.nl/?url='+encodeURIComponent(u.replace(/^https?:\/\//,''))+'&w=800&we&output=webp&q=78';}
   function httpsImg(u){return typeof u==='string'&&/^https:\/\/[^\s"'<>]+$/.test(u)&&u.length<700?u:'';}
-  // 20 Dec review, fix 6: emoji and icon files are never a story photo
-  var TINY_IMG=/\/(emoji|emojis|smilies|smiley|icons?|favicons?)\/|[\/_-](emoji|favicon)[\w-]*\.|\.svg(\?|$)/i;
   function picsOf(a){
     var out=[],seen={};
     (Array.isArray(a.pics)?a.pics:[]).concat(a.image?[{u:a.image,s:a.src}]:[]).forEach(function(p){
-      var u=p&&httpsImg(p.u);if(!u||seen[u]||out.length>=3||TINY_IMG.test(u))return;seen[u]=1;out.push({u:u,s:p.s||a.src});
+      var u=p&&httpsImg(p.u);if(!u||seen[u]||out.length>=3)return;seen[u]=1;out.push({u:u,s:p.s||a.src});
     });
     return out;
   }
@@ -1457,7 +1338,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var t=topicOf(a)||(a.src==='arxiv'?'Research':'Today in AI');
     var h=String((a&&a.title)||'');if(h.length>90)h=h.slice(0,88).replace(/\s+\S*$/,'')+'\u2026';
     // round 3, idea 7: a slim strip with the topic; the headline shows once, below it
-    return '<div class="ban" style="--tc:'+esc(srcColorOf(a))+'"><span class="lbl">PROMPTAI</span><div class="ban-k">'+ICO.spark+'<span>'+kickerHTML(a,t)+'</span></div></div>';
+    return '<div class="ban" style="--tc:'+esc(srcColorOf(a))+'"><span class="lbl">PROMPTAI</span><div class="ban-k">'+ICO.spark+'<span>'+esc(t)+'</span></div></div>';
   }
   function picHTML(a){
     var yt=(typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))?a.yt:'';
@@ -1482,19 +1363,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   function wholeSentences(t){t=String(t||'').trim();if(!t||/[.!?)"\u201d\u0964]$/.test(t))return t;var b=t.replace(/(\u2026|\.\.\.)$/,'');var m=b.match(/^[\s\S]*[.!?\u0964](?=\s)/);return (m&&m[0].split(/\s+/).length>=6)?m[0]:t;}
   function bodyHTML(a){
     if(a.brief)return '<p>'+esc(wholeSentences(a.brief))+'</p>';
-    if(a._extra&&a.plain)return '<p>'+esc(wholeSentences(a.plain))+'</p>';
     return previewHTML(a,80);
   }
-  var LOOK_B=document.documentElement.classList.contains('look-b');
   function cardHTML(a){
-    if(a._fin)return finCardHTML();
     if(a._sub)return subCardHTML();
     var sv=isSaved(a.url);
     var lead=!!(a.top&&ARTICLES[0]===a);
     var noPic=!((typeof a.yt==='string'&&/^[A-Za-z0-9_-]{11}$/.test(a.yt))||picsOf(a).length);
-    var metaH='<div class="card-meta'+(LOOK_B?' src-last':'')+'"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
-          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'"><span>Read at</span> <span data-no-translate>'+esc(srcName(a))+' ↗</span></a>'+
-          '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>';
     return ''+
       '<div class="tint read" aria-hidden="true"></div><div class="tint skip" aria-hidden="true"></div>'+
       '<div class="stamp read" aria-hidden="true">BACK</div><div class="stamp skip" aria-hidden="true">NEXT</div>'+
@@ -1507,15 +1382,16 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
         (a.earlier?'<span class="earlier">Earlier this week</span>':
           // batch 2 (18 Dec): every card with a photo names its topic; a card with the teal
           // banner already shows the topic there
-          (!noPic?'<span class="card-kicker">'+kickerHTML(a,a.src==='arxiv'?'Research':'AI news')+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
+          (!noPic?'<span class="card-kicker">'+esc(topicOf(a)||(a.src==='arxiv'?'Research':'AI news'))+'</span>':'<span class="card-kicker blank" aria-hidden="true">&nbsp;</span>'))+
         '<h2>'+esc(a.title)+'</h2>'+
         '<div class="scroll-wrap"><div class="card-scroll"><div class="card-text">'+bodyHTML(a)+'</div>'+
-        (LOOK_B?'':metaH)+
+        '<div class="card-meta"><span>'+esc(timeOf(a))+'</span><span aria-hidden="true">·</span>'+
+          '<a class="full" data-fulllink href="'+esc(a.url)+'" target="_blank" rel="noopener" aria-label="Original story at '+esc(srcName(a))+'"><span>Read at</span> <span data-no-translate>'+esc(srcName(a))+' ↗</span></a>'+
+          '<button class="meta-share" data-cardact="share" aria-label="Share this story" title="Share">'+ICO.share+'</button></div>'+
         '</div><div class="scroll-fade"></div></div>'+
       '</div>'+
-      '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(plainWhy(a.why))+' ':'')+
-        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span>'+(a.why?'</div>':'')+'</div>'+
-      (LOOK_B?metaH:'');
+      '<div class="card-strip sum-cue" role="button" tabindex="0">'+(a.why?'<div class="why"><b>Why it matters:</b> '+esc(a.why)+' ':'')+
+        '<span class="cue-t">'+ICO.spark+'<span class="cue-tx">'+(CUE_TXT||'Tap for the full AI summary')+'</span></span>'+(a.why?'</div>':'')+'</div>';
   }
 
   // photo slideshow on the top card: next photo every 3.5 s, tap a dot or
@@ -1543,9 +1419,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   deck.addEventListener('error',function(e){
     var im=e.target;if(!im||!im.classList||!im.classList.contains('pic-img'))return;
     var raw=im.getAttribute('data-raw');if(raw){im.removeAttribute('data-raw');var bk0=im.parentNode&&im.parentNode.querySelector('img.bk');if(bk0)bk0.src=raw;im.src=raw;return;}
-    dropPic(im);
-  },true);
-  function dropPic(im){
     var slide=im.closest('.ps'),pv=im.closest('.pv'),card=im.closest('.swipe-card');
     if(slide)slide.parentNode.removeChild(slide);
     if(!pv)return;
@@ -1554,19 +1427,16 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     if(dots){if(left.length<2)dots.parentNode.removeChild(dots);else dots.lastChild&&dots.removeChild(dots.lastChild);}
     if(!left.length){var a=null;for(var i=0;i<ARTICLES.length;i++){if(card&&card._url===ARTICLES[i].url){a=ARTICLES[i];break;}}pv.innerHTML=bannerHTML(a||{});var cp=pv.closest('.card-pic');if(cp){cp.classList.add('nopic');cp.classList.remove('wide');cp.style.height='';}}
     else if(!pv.querySelector('.ps.on')){left[0].classList.add('on');if(card)card._slide=0;}
-  }
+  },true);
   // round 3, idea 6: a photo much wider than the photo area is shown whole:
   // the area takes the photo's own shape (never shorter than 140px), and the
   // text below gets the room that is left. Only the first photo decides.
   deck.addEventListener('load',function(e){
     var im=e.target;if(!im||!im.classList||!im.classList.contains('pic-img'))return;
-    // 20 Dec review, fix 6: a tiny picture (an icon blown up to card width) drops out too
-    if(im.naturalWidth&&im.naturalWidth<TINY_W){dropPic(im);return;}
     var ps=im.closest('.ps'),cp=im.closest('.card-pic');if(!ps||!cp||cp.classList.contains('nopic'))return;
     if(ps.parentNode.querySelector('.ps')!==ps)return;
     fitWide(cp,im);
   },true);
-  var TINY_W=200;
   function fitWide(cp,im){
     var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h)return;
     var bw=cp.clientWidth,bh=cp.clientHeight;if(!bw||!bh)return;
@@ -1598,13 +1468,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
   // A save made in the story sheet shows on the card's bookmark too (pre-launch test, 14 Dec).
   function syncCardSaves(){document.querySelectorAll('[data-cardact="save"][data-url]').forEach(function(b){paintSaveBtn(b,isSaved(b.getAttribute('data-url')));});}
   function cardAct(card,act){
-    var a=ARTICLES[state.index];
-    if(act==='fin-next'){ev('fin_next');decide('next');return;}
-    if(act==='fin-brief'){ev('fin_briefing');location.href='/home';return;}
-    if(act==='fin-share'){ev('fin_share');var su='https://promptai.in/?utm_source=share',st='PromptAI: the 60-second AI brief';
-      if(navigator.share){navigator.share({title:st,text:st,url:su}).catch(function(){});return;}
-      if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(su).then(function(){toast('Link copied — share it anywhere');},function(){toast('Copy failed');});return;}
-    if(!a||a._sub||!card)return;
+    var a=ARTICLES[state.index];if(!a||a._sub||!card)return;
     if(act==='save'){
       var b=card.querySelector('[data-cardact="save"]');
       var wasNew=false;
@@ -1649,89 +1513,32 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     progressEl.innerHTML='';
     // Count stories only, so it matches the "N stories" day line (the
     // subscribe card is not a story). Pre-launch test, 14 Dec 2026.
-    var sTot=0,sPos=0;for(var si=0;si<ARTICLES.length;si++){if(ARTICLES[si]&&!ARTICLES[si]._sub&&!ARTICLES[si]._extra){sTot++;if(si<=state.index)sPos=sTot;}}
-    var cur=ARTICLES[state.index]||{},onSub=!!cur._sub,onFin=!!cur._fin,onExtra=!!cur._extra;
+    var sTot=0,sPos=0;for(var si=0;si<ARTICLES.length;si++){if(ARTICLES[si]&&!ARTICLES[si]._sub){sTot++;if(si<=state.index)sPos=sTot;}}
+    var onSub=ARTICLES[state.index]&&ARTICLES[state.index]._sub;
     // round 2 test (15 Dec): the bar's spoken label counts stories too
     var atEnd=state.index>=ARTICLES.length;
     progressEl.setAttribute('aria-valuemax',String(sTot));
     progressEl.setAttribute('aria-valuenow',String(atEnd?sTot:Math.max(0,sPos-(onSub?0:1))));
-    progressEl.setAttribute('aria-label',atEnd?'All '+sTot+' stories seen':(onFin?'Top 10 done':onSub?'Email sign-up card':onExtra?'Extra read':'Story '+Math.max(1,sPos)+' of '+sTot));
-    var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(onFin?'Top 10 done':onSub?'Your inbox':onExtra?'Extra read':Math.max(1,sPos)+' of '+sTot)):'';
+    progressEl.setAttribute('aria-label',atEnd?'All '+sTot+' stories seen':(onSub?'Email sign-up card':'Story '+Math.max(1,sPos)+' of '+sTot));
+    var cTxt=ARTICLES.length?(state.index>=ARTICLES.length?'Done':(onSub?'Your inbox':Math.max(1,sPos)+' of '+sTot)):'';
     var countEl=document.getElementById('deck-count');if(countEl)countEl.textContent=cTxt;
     var c2=document.getElementById('deck-count2');if(c2)c2.textContent=cTxt;
     // batch 1 (18 Dec): one step per story; the email card is not a step
     for(var i=0;i<ARTICLES.length;i++){
-      if(ARTICLES[i]&&(ARTICLES[i]._sub||ARTICLES[i]._extra))continue;
+      if(ARTICLES[i]&&ARTICLES[i]._sub)continue;
       var b=document.createElement('i');
       if(i<state.index)b.className='done';else if(i===state.index)b.className='cur';
       progressEl.appendChild(b);
     }
   }
 
-  function paintDeskList(){
-    try{tidyBelowHeadlines();}catch(e){}
-    var box=document.getElementById('desk-list'),ol=document.getElementById('desk-ol');if(!box||!ol)return;
-    if(!isDeskNow()||TOPIC_ON){box.hidden=true;return;}
-    var h='',n=0;
-    // nav review (20 Dec), issue 7: cards 11 and on get their own list, so the
-    // sidebar still shows where the reader is after the top 10
-    var h2='',m=0;
-    for(var i=0;i<ARTICLES.length;i++){var a=ARTICLES[i];if(!a||a._sub||a._extra)continue;
-      var li='<li><button type="button" data-jump="'+i+'" class="'+(i===state.index?'on':i<state.index?'seen':'')+'"'+(i===state.index?' aria-current="true"':'')+'>'+esc(a.title)+'</button></li>';
-      if(n<10){n++;h+=li;}else if(m<30){m++;h2+=li;}}
-    ol.innerHTML=h;box.hidden=n<3;
-    var ol2=document.getElementById('desk-ol2'),hb=document.getElementById('desk-h2b');
-    if(ol2&&hb){ol2.innerHTML=h2;ol2.hidden=hb.hidden=!m;}
-    var on=box.querySelector('button.on');
-    if(on&&!box.hidden){var bt=on.offsetTop,bb=bt+on.offsetHeight;if(bt<box.scrollTop||bb>box.scrollTop+box.clientHeight)box.scrollTop=Math.max(0,bt-box.clientHeight/3);}
-  }
-  function isDeskNow(){return document.documentElement.classList.contains('desk');}
-  function jumpTo(i){
-    if(!(i>=0&&i<ARTICLES.length)||i===state.index)return;
-    var back=i<state.index;
-    for(var k=state.index;k<i;k++)noteSeen(ARTICLES[k]);
-    state.index=i;state.history=[];for(var j=0;j<i;j++)state.history.push({index:j,dir:'next',wasSaved:isSaved((ARTICLES[j]||{}).url)});
-    persist();render();
-    var t=deck.querySelector('.pos-0');if(t&&!reduce){var c=back?'in-l':'in-r';t.classList.add(c);setTimeout(function(){t.classList.remove(c);},320);}
-    ev('desk_list_jump');
-  }
-  document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-jump]');if(!b)return;jumpTo(+b.getAttribute('data-jump'));});
-  // nav review (20 Dec), issue 3: a headline under the cards opens that card,
-  // not a different page. Crawlers still get the plain links from the server.
-  function storyIndexFromHref(href){
-    try{var u=new URL(href,location.href);if(u.origin!==location.origin)return -1;var st=u.searchParams.get('story');if(!st)return -1;
-      for(var i=0;i<ARTICLES.length;i++){var a=ARTICLES[i];if(a&&!a._sub&&a.url===st)return i;}}catch(e){}
-    return -1;
-  }
-  document.addEventListener('click',function(e){
-    if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
-    var l=e.target&&e.target.closest&&e.target.closest('#below-fold .ssr-headlines a');if(!l)return;
-    var j=storyIndexFromHref(l.getAttribute('href'));if(j<0)return;
-    e.preventDefault();ev('below_headline_card');
-    try{window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});}catch(_){window.scrollTo(0,0);}
-    if(j!==state.index)jumpTo(j);
-  });
-  // On a laptop the top 10 already sit beside the card, so the list under the
-  // cards keeps only the stories that aren't there.
-  function tidyBelowHeadlines(){
-    var ul=document.querySelector('#below-fold .ssr-headlines');if(!ul)return;
-    var h=ul.previousElementSibling;if(h&&h.tagName!=='H2')h=null;
-    if(h&&!h.getAttribute('data-h0'))h.setAttribute('data-h0',h.textContent);var h0=h?h.getAttribute('data-h0'):'';
-    var desk=isDeskNow()&&!TOPIC_ON,top={},n=0;
-    if(desk){for(var i=0;i<ARTICLES.length&&n<10;i++){var a=ARTICLES[i];if(!a||a._sub||a._extra)continue;n++;top[a.url]=1;}}
-    var left=0;
-    ul.querySelectorAll('li').forEach(function(li){var l=li.querySelector('a');var st='';try{st=new URL(l.getAttribute('href'),location.href).searchParams.get('story')||'';}catch(e){}
-      var hide=desk&&n>=3&&!!top[st];li.hidden=hide;if(!hide)left++;});
-    ul.hidden=!left;
-    if(h){h.hidden=!left;h.textContent=(desk&&n>=3)?'More of today\u2019s stories':h0;}
-  }
   function render(){
     deck.querySelectorAll('.swipe-card,.sk-card').forEach(function(n){n.remove();});
     var dw=document.getElementById('deck-wrap');if(dw)dw.classList.toggle('done',state.index>=ARTICLES.length);
-    if(state.index>=ARTICLES.length){if(!noMoreFetch)fetchMore(true);showDone();return;}
+    if(state.index>=ARTICLES.length){showDone();return;}
     ovDone.classList.remove('show');controlsEl.style.visibility='';hintEl.style.visibility='';
     if(layerNow()==='done')popLayer('done');
-    paintDayLine(newsCount(ARTICLES)); // round 3 test: the count follows Read more
+    paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length); // round 3 test: the count follows Read more
     for(var off=2;off>=0;off--){
       var idx=state.index+off;if(idx>=ARTICLES.length)continue;
       var el=document.createElement('article');
@@ -1741,7 +1548,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     }
     var top=deck.querySelector('.pos-0');
     preloadPics(state.index+3,3);
-    if(ARTICLES[state.index]&&ARTICLES[state.index]._sub&&!ARTICLES[state.index]._fin){try{sessionStorage.setItem('pai_asked','email');}catch(e){}}
+    if(ARTICLES[state.index]&&ARTICLES[state.index]._sub){try{sessionStorage.setItem('pai_asked','email');}catch(e){}}
     clearInterval(slideTimer);slideTimer=null;
     deck.querySelectorAll('.swipe-card .card-pic').forEach(function(cp){var im=cp.querySelector('.ps img.pic-img');if(im&&im.complete&&im.naturalWidth)fitWide(cp,im);});
     if(top){attachDrag(top);startSlides(top);
@@ -1753,7 +1560,6 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     syncStack(top);
     topUp();
     buildProgress();
-    paintDeskList();
     btnUndo.disabled=prevIndex()<0;
     if(window.PAI_arrows)PAI_arrows();
     savedCountEl.textContent=saved.length;
@@ -2030,7 +1836,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     readerBody.innerHTML=
       '<h2>'+esc(a.title)+'</h2>'+
       '<div class="r-meta"><span>'+esc(timeOf(a))+'</span></div>'+
-      (a.why?('<div class="r-why"><h4>Why it matters</h4>'+esc(plainWhy(a.why))+'</div>'):'')+
+      (a.why?('<div class="r-why"><h4>Why it matters</h4>'+esc(a.why)+'</div>'):'')+
       inShort+(shortText?'<div class="r-text" id="reader-text">'+shortText+'</div>':'')+
       (a.full?'':'<div id="reader-sum" class="r-sum-wait">Getting the full PromptAI summary\u2026</div>')+
       '<div class="r-source">'+(a.orig&&a.orig!==a.title?'<span>Original headline: '+esc(a.orig)+'</span>':'')+
@@ -2113,18 +1919,14 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
     var visitDays=0;try{visitDays=(JSON.parse(localStorage.getItem('pai_swipe_days')||'[]')||[]).length;}catch(e){}
     var askedAlready=false;try{askedAlready=!!sessionStorage.getItem('pai_asked');}catch(e){}
     if(visitDays<2||askedThisVisit||askedAlready||TOPIC_ON)isSub=true; // first day: let them read; the end screen still offers the email
-    // 20 Dec review, fix 9: a regular (third day of reading or later) is not asked in the deck;
-    // the end screen still offers the email
-    if(visitDays>=3)isSub=true;
-    if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub&&!x._fin;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
-    placeFinCard();
+    if(!isSub&&POOL.length>4&&!POOL.some(function(x){return x&&x._sub;}))POOL.splice(Math.min(6,POOL.length),0,SUBCARD);
     // 19 Dec (Pradeep: "if someone start swiping stories should constantly come"):
     // every story of the day is in the deck from the start, no "Read more" stop.
     shown=POOL.length;
     var fresh=TOPIC_ON?0:FROM_POST?fromPost():resume();
     if(openCardFromLink())fresh=0;
     ARTICLES=POOL.slice(0,shown);
-    paintDayLine(newsCount(ARTICLES));
+    paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);
     ovLoading.classList.remove('show');ovError.classList.remove('show');
     if(state.index>ARTICLES.length)state.index=ARTICLES.length;
     render();
@@ -2186,16 +1988,13 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var add=[];res.forEach(function(r){if(r.status==='fulfilled'&&Array.isArray(r.value))add=add.concat(r.value);});
       add=normalize(add);
       var have={};POOL.forEach(function(x){have[x.url]=1;});
-      // 20 Dec review, fix 3: only stories that went through the brief (a summary, or a
-      // paper's plain-words line) join the deck; the rest stay in Research and Deep dives
-      var fresh=add.filter(function(x){return !have[x.url]&&(x.brief||x.plain)&&(!TOPIC_ON||x.topic===TOPIC_ON);});
-      fresh.forEach(function(x){x._extra=true;});
+      var fresh=add.filter(function(x){return !have[x.url]&&(!TOPIC_ON||x.topic===TOPIC_ON);});
       moreLoading=false;
       if(fresh.length){
         var atEnd=state.index>=ARTICLES.length;
         POOL=POOL.concat(fresh);shown=POOL.length;ARTICLES=POOL.slice(0,shown);
         if(atEnd||!quiet){if(state.done){state.done=false;persist();}ovDone.classList.remove('show','browse');render();}
-        else{buildProgress();paintDayLine(newsCount(ARTICLES));if(window.PAI_arrows)PAI_arrows();}
+        else{buildProgress();paintDayLine(ARTICLES.filter(function(x){return x&&!x._sub;}).length);if(window.PAI_arrows)PAI_arrows();}
       }else{noMoreFetch=true;if(!quiet)toast('That’s everything for today');}
       paintLoadMore();
     });
@@ -2431,7 +2230,7 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
       var rd=readIssues();
       strip.innerHTML=list.map(function(x){
         var r=!!rd[x.date];
-        return '<a class="pi-card'+(r?' read':'')+'" href="/issue/'+x.date+'" data-issue="'+x.date+'">'+
+        return '<a class="pi-card'+(r?' read':'')+'" role="listitem" href="/issue/'+x.date+'" data-issue="'+x.date+'">'+
           '<span class="d">'+esc(dayLabel(x.date))+(r?'<span class="rd">✓ Read</span>':'')+'</span>'+
           (x.lead?'<span class="t">'+esc(x.lead)+'</span>':'<span class="n">'+x.count+' stories</span>')+'</a>';
       }).join('');
@@ -2557,8 +2356,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261221a" defer></script>
-<script src="/pai-app.js?v=20261221a" defer></script>
-<script src="/pai-nav.js?v=20261221a" defer></script>
+<script src="/pai-lang.js?v=20261221b" defer></script>
+<script src="/pai-app.js?v=20261221b" defer></script>
+<script src="/pai-nav.js?v=20261221b" defer></script>
 </body>
 </html>

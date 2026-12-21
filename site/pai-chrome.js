@@ -63,7 +63,7 @@
   // control is missing, so up-to-date pages are left untouched.
   const SUB_MENU_HTML =
     '<h5>Get the briefing</h5>' +
-    '<p class="sub-lead">The 60-second AI brief: today\u2019s top AI stories in plain words, plus good reads and one new paper. Daily or weekly, your call.</p>' +
+    '<p class="sub-lead">Today\u2019s top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try \u2014 daily or weekly, your call.</p>' +
     '<form data-act-submit="doTopSubscribe">' +
       '<input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>' +
       '<div class="freq-row" role="radiogroup" aria-label="How often">' +
@@ -284,9 +284,9 @@
     var a = document.createElement('a');
     a.className = 'swipe-return';
     a.href = '/';
-    a.setAttribute('aria-label', 'Back to the story cards');
-    a.title = 'Back to today\u2019s story cards';
-    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Cards';
+    a.setAttribute('aria-label', 'Back to the Swipe deck');
+    a.title = 'Back to the daily Swipe deck';
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe';
     actions.insertBefore(a, actions.firstChild);
   }
 
