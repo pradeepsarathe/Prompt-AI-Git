@@ -168,7 +168,7 @@
     if (e) e.stopPropagation();
     const tb = $('.topbar'); if (!tb) return;
     tb.classList.toggle('search-open');
-    if (tb.classList.contains('search-open')) { const i = $('#pai-search'); if (i) setTimeout(() => i.focus(), 30); }
+    if (tb.classList.contains('search-open')) { const i = $('.topbar .search-wrap input'); if (i) setTimeout(() => i.focus(), 30); }
   };
 
   // ── global close handlers ──────────────────────────────

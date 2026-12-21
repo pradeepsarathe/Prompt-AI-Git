@@ -96,7 +96,7 @@
   .dont-paste h4 { font-size:0.92rem; font-weight:600; color:var(--text); margin-bottom:8px; }
   .dont-paste ul { margin:0; padding-left:18px; display:flex; flex-direction:column; gap:5px; }
   .dont-paste li { font-size:0.86rem; color:var(--text-2); line-height:1.5; }
-  .india-h { font-family:var(--serif); font-size:1.05rem; font-weight:500; color:var(--text); margin:4px 0 10px; }
+  .india-h { font-family:var(--serif); font-size:1.05rem; font-weight:500; color:var(--text); margin:26px 0 10px; }
   .checked { font-size:0.76rem; color:var(--text-3); }
   p.checked { margin:10px 0 0; }
   .course-card {
@@ -237,7 +237,7 @@
 
 <!-- subscribe popover -->
 <div class="sub-menu" id="sub-menu">
-  <h5>Get the briefing</h5>
+  <h5>The Briefing</h5>
   <p class="sub-lead">Today's top AI story, 5 headlines, 5 good reads, one new paper and a prompt to try — daily or weekly, your call.</p>
   <form data-act-submit="doTopSubscribe">
     <input id="top-email" type="email" placeholder="you@example.com" required aria-label="Email"/>
@@ -247,7 +247,7 @@
     </div>
     <button type="submit">Subscribe free</button>
   </form>
-  <p class="sub-note">No spam. Unsubscribe anytime.</p>
+  <p class="sub-note">Always free · No ads · No spam · Unsubscribe anytime</p>
 </div>
 
 <!-- language popover -->
@@ -265,7 +265,6 @@
   <button class="lang-opt" data-lang="ja" data-act="setLang" data-arg="ja"><span class="flag">🇯🇵</span> Japanese <span class="native">日本語</span><span class="chk">✓</span></button>
 </div>
 
-<!-- ════ TAB BAR ════ -->
 <nav class="tabs" aria-label="Sections">
   <a class="tab" href="/home#home">Home</a>
   <a class="tab" href="/home#news">News</a>
@@ -298,33 +297,18 @@
       <ol class="first-hour">
         <li><b>Pick one free assistant</b> you can open today: ChatGPT, Gemini or Claude. <span class="fh-t">10 min</span></li>
         <li><b>Give it a real, low-risk task</b> from your day: rewrite an email, explain an Excel formula, or turn public notes into a to-do list. <span class="fh-t">20 min</span></li>
-        <li><b>Ask it to improve the answer:</b> “make it shorter”, “write it in simple Hinglish”, “explain step by step”. <span class="fh-t">15 min</span></li>
+        <li><b>Ask it to improve the answer:</b> “make it shorter”, “use simpler words”, “explain step by step”. <span class="fh-t">15 min</span></li>
         <li><b>Check every fact, number and name</b> before you use it. AI can sound sure and still be wrong. <span class="fh-t">10 min</span></li>
         <li><b>Save the prompts that worked.</b> Our <a href="/prompts">prompt library</a> has ready ones for email, Excel and status updates. <span class="fh-t">5 min</span></li>
       </ol>
       <div class="dont-paste">
         <h4>What not to paste into a public AI tool</h4>
         <ul>
-          <li>Passwords, OTPs, bank or card numbers, Aadhaar or PAN numbers</li>
+          <li>Passwords, one-time codes, bank or card numbers, ID numbers such as passport or national ID</li>
           <li>Customer or employee personal details</li>
           <li>Documents marked confidential, unreleased numbers, contracts</li>
           <li>Anything your company’s AI policy keeps out. If you’re not sure, ask your IT team first.</li>
         </ul>
-      </div>
-      <h4 class="india-h">Free AI courses from India</h4>
-      <div class="course-grid india-grid">
-        <a href="https://www.futureskillsprime.in/course/yuva-ai-for-all/" target="_blank" rel="noopener" class="course-card">
-          <div class="course-top"><div class="course-icon">🇮🇳</div><span class="course-level level-beginner">Beginner</span></div>
-          <h4>YUVA AI for ALL</h4>
-          <p>The Government of India’s free AI basics course from IndiaAI: what AI is, everyday uses, using it responsibly, and hands-on prompting with Indian examples.</p>
-          <div class="course-meta"><span class="free-badge">Free</span><span>About 4.5 hours, self-paced · IndiaAI, FutureSkills Prime</span></div>
-        </a>
-        <a href="https://www.iitm.ac.in/happenings/press-releases-and-coverages/iit-madras-swayam-plus-launches-ai-all-courses-hindi" target="_blank" rel="noopener" class="course-card">
-          <div class="course-top"><div class="course-icon">📚</div><span class="course-level level-beginner">Beginner</span></div>
-          <h4>AI for All, in Hindi</h4>
-          <p>Six courses taught in Hindi by IIT Madras on SWAYAM Plus, including AI in Accounting and AI for Educators. No coding needed. New batches open from time to time.</p>
-          <div class="course-meta"><span class="free-badge">Free to learn</span><span>25 to 45 hours per course · IIT Madras</span></div>
-        </a>
       </div>
       <p class="checked">Checked 12 Dec 2026. A certificate may cost money even when the course is free.</p>
     </section>
@@ -427,6 +411,21 @@
           <div class="course-meta"><span class="free-badge">Free for now</span><span>About 1.5 hours · DeepLearning.AI</span></div>
         </a>
 
+      </div>
+      <h4 class="india-h">Free courses from India, including Hindi</h4>
+      <div class="course-grid india-grid">
+        <a href="https://www.futureskillsprime.in/course/yuva-ai-for-all/" target="_blank" rel="noopener" class="course-card">
+          <div class="course-top"><div class="course-icon">🇮🇳</div><span class="course-level level-beginner">Beginner</span></div>
+          <h4>YUVA AI for ALL</h4>
+          <p>The Government of India’s free AI basics course from IndiaAI: what AI is, everyday uses, using it responsibly, and hands-on prompting with Indian examples.</p>
+          <div class="course-meta"><span class="free-badge">Free</span><span>About 4.5 hours, self-paced · IndiaAI, FutureSkills Prime</span></div>
+        </a>
+        <a href="https://www.iitm.ac.in/happenings/press-releases-and-coverages/iit-madras-swayam-plus-launches-ai-all-courses-hindi" target="_blank" rel="noopener" class="course-card">
+          <div class="course-top"><div class="course-icon">📚</div><span class="course-level level-beginner">Beginner</span></div>
+          <h4>AI for All, in Hindi</h4>
+          <p>Six courses taught in Hindi by IIT Madras on SWAYAM Plus, including AI in Accounting and AI for Educators. No coding needed. New batches open from time to time.</p>
+          <div class="course-meta"><span class="free-badge">Free to learn</span><span>25 to 45 hours per course · IIT Madras</span></div>
+        </a>
       </div>
     </section>
 
@@ -629,6 +628,10 @@
     <a href="/archive">Archive</a>
     <a href="/issues">Issues</a>
     <a href="/feed.xml">RSS</a>
+    <a href="/app">Get the app</a>
+    <a href="/widget">Widget for your site</a>
+    <a href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener">WhatsApp channel</a>
+    <a href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener">LinkedIn</a>
   </div>
 </footer>
 
@@ -640,11 +643,11 @@
 </aside>
 <div id="toast"></div>
 <script src="pai-actions.js"></script>
-<script src="pai-translate.js?v=20261221g"></script>
+<script src="pai-translate.js?v=20261221h"></script>
 <script src="pai-chrome.js"></script>
 <script src="pai-account.js"></script>
 <script src="pai-learn.js"></script>
-<script src="pai-metrics.js?v=20261221g" defer></script>
+<script src="pai-metrics.js?v=20261221h" defer></script>
 
 <script>
 // ── chips scrollspy: highlight the chip for the section in view ──
@@ -702,7 +705,7 @@ function renderRailLearning() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderRailLearning);
 else renderRailLearning();
 </script>
-<script src="/pai-app.js?v=20261221g" defer></script>
-<script src="/pai-nav.js?v=20261221g" defer></script>
+<script src="/pai-app.js?v=20261221h" defer></script>
+<script src="/pai-nav.js?v=20261221h" defer></script>
 </body>
 </html>

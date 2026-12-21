@@ -238,9 +238,26 @@
       return;
     }
     if (img.classList.contains('lead-img')) img.outerHTML = GRAD();
+    // web review 21 Dec: a Deep dives picture that fails keeps its space
+    // with the plain teal panel, so the grid never shows a blank box
+    else if (img.classList.contains('vis-img')) img.outerHTML = GRAD().replace('class="lead-grad"', 'class="lead-grad vis-grad"');
     else img.remove();
   };
   window.GRAD = () => '<div class="lead-grad"><svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-2 8H7V9h10v2zm0 4H7v-2h10v2zm-4 4H7v-2h6v2z"/></svg></div>';
+
+  // Research cards: plain-English line as the heading, the paper's own title
+  // under it with maths markup removed, and a date people can read.
+  function cleanPaperTitle(t) {
+    return String(t || '').replace(/\$([^$]*)\$/g, '$1').replace(/\\(?:mathcal|mathbf|mathrm|textbf|textit|emph)\{([^}]*)\}/g, '$1')
+      .replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function niceDate(d) {
+    if (!d) return '';
+    const t = Date.parse(d);
+    if (isNaN(t)) return String(d);
+    return new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  window.PAI_paperText = { cleanPaperTitle, niceDate };
 
   // ── PAPER CARD ────────────────────────────────────────
   function paperCard(p) {
@@ -252,10 +269,10 @@
          <span class="pill ${p.cls}">${esc(p.cat)}</span>
        </div>
        <div class="card-body">
-         <h3>${esc(p.title)}</h3>
-         ${p.plain ? `<p class="excerpt plain"><strong>In plain words:</strong> ${esc(p.plain)}</p>` : (goodExcerpt(p.desc, 38) ? `<p class="excerpt">${esc(goodExcerpt(p.desc, 38))}</p>` : '')}
+         <h3>${esc(p.plain || cleanPaperTitle(p.title))}</h3>
+         ${p.plain ? `<p class="paper-title">Paper: ${esc(cleanPaperTitle(p.title))}</p>` : (goodExcerpt(p.desc, 38) ? `<p class="excerpt">${esc(goodExcerpt(p.desc, 38))}</p>` : '')}
          ${sumCue()}
-         <div class="card-meta"><span>${esc((p.authors || 'arXiv').slice(0, 60))}</span>${p.date ? `<span>${esc(p.date)}</span>` : ''}</div>
+         <div class="card-meta"><span>${esc((p.authors || 'arXiv').slice(0, 60))}</span>${niceDate(p.date) ? `<span>${esc(niceDate(p.date))}</span>` : ''}</div>
        </div>`;
     actionable(c, () => openModal({ src:'arxiv', title:p.title, url:p.url, desc:p.desc, date:p.date, topic:p.cat }), p.title);
     return c;
@@ -383,6 +400,17 @@
     const order = ['LLMs','Agents','Business','Tools','Policy','Security','Science','Research','Vision','Robotics'];
     return ['All', ...order.filter(t => counts[t])];
   }
+  function newestFirst(list) {
+    const ms = s => P.storyMs(s) || 0;
+    const sorted = list.slice().sort((a, b) => ms(b) - ms(a));
+    const today = new Date().toDateString();
+    const isToday = s => ms(s) && new Date(ms(s)).toDateString() === today;
+    const t = sorted.filter(isToday), e = sorted.filter(s => !isToday(s));
+    const out = [];
+    if (t.length) out.push({ _hdr: 'Today' }, ...t);
+    if (e.length) out.push({ _hdr: t.length ? 'Earlier' : 'Latest' }, ...e);
+    return out;
+  }
   function renderNews() {
     // chips
     const chipBox = $('#news-chips'); chipBox.innerHTML = '';
@@ -394,12 +422,14 @@
     let list = _news.slice();
     if (_newsTopic !== 'All') list = list.filter(s => s.topic === _newsTopic);
     const leadBox = $('#news-lead'); leadBox.innerHTML = '';
+    // web review 21 Dec: under the lead, News reads newest first, in two groups
+    const make = s => s && s._hdr ? Object.assign(el('h2', 'news-group'), { textContent: s._hdr }) : storyCard(s);
     if (list.length) {
       const li = pickLead(list);
       leadBox.appendChild(leadCard(list[li]));
-      fillPaged($('#news-list'), list.filter((_, i) => i !== li), s => storyCard(s), 'news', renderNews);
+      fillPaged($('#news-list'), newestFirst(list.filter((_, i) => i !== li)), make, 'news', renderNews);
     }
-    else { fillPaged($('#news-list'), list, s => storyCard(s), 'news', renderNews); }
+    else { fillPaged($('#news-list'), newestFirst(list), make, 'news', renderNews); }
   }
 
   // ── HOME ──────────────────────────────────────────────
@@ -429,7 +459,10 @@
       const pos = {}; _deckUrls.forEach((u, i) => { pos[u] = i; });
       const rest = _news.filter((s, i) => i !== li && goodExcerpt(s.brief || s.desc, 20) && !/^discussion on hacker news$/i.test((s.desc || '').trim()));
       rest.sort((a, b) => (pos[a.url] ?? 1e3) - (pos[b.url] ?? 1e3));
-      fill($('#home-top'), rest.slice(0, 4), s => storyCard(s));
+      // web review 21 Dec: the lead plus 9 more = today's top 10, under the date
+      fill($('#home-top'), rest.slice(0, 9), s => storyCard(s));
+      const hd = $('#home-date');
+      if (hd) { try { hd.textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) {} }
       renderNewSince();
     }
     // Papers and tools moved off the home page (they live under Research and Tools).
@@ -579,7 +612,7 @@
   }
   function renderResearchChips() {
     const box = $('#research-chips'); box.innerHTML = '';
-    const cats = [['all','All'],['cs.AI','AI'],['cs.LG','Machine Learning'],['cs.CL','NLP / LLM'],['cs.CV','Computer Vision']];
+    const cats = [['all','All'],['cs.AI','AI'],['cs.LG','Machine Learning'],['cs.CL','NLP / LLM'],['cs.CV','Computer Vision'],['cs.RO','Robotics']];
     cats.forEach(([k, label]) => {
       const b = el('button', 'chip' + (k === _researchCat ? ' active' : ''));
       b.textContent = label; b.onclick = () => loadResearch(k);
@@ -604,7 +637,12 @@
     const list = _blogs.slice();
     if (!list.length) { box.innerHTML = '<div class="empty">Nothing here yet — live feeds are catching up. Refresh in a moment.</div>'; return; }
     // promote stories that ship an image; they get the visual treatment
-    const ordered = [...list.filter(s => s.image), ...list.filter(s => !s.image)];
+    let ordered = [...list.filter(s => s.image), ...list.filter(s => !s.image)];
+    // web review 21 Dec: at most 2 posts per publisher before the rest, so one
+    // busy blog never fills the page
+    const per = {}, first = [], later = [];
+    ordered.forEach(s => { const k = srcName(s); per[k] = (per[k] || 0) + 1; (per[k] <= 2 ? first : later).push(s); });
+    ordered = first.concat(later);
     const lim = _limit.deepdives;
     const show = ordered.slice(0, lim);
     const grid = el('div', 'vis-grid');
@@ -951,6 +989,37 @@
     box.querySelector('.ai-ask').onclick = () => window.paiAskAI();
     return box;
   }
+  // "What is X?" searches show our own glossary definition first (web review 21 Dec).
+  let _gloss = null, _glossLoading = false;
+  function glossTerm(q) {
+    let t = String(q || '').toLowerCase().trim().replace(/[?.!]+$/, '')
+      .replace(/^(what\s*(is|are|'s|’s|does)|define|definition of|meaning of|explain)\s+/, '')
+      .replace(/\s+(mean|means)(\s+in\s+ai)?$/, '')
+      .replace(/^(an?|the)\s+/, '').replace(/\s+in\s+ai$/, '').replace(/[()]/g, '').trim();
+    return t;
+  }
+  function glossMatch(q, defs) {
+    const t = glossTerm(q); if (!t || !defs) return null;
+    const alt = t.replace(/s$/, '');
+    return defs.find(d => d.k.includes(t) || d.k.includes(alt)) || null;
+  }
+  window.PAI_gloss = { glossTerm, glossMatch };
+  function glossBox() {
+    if (!_gloss) {
+      if (!_glossLoading) {
+        _glossLoading = true;
+        fetch('/glossary-defs.json').then(r => r.ok ? r.json() : []).catch(() => [])
+          .then(d => { _gloss = Array.isArray(d) ? d : []; if (_query && glossMatch(_query, _gloss)) renderSearch(); });
+      }
+      return null;
+    }
+    const g = glossMatch(_query, _gloss); if (!g) return null;
+    const box = el('section', 'gloss-def');
+    box.innerHTML = `<p class="gloss-k">Definition</p><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p>` +
+      `<a class="gloss-more" href="${esc(g.u)}">Read the full definition in our glossary</a>`;
+    return box;
+  }
+
   function renderSearch() {
     const box = $('#search-list'); if (!box) return;
     const label = $('#search-q'); if (label) label.textContent = _query;
@@ -961,6 +1030,7 @@
     const f = parseQuery(_query);
     const srv = _srv.q === _query ? _srv : null;
     const shown = new Set();
+    const gb = glossBox(); if (gb) frag.appendChild(gb);
     if (!f.source && !f.topic) {
       frag.appendChild(aiAnswerBox(srv));
       if (srv && srv.data && srv.data.results && srv.data.results.length) {

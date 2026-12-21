@@ -311,11 +311,12 @@
 
   // ── FETCH: PAPERS (arXiv) ─────────────────────────────
   const ARXIV_FEEDS = {
-    'all':   'https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV',
+    'all':   'https://rss.arxiv.org/rss/cs.AI+cs.LG+cs.CL+cs.CV+cs.RO',
     'cs.AI': 'https://rss.arxiv.org/rss/cs.AI',
     'cs.LG': 'https://rss.arxiv.org/rss/cs.LG',
     'cs.CL': 'https://rss.arxiv.org/rss/cs.CL',
     'cs.CV': 'https://rss.arxiv.org/rss/cs.CV',
+    'cs.RO': 'https://rss.arxiv.org/rss/cs.RO',
   };
   const PAPER_CAT_MAP = {
     'cs.AI': { label: 'AI',               cls: 'cat-llm' },
@@ -330,11 +331,12 @@
   // the API returns the latest papers every day. RSS kept as a fallback.
   const ARXIV_Q = 'sortBy=submittedDate&sortOrder=descending&max_results=40';
   const ARXIV_API = {
-    'all':   'https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.CV&' + ARXIV_Q,
+    'all':   'https://export.arxiv.org/api/query?search_query=cat:cs.AI+OR+cat:cs.LG+OR+cat:cs.CL+OR+cat:cs.CV+OR+cat:cs.RO&' + ARXIV_Q,
     'cs.AI': 'https://export.arxiv.org/api/query?search_query=cat:cs.AI&' + ARXIV_Q,
     'cs.LG': 'https://export.arxiv.org/api/query?search_query=cat:cs.LG&' + ARXIV_Q,
     'cs.CL': 'https://export.arxiv.org/api/query?search_query=cat:cs.CL&' + ARXIV_Q,
     'cs.CV': 'https://export.arxiv.org/api/query?search_query=cat:cs.CV&' + ARXIV_Q,
+    'cs.RO': 'https://export.arxiv.org/api/query?search_query=cat:cs.RO&' + ARXIV_Q,
   };
   // Fetch + parse one arXiv feed URL (RSS <item> or Atom <entry>). No cache.
   async function fetchPapersFromUrl(feedUrl) {

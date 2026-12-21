@@ -668,7 +668,7 @@ await check('review fix: header search on inner pages opens search results, not 
   const ch = read('pai-chrome.js');
   assert(/location\.href = '\/home' \+ \(q \? '\?q=' \+ encodeURIComponent\(q\) : ''\)/.test(ch), 'header search does not go to /home?q=');
   assert(/new URLSearchParams\(location\.search\)\.get\('q'\)/.test(ui), '/home does not read ?q=');
-  assert(/action="\/home" method="get" role="search"/.test(read('functions/lib/page.js')), 'issue and topic pages have no search box');
+  assert(/\$\{CHROME_REGION\}/.test(read('functions/lib/page.js')) && /data-act-key=\\"onChromeSearch\\"/.test(read('functions/lib/chrome-parts.js')), 'issue and topic pages have no search box');
 });
 
 await check('review fix: two different stories from the same site are never joined as "Also covered by"', () => {
@@ -761,7 +761,7 @@ await check('laptops and desktops open the full website; phones, tablets and the
 
 await check('21 Dec check: Cards on past issue and topic pages opens the cards on a laptop too', () => {
   const pg = fs.readFileSync(path.join(ROOT, 'functions', 'lib', 'page.js'), 'utf8');
-  assert(/<a href="\/\?cards=1">Cards<\/a>/.test(pg), 'server page header Cards link must be /?cards=1, since / sends laptops to /home');
+  assert(/\$\{CHROME_REGION\}/.test(pg) && /class=\\"swipe-return\\" href=\\"\/\?cards=1\\"/.test(read('functions/lib/chrome-parts.js')), 'server page header Swipe link must be /?cards=1, since / sends laptops to /home');
   assert(!/<a href="\/">Cards<\/a>/.test(pg), 'old Cards link to / is still there');
 });
 
@@ -895,6 +895,62 @@ await check('web review 21 Dec: a story has its own link and Back closes it; a s
   assert(/addEventListener\('popstate'[\s\S]{0,200}closeModal\(true\)/.test(ui), 'Back does not close the story');
   assert(/openModal\(s, \{ noPush: true \}\)/.test(ui), 'a shared story link adds an extra Back step');
   assert(/function setSearchUrl/.test(ui) && /searchParams\.set\('q'/.test(ui) && /searchParams\.delete\('q'\)/.test(ui), 'search has no link of its own');
+});
+
+
+await check('web review 21 Dec: "what is" search shows our definition; Research has plain headings, dates and Robotics', async () => {
+  const { buildDefs } = await import('../tools/glossary-defs.mjs');
+  const defs = JSON.parse(read('glossary-defs.json'));
+  assert(JSON.stringify(defs) === JSON.stringify(buildDefs()), 'glossary-defs.json is out of date (run node tools/glossary-defs.mjs)');
+  assert(defs.length >= 30 && defs.every(d => d.d && d.u.startsWith('/glossary/')), 'a glossary term has no definition');
+  const ui = read('pai-google-ui.js');
+  const grab = (name) => ui.match(new RegExp('function ' + name + '\\(([\\s\\S]*?)\\n  }\\n'))[0];
+  const fns = new Function(grab('glossTerm') + grab('glossMatch') + grab('cleanPaperTitle') + grab('niceDate') + 'return { glossTerm, glossMatch, cleanPaperTitle, niceDate };')();
+  const hit = (q) => (fns.glossMatch(q, defs) || {}).u;
+  assert(hit('What is RAG?') === '/glossary/rag', '"What is RAG?" finds no definition');
+  assert(hit('what is a large language model') === '/glossary/llm', 'an alias does not find its term');
+  assert(hit('hallucinations') === '/glossary/hallucination', 'a bare term does not find its definition');
+  assert(hit('what does multimodal mean') === '/glossary/multimodal', '"what does X mean" finds nothing');
+  assert(!hit('openai news today'), 'an ordinary search shows a definition');
+  assert(/const gb = glossBox\(\); if \(gb\) frag\.appendChild\(gb\);\s*if \(!f\.source && !f\.topic\) \{\s*frag\.appendChild\(aiAnswerBox/.test(ui), 'the definition does not come first');
+  assert(fns.cleanPaperTitle('Fast $\\mathcal{O}(n)$ {Robots}') === 'Fast O(n) Robots', 'paper titles keep maths markup');
+  assert(fns.niceDate('Mon, 21 Dec 2026 00:00:00 GMT') === '21 Dec 2026', 'paper dates are not readable');
+  assert(/<h3>\$\{esc\(p\.plain \|\| cleanPaperTitle\(p\.title\)\)\}<\/h3>/.test(ui), 'paper cards do not lead with the plain line');
+  assert(ui.includes("['cs.RO','Robotics']"), 'no Robotics chip');
+  for (const f of ['functions/lib/sources.js', 'pai-feed-engine.js']) assert(/cat:cs\.CV\+OR\+cat:cs\.RO&/.test(read(f)) && /'cs\.RO': 'https:\/\/export\.arxiv\.org/.test(read(f)), f + ': Robotics papers are not fetched');
+});
+
+await check('web review 21 Dec: News newest first in Today/Earlier, Deep dives 2 per publisher, Home top 10 with the date', () => {
+  const ui = read('pai-google-ui.js');
+  assert(/function newestFirst\(/.test(ui) && /_hdr:\s*'Today'/.test(ui) && /_hdr: t\.length \? 'Earlier'/.test(ui), 'News is not grouped into Today and Earlier');
+  assert(/rest\.slice\(0, 9\)/.test(ui) && /home-date/.test(ui), 'Home does not show the top 10 and the date');
+  const home = read('home.html');
+  assert(/id="home-date"/.test(home) && /The rest of today\u2019s top 10|The rest of today's top 10/.test(home), 'Home has no date line or top 10 heading');
+  assert(!/linear-gradient\([^)]*#0f766e[^)]*#/.test(read('pai-chrome.css').match(/\.swipe-return[^}]*\}/)[0] || ''), 'Swipe button is still a gradient');
+});
+
+await check('web review 21 Dec: one header, one tab row and one footer on every page', async () => {
+  const { parts, unifyPage, PAGES, shellCss } = await import('../tools/unify-chrome.mjs');
+  const P = parts();
+  const norm = (h) => h.replace('id="top-search"', 'id="pai-search"');
+  const region = (h) => norm(h.slice(h.indexOf('<header class="topbar">'), h.indexOf('<nav class="tabs"')).replace(/<!-- ════ TAB BAR ════ -->\s*$/, '').trim());
+  const tabs = (h) => { const a = h.indexOf('<nav class="tabs"'); return h.slice(a, h.indexOf('</nav>', a) + 6).replace(/ class="tab active"/g, ' class="tab"'); };
+  const foot = (h) => { const a = h.indexOf('<footer class="site-footer">'); return a < 0 ? '' : h.slice(a, h.indexOf('</footer>', a) + 9); };
+  for (const f of PAGES().concat(['archive.html'])) {
+    const h = read(f);
+    assert(region(h) === P.region.trim(), f + ': header differs from the shared one (run node tools/unify-chrome.mjs)');
+    assert(tabs(h) === P.tabs, f + ': tab row differs');
+    assert(foot(h) === P.footer, f + ': footer differs');
+    assert(/id="sheet"/.test(h) && /pai-account\.js/.test(h) && /pai-chrome\.js/.test(h) && /pai-actions\.js/.test(h), f + ': Sign in would not work');
+    assert(f === 'archive.html' || unifyPage(h, f, P) === h, f + ': the unifier would still change this page');
+    assert((h.match(/id="pai-search"/g) || []).length <= 1, f + ': two boxes share id pai-search');
+  }
+  assert(foot(read('home.html')) === P.footer, 'home footer is not the shared one');
+  assert(read('pai-shell.css') === shellCss(), 'pai-shell.css is out of date');
+  const cp = read('functions/lib/chrome-parts.js');
+  assert(cp.includes(JSON.stringify(P.region)) && cp.includes(JSON.stringify(P.footer)), 'server pages use an old header or footer');
+  const pg = read('functions/lib/page.js');
+  assert(/\$\{CHROME_REGION\}\n\$\{CHROME_TABS\}/.test(pg) && /\$\{CHROME_FOOTER\}/.test(pg) && /pai-shell\.css/.test(pg), 'issue, topic and archive pages do not use the shared header and footer');
 });
 
 console.log('\n' + passed + ' passed, ' + failed + ' failed');

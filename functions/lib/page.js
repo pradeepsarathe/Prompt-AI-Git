@@ -6,6 +6,7 @@
 
 import { esc } from './feedlib.js';
 import { SRC_META } from './sources.js';
+import { CHROME_REGION, CHROME_TABS, CHROME_FOOTER, CHROME_SHEET } from './chrome-parts.js';
 
 // New logo (same mark as the rest of the site).
 const LOGO = '<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="var(--accent)"/><rect x="8" y="6" width="16" height="12.5" rx="6.25" fill="#fff"/><rect x="8" y="11" width="4.75" height="15" rx="2.375" fill="#fff"/><rect x="14.5" y="9.75" width="6" height="2" rx="1" fill="var(--accent)"/><rect x="14.5" y="13.25" width="3.75" height="2" rx="1" fill="var(--accent)"/></svg>';
@@ -53,6 +54,7 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Serif:opsz,wght@8..144,400;8..144,500;8..144,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/pai-shell.css"/>
 <style>
   :root{--accent:#0f766e;--accent-2:#0d5d57;--accent-subtle:#d8efe9;--bg:#f7f5f1;--bg-subtle:#edeae3;
     --text:#1c1917;--text-2:#57534e;--text-3:#6f6a64;--border-soft:#e5e1d8;--card:#fffefb;
@@ -64,18 +66,15 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   body{font-family:'Roboto',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
-  .topbar{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border-soft);padding:12px 20px;display:flex;align-items:center;gap:18px;z-index:10}
-  .brand{font-family:var(--serif);font-size:1.25rem;font-weight:600;color:var(--text);display:flex;align-items:center;gap:9px}
-  .brand:hover{text-decoration:none}
-  .brand b{color:var(--accent);font-weight:600}
-  .topbar nav{display:flex;gap:16px;font-size:.9rem;margin-left:auto;align-items:center}
-  .topbar nav a{color:var(--text-2)}
-  .topbar nav a.sub{background:var(--accent);color:#fff;padding:7px 14px;border-radius:999px;font-weight:600}
-  .topbar nav a.sub:hover{text-decoration:none;background:var(--accent-2)}
-  @media (max-width:640px){.topbar nav a:not(.sub){display:none}}
+  
+  
+  
+  
+  
+  
+  
+  
   /* 19 Dec review, bug 14: these pages had no search; phones search from More */
-  .topbar .srch input{width:170px;padding:7px 12px;border:1px solid var(--border-soft);border-radius:999px;background:var(--card,#fff);color:var(--text);font:inherit;font-size:.85rem}
-  @media (max-width:640px){.topbar .srch{display:none}}
   main{max-width:720px;margin:0 auto;padding:34px 20px 80px}
   .crumbs{font-size:.8rem;color:var(--text-3);display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
   .crumbs .sep{color:var(--text-3)}
@@ -115,25 +114,16 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
   .topics{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 4px}
   .topics a{font-size:.8rem;border:1px solid var(--border-soft);border-radius:16px;padding:5px 14px;color:var(--text-2)}
   .topics a:hover{background:var(--accent-subtle);color:var(--accent);text-decoration:none}
-  footer{border-top:1px solid var(--border-soft);padding:24px 20px;font-size:.78rem;color:var(--text-3);display:flex;gap:18px;flex-wrap:wrap;max-width:720px;margin:0 auto}
-  footer a{color:var(--text-2)}
+  
+  
 </style>
 <link rel="manifest" href="/manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="/" aria-label="PromptAI home" data-no-translate>${LOGO}<span>Prompt<b>AI</b></span></a>
-  <nav aria-label="Site">
-    <a href="/home">Briefing</a>
-    <a href="/?cards=1">Cards</a>
-    <a href="/education">Learn AI</a>
-    <a href="/issues">Past issues</a>
-    <form class="srch" action="/home" method="get" role="search"><input name="q" type="search" placeholder="Search AI news" aria-label="Search AI news" autocomplete="off"/></form>
-    <a class="sub" href="#get-briefing">Subscribe</a>
-  </nav>
-</header>
+${CHROME_REGION}
+${CHROME_TABS}
 <main>
   ${crumbs ? `<nav class="crumbs" aria-label="Breadcrumb">${crumbs}</nav>` : ''}
   ${body}
@@ -152,23 +142,15 @@ ${(breadcrumbs && breadcrumbs.length) ? `<script type="application/ld+json">${JS
         .catch(function(){m.textContent='That did not work. Please try again.';});});})();
   </script>
 </main>
-<footer>
-  <span data-no-translate>© 2026 PromptAI · promptai.in</span>
-  <a href="/contact">Contact us</a>
-  <a href="/privacy">Privacy</a>
-  <a href="/terms">Terms</a>
-  <a href="/methodology">Editorial standards</a>
-  <a href="/prompts">Prompts</a>
-  <a href="/education">Learn AI</a>
-  <a href="/archive">Archive</a>
-  <a href="/issues">Issues</a>
-  <a href="/feed.xml">RSS</a>
-  <a href="/app">Get the app</a>
-</footer>
-<script src="/pai-metrics.js?v=20261221g" defer></script>
-<script src="/pai-app.js?v=20261221g" defer></script>
-<script src="/pai-lang.js?v=20261221g" defer></script>
-<script src="/pai-nav.js?v=20261221g" defer></script>
+${CHROME_FOOTER}
+${CHROME_SHEET}<div id="toast" role="status" aria-live="polite"></div>
+<script src="/pai-actions.js"></script>
+<script src="/pai-chrome.js"></script>
+<script src="/pai-account.js"></script>
+<script src="/pai-metrics.js?v=20261221h" defer></script>
+<script src="/pai-app.js?v=20261221h" defer></script>
+<script src="/pai-lang.js?v=20261221h" defer></script>
+<script src="/pai-nav.js?v=20261221h" defer></script>
 ${(scripts || []).map((s) => `<script src="${esc(s)}" defer></script>`).join('\n')}
 </body>
 </html>`;
