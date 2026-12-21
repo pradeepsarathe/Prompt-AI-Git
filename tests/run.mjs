@@ -741,5 +741,19 @@ await check('full website on phones keeps the site tabs (Home, News, Deep dives,
   for (const t of ['Home', 'News', 'Deep dives', 'Research', 'Learn AI', 'Tools', 'Prompts', 'Archive']) assert(home.includes('>' + t + '</'), 'home tabs miss ' + t);
 });
 
+await check('laptops and desktops open the full website; phones, tablets and the app keep the swipe cards', () => {
+  const head = html.slice(0, html.indexOf('</head>'));
+  const i = head.indexOf("location.replace('/home'");
+  assert(i > 0, 'the cards page should send laptops to /home');
+  const js = head.slice(head.lastIndexOf('<script>', i), i);
+  assert(/PromptAIAndroid/.test(js) && /return/.test(js), 'the Android app must stay on the cards');
+  assert(/\(min-width:1024px\) and \(hover:hover\) and \(pointer:fine\)/.test(js), 'only laptops and desktops should go to /home');
+  assert(/q\.has\('card'\)/.test(js) && /q\.has\('topic'\)/.test(js) && /q\.has\('signin'\)/.test(js), 'shared cards, topics and sign in must still open the cards');
+  assert(/cards'\)==='1'/.test(js) && /pai_view_cards/.test(js), 'the Swipe button must open the cards and stay there for the visit');
+  for (const f of ['home.html', 'education.html', 'prompts.html', 'archive.html', 'glossary.html', 'methodology.html', 'prompts-hindi.html'])
+    assert(!/class="swipe-return" href="\/"/.test(read(f)) && /class="swipe-return" href="\/\?cards=1"/.test(read(f)), f + ' Swipe button must open /?cards=1');
+  assert(/a\.href = '\/\?cards=1'/.test(read('pai-chrome.js')), 'injected Swipe button must open /?cards=1');
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

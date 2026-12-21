@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<script>/* 21 Dec (Pradeep: "if somebody opens the site on laptop or desktop, ideally the web based full website should open and if somebody opens this on mobile browser then a mobile swipe site opens"):
+   laptops and desktops go to the full website (/home); phones, tablets and the Android app stay on the swipe cards.
+   A shared card (?card=), a topic deck (?topic=), sign in (?signin=) or the Swipe button (?cards=1, remembered for the visit) keep the cards on a laptop. */
+(function(){try{if(/PromptAIAndroid\//.test(navigator.userAgent))return;var q=new URLSearchParams(location.search);if(q.get('cards')==='1'){sessionStorage.setItem('pai_view_cards','1');return;}if(q.has('card')||q.has('topic')||q.has('signin')||q.has('story')||sessionStorage.getItem('pai_view_cards')==='1')return;if(!matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches)return;location.replace('/home'+location.search+location.hash);}catch(e){}})();</script>
 <script>/* Android app: the app already keeps the page clear of the phone's top and bottom bars, so the page must not add that room again */
 if(/PromptAIAndroid\//.test(navigator.userAgent)){document.documentElement.classList.add('pai-android');var vp=document.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1.0');}</script>
 <script>/* Android app: its share sheet stands in for the browser's */
@@ -2356,8 +2360,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100" rx="20" fill="#0f766e"/><rect x="34" y="26" width="40" height="52" rx="7" fill="#fffefb" transform="rotate(8 50 52)"/><rect x="26" y="22" width="40" height="52" rx="7" fill="#fffefb"/><path d="M34 32h24M34 40h24M34 48h16" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/></svg>
 </template>
 
-<script src="/pai-lang.js?v=20261221c" defer></script>
-<script src="/pai-app.js?v=20261221c" defer></script>
-<script src="/pai-nav.js?v=20261221c" defer></script>
+<script src="/pai-lang.js?v=20261221d" defer></script>
+<script src="/pai-app.js?v=20261221d" defer></script>
+<script src="/pai-nav.js?v=20261221d" defer></script>
 </body>
 </html>
