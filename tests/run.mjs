@@ -912,7 +912,7 @@ await check('web review 21 Dec: "what is" search shows our definition; Research 
   assert(hit('hallucinations') === '/glossary/hallucination', 'a bare term does not find its definition');
   assert(hit('what does multimodal mean') === '/glossary/multimodal', '"what does X mean" finds nothing');
   assert(!hit('openai news today'), 'an ordinary search shows a definition');
-  assert(/const gb = glossBox\(\); if \(gb\) frag\.appendChild\(gb\);\s*if \(!f\.source && !f\.topic\) \{\s*frag\.appendChild\(aiAnswerBox/.test(ui), 'the definition does not come first');
+  assert(/const gb = glossBox\(\); if \(gb\) \{ frag\.appendChild\(gb\); total \+= 1; \}\s*if \(!f\.source && !f\.topic\) \{[\s\S]{0,160}frag\.appendChild\(aiAnswerBox/.test(ui), 'the definition does not come first');
   assert(fns.cleanPaperTitle('Fast $\\mathcal{O}(n)$ {Robots}') === 'Fast O(n) Robots', 'paper titles keep maths markup');
   assert(fns.niceDate('Mon, 21 Dec 2026 00:00:00 GMT') === '21 Dec 2026', 'paper dates are not readable');
   assert(/<h3>\$\{esc\(p\.plain \|\| cleanPaperTitle\(p\.title\)\)\}<\/h3>/.test(ui), 'paper cards do not lead with the plain line');

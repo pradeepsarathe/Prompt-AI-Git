@@ -1030,9 +1030,10 @@
     const f = parseQuery(_query);
     const srv = _srv.q === _query ? _srv : null;
     const shown = new Set();
-    const gb = glossBox(); if (gb) frag.appendChild(gb);
+    const gb = glossBox(); if (gb) { frag.appendChild(gb); total += 1; }
     if (!f.source && !f.topic) {
-      frag.appendChild(aiAnswerBox(srv));
+      // with our own definition on top, an AI answer shows only when it has one
+      if (!gb || (srv && srv.data && srv.data.answer)) frag.appendChild(aiAnswerBox(srv));
       if (srv && srv.data && srv.data.results && srv.data.results.length) {
         // everyday news and guides first, research papers after them
         const raw = srv.data.results;
