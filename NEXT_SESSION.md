@@ -1,5 +1,12 @@
 # NEXT SESSION
 
+## Private stats page (21 Dec 2026)
+- https://promptai.in/dashboard (data: /dashboard-data, Bearer password). Password = DASHBOARD_KEY
+  (Cloudflare Pages setting, Pradeep set it 21 Dec), else CRON_SECRET. Never write the password in the repo:
+  the repo is public.
+- Traffic counters: functions/lib/traffic.js, edge-cache buffer saved to STATS `d:YYYY-MM-DD` at most every
+  6 h per data centre. Bots are told apart by user agent only. Daily send log: SUBSCRIBERS `meta:sendLog`.
+
 ## State (2026-08-19) — R44: why-it-matters, story clustering, prompt playground
 Three AI features, all on the EXISTING Workers AI + STATS KV bindings. No new
 services, no new env vars, no new cron. Working tree only — push to deploy.
