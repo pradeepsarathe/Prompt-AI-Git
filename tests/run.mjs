@@ -756,6 +756,16 @@ await check('phones hide the cut-off tab strip; the bottom bar has Cards, Briefi
   for (const t of ['Cards', 'Briefing', 'News', 'Deep dives', 'Research', 'Learn AI', 'Tools', 'Prompts', 'Archive']) assert(home.includes('>' + t + '</'), 'home tabs miss ' + t);
 });
 
+// 22 Dec (Pradeep: on the default Cards page "its doesnt show any bottom menu or icons"). The Android app opens on /.
+await check('the Cards page shows the bottom bar too, and the card ends above it', () => {
+  const nav = read('pai-nav.js');
+  assert(!/if \(!onSwipe\) \{\s*root\.classList\.add\('has-bnav'\)/.test(nav), 'bottom bar still skipped on the Cards page');
+  assert(/'<a href="\/"' \+ \(onSwipe \? ' aria-current="page"' : ''\)/.test(nav), 'Cards is not marked as the current page on /');
+  const idx = read('index.html');
+  assert(/html\.pai-ph\.has-bnav \.app\{height:calc\(100dvh \/ \.9 - 58px - env\(safe-area-inset-bottom\)\)/.test(idx), 'card screen does not leave room for the bar');
+  assert(/html\.pai-ph\.has-bnav #more-btn\{display:none!important;\}/.test(idx), 'top More button still shows next to the bar');
+});
+
 await check('laptops and desktops open the full website; phones, tablets and the app keep the swipe cards', () => {
   const head = html.slice(0, html.indexOf('</head>'));
   const i = head.indexOf("location.replace('/home'");

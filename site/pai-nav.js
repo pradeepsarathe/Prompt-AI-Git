@@ -6,10 +6,10 @@
 
    Phone mode (html.pai-ph) = a screen up to 640px wide, or the Android app,
    and never the laptop deck (html.desk).
-     - The swipe cards page (/) is one screen: the card and a slim top bar
-       with the logo and a "More" button. No bottom tabs, nothing below.
+     - The swipe cards page (/) is one screen: a slim top bar with the logo,
+       the card, and the bottom bar under it.
        Swiping right on the first card opens More (like Inshorts' Discover).
-     - Every other page gets a slim bottom bar: Cards | Briefing | Search | More
+     - Every page, the cards page included, gets a slim bottom bar: Cards | Briefing | Search | More
        (22 Dec: the cut-off tab strip is hidden on phones; the tabs live in More).
      - "More" opens one full-screen panel: search, Saved, account, light or
        dark, language, then four groups: Read, Learn, Follow, About.
@@ -63,7 +63,7 @@
   var css =
     '.pai-bnav,.pai-more,.pai-more-bg{display:none}' +
     '@media print{.pai-bnav,.pai-more,.pai-more-bg,#more-btn{display:none!important}}' +
-    /* ── phones and the app, every page except the cards page: Cards | Briefing | Search | More ── */
+    /* ── phones and the app, every page: Cards | Briefing | Search | More ── */
     'html.pai-ph.has-bnav body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}' +
     /* 22 Dec (Pradeep: "Phones: drop the cut-off tab strip and keep 4 items in the bottom bar"): the tab strip
        was cut off at the screen edge, so phones hide it; every tab is in the bottom bar or in More > Read.
@@ -147,14 +147,15 @@
     if (!document.querySelector(onSwipe ? '.appbar' : '.topbar')) return;
     var st = document.createElement('style'); st.id = 'pai-nav-css'; st.textContent = css; document.head.appendChild(st);
 
-    /* ── bottom bar on every page but the cards page ── */
-    if (!onSwipe) {
+    /* ── bottom bar on every page, the cards page included (22 Dec: Pradeep found the
+       Cards page, and so the Android app's first screen, had no bar) ── */
+    {
       root.classList.add('has-bnav');
       var nav = document.createElement('nav');
       nav.className = 'pai-bnav';
       nav.setAttribute('aria-label', 'Main');
       nav.innerHTML =
-        '<a href="/">' + ICON.cards + 'Cards</a>' +
+        '<a href="/"' + (onSwipe ? ' aria-current="page"' : '') + '>' + ICON.cards + 'Cards</a>' +
         '<a href="/home"' + (onHome ? ' aria-current="page"' : '') + '>' + ICON.brief + 'Briefing</a>' +
         '<button type="button" class="pai-bnav-search">' + ICON.search + 'Search</button>' +
         '<button type="button" class="pai-more-open" aria-haspopup="dialog" aria-expanded="false">' + ICON.more + 'More</button>';
