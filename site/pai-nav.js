@@ -9,10 +9,10 @@
      - The swipe cards page (/) is one screen: the card and a slim top bar
        with the logo and a "More" button. No bottom tabs, nothing below.
        Swiping right on the first card opens More (like Inshorts' Discover).
-     - Every other page gets a slim bottom bar: Cards | More.
-     - "More" opens one full-screen panel with everything else: search,
-       saved stories, account, language, theme, the briefing, Learn,
-       prompts, past issues, archive, topics, follow links and the rest.
+     - Every other page gets a slim bottom bar: Cards | Briefing | Search | More
+       (22 Dec: the cut-off tab strip is hidden on phones; the tabs live in More).
+     - "More" opens one full-screen panel: search, Saved, account, light or
+       dark, language, then four groups: Read, Learn, Follow, About.
      - The phone's Back button closes the panel.
    Laptops and tablets keep the full top bar and tabs. Not used inside
    the widget.
@@ -63,11 +63,12 @@
   var css =
     '.pai-bnav,.pai-more,.pai-more-bg{display:none}' +
     '@media print{.pai-bnav,.pai-more,.pai-more-bg,#more-btn{display:none!important}}' +
-    /* ── phones and the app, every page except the cards page: Cards | More ── */
+    /* ── phones and the app, every page except the cards page: Cards | Briefing | Search | More ── */
     'html.pai-ph.has-bnav body{padding-bottom:calc(58px + env(safe-area-inset-bottom))}' +
-    'html.pai-ph.has-bnav .topbar .swipe-return,html.pai-ph.has-bnav .topbar [data-act="toggleThemeMenu"]{display:none!important}' +
-    /* 21 Dec (Pradeep: "Once somebody click on full website ... it should open the full website with all header like home page news deep dive learn ai etc"): keep the site tabs on phones */
-    'html.pai-ph.has-bnav .tabs{display:flex!important}' +
+    /* 22 Dec (Pradeep: "Phones: drop the cut-off tab strip and keep 4 items in the bottom bar"): the tab strip
+       was cut off at the screen edge, so phones hide it; every tab is in the bottom bar or in More > Read.
+       The magnifier in the top bar goes too, since Search is in the bottom bar. */
+    'html.pai-ph.has-bnav .tabs,html.pai-ph.has-bnav .topbar #search-toggle{display:none!important}' +
     'html.pai-ph.has-bnav #to-top{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #toast{bottom:calc(80px + env(safe-area-inset-bottom))!important}' +
     'html.pai-ph.has-bnav #offline-bar{bottom:calc(72px + env(safe-area-inset-bottom))!important}' +
@@ -78,6 +79,7 @@
       'min-height:50px;border:0;background:none;color:var(--text-2,#57534e);font-size:11.5px;font-weight:600;line-height:1.1;font-family:inherit;' +
       'text-decoration:none;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent}' +
     '.pai-bnav svg{width:22px;height:22px;fill:currentColor}' +
+    '.pai-bnav [aria-current="page"]{color:var(--accent,#0f766e)}' +
     /* ── the More panel: one full screen, slides in from the left like Inshorts' Discover ── */
     '.pai-more-bg.show{display:block;position:fixed;inset:0;z-index:240;background:rgba(0,0,0,.35)}' +
     '.pai-more{position:fixed;top:0;bottom:0;left:0;z-index:241;width:min(100vw,440px);background:var(--bg,#f7f5f1);color:var(--text,#1c1917);' +
@@ -131,6 +133,13 @@
     '.pai-more .pm-foot{display:flex;flex-wrap:wrap;gap:2px 16px;margin:20px 4px 0;font-size:13px}' +
     '.pai-more .pm-foot a{color:var(--text-2,#57534e);text-decoration:none;padding:7px 0}' +
     '.pai-more .pm-promise{margin:14px 4px 0;font-size:12.5px;line-height:1.5;color:var(--text-3,#6f6a64)}' +
+    '.pai-more details.pm-topics{border-top:1px solid var(--border-soft,#e5e1d8)}' +
+    '.pai-more details.pm-topics summary{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 12px 8px 14px;font-size:15px;font-weight:600;cursor:pointer;list-style:none}' +
+    '.pai-more details.pm-topics summary::-webkit-details-marker{display:none}' +
+    '.pai-more details.pm-topics summary svg{width:22px;height:22px;fill:var(--accent,#0f766e);flex:none}' +
+    '.pai-more details.pm-topics summary span{flex:1}' +
+    '.pai-more details.pm-topics[open] summary svg.go{transform:rotate(90deg)}' +
+    '.pai-more details.pm-topics .pm-chips{padding:0 14px 14px}' +
     'html.pai-more-open,html.pai-more-open body{overflow:hidden}';
 
   function build() {
@@ -146,14 +155,34 @@
       nav.setAttribute('aria-label', 'Main');
       nav.innerHTML =
         '<a href="/">' + ICON.cards + 'Cards</a>' +
+        '<a href="/home"' + (onHome ? ' aria-current="page"' : '') + '>' + ICON.brief + 'Briefing</a>' +
+        '<button type="button" class="pai-bnav-search">' + ICON.search + 'Search</button>' +
         '<button type="button" class="pai-more-open" aria-haspopup="dialog" aria-expanded="false">' + ICON.more + 'More</button>';
       document.body.appendChild(nav);
+      // Briefing on the Briefing page goes back to its top section instead of reloading
+      nav.querySelector('a[href="/home"]').addEventListener('click', function (e) {
+        if (onHome && typeof window.go === 'function') { e.preventDefault(); window.go('home'); window.scrollTo(0, 0); }
+      });
+      // Search: the page's own search box where it has one (it suggests as you type), else the box in More
+      nav.querySelector('.pai-bnav-search').addEventListener('click', function () {
+        try { if (window.PAI && PAI.event) PAI.event('bnav_search'); } catch (e) {}
+        var tb = document.querySelector('.topbar'), inp = tb && tb.querySelector('.search-wrap input');
+        if (tb && inp && typeof window.toggleMobileSearch === 'function') {
+          window.scrollTo(0, 0);
+          if (!tb.classList.contains('search-open')) window.toggleMobileSearch();
+          setTimeout(function () { try { inp.focus(); } catch (e) {} }, 40);
+          return;
+        }
+        open();
+        setTimeout(function () { var q = document.getElementById('pm-q'); if (q) try { q.focus(); } catch (e) {} }, 60);
+      });
     }
 
     /* ── the panel ── */
     var standalone = false; try { standalone = matchMedia('(display-mode: standalone)').matches; } catch (e) {}
     var sec = function (h) { return onHome ? '#' + h : '/home#' + h; };
-    var hasTheme = !!document.querySelector('[data-act="toggleThemeMenu"],#theme-btn');
+    // 22 Dec: the theme button left the top bar, so light or dark is a tile in More on every page that can change it
+    var hasTheme = true;
     var row = function (href, icon, label, sub) {
       return '<a href="' + href + '">' + icon + '<span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + ICON.chev + '</a>';
     };
@@ -179,38 +208,41 @@
         '<div class="pm-quick">' +
           '<a href="/?saved=1" data-more="saved">' + ICON.saved + 'Saved<span class="n" hidden></span></a>' +
           '<button type="button" data-more="account">' + ICON.user + '<span class="pm-acct">Sign in</span></button>' +
-          '<a href="/home">' + ICON.brief + 'Briefing</a>' +
+          /* 22 Dec: Briefing moved to the bottom bar, so the third tile is light or dark (same on every page that has themes) */
+          (hasTheme ? '<button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light</span></button>' : '<a href="/home">' + ICON.brief + 'Briefing</a>') +
         '</div>' +
-        /* round 3 test (15 Dec 2026): the three tiles are the same on every page; Dark or light is its own row where the page has themes */
-        (hasTheme ? '<div class="pm-list" style="margin-top:10px"><button type="button" data-more="theme">' + ICON.theme + '<span>Dark or light<small>Change how the page looks</small></span></button></div>' : '') +
         '<h3>Language</h3><div class="pm-lang"><button type="button" data-lang="en" data-no-translate>English</button><button type="button" data-lang="hi" lang="hi" data-no-translate>\u0939\u093f\u0928\u094d\u0926\u0940</button><button type="button" data-lang="more">Other</button></div>' +
+        /* 22 Dec (Pradeep: "More menu: go from about 35 entries to 4 groups"): Read, Learn, Follow, About.
+           Past issues are inside Archive, there is one Briefing link, and the topics fold away under Read. */
         '<h3>Read</h3><div class="pm-list">' +
-          row('/home', ICON.brief, 'Today\u2019s full briefing', 'All of today\u2019s stories on one page') +
-          /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here". They fell out of More with the topic chips on 18 Dec. */
-          row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
-          /* 19 Dec review, bug 6: News, Tools and Research papers went missing from More on 18 Dec */
+          row('/home', ICON.brief, 'Briefing', 'Today\u2019s top stories on one page') +
           row(sec('news'), ICON.issues, 'News', 'Every news story, newest first') +
-          row(sec('tools'), ICON.app, 'Tools', 'New AI apps and tools to try') +
+          /* 19 Dec 2026, Pradeep: "we had deep dives that should all be listed here" */
+          row(sec('deepdives'), ICON.deep, 'Deep dives', 'Longer reads and explainers') +
           row(sec('research'), ICON.book, 'Research papers', 'New papers in plain words') +
+          row(sec('tools'), ICON.app, 'Tools', 'New AI apps and tools to try') +
+          row('/archive', ICON.archive, 'Archive', 'Past issues and older stories') +
+          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone */
+          '<details class="pm-topics"><summary>' + ICON.cards + '<span>Cards by topic</span>' + ICON.chev + '</summary><div class="pm-chips">' + topicChips() + '</div></details>' +
+        '</div>' +
+        '<h3>Learn</h3><div class="pm-list">' +
           row('/education', ICON.learn, 'Learn AI', 'A free path for beginners') +
           row('/prompts', ICON.prompt, 'Prompt library', 'Ready-to-use prompts') +
-          row('/issues', ICON.issues, 'Past issues', 'Every day\u2019s brief') +
-          row('/archive', ICON.archive, 'Archive', 'Older stories') +
           row('/glossary', ICON.book, 'Glossary', 'AI words in plain English') +
-        '</div>' +
-        '<h3>Topics</h3><div class="pm-chips">' +
-          /* Inshorts plan item 10 (18 Dec 2026): a topic opens the cards on that topic alone, with the card labels */
-          topicChips() +
         '</div>' +
         '<h3>Follow PromptAI</h3><div class="pm-follow">' +
           '<a class="wa" href="https://whatsapp.com/channel/0029Vb9aUVKHFxOxD51SiZ2s" target="_blank" rel="noopener" data-act="track" data-arg="whatsapp_follow_click">' + ICON.wa + '<span>Follow on WhatsApp</span></a>' +
           '<a class="li" href="https://www.linkedin.com/company/promptai-in" target="_blank" rel="noopener" data-act="track" data-arg="linkedin_follow_click">' + ICON.li + '<span>Follow on LinkedIn</span></a>' +
-          /* 19 Dec (Pradeep: share the full website link in the app, next to LinkedIn and WhatsApp; then "on swipe page show the full website on mobile browsers as well") */ '<a class="ap" href="/home" data-act="track" data-arg="app_full_site_click">' + ICON.web + 'Full website: promptai.in</a>' + ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
+          ((isApp || standalone) ? '' : '<a class="ap" href="/app" data-act="track" data-arg="app_get_click">' + ICON.app + 'Get the app</a>') +
         '</div>' +
         '<div class="pm-list" style="margin-top:12px">' +
           '<button type="button" data-more="share">' + ICON.share + '<span>Share PromptAI<small>Send it to a colleague</small></span></button>' +
         '</div>' +
-        '<div class="pm-foot"><a href="/methodology">About and standards</a><a href="/contact">Contact us</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/feed.xml">RSS</a><a href="/widget">Widget</a></div>' +
+        '<h3>About</h3><div class="pm-list">' +
+          row('/methodology', ICON.book, 'About and standards', 'How stories are picked and checked') +
+          row('/contact', ICON.share, 'Contact us', 'Feedback, ideas and corrections') +
+        '</div>' +
+        '<div class="pm-foot"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/feed.xml">RSS</a><a href="/widget">Widget</a></div>' +
         '<p class="pm-promise">PromptAI: the 60-second AI brief for working professionals. Free every day.</p>' +
       '</div>';
     document.body.appendChild(bg); document.body.appendChild(sheet);
@@ -321,7 +353,14 @@
       }
       if (m === 'theme') {
         e.preventDefault();
-        close(function () { var b = document.querySelector('[data-act="toggleThemeMenu"]') || document.getElementById('theme-btn'); if (b) b.click(); });
+        close(function () {
+          var cur = 'slate'; try { cur = localStorage.getItem('pai_theme') || 'slate'; } catch (er) {}
+          var dark = cur === 'dark' || (cur === 'auto' && document.documentElement.getAttribute('data-theme') === 'dark');
+          if (typeof window.setTheme === 'function') { window.setTheme(dark ? 'slate' : 'dark'); return; }
+          // a page without the theme code: save the choice and switch the colours here
+          try { localStorage.setItem('pai_theme', dark ? 'slate' : 'dark'); } catch (er) {}
+          document.documentElement.setAttribute('data-theme', dark ? 'slate' : 'dark');
+        });
         return;
       }
       if (m === 'saved' && onSwipe && document.getElementById('saved-btn')) {

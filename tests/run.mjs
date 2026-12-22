@@ -580,7 +580,7 @@ await check('batch 3: card photos load through the image resizer, with the publi
 await check('batch 3: a topic in More opens the cards on that topic alone, and never moves the day\'s saved place', () => {
   const nav = read('pai-nav.js');
   assert(/'<a href="\/\?topic=' \+ t\[0\]/.test(nav), 'More topics do not open topic cards');
-  const chips = nav.slice(nav.indexOf("'<h3>Topics</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>"));
+  const chips = nav.slice(nav.indexOf('<details class="pm-topics">'), nav.indexOf('</details>'));
   assert(chips && !/sec\(/.test(chips), 'More still sends topics to the full site');
   assert(/function persist\(\)\{if\(TOPIC\)return;/.test(html), 'a topic view overwrites the day\'s saved place');
   assert(/var only=list\.filter\(function\(a\)\{return a&&a\.topic===TOPIC;\}\)/.test(html), 'topic view does not filter the cards');
@@ -620,7 +620,7 @@ await check('cards keep coming: the top progress bar is hidden (screen readers s
 // ── 11. Deep dives back in More (19 Dec 2026) ───────────────────────────────
 await check('More lists Deep dives under Read, opening the full Deep dives list', () => {
   const nav = read('pai-nav.js');
-  const readList = nav.slice(nav.indexOf("'<h3>Read</h3>"), nav.indexOf("'<h3>Topics</h3>"));
+  const readList = nav.slice(nav.indexOf("'<h3>Read</h3>"), nav.indexOf("'<h3>Learn</h3>"));
   assert(/row\(sec\('deepdives'\), ICON\.deep, 'Deep dives'/.test(readList), 'no Deep dives row in More > Read');
   assert(/var sec = function \(h\) \{ return onHome \? '#' \+ h : '\/home#' \+ h; \};/.test(nav), 'Deep dives row does not open /home#deepdives');
   assert(/id="view-deepdives"/.test(read('home.html')), 'the Deep dives list page is gone from home.html');
@@ -711,11 +711,18 @@ await check('review fix: the app download link is PromptAI.apk and the build pub
   assert(/PromptAI\.apk/.test(read('.github/workflows/android.yml')), 'build does not publish PromptAI.apk');
 });
 
-await check('More shows a Full website button beside WhatsApp and LinkedIn in the app and in phone browsers, plus Get the app in browsers', () => {
+// 22 Dec (Pradeep: "More menu: go from about 35 entries to 4 groups"). This replaces the 19 Dec
+// "Full website" button test: Briefing is now in the phone bottom bar and once under Read.
+await check('More has four groups (Read, Learn, Follow, About), one Briefing link, Past issues inside Archive', () => {
   const nav = read('pai-nav.js');
-  const f = nav.slice(nav.indexOf("'<h3>Follow PromptAI</h3>"), nav.indexOf("'<h3>Follow PromptAI</h3>") + 1200);
-  assert(/href="\/home"[^>]*app_full_site_click[\s\S]{0,60}Full website: promptai\.in<\/a>' \+ \(\(isApp \|\| standalone\) \? '' : [^\n]*Get the app/.test(f), 'Full website should show for everyone, with Get the app outside the app');
-  assert(/'app_full_site_click'/.test(read('functions/api/event.js')), 'Full website taps are not counted');
+  const body = nav.slice(nav.indexOf("'<h3>Read</h3>"), nav.indexOf("'<p class=\"pm-promise\">"));
+  const heads = [...body.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]);
+  assert(JSON.stringify(heads) === JSON.stringify(['Read', 'Learn', 'Follow PromptAI', 'About']), 'More groups are ' + heads.join(', '));
+  assert((body.match(/'Briefing'/g) || []).length === 1, 'More should list Briefing once');
+  assert(!/Full website/.test(nav) && !/'Past issues'/.test(nav), 'Full website or Past issues is still its own entry');
+  assert(/\(\(isApp \|\| standalone\) \? '' : '<a class="ap" href="\/app"[^\n]*Get the app/.test(body), 'Get the app should show outside the app only');
+  assert(/<div class="pm-foot"><a href="\/privacy">Privacy<\/a><a href="\/terms">Terms<\/a><a href="\/feed\.xml">RSS<\/a><a href="\/widget">Widget<\/a><\/div>/.test(nav), 'Privacy, Terms, RSS and Widget should sit in the small footer');
+  assert(/href="\/issues"/.test(read('archive.html').slice(0, read('archive.html').indexOf('<footer'))), 'the Archive page should link to past issues');
 });
 
 await check('worldwide: the promise line no longer says "in India" anywhere', () => {
@@ -737,12 +744,16 @@ await check('swipe nudge: new readers on phones get one left-and-back nudge afte
   assert(/@keyframes paiNudge\{[^}]*translate:/.test(html), 'nudge must use translate, not transform, so it never fights the drag code');
 });
 
-await check('full website on phones keeps the site tabs (Home, News, Deep dives, Learn AI and the rest)', () => {
+// 22 Dec (Pradeep: "Phones: drop the cut-off tab strip and keep 4 items in the bottom bar"). Replaces the
+// 21 Dec test that kept the tabs on phones.
+await check('phones hide the cut-off tab strip; the bottom bar has Cards, Briefing, Search and More', () => {
   const nav = read('pai-nav.js');
-  assert(!/has-bnav \.tabs\{display:none/.test(nav), 'phones must not hide the site tabs');
-  assert(/has-bnav \.tabs\{display:flex!important\}/.test(nav), 'phones should show the site tabs');
+  assert(/html\.pai-ph\.has-bnav \.tabs,html\.pai-ph\.has-bnav \.topbar #search-toggle\{display:none!important\}/.test(nav), 'phones still show the tab strip');
+  const bar = nav.slice(nav.indexOf('nav.innerHTML ='), nav.indexOf('document.body.appendChild(nav)'));
+  const items = [...bar.matchAll(/\+ '(Cards|Briefing|Search|More)<\/(?:a|button)>'/g)].map(m => m[1]);
+  assert(JSON.stringify(items) === JSON.stringify(['Cards', 'Briefing', 'Search', 'More']), 'bottom bar is ' + items.join(', '));
   const home = read('home.html');
-  for (const t of ['Home', 'News', 'Deep dives', 'Research', 'Learn AI', 'Tools', 'Prompts', 'Archive']) assert(home.includes('>' + t + '</'), 'home tabs miss ' + t);
+  for (const t of ['Cards', 'Briefing', 'News', 'Deep dives', 'Research', 'Learn AI', 'Tools', 'Prompts', 'Archive']) assert(home.includes('>' + t + '</'), 'home tabs miss ' + t);
 });
 
 await check('laptops and desktops open the full website; phones, tablets and the app keep the swipe cards', () => {
@@ -753,15 +764,36 @@ await check('laptops and desktops open the full website; phones, tablets and the
   assert(/PromptAIAndroid/.test(js) && /return/.test(js), 'the Android app must stay on the cards');
   assert(/\(min-width:1024px\) and \(hover:hover\) and \(pointer:fine\)/.test(js), 'only laptops and desktops should go to /home');
   assert(/q\.has\('card'\)/.test(js) && /q\.has\('topic'\)/.test(js) && /q\.has\('signin'\)/.test(js), 'shared cards, topics and sign in must still open the cards');
-  assert(/cards'\)==='1'/.test(js) && /pai_view_cards/.test(js), 'the Swipe button must open the cards and stay there for the visit');
+  assert(/cards'\)==='1'/.test(js) && /pai_view_cards/.test(js), 'the Cards tab must open the cards and stay there for the visit');
+  // 22 Dec: the Swipe button became the Cards tab, first in the tab row
   for (const f of ['home.html', 'education.html', 'prompts.html', 'archive.html', 'glossary.html', 'methodology.html', 'prompts-hindi.html'])
-    assert(!/class="swipe-return" href="\/"/.test(read(f)) && /class="swipe-return" href="\/\?cards=1"/.test(read(f)), f + ' Swipe button must open /?cards=1');
-  assert(/a\.href = '\/\?cards=1'/.test(read('pai-chrome.js')), 'injected Swipe button must open /?cards=1');
+    assert(/<a class="tab tab-cards" href="\/\?cards=1">Cards<\/a>/.test(read(f)), f + ' Cards tab must open /?cards=1');
+  assert(/removeItem\('pai_view_cards'\)/.test(read('home.html')), 'opening the Briefing should make it the visit\'s home view again');
+});
+
+// 22 Dec (Pradeep: "Names: call the two views Cards and Briefing everywhere, and have the logo always go to the
+// same page. Desktop header: keep 4 controls instead of 7.")
+await check('names and header: Cards and Briefing everywhere, the logo goes to /, four header controls', () => {
+  for (const f of ['home.html', 'index.html', 'archive.html', 'education.html', 'prompts.html', 'app.html', 'pai-nav.js', 'manifest.webmanifest', 'functions/lib/chrome-parts.js']) {
+    const t = read(f);
+    assert(!/>Full site<|>Open full site<|Full website|"Swipe"|>Swipe<\/a>|swipe-return/.test(t), f + ' still uses an old name for the views');
+  }
+  for (const f of ['home.html', 'index.html', 'archive.html', 'education.html', 'prompts.html', 'glossary/agent.html', 'functions/lib/chrome-parts.js'].filter(f => fs.existsSync(f.startsWith('functions') ? path.join(ROOT, f) : path.join(SITE, f)))) {
+    const t = read(f);
+    assert(!/class=\\?"brand\\?" href=\\?"\/home/.test(t), f + ' logo still goes to /home');
+  }
+  for (const f of ['home.html', 'archive.html']) {
+    const h = read(f), a = h.indexOf('<div class="topbar-actions">'), actions = h.slice(a, h.indexOf('</header>', a));
+    assert(!/toggleThemeMenu|id="lang-btn"|swipe-return/.test(actions), f + ' header still has the theme, globe or Swipe button');
+  }
+  assert(/#theme-btn\{display:none!important;\}/.test(read('index.html')) && /window\.setTheme=function/.test(read('index.html')), 'cards page header still shows the theme button');
+  assert(/id="full-site" href="\/home"[^>]*aria-label="Briefing">Briefing/.test(read('index.html')), 'cards page should link to the Briefing by that name');
+  assert(/window\.paiPickTheme/.test(read('pai-account.js')) && /appearanceHTML\(\)/.test(read('pai-account.js')), 'light or dark is not in the account sheet');
 });
 
 await check('21 Dec check: Cards on past issue and topic pages opens the cards on a laptop too', () => {
   const pg = fs.readFileSync(path.join(ROOT, 'functions', 'lib', 'page.js'), 'utf8');
-  assert(/\$\{CHROME_REGION\}/.test(pg) && /class=\\"swipe-return\\" href=\\"\/\?cards=1\\"/.test(read('functions/lib/chrome-parts.js')), 'server page header Swipe link must be /?cards=1, since / sends laptops to /home');
+  assert(/\$\{CHROME_REGION\}/.test(pg) && /class=\\"tab tab-cards\\" href=\\"\/\?cards=1\\"/.test(read('functions/lib/chrome-parts.js')), 'server page Cards tab must be /?cards=1, since / sends laptops to /home');
   assert(!/<a href="\/">Cards<\/a>/.test(pg), 'old Cards link to / is still there');
 });
 
@@ -939,7 +971,7 @@ await check('web review 21 Dec: News newest first in Today/Earlier, Deep dives 2
   assert(/\.slice\(0, 9\)/.test(ui) && /home-date/.test(ui), 'Home does not show the top 10 and the date');
   const home = read('home.html');
   assert(/id="home-date"/.test(home) && /The rest of today\u2019s top 10|The rest of today's top 10/.test(home), 'Home has no date line or top 10 heading');
-  assert(!/linear-gradient\([^)]*#0f766e[^)]*#/.test(read('pai-chrome.css').match(/\.swipe-return[^}]*\}/)[0] || ''), 'Swipe button is still a gradient');
+  assert(!/\.swipe-return/.test(read('pai-chrome.css')), 'the old Swipe button styles are back');
 });
 
 await check('web review 21 Dec: one header, one tab row and one footer on every page', async () => {

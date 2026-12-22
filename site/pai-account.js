@@ -170,6 +170,35 @@
     return d === 1 ? 'yesterday' : d + 'd ago';
   }
 
+  // ── Appearance (22 Dec: the theme button left the top bar; light/dark lives here now) ──
+  const THEME_CHOICES = [['slate', 'Light'], ['dark', 'Dark'], ['auto', 'Follow system']];
+  function curTheme() { let t = 'slate'; try { t = localStorage.getItem('pai_theme') || 'slate'; } catch (e) {} return t; }
+  function themeOn(t, c) { return t === c || (c === 'slate' && t !== 'dark' && t !== 'auto'); }
+  function appearanceHTML() {
+    const t = curTheme();
+    return '<h4 class="acct-h">Appearance</h4>' +
+      '<div class="acct-theme" role="group" aria-label="Appearance" style="display:flex;gap:6px;margin:6px 0 4px">' +
+      THEME_CHOICES.map(([c, label]) =>
+        '<button type="button" data-act="paiPickTheme" data-arg="' + c + '" aria-pressed="' + themeOn(t, c) + '" ' +
+        'style="flex:1;min-height:40px;border-radius:10px;border:1px solid var(--border-soft);background:var(--bg-subtle);color:var(--text);font:inherit;font-size:0.86rem;font-weight:600;cursor:pointer">' +
+        label + '</button>').join('') +
+      '</div>';
+  }
+  function paintTheme() {
+    const t = curTheme();
+    document.querySelectorAll('.acct-theme [data-arg]').forEach(b => {
+      const on = themeOn(t, b.getAttribute('data-arg'));
+      b.setAttribute('aria-pressed', on);
+      b.style.borderColor = on ? 'var(--accent)' : 'var(--border-soft)';
+      b.style.color = on ? 'var(--accent)' : 'var(--text)';
+    });
+  }
+  window.paiPickTheme = function (t) {
+    if (typeof window.setTheme === 'function') window.setTheme(t);
+    else { try { localStorage.setItem('pai_theme', t); } catch (e) {} }
+    paintTheme();
+  };
+
   window.openSheet = function () {
     const u = getSession(), body = $('#sheet-body');
     if (!body) return;
@@ -200,7 +229,8 @@
         '<h4 class="acct-h">⚙️ Your data</h4>' +
         '<p class="acct-empty">Saves, likes and history sync to every device you sign in on. Your saves also power the “For you” picks on the homepage.</p>' +
         '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:14px" data-act="paiExportData">Download my data (JSON)</button>' +
-        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:10px" data-act="signOut">Sign out</button>';
+        appearanceHTML() +
+        '<button class="sheet-btn" style="background:var(--bg-subtle);color:var(--text);margin-top:14px" data-act="signOut">Sign out</button>';
       // refresh from the backend, then re-render the lists in place
       pullData().then(fresh => {
         [['#acct-saved', 'saved'], ['#acct-liked', 'liked'], ['#acct-learning', 'learning'], ['#acct-history', 'history']].forEach(([sel, k]) => {
@@ -224,8 +254,10 @@
           '<div class="acct-err" id="acct-err"></div>' +
           '<button class="sheet-btn" type="submit" id="si-submit">Sign in</button>' +
           '<p class="acct-forgot" id="acct-forgot" style="margin-top:12px;text-align:center;font-size:0.84rem"><a href="#" data-act="acctForgot" data-prevent="1" style="color:var(--accent)">Forgot password?</a></p>' +
-        '</form>';
+        '</form>' +
+        appearanceHTML();
     }
+    paintTheme();
     $('#sheet').classList.add('open'); $('#sheet-overlay').classList.add('open');
   };
   // open straight on "Create account" (used by the swipe page's save nudge)

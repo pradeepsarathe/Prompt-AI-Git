@@ -108,7 +108,14 @@ export function unifyPage(html, file, P) {
   } else {
     html = html.replace(/(<body[^>]*>\n?)/, '$1' + region + '\n');
   }
-  if (!html.includes('<nav class="tabs"')) {
+  if (html.includes('<nav class="tabs"')) {
+    // replace an existing tab row too, keeping the page's active tab (22 Dec: Cards + Briefing tabs)
+    const t0 = html.indexOf('<nav class="tabs"'), t1 = html.indexOf('</nav>', t0) + 6;
+    const cur = (html.slice(t0, t1).match(/<a class="tab active" href="([^"]+)"/) || [])[1] || active;
+    let tabs = P.tabs;
+    if (cur) tabs = tabs.replace(`<a class="tab" href="${cur}">`, `<a class="tab active" href="${cur}">`);
+    html = html.slice(0, t0) + tabs + html.slice(t1);
+  } else {
     let tabs = P.tabs;
     if (active) tabs = tabs.replace(`<a class="tab" href="${active}">`, `<a class="tab active" href="${active}">`);
     const at = html.indexOf('<!-- language popover -->') >= 0 ? html.indexOf('</div>', html.indexOf('id="lang-menu"')) + 6 : html.indexOf('</header>') + 9;

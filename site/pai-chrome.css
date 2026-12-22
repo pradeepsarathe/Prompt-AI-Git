@@ -85,14 +85,7 @@
   display:none; align-items:center; justify-content:center; background:var(--accent); cursor:pointer;
 }
 
-/* "Swipe" return button — injected into .topbar-actions by pai-chrome.js so every
-   chrome page links back to the daily Swipe deck, matching the home page. */
-.swipe-return { display:inline-flex; align-items:center; gap:6px; height:36px; padding:0 16px; margin-right:4px; border-radius:18px; border:none; color:#fff; font-weight:700; font-size:0.85rem; text-decoration:none; white-space:nowrap; background:#0f766e; box-shadow:0 2px 8px color-mix(in srgb,#0f766e 28%,transparent); flex:none; }
-.swipe-return svg { fill:#fff; }
-.swipe-return:hover { background:#0d5d57; filter:none; text-decoration:none; color:#fff; }
-@keyframes swipeflow { from { background-position:0% 50%; } to { background-position:100% 50%; } }
-@media (prefers-reduced-motion:reduce){ .swipe-return { animation:none; } }
-@media (max-width:560px){ .swipe-return span { display:none; } }
+/* 22 Dec: the "Swipe" header button was replaced by the Cards tab (first in the tab row). */
 
 /* ── menus (theme / subscribe / language) ──
    FIXED so they stay glued under the sticky top bar after scrolling

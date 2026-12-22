@@ -269,26 +269,9 @@
     window.addEventListener('online', sync); window.addEventListener('offline', sync); sync();
   }
 
-  // add the "Swipe" return button to every chrome page's top bar (matches home.html)
-  // — injected here so all 60+ chrome pages stay consistent with no per-page edits.
-  function ensureSwipeReturn() {
-    var actions = document.querySelector('.topbar-actions');
-    if (!actions || actions.querySelector('.swipe-return')) return;
-    // Build a RELATIVE href so the link resolves in both production and the
-    // editor preview (where the site is served under a deep base path, so a
-    // bare "/" would jump out of the project). Subpages load "../pai-chrome.js",
-    // top-level pages load "pai-chrome.js" — mirror that depth for index.html.
-    var scr = document.querySelector('script[src*="pai-chrome.js"]');
-    var src = scr ? (scr.getAttribute('src') || '') : '';
-    var base = /(^|\/)\.\.\//.test(src) ? '../' : '';
-    var a = document.createElement('a');
-    a.className = 'swipe-return';
-    a.href = '/?cards=1';
-    a.setAttribute('aria-label', 'Back to the Swipe deck');
-    a.title = 'Back to the daily Swipe deck';
-    a.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe';
-    actions.insertBefore(a, actions.firstChild);
-  }
+  // 22 Dec: the "Swipe" button that used to be added to every top bar is gone.
+  // Cards is now the first tab in the tab row (archive.html → tools/unify-chrome.mjs),
+  // so the header keeps four controls: search, language, Subscribe, Sign in.
 
   // a11y: flag the current page's nav tab for assistive tech
   function markActiveTab() {
@@ -298,7 +281,7 @@
   // ── BOOT ───────────────────────────────────────────────
   function boot() {
     let saved = 'slate'; try { saved = localStorage.getItem('pai_theme') || 'slate'; } catch (e) {}
-    ensureThemeOptions(); ensureSubMenu(); ensureRailFreq(); ensureSkipLink(); ensureBackToTop(); ensureOfflineBar(); ensureSwipeReturn(); markActiveTab(); applyTheme(saved); markActiveLang();
+    ensureThemeOptions(); ensureSubMenu(); ensureRailFreq(); ensureSkipLink(); ensureBackToTop(); ensureOfflineBar(); markActiveTab(); applyTheme(saved); markActiveLang();
     injectEnhStyles(); enhancePromptPage(); enhanceGlossaryPage();
   }
   // ── PROMPT + GLOSSARY DETAIL ENHANCEMENTS (R-next-3) ───

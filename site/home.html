@@ -28,6 +28,8 @@ if(window.PromptAIApp&&!navigator.share){try{navigator.share=function(d){d=d||{}
 <meta name="theme-color" content="#f7f5f1"/>
 <link rel="manifest" href="manifest.webmanifest"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4"/>
+<script>/* 22 Dec (names and logo): opening the Briefing makes it this visit's home view again, so on a laptop the logo (always "/") comes back here, and after the Cards tab it goes to the cards */
+try{sessionStorage.removeItem('pai_view_cards');}catch(e){}</script>
 <script>/* pre-paint theme (R29): saved theme or system preference, before first paint */
 (function(){try{var t=localStorage.getItem('pai_theme')||'slate';
 if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'default';
@@ -782,8 +784,6 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   @media (max-width:560px){
     .topbar .icon-btn{ width:34px; height:34px; flex:none; }
     .topbar .icon-btn svg{ width:20px; height:20px; }
-    .topbar .swipe-return{ font-size:0; gap:0; width:36px; padding:0; justify-content:center; margin-right:2px; flex:none; }
-    .topbar .swipe-return svg{ width:18px; height:18px; }
     .subscribe-cta{ padding:0 12px; font-size:0.8rem; height:36px; }
     .signin-btn{ height:36px; padding:0 10px; flex:none; }
     .brand{ padding:0 2px; flex:none; }
@@ -797,13 +797,6 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   font.goog-text-highlight { background:none !important; box-shadow:none !important; }
   #goog-gt-tt, .goog-te-balloon-frame { display:none !important; }
   .goog-tooltip { display:none !important; }
-</style>
-<style>
-  .swipe-return{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;margin-right:4px;border-radius:18px;border:none;color:#fff;font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap;background:#0f766e;box-shadow:0 2px 8px color-mix(in srgb,#0f766e 28%,transparent);}
-  .swipe-return svg{fill:#fff;}
-  .swipe-return:hover{background:#0d5d57;text-decoration:none;color:#fff;}
-  @keyframes swipeflow{from{background-position:0% 50%;}to{background-position:100% 50%;}}
-  @media (prefers-reduced-motion:reduce){.swipe-return{animation:none;}}
 </style>
 <meta name="apple-mobile-web-app-title" content="PromptAI"/>
 </head>
@@ -826,15 +819,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
   </div>
   <div class="topbar-spacer"></div>
   <div class="topbar-actions">
-    <a class="swipe-return" href="/?cards=1" aria-label="Back to the Swipe deck" title="Back to the daily Swipe deck"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M16 4H8a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1z"/></svg>Swipe</a>
     <button class="icon-btn" id="search-toggle" data-act="toggleMobileSearch" aria-label="Search" title="Search">
       <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.49 4.49 0 0 1 9.5 14z"/></svg>
-    </button>
-    <button class="icon-btn" data-act="toggleThemeMenu" aria-label="Theme" title="Appearance">
-      <svg viewBox="0 0 24 24"><path d="M12 22a10 10 0 0 1 0-20c5.51 0 10 4.04 10 9 0 3.31-2.69 6-6 6h-1.77c-.28 0-.5.22-.5.5 0 .12.05.23.13.33.41.47.64 1.06.64 1.67A2.5 2.5 0 0 1 12 22zm0-18a8 8 0 0 0 0 16c.28 0 .5-.22.5-.5a.54.54 0 0 0-.14-.35c-.41-.46-.63-1.05-.63-1.65a2.5 2.5 0 0 1 2.5-2.5H16a4 4 0 0 0 4-4c0-3.86-3.59-7-8-7zm-5.5 6a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm3-4a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm5 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>
-    </button>
-    <button class="icon-btn" id="lang-btn" data-act="toggleLangMenu" aria-label="Language" title="Language">
-      <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
     </button>
     <button class="subscribe-cta" id="subscribe-btn" data-act="toggleSubscribe">Subscribe</button>
     <button class="signin-btn" id="signin-btn" data-act="openSheet">
@@ -905,7 +891,8 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 
 <!-- ════ TAB BAR ════ -->
 <nav class="tabs" id="tabs" aria-label="Sections">
-  <button class="tab active" data-nav="home" data-act="go" data-arg="home">Home</button>
+  <a class="tab tab-cards" href="/?cards=1">Cards</a>
+  <button class="tab active" data-nav="home" data-act="go" data-arg="home">Briefing</button>
   <button class="tab" data-nav="news" data-act="go" data-arg="news">News</button>
   <button class="tab" data-nav="deepdives" data-act="go" data-arg="deepdives">Deep dives</button>
   <button class="tab" data-nav="research" data-act="go" data-arg="research">Research</button>
@@ -1210,11 +1197,11 @@ if(t!=='default')document.documentElement.setAttribute('data-theme',t);}catch(e)
 <button id="to-top" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.3l-6 6 1.4 1.4 4.6-4.6 4.6 4.6 1.4-1.4z"></path></svg></button>
 
 <script src="pai-actions.js"></script>
-<script src="pai-translate.js?v=20261221l"></script>
+<script src="pai-translate.js?v=20261222a"></script>
 <script src="pai-feed-engine.js"></script>
-<script src="pai-google-ui.js?v=20261221l"></script>
+<script src="pai-google-ui.js?v=20261222a"></script>
 <script src="pai-account.js"></script>
-<script src="pai-metrics.js?v=20261221l" defer></script>
+<script src="pai-metrics.js?v=20261222a" defer></script>
 <script>
 // PWA (R10): offline shell + faster repeat visits
 if ('serviceWorker' in navigator) {
@@ -1335,8 +1322,8 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "102dac2624114f988e2e82ab7b7c4045"}'></script>
-<script src="/pai-lang.js?v=20261221l" defer></script>
-<script src="/pai-app.js?v=20261221l" defer></script>
-<script src="/pai-nav.js?v=20261221l" defer></script>
+<script src="/pai-lang.js?v=20261222a" defer></script>
+<script src="/pai-app.js?v=20261222a" defer></script>
+<script src="/pai-nav.js?v=20261222a" defer></script>
 </body>
 </html>
